@@ -23,22 +23,26 @@ Linux archive export uses libzip when pkg-config can see it (`-Duse_zip=auto`, t
 
 ### Local macOS dev builds (Kitsas PG)
 
-The maintainer's local builds live in git-ignored dirs at the repo root, configured with Qt 6.7.3 at `~/Qt/6.7.3/macos`. Put that `bin` on `PATH`, and point pkg-config at Homebrew libzip when archive export should be on:
+The maintainer's local builds live in git-ignored dirs at the repo root, configured with Qt 6.7.3 at `~/Qt/6.7.3/macos`. Tools come from Homebrew: `brew install meson ninja pkgconf libzip`. Without `pkgconf` (and with no `cmake` installed for Meson's CMake fallback) Meson cannot find libzip, and with the default `-Duse_zip=auto` it silently builds without archive export — so require it explicitly:
 
 ```
 export PATH="$HOME/Qt/6.7.3/macos/bin:$PATH"
-export PKG_CONFIG_PATH="$(brew --prefix libzip)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-meson setup build-pg
-meson compile -C build-pg
+meson setup build-pg --buildtype=debug -Duse_zip=enabled \
+  -Dcpp_args=-Wno-error=implicit-function-declaration
+meson compile -C build-pg kiswaspg
 ```
 
-Only rebuild when asked (see Notes). `build-pg/kiswaspg` is the debug binary; `build-pg/kiswaspg.app` is the bundle wrapper. dbparity is the same build: `meson test -C build-pg dbparity`.
+`-Wno-error=implicit-function-declaration` is needed on the current macOS SDK: Qt 6.7.3's `qyieldcpu.h` calls `__yield()` without declaring it and the build stops there otherwise. A `build-pg/` left over from the old qmake build is not a Meson build dir — `rm -rf` it before `meson setup`.
 
-- After a successful `build-pg` build, install it: quit `/Applications/Kitsas_PG.app` if running, `rm` then `cp` `build-pg/kiswaspg` over `/Applications/Kitsas_PG.app/Contents/MacOS/kitsas` (that bundle's `CFBundleExecutable` is still `kitsas`; the Meson binary is `kiswaspg`), `chmod 755`, then `codesign --force --sign - /Applications/Kitsas_PG.app` (the swapped binary invalidates the signature and arm64 refuses to launch it). The bundle's `PlugIns/sqldrivers` (QPSQL) and `Frameworks/libpq.5.dylib` were patched in by hand and must survive — replace only the executable. Do not replace the bundle with `build-pg/kiswaspg.app`; that wrapper has no deployed Qt frameworks.
+Only rebuild when asked (see Notes). `build-pg/kiswaspg` is the debug binary; `build-pg/kiswaspg.app` is the bundle wrapper for `macdeployqt`, built only by a plain `meson compile` (the `kiswaspg-bundle` target) — `meson compile -C build-pg kiswaspg` skips it, which is all a local install needs. dbparity is the same build: `meson test -C build-pg dbparity`.
+
+On macOS the app target gets an `@executable_path/../Frameworks` rpath (`app_rpath` in the root `meson.build`): it links Qt as `@rpath/QtCore.framework/...` and finds it in the bundle's `Contents/Frameworks`. A binary without that rpath dies at launch with `Library not loaded: @rpath/QtCore.framework/...`. Running `build-pg/kiswaspg` straight from the build dir therefore does not work on macOS — run it from inside the installed bundle. Unit test binaries are the opposite: they run from the build dir, so on macOS they get the Qt SDK lib dir (`qmake -query QT_INSTALL_LIBS`) as rpath instead (`qt_build_rpath`), and `meson test` works there. Meson also adds the libzip lib dir (a version-pinned `/opt/homebrew/Cellar/libzip/<ver>/lib`) as an extra rpath from libzip's pkg-config flags; it is harmless, because libzip itself is linked by its absolute Homebrew path (`/opt/homebrew/opt/libzip/lib/libzip.5.dylib`), not through the rpath, so a local build only runs on a machine with Homebrew libzip. The macOS release workflow does not install libzip, so release builds normally have no archive export at all.
+
+- After a successful `build-pg` build, install it: quit `/Applications/Kitsas_PG.app` if running, `rm` then `cp` `build-pg/kiswaspg` over `/Applications/Kitsas_PG.app/Contents/MacOS/kitsas` (that bundle's `CFBundleExecutable` is still `kitsas`; the Meson binary is `kiswaspg`), `chmod 755`, then `codesign --force --sign - /Applications/Kitsas_PG.app` (the swapped binary invalidates the signature and arm64 refuses to launch it). The bundle's `PlugIns/sqldrivers` (QPSQL), the Qt frameworks and `Frameworks/libpq.5.dylib` were deployed or patched in by hand and must survive — replace only the executable. (The bundle also has a `Frameworks/libzip.5.dylib`, but the Meson binary does not use it; see above.) Do not replace the bundle with `build-pg/kiswaspg.app`; that wrapper has no deployed Qt frameworks. Afterwards start the installed binary once from a shell (`/Applications/Kitsas_PG.app/Contents/MacOS/kitsas`) to confirm it gets past dyld, and delete `build-pg/kiswaspg.app` if a plain `meson compile` created it.
 
 ## Tests
 
-Tests are Meson targets in the same build as the app. `meson test` sets `QT_QPA_PLATFORM=offscreen`. Suites: `unit` (euro, viite, validator, kieli, tositerivi, liitecache), `dbparity`, `vakaus`, `alv`.
+Tests are Meson targets in the same build as the app. `meson test` sets `QT_QPA_PLATFORM=offscreen`. Suites: `unit` (euro, viite, validator, kieli, tositerivi, liitecache, saldocache, vero, plus the Python `sbom` check), `dbparity`, `vakaus`, `alv`.
 
 ```
 meson test -C build --print-errorlogs
@@ -48,6 +52,8 @@ meson test -C build --suite unit --print-errorlogs
 `dbparity`, `vakaustesti`, and `AlvLaskelmaTesti` link the static `kitsas_core` library (the app sources, without `main.cpp`). The smaller tests compile only the files they need.
 
 Headless runs that execute a test binary directly still need `QT_QPA_PLATFORM=offscreen`.
+
+macOS caveat: when Qt is installed as frameworks (the official SDK), Meson's Qt dependency does not add the `-DQT_<MODULE>_LIB` defines it adds on Linux (`mesonbuild/dependencies/qt.py`, `_framework_detect`). `QTEST_MAIN` picks `QApplication` / `QGuiApplication` / `QCoreApplication` from `QT_WIDGETS_LIB` / `QT_GUI_LIB`, so on macOS it always creates a `QCoreApplication`. A test that needs a GUI application (anything touching `QPixmap`, widgets, fonts…) must therefore define its own `main()` creating a `QApplication` instead of using `QTEST_MAIN`, or it passes on Linux CI and fails on macOS — `liitecachetest` does this (PR #37). No CI job runs tests on macOS.
 
 ### dbparity (SQLite vs PostgreSQL backend parity)
 
