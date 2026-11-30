@@ -73,6 +73,17 @@ if host_machine.system() not in ['windows', 'darwin']
   qt_build_rpath = run_command(qmake, '-query', 'QT_INSTALL_LIBS', check: true).stdout().strip()
 endif
 
+# The macOS app links Qt as @rpath/QtCore.framework/... and runs from inside an
+# .app bundle whose Qt frameworks live in Contents/Frameworks. Without
+# @executable_path/../Frameworks dyld cannot find QtCore and the app dies at
+# launch. macdeployqt keeps an existing @executable_path/../Frameworks rpath
+# and adds none of its own, so this does not become a duplicate LC_RPATH.
+# Unit tests run from the build tree, not a bundle, so they keep qt_build_rpath.
+app_rpath = qt_build_rpath
+if host_machine.system() == 'darwin'
+  app_rpath = '@executable_path/../Frameworks'
+endif
+
 qt_translations_dir = get_option('qt_translations_dir')
 if qt_translations_dir == ''
   qt_translations_dir = run_command(
@@ -106,7 +117,9 @@ kiswaspg = executable(
   include_directories: kitsas_inc,
   dependencies: [kitsas_dep] + app_deps,
   win_subsystem: 'windows',
-  build_rpath: qt_build_rpath,
+  build_rpath: app_rpath,
+  # `meson install` strips build rpaths; keep the bundle one on macOS.
+  install_rpath: host_machine.system() == 'darwin' ? app_rpath : '',
   install: true,
 )
 

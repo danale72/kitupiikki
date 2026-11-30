@@ -23,22 +23,26 @@ Linux archive export uses libzip when pkg-config can see it (`-Duse_zip=auto`, t
 
 ### Local macOS dev builds (Kitsas PG)
 
-The maintainer's local builds live in git-ignored dirs at the repo root, configured with Qt 6.7.3 at `~/Qt/6.7.3/macos`. Put that `bin` on `PATH`, and point pkg-config at Homebrew libzip when archive export should be on:
+The maintainer's local builds live in git-ignored dirs at the repo root, configured with Qt 6.7.3 at `~/Qt/6.7.3/macos`. Tools come from Homebrew: `brew install meson ninja pkgconf libzip`. Without `pkgconf` Meson cannot see libzip at all, and with the default `-Duse_zip=auto` it silently builds without archive export — so require it explicitly:
 
 ```
 export PATH="$HOME/Qt/6.7.3/macos/bin:$PATH"
-export PKG_CONFIG_PATH="$(brew --prefix libzip)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-meson setup build-pg
-meson compile -C build-pg
+meson setup build-pg --buildtype=debug -Duse_zip=enabled \
+  -Dcpp_args=-Wno-error=implicit-function-declaration
+meson compile -C build-pg kiswaspg
 ```
 
-Only rebuild when asked (see Notes). `build-pg/kiswaspg` is the debug binary; `build-pg/kiswaspg.app` is the bundle wrapper. dbparity is the same build: `meson test -C build-pg dbparity`.
+`-Wno-error=implicit-function-declaration` is needed on the current macOS SDK: Qt 6.7.3's `qyieldcpu.h` calls `__yield()` without declaring it and the build stops there otherwise. A `build-pg/` left over from the old qmake build is not a Meson build dir — `rm -rf` it before `meson setup`.
 
-- After a successful `build-pg` build, install it: quit `/Applications/Kitsas_PG.app` if running, `rm` then `cp` `build-pg/kiswaspg` over `/Applications/Kitsas_PG.app/Contents/MacOS/kitsas` (that bundle's `CFBundleExecutable` is still `kitsas`; the Meson binary is `kiswaspg`), `chmod 755`, then `codesign --force --sign - /Applications/Kitsas_PG.app` (the swapped binary invalidates the signature and arm64 refuses to launch it). The bundle's `PlugIns/sqldrivers` (QPSQL) and `Frameworks/libpq.5.dylib` were patched in by hand and must survive — replace only the executable. Do not replace the bundle with `build-pg/kiswaspg.app`; that wrapper has no deployed Qt frameworks.
+Only rebuild when asked (see Notes). `build-pg/kiswaspg` is the debug binary; `build-pg/kiswaspg.app` is the bundle wrapper (built by the `kiswaspg-bundle` target, which plain `meson compile` also runs). dbparity is the same build: `meson test -C build-pg dbparity`.
+
+On macOS the app target gets an `@executable_path/../Frameworks` rpath (`app_rpath` in the root `meson.build`): it links Qt as `@rpath/QtCore.framework/...` and finds it in the bundle's `Contents/Frameworks`. A binary without that rpath dies at launch with `Library not loaded: @rpath/QtCore.framework/...`. Running `build-pg/kiswaspg` straight from the build dir therefore does not work on macOS — run it from inside the installed bundle. libzip is still linked by its absolute Homebrew path, which is fine on a machine that has Homebrew libzip; release builds rewrite it via `macdeployqt`.
+
+- After a successful `build-pg` build, install it: quit `/Applications/Kitsas_PG.app` if running, `rm` then `cp` `build-pg/kiswaspg` over `/Applications/Kitsas_PG.app/Contents/MacOS/kitsas` (that bundle's `CFBundleExecutable` is still `kitsas`; the Meson binary is `kiswaspg`), `chmod 755`, then `codesign --force --sign - /Applications/Kitsas_PG.app` (the swapped binary invalidates the signature and arm64 refuses to launch it). The bundle's `PlugIns/sqldrivers` (QPSQL), the Qt frameworks and `Frameworks/libpq.5.dylib` / `libzip.5.dylib` were deployed or patched in by hand and must survive — replace only the executable. Do not replace the bundle with `build-pg/kiswaspg.app`; that wrapper has no deployed Qt frameworks. Afterwards start the installed binary once from a shell (`/Applications/Kitsas_PG.app/Contents/MacOS/kitsas`) to confirm it gets past dyld, and delete `build-pg/kiswaspg.app`.
 
 ## Tests
 
-Tests are Meson targets in the same build as the app. `meson test` sets `QT_QPA_PLATFORM=offscreen`. Suites: `unit` (euro, viite, validator, kieli, tositerivi, liitecache), `dbparity`, `vakaus`, `alv`.
+Tests are Meson targets in the same build as the app. `meson test` sets `QT_QPA_PLATFORM=offscreen`. Suites: `unit` (euro, viite, validator, kieli, tositerivi, liitecache, saldocache, vero, plus the Python `sbom` check), `dbparity`, `vakaus`, `alv`.
 
 ```
 meson test -C build --print-errorlogs
