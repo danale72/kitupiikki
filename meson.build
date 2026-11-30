@@ -66,8 +66,8 @@ endforeach
 # qmake builds get an rpath to Qt's lib directory; Meson's config-tool
 # dependency does not add one. Without it, binaries linked against an SDK Qt
 # (e.g. ~/Qt/6.x/gcc_64) fail to load libQt6Core.so.6 when run from the build
-# tree. macOS frameworks already carry their own rpath, and duplicate LC_RPATH
-# entries make dyld refuse to launch.
+# tree. On macOS the Qt lib dir is not added: duplicate LC_RPATH entries make
+# dyld refuse to launch, and the macOS app gets its bundle rpath below instead.
 qt_build_rpath = ''
 if host_machine.system() not in ['windows', 'darwin']
   qt_build_rpath = run_command(qmake, '-query', 'QT_INSTALL_LIBS', check: true).stdout().strip()
