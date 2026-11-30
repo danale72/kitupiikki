@@ -66,10 +66,13 @@ endforeach
 # qmake builds get an rpath to Qt's lib directory; Meson's config-tool
 # dependency does not add one. Without it, binaries linked against an SDK Qt
 # (e.g. ~/Qt/6.x/gcc_64) fail to load libQt6Core.so.6 when run from the build
-# tree. On macOS the Qt lib dir is not added: duplicate LC_RPATH entries make
-# dyld refuse to launch, and the macOS app gets its bundle rpath below instead.
+# tree. macOS is the same: Qt frameworks are linked as @rpath/QtCore.framework,
+# so test binaries run from the build tree need the SDK's lib dir as rpath or
+# dyld aborts with "no LC_RPATH's found". The macOS app does not use this; it
+# gets its bundle rpath below (one entry each, so no duplicate LC_RPATH, which
+# dyld refuses to launch).
 qt_build_rpath = ''
-if host_machine.system() not in ['windows', 'darwin']
+if host_machine.system() != 'windows'
   qt_build_rpath = run_command(qmake, '-query', 'QT_INSTALL_LIBS', check: true).stdout().strip()
 endif
 
@@ -78,7 +81,8 @@ endif
 # @executable_path/../Frameworks dyld cannot find QtCore and the app dies at
 # launch. macdeployqt keeps an existing @executable_path/../Frameworks rpath
 # and adds none of its own, so this does not become a duplicate LC_RPATH.
-# Unit tests run from the build tree, not a bundle, so they keep qt_build_rpath.
+# Unit tests run from the build tree, not a bundle, so they keep qt_build_rpath
+# (the Qt SDK lib dir).
 app_rpath = qt_build_rpath
 if host_machine.system() == 'darwin'
   app_rpath = '@executable_path/../Frameworks'
