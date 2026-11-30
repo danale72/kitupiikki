@@ -53,7 +53,7 @@ meson test -C build --suite unit --print-errorlogs
 
 Headless runs that execute a test binary directly still need `QT_QPA_PLATFORM=offscreen`.
 
-macOS caveat: when Qt is installed as frameworks (the official SDK), Meson's Qt dependency does not add the `-DQT_<MODULE>_LIB` defines it adds on Linux (`mesonbuild/dependencies/qt.py`, `_framework_detect`). `QTEST_MAIN` picks `QApplication` / `QGuiApplication` / `QCoreApplication` from `QT_WIDGETS_LIB` / `QT_GUI_LIB`, so on macOS it always creates a `QCoreApplication`. `liitecachetest` (the only test using `QTEST_MAIN`) therefore fails on macOS in `thumb_lasketaanKerranEikaPdfsta` ("QPixmap cannot be created without a QGuiApplication") while passing on Linux CI. No CI job runs tests on macOS.
+macOS caveat: when Qt is installed as frameworks (the official SDK), Meson's Qt dependency does not add the `-DQT_<MODULE>_LIB` defines it adds on Linux (`mesonbuild/dependencies/qt.py`, `_framework_detect`). `QTEST_MAIN` picks `QApplication` / `QGuiApplication` / `QCoreApplication` from `QT_WIDGETS_LIB` / `QT_GUI_LIB`, so on macOS it always creates a `QCoreApplication`. A test that needs a GUI application (anything touching `QPixmap`, widgets, fonts…) must therefore define its own `main()` creating a `QApplication` instead of using `QTEST_MAIN`, or it passes on Linux CI and fails on macOS — `liitecachetest` does this (PR #37). No CI job runs tests on macOS.
 
 ### dbparity (SQLite vs PostgreSQL backend parity)
 
