@@ -8,6 +8,7 @@
 */
 
 #include <QtTest>
+#include <QApplication>
 #include <QBuffer>
 #include <QImage>
 #include <QJsonDocument>
@@ -396,5 +397,17 @@ void LiiteCacheTest::thumb_lasketaanKerranEikaPdfsta()
     QVERIFY(liite.thumb().isNull());
 }
 
-QTEST_MAIN(LiiteCacheTest)
+// Not QTEST_MAIN: it picks the application class from the QT_WIDGETS_LIB /
+// QT_GUI_LIB defines, and Meson's Qt dependency does not add those when Qt is
+// installed as macOS frameworks. QTEST_MAIN then creates a QCoreApplication
+// and thumb() cannot build a QPixmap. Same setup QTEST_MAIN does with widgets.
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+    app.setAttribute(Qt::AA_Use96Dpi, true);
+    LiiteCacheTest testi;
+    QTEST_SET_MAIN_SOURCE_PATH
+    return QTest::qExec(&testi, argc, argv);
+}
+
 #include "tst_liitecachetest.moc"
