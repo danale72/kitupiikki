@@ -8,8 +8,7 @@
 
 class Tili;
 
-class AloitusBrowser : public QTextBrowser
-{
+class AloitusBrowser : public QTextBrowser {
     Q_OBJECT
 public:
     AloitusBrowser(QWidget* parent = nullptr);
@@ -24,14 +23,14 @@ protected:
     void paivitaAvattu();
 
     void vinkkaa(const QString& luokka, const QString& otsikko, const QString& teksti,
-                 const QString& linkki = QString(), const QString kuva = QString(), const QString ohjelinkki = QString());
+        const QString& linkki = QString(), const QString kuva = QString(), const QString ohjelinkki = QString());
 
     void paivitaVinkit();
     void eiOikeuttaUrputus();
 
     void paivitaVarmuuskopioVinkki();
     void paivitaTestiVinkki();
-    void paivitaTiliointiVinkki();    
+    void paivitaTiliointiVinkki();
     void paivitaVerotonValitus();
     void paivitaPaivitysVinkki();
     void paivitaAloitusVinkit();
@@ -46,7 +45,7 @@ protected:
 
     QString memo() const;
 
-    void naytaTervetuloa();    
+    void naytaTervetuloa();
 
 private:
     class SaldoTieto {
@@ -54,13 +53,13 @@ private:
         SaldoTieto();
         SaldoTieto(const QString& tilinumero, const QString& saldo);
 
-        Tili *tili() const;
+        Tili* tili() const;
         Euro saldo() const;
         int tilinumero() const;
+
     private:
         int tilinumero_;
         Euro saldo_;
-
     };
 
 private:

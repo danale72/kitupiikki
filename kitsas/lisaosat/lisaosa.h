@@ -4,17 +4,16 @@
 #include <QVariantMap>
 #include "kieli/monikielinen.h"
 
-class Lisaosa
-{
+class Lisaosa {
 public:
     Lisaosa();
     Lisaosa(const QVariantMap& data);
 
-    QString id() const { return id_;}
-    Monikielinen nimi() const { return nimi_;}
-    QStringList rights() const { return rights_;}
-    bool active() const { return active_;}
-    bool system() const { return system_;}
+    QString id() const { return id_; }
+    Monikielinen nimi() const { return nimi_; }
+    QStringList rights() const { return rights_; }
+    bool active() const { return active_; }
+    bool system() const { return system_; }
 
 private:
     QString id_;

@@ -17,36 +17,33 @@
 #include "kumppanitroute.h"
 #include "model/tositevienti.h"
 
-KumppanitRoute::KumppanitRoute(SqlModel *model) :
-    SQLiteRoute(model, "/kumppanit")
+KumppanitRoute::KumppanitRoute(SqlModel* model)
+    : SQLiteRoute(model, "/kumppanit")
 {
-
 }
 
-QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
+QVariant KumppanitRoute::get(const QString& polku, const QUrlQuery& urlquery)
 {
     QSqlQuery kysely(db());
 
-    if( polku.isEmpty())
-    {
-        if( urlquery.hasQueryItem("ryhma")) {
+    if (polku.isEmpty()) {
+        if (urlquery.hasQueryItem("ryhma")) {
             kysely.prepare(QStringLiteral("SELECT id,nimi,alvtunnus FROM Kumppani "
                                           "JOIN KumppaniRyhmassa ON Kumppani.id=KumppaniRyhmassa.kumppani "
                                           "WHERE ryhma=? ORDER BY nimi"));
             kysely.addBindValue(urlquery.queryItemValue("ryhma").toInt());
             kysely.exec();
             return resultList(kysely);
-        } else if( urlquery.hasQueryItem("alv")) {
+        } else if (urlquery.hasQueryItem("alv")) {
             kysely.prepare(QStringLiteral("SELECT * FROM Kumppani WHERE alvtunnus=?"));
             kysely.addBindValue(urlquery.queryItemValue("alv"));
             kysely.exec();
-        } else if(urlquery.hasQueryItem("iban")) {
+        } else if (urlquery.hasQueryItem("iban")) {
             kysely.prepare(QStringLiteral("SELECT id, nimi, alvtunnus, json FROM KumppaniIban "
                                           "JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id WHERE iban=?"));
             kysely.addBindValue(urlquery.queryItemValue("iban"));
             kysely.exec();
-        }
-        else {
+        } else {
             kysely.exec("SELECT id,nimi,alvtunnus FROM Kumppani ORDER BY nimi");
             return resultList(kysely);
         }
@@ -56,9 +53,8 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
         kysely.exec();
     }
 
-
     QVariantMap kumppani = resultMap(kysely);
-    if(kumppani.isEmpty())
+    if (kumppani.isEmpty())
         return QVariantMap();
 
     int kumppaniid = kumppani.value("id").toInt();
@@ -68,16 +64,16 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
     kysely.prepare(QStringLiteral("SELECT iban FROM KumppaniIban WHERE kumppani=?"));
     kysely.addBindValue(kumppaniid);
     kysely.exec();
-    while(kysely.next())
+    while (kysely.next())
         tililista.append(kysely.value(0));
-    kumppani.insert("iban",tililista);
+    kumppani.insert("iban", tililista);
 
     // Menotili
     kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) DESC LIMIT 1"));
     kysely.addBindValue(TositeVienti::OSTO + TositeVienti::KIRJAUS);
     kysely.addBindValue(kumppaniid);
     kysely.exec();
-    if( kysely.next())
+    if (kysely.next())
         kumppani.insert("menotili", kysely.value(0));
 
     // Tulotili
@@ -85,7 +81,7 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
     kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
     kysely.addBindValue(kumppaniid);
     kysely.exec();
-    if( kysely.next())
+    if (kysely.next())
         kumppani.insert("tulotili", kysely.value(0));
 
     // Ryhmat
@@ -93,20 +89,20 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
     kysely.prepare(QStringLiteral("SELECT ryhma FROM KumppaniRyhmassa WHERE kumppani=?"));
     kysely.addBindValue(kumppaniid);
     kysely.exec();
-    while(kysely.next())
+    while (kysely.next())
         ryhmat.append(kysely.value(0));
-    if(!ryhmat.isEmpty())
+    if (!ryhmat.isEmpty())
         kumppani.insert("ryhmat", ryhmat);
 
     return kumppani;
 }
 
-QVariant KumppanitRoute::post(const QString &polku, const QVariant &data)
+QVariant KumppanitRoute::post(const QString& polku, const QVariant& data)
 {
 
     QVariantMap map = data.toMap();
 
-    if(polku == "yhdista")
+    if (polku == "yhdista")
         return yhdista(map);
 
     QVariantMap kopio(map);
@@ -115,7 +111,7 @@ QVariant KumppanitRoute::post(const QString &polku, const QVariant &data)
     db().transaction();
 
     int id = kumppaninLisays(map, kysely);
-    if( id ) {
+    if (id) {
         db().commit();
         kopio.insert("id", id);
         return kopio;
@@ -125,7 +121,7 @@ QVariant KumppanitRoute::post(const QString &polku, const QVariant &data)
     }
 }
 
-QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
+QVariant KumppanitRoute::put(const QString& polku, const QVariant& data)
 {
     QVariantMap map = data.toMap();
     QVariantMap kopio(map);
@@ -150,8 +146,8 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
     kysely.addBindValue(id);
     kysely.addBindValue(nimi);
     kysely.addBindValue(alvtunnus);
-    kysely.addBindValue( mapToJson(map) );
-    if(!kysely.exec()) {
+    kysely.addBindValue(mapToJson(map));
+    if (!kysely.exec()) {
         db().rollback();
         throw SQLiteVirhe(kysely);
     }
@@ -161,10 +157,10 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
     kysely.exec();
 
     kysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
-    for(const QVariant& var : qAsConst( iban )) {
+    for (const QVariant& var : qAsConst(iban)) {
         kysely.addBindValue(id);
         kysely.addBindValue(var.toString());
-        if(!kysely.exec()) {
+        if (!kysely.exec()) {
             db().rollback();
             throw SQLiteVirhe(kysely);
         }
@@ -175,10 +171,10 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
     kysely.exec();
 
     kysely.prepare("INSERT INTO KumppaniRyhmassa (kumppani,ryhma) VALUES (?,?)");
-    for( const QVariant& ryhma : qAsConst( ryhmat )) {
+    for (const QVariant& ryhma : qAsConst(ryhmat)) {
         kysely.addBindValue(id);
         kysely.addBindValue(ryhma.toInt());
-        if(!kysely.exec()) {
+        if (!kysely.exec()) {
             db().rollback();
             throw SQLiteVirhe(kysely);
         }
@@ -189,17 +185,16 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
     return kopio;
 }
 
-QVariant KumppanitRoute::doDelete(const QString &polku)
+QVariant KumppanitRoute::doDelete(const QString& polku)
 {
     QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("DELETE FROM Kumppani WHERE id=?"));
     kysely.addBindValue(polku.toInt());
     kysely.exec();
     return QVariant();
-
 }
 
-int KumppanitRoute::kumppaninLisays(QVariantMap &map, QSqlQuery &kysely)
+int KumppanitRoute::kumppaninLisays(QVariantMap& map, QSqlQuery& kysely)
 {
     QString nimi = map.take("nimi").toString();
     QString alvtunnus = map.take("alvtunnus").toString();
@@ -209,32 +204,31 @@ int KumppanitRoute::kumppaninLisays(QVariantMap &map, QSqlQuery &kysely)
     kysely.prepare("INSERT INTO Kumppani (nimi,alvtunnus,json) VALUES (?,?,?)");
     kysely.addBindValue(nimi);
     kysely.addBindValue(alvtunnus);
-    kysely.addBindValue( mapToJson(map) );
-    if(!kysely.exec()) {
+    kysely.addBindValue(mapToJson(map));
+    if (!kysely.exec()) {
         return 0;
     }
 
     int id = kysely.lastInsertId().toInt();
 
     kysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
-    for(const QVariant& var : qAsConst( iban )) {
+    for (const QVariant& var : qAsConst(iban)) {
         kysely.addBindValue(id);
         kysely.addBindValue(var.toString());
-        if(!kysely.exec()) {
+        if (!kysely.exec()) {
             return 0;
         }
     }
 
     kysely.prepare("INSERT INTO KumppaniRyhmassa (kumppani,ryhma) VALUES (?,?)");
-    for( const QVariant& ryhma : qAsConst( ryhmat )) {
+    for (const QVariant& ryhma : qAsConst(ryhmat)) {
         kysely.addBindValue(id);
         kysely.addBindValue(ryhma.toInt());
-        if(!kysely.exec()) {
+        if (!kysely.exec()) {
             return 0;
         }
     }
     return id;
-
 }
 
 QVariant KumppanitRoute::yhdista(const QVariantMap& data)

@@ -60,7 +60,7 @@ struct Vastaus {
  */
 bool onVerkkotasonVirhe(QNetworkReply::NetworkError virhe, int http);
 
-}   // namespace Vero
+} // namespace Vero
 
 /**
  * @brief Vero API -asiakas: kutsut tehdään asiakasvarmenteella (mTLS)
@@ -68,11 +68,10 @@ bool onVerkkotasonVirhe(QNetworkReply::NetworkError virhe, int http);
  * Asiakas ei tunne kirjanpitoa. Varmenne, avain ja ohjelmatunnisteet annetaan
  * ulkopuolelta (asetuksista), eikä niitä tallenneta mihinkään.
  */
-class VeroClient : public QObject
-{
+class VeroClient : public QObject {
     Q_OBJECT
 public:
-    explicit VeroClient(QObject *parent = nullptr);
+    explicit VeroClient(QObject* parent = nullptr);
 
     /**
      * @brief Lataa asiakasvarmenteen ja sen yksityisen avaimen PEM-tiedostoista
@@ -100,7 +99,7 @@ public:
      * @param valmis Kutsutaan kerran vastauksen saavuttua tai virheen jälkeen
      */
     void kutsu(const QUrl& osoite, const QVariantMap& sanoma, const QString& valtuutusToken, bool pdf,
-               const std::function<void(const Vero::Vastaus&)>& valmis);
+        const std::function<void(const Vero::Vastaus&)>& valmis);
 
 private:
     QNetworkAccessManager* verkko_;

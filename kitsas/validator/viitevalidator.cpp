@@ -19,29 +19,26 @@
 #include "ibanvalidator.h"
 #include "../laskutus/iban.h"
 
-ViiteValidator::ViiteValidator(QObject *parent)
+ViiteValidator::ViiteValidator(QObject* parent)
     : QValidator(parent)
 {
-
 }
 
-QValidator::State ViiteValidator::validate(QString &input, int & /* pos */) const
+QValidator::State ViiteValidator::validate(QString& input, int& /* pos */) const
 {
-    return kelpo( input );
+    return kelpo(input);
 }
 
-QValidator::State ViiteValidator::kelpo(const QString &input)
+QValidator::State ViiteValidator::kelpo(const QString& input)
 {
     QString str = input.simplified();
     str.remove(' ');
 
-
-    if( str == "R" || str == "RF")
+    if (str == "R" || str == "RF")
         return Intermediate;
 
-    if( str.startsWith("RF"))
-    {
-        if( Iban::ibanModulo(str) == 1)
+    if (str.startsWith("RF")) {
+        if (Iban::ibanModulo(str) == 1)
             return Acceptable;
         else
             return Intermediate;
@@ -49,29 +46,27 @@ QValidator::State ViiteValidator::kelpo(const QString &input)
 
     // Perinteinen pankkiviite
 
-    for( QChar ch : str)
-        if( !ch.isDigit())
+    for (QChar ch : str)
+        if (!ch.isDigit())
             return Invalid;
 
-    if( str.length() < 3 )
+    if (str.length() < 3)
         return Intermediate;
-    if( str.length() > 20)
+    if (str.length() > 20)
         return Invalid;
-
 
     int tarkaste = str.right(1).toInt();
 
     int indeksi = 0;
     int summa = 0;
 
-    for( int i = str.length() - 2; i > -1; i--)
-    {
+    for (int i = str.length() - 2; i > -1; i--) {
         QChar ch = str.at(i);
         int numero = ch.digitValue();
 
-        if( indeksi % 3 == 0)
+        if (indeksi % 3 == 0)
             summa += 7 * numero;
-        else if( indeksi % 3 == 1)
+        else if (indeksi % 3 == 1)
             summa += 3 * numero;
         else
             summa += numero;
@@ -79,7 +74,7 @@ QValidator::State ViiteValidator::kelpo(const QString &input)
         indeksi++;
     }
 
-    if (( 10 - summa % 10) % 10 == tarkaste )
+    if ((10 - summa % 10) % 10 == tarkaste)
         return Acceptable;
     else
         return Intermediate;

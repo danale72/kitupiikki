@@ -20,8 +20,7 @@
 #include <QVariantMap>
 #include "kieli/monikielinen.h"
 
-class Tuote
-{
+class Tuote {
 public:
     Tuote();
     Tuote(const QVariantMap& map);
@@ -32,17 +31,17 @@ public:
     void setId(int id);
 
     QString nimike(const QString& kieli = QString()) const;
-    void setNimike(const QString &nimike);
+    void setNimike(const QString& nimike);
     void setNimike(const Monikielinen& nimike);
 
-    Monikielinen &nimiKielinen();
+    Monikielinen& nimiKielinen();
     Monikielinen constKielinen() const;
 
     QString yksikko() const;
-    void setYksikko(const QString &yksikko);
+    void setYksikko(const QString& yksikko);
 
     QString unKoodi() const;
-    void setUnKoodi(const QString &unKoodi);
+    void setUnKoodi(const QString& unKoodi);
 
     double ahinta() const;
     void setAhinta(double ahinta);

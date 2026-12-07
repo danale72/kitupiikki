@@ -23,11 +23,10 @@
 
 class Tosite;
 
-class LaskunUusinta : public QObject
-{
+class LaskunUusinta : public QObject {
     Q_OBJECT
 public:
-    LaskunUusinta(QObject *parent = nullptr);
+    LaskunUusinta(QObject* parent = nullptr);
 
 signals:
 

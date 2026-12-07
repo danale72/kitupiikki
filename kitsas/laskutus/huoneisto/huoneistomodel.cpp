@@ -21,27 +21,31 @@
 #include "rekisteri/asiakastoimittajalistamodel.h"
 #include "pilvi/pilvimodel.h"
 
-HuoneistoModel::HuoneistoModel(QObject *parent)
+HuoneistoModel::HuoneistoModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
-
 }
 
 QVariant HuoneistoModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
         switch (section) {
-        case NIMI: return tr("Nimi");
-        case ASIAKAS: return tr("Asiakas");
-        case LASKUT: return tr("Laskutettu");
-        case MAKSUT: return tr("Maksettu");
-        case AVOIN: return tr("Avoinna");
+        case NIMI:
+            return tr("Nimi");
+        case ASIAKAS:
+            return tr("Asiakas");
+        case LASKUT:
+            return tr("Laskutettu");
+        case MAKSUT:
+            return tr("Maksettu");
+        case AVOIN:
+            return tr("Avoinna");
         }
     }
     return QVariant();
 }
 
-int HuoneistoModel::rowCount(const QModelIndex &parent) const
+int HuoneistoModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -49,7 +53,7 @@ int HuoneistoModel::rowCount(const QModelIndex &parent) const
     return huoneistot_.count();
 }
 
-int HuoneistoModel::columnCount(const QModelIndex &parent) const
+int HuoneistoModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -58,19 +62,19 @@ int HuoneistoModel::columnCount(const QModelIndex &parent) const
     // FIXME: Implement me!
 }
 
-QVariant HuoneistoModel::data(const QModelIndex &index, int role) const
+QVariant HuoneistoModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     const HuoneistoTieto& tieto = huoneistot_.at(index.row());
 
-
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
-        case NIMI: return tieto.nimi();
+        case NIMI:
+            return tieto.nimi();
         case ASIAKAS:
-            return AsiakasToimittajaListaModel::instanssi()->nimi( tieto.asiakas() );
+            return AsiakasToimittajaListaModel::instanssi()->nimi(tieto.asiakas());
         case LASKUT:
             return tieto.laskutettu().display(false);
         case MAKSUT:
@@ -79,15 +83,15 @@ QVariant HuoneistoModel::data(const QModelIndex &index, int role) const
             Euro avoin = tieto.laskutettu() - tieto.maksettu();
             return avoin.display(false);
         }
-    }
-    } else if( role == ViiteRooli) {
+        }
+    } else if (role == ViiteRooli) {
         ViiteNumero viite(ViiteNumero::HUONEISTO, tieto.id());
         return viite.viite();
-    } else if( role == IdRooli ) {
+    } else if (role == IdRooli) {
         return tieto.id();
-    } else if( role == Qt::TextAlignmentRole && index.column() >= LASKUT) {
+    } else if (role == Qt::TextAlignmentRole && index.column() >= LASKUT) {
         return Qt::AlignRight;
-    } else if( role == NimiRooli || role == TekstiRooli) {
+    } else if (role == NimiRooli || role == TekstiRooli) {
         return tieto.nimi();
     }
 
@@ -97,11 +101,10 @@ QVariant HuoneistoModel::data(const QModelIndex &index, int role) const
 
 void HuoneistoModel::paivita()
 {
-    if( qobject_cast<PilviModel*>(kp()->yhteysModel()) &&
-        kp()->yhteysModel()->onkoOikeutta( YhteysModel::LASKU_SELAUS | YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN | YhteysModel::ASETUKSET )  ) {
+    if (qobject_cast<PilviModel*>(kp()->yhteysModel()) && kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_SELAUS | YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN | YhteysModel::ASETUKSET)) {
         KpKysely* kysely = kpk("/huoneistot");
         kysely->lisaaAttribuutti("saldopvm", kp()->paivamaara());
-        connect( kysely, &KpKysely::vastaus, this, &HuoneistoModel::lataa);
+        connect(kysely, &KpKysely::vastaus, this, &HuoneistoModel::lataa);
         kysely->kysy();
     } else {
         beginResetModel();
@@ -112,40 +115,41 @@ void HuoneistoModel::paivita()
 
 QString HuoneistoModel::tunnus(int id) const
 {
-    for( const auto& item : huoneistot_) {
-        if( item.id() == id) {
+    for (const auto& item : huoneistot_) {
+        if (item.id() == id) {
             return item.nimi();
         }
     }
     return QString();
 }
 
-void HuoneistoModel::lataa(QVariant *data)
+void HuoneistoModel::lataa(QVariant* data)
 {
     beginResetModel();
     huoneistot_.clear();
     QVariantList lista = data->toList();
-    for(const auto& item : qAsConst( lista )) {
+    for (const auto& item : qAsConst(lista)) {
         QVariantMap map = item.toMap();
-        huoneistot_.append( HuoneistoTieto( map.value("id").toInt(),
-                                            map.value("nimi").toString(),
-                                            map.value("asiakas").toInt(),
-                                            map.value("laskutettu").toString(),
-                                            map.value("maksettu").toString()));
+        huoneistot_.append(HuoneistoTieto(map.value("id").toInt(),
+            map.value("nimi").toString(),
+            map.value("asiakas").toInt(),
+            map.value("laskutettu").toString(),
+            map.value("maksettu").toString()));
     }
     endResetModel();
 }
 
-
 HuoneistoModel::HuoneistoTieto::HuoneistoTieto()
 {
-
 }
 
-HuoneistoModel::HuoneistoTieto::HuoneistoTieto(int id, const QString &nimi, int asiakas, const Euro &laskutettu, const Euro &maksettu)
-    : id_(id), nimi_(nimi), asiakas_(asiakas), laskutettu_(laskutettu), maksettu_(maksettu)
+HuoneistoModel::HuoneistoTieto::HuoneistoTieto(int id, const QString& nimi, int asiakas, const Euro& laskutettu, const Euro& maksettu)
+    : id_(id)
+    , nimi_(nimi)
+    , asiakas_(asiakas)
+    , laskutettu_(laskutettu)
+    , maksettu_(maksettu)
 {
-
 }
 
 int HuoneistoModel::HuoneistoTieto::id() const

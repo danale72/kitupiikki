@@ -21,12 +21,10 @@
 #include "model/euro.h"
 class Tili;
 
-
-class EraRoute : public SQLiteRoute
-{
+class EraRoute : public SQLiteRoute {
 public:
-    EraRoute(SqlModel *model);
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    EraRoute(SqlModel* model);
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 
 protected:
     QVariant erittely(const QDate& mista, const QDate& pvm);

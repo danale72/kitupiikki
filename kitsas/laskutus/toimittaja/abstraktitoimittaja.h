@@ -23,11 +23,10 @@
 
 #include "model/tosite.h"
 
-class AbstraktiToimittaja : public QObject
-{
+class AbstraktiToimittaja : public QObject {
     Q_OBJECT
 public:
-    explicit AbstraktiToimittaja(QObject *parent = nullptr);
+    explicit AbstraktiToimittaja(QObject* parent = nullptr);
     virtual ~AbstraktiToimittaja();
 
     void toimitaLasku(Tosite* tosite);
@@ -43,11 +42,10 @@ protected:
     void valmis(bool merkitty = false);
     void virhe(const QString& kuvaus);
 
-    Tosite* tosite() { return pTosite_;}
+    Tosite* tosite() { return pTosite_; }
 
 private:
     Tosite* pTosite_ = nullptr;
-
 };
 
 #endif // ABSTRAKTITOIMITTAJA_H

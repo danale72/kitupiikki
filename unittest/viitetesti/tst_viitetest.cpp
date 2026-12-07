@@ -20,8 +20,7 @@
 
 #include "laskutus/viitenumero.h"
 
-class ViiteTest : public QObject
-{
+class ViiteTest : public QObject {
     Q_OBJECT
 
 public:
@@ -33,54 +32,47 @@ private slots:
     void vanha_viite();
     void generoi_asiakas();
     void tunnista_asiakas();
-
 };
 
 ViiteTest::ViiteTest()
 {
-
 }
 
 ViiteTest::~ViiteTest()
 {
-
 }
 
 void ViiteTest::lyhyt_vakioviite()
 {
     ViiteNumero vakio("1009");
-    QCOMPARE( vakio.tyyppi(), ViiteNumero::VAKIOVIITE);
-    QCOMPARE( vakio.kanta(), "100");
-    QCOMPARE( vakio.viite(), "1009");
-
+    QCOMPARE(vakio.tyyppi(), ViiteNumero::VAKIOVIITE);
+    QCOMPARE(vakio.kanta(), "100");
+    QCOMPARE(vakio.viite(), "1009");
 }
 
 void ViiteTest::vanha_viite()
 {
     ViiteNumero vanha("10690002");
-    QCOMPARE( vanha.tyyppi(), ViiteNumero::LASKU);
-    QCOMPARE( vanha.kanta(), "1069");
-    QCOMPARE( vanha.valeilla(),"106 90002");
+    QCOMPARE(vanha.tyyppi(), ViiteNumero::LASKU);
+    QCOMPARE(vanha.kanta(), "1069");
+    QCOMPARE(vanha.valeilla(), "106 90002");
 }
 
 void ViiteTest::generoi_asiakas()
 {
     ViiteNumero asiakas(ViiteNumero::ASIAKAS, 123);
-    QCOMPARE( asiakas.viite(), "3012396");
-    QCOMPARE( asiakas.valeilla(), "30 12396");
-    QCOMPARE( asiakas.rfviite(), "RF06 3012 396");
+    QCOMPARE(asiakas.viite(), "3012396");
+    QCOMPARE(asiakas.valeilla(), "30 12396");
+    QCOMPARE(asiakas.rfviite(), "RF06 3012 396");
 }
 
 void ViiteTest::tunnista_asiakas()
 {
     ViiteNumero asiakas("RF06 3012 396");
-    QCOMPARE( asiakas.tyyppi(), ViiteNumero::ASIAKAS);
-    QCOMPARE( asiakas.numero(), 123);
-    QCOMPARE( asiakas.eraId(), -1233);
+    QCOMPARE(asiakas.tyyppi(), ViiteNumero::ASIAKAS);
+    QCOMPARE(asiakas.numero(), 123);
+    QCOMPARE(asiakas.eraId(), -1233);
 }
-
-
-
 
 QTEST_APPLESS_MAIN(ViiteTest)
 

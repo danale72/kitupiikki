@@ -26,12 +26,11 @@ namespace Ui {
 class YhdistaKumppaniin;
 }
 
-class YhdistaKumppaniin : public QDialog
-{
+class YhdistaKumppaniin : public QDialog {
     Q_OBJECT
 
 public:
-    YhdistaKumppaniin(AsiakkaatModel * model, int id, const QString& nimi, QWidget *parent = nullptr);
+    YhdistaKumppaniin(AsiakkaatModel* model, int id, const QString& nimi, QWidget* parent = nullptr);
     ~YhdistaKumppaniin();
 
     void accept() override;
@@ -41,7 +40,7 @@ protected:
     void valmis();
 
 private:
-    Ui::YhdistaKumppaniin *ui;
+    Ui::YhdistaKumppaniin* ui;
     YhdistamisProxyModel* proxy;
 
     int id_;

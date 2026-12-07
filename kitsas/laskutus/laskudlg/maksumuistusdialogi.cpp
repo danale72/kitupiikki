@@ -25,23 +25,23 @@
 #include "db/kirjanpito.h"
 #include "ui_laskudialogi.h"
 
-MaksumuistusDialogi::MaksumuistusDialogi(Tosite *tosite, QWidget *parent) :
-    YksittainenLaskuDialogi(tosite, parent),
-    muodostaja_(kp())
+MaksumuistusDialogi::MaksumuistusDialogi(Tosite* tosite, QWidget* parent)
+    : YksittainenLaskuDialogi(tosite, parent)
+    , muodostaja_(kp())
 {
-    ui->tabWidget->removeTab( ui->tabWidget->indexOf( ui->tabWidget->findChild<QWidget*>("rivit") ) );
+    ui->tabWidget->removeTab(ui->tabWidget->indexOf(ui->tabWidget->findChild<QWidget*>("rivit")));
 
     lataa();
 
-    connect( ui->mmMuistutusCheck, &QCheckBox::clicked, this, &MaksumuistusDialogi::paivitaSumma);
-    connect( ui->mmMuistutusMaara, &KpEuroEdit::textChanged, this, &MaksumuistusDialogi::paivitaSumma);
-    connect( ui->mmViivastysCheck, &QCheckBox::clicked, this, &MaksumuistusDialogi::paivitaSumma);
-    connect( ui->mmViivastysAlkaa, &KpDateEdit::dateChanged, this, &MaksumuistusDialogi::paivitaSumma);
-    connect( ui->mmViivastysLoppuu, &KpDateEdit::dateChanged, this, &MaksumuistusDialogi::paivitaSumma);
-    connect( ui->mmAvoin, &KpEuroEdit::textChanged, this, &MaksumuistusDialogi::paivitaSumma);
+    connect(ui->mmMuistutusCheck, &QCheckBox::clicked, this, &MaksumuistusDialogi::paivitaSumma);
+    connect(ui->mmMuistutusMaara, &KpEuroEdit::textChanged, this, &MaksumuistusDialogi::paivitaSumma);
+    connect(ui->mmViivastysCheck, &QCheckBox::clicked, this, &MaksumuistusDialogi::paivitaSumma);
+    connect(ui->mmViivastysAlkaa, &KpDateEdit::dateChanged, this, &MaksumuistusDialogi::paivitaSumma);
+    connect(ui->mmViivastysLoppuu, &KpDateEdit::dateChanged, this, &MaksumuistusDialogi::paivitaSumma);
+    connect(ui->mmAvoin, &KpEuroEdit::textChanged, this, &MaksumuistusDialogi::paivitaSumma);
 
     ui->maksuCombo->hide();
-    if( tosite->constLasku().valvonta() ) {
+    if (tosite->constLasku().valvonta()) {
         ui->valvontaCombo->setEnabled(false);
         ui->tarkeCombo->setEnabled(false);
     } else {
@@ -62,13 +62,13 @@ MaksumuistusDialogi::MaksumuistusDialogi(Tosite *tosite, QWidget *parent) :
 void MaksumuistusDialogi::lataa()
 {
     const Lasku& lasku = tosite()->constLasku();
-    ui->mmAvoin->setEuro( lasku.aiempiSaldo() );
-    ui->mmMuistutusCheck->setChecked( lasku.muistutusmaksu().cents() );
-    ui->mmMuistutusMaara->setValue( lasku.muistutusmaksu().toDouble() );
-    ui->mmViivastysCheck->setChecked( lasku.korkoEuroa().cents() );
-    ui->mmViivastysAlkaa->setDate( lasku.korkoAlkaa() );
-    ui->mmViivastysLoppuu->setDate( lasku.korkoLoppuu());
-    ui->mmViivastysMaara->setText( lasku.korkoEuroa().display() );
+    ui->mmAvoin->setEuro(lasku.aiempiSaldo());
+    ui->mmMuistutusCheck->setChecked(lasku.muistutusmaksu().cents());
+    ui->mmMuistutusMaara->setValue(lasku.muistutusmaksu().toDouble());
+    ui->mmViivastysCheck->setChecked(lasku.korkoEuroa().cents());
+    ui->mmViivastysAlkaa->setDate(lasku.korkoAlkaa());
+    ui->mmViivastysLoppuu->setDate(lasku.korkoLoppuu());
+    ui->mmViivastysMaara->setText(lasku.korkoEuroa().display());
 
     Euro yhteensa = lasku.aiempiSaldo() + lasku.muistutusmaksu() + lasku.korkoEuroa();
     ui->mmYhteensa->setText(yhteensa.display());
@@ -76,16 +76,13 @@ void MaksumuistusDialogi::lataa()
 
 void MaksumuistusDialogi::paivitaSumma()
 {
-    Euro korko = muodostaja_.laskeKorko( ui->mmAvoin->euro(),
-                                        ui->mmViivastysAlkaa->date(),
-                                        ui->mmViivastysLoppuu->date(),
-                                        ui->mmViivastysCheck->isChecked() ? ui->viivkorkoSpin->value() : 0
-                                        );
-    Euro yhteensa = ui->mmAvoin->euro() +
-            ( ui->mmMuistutusCheck->isChecked() ? Euro::fromDouble( ui->mmMuistutusMaara->value() ) : Euro(0) ) +
-            korko;
-    ui->mmViivastysMaara->setText( korko.display() );
-    ui->mmYhteensa->setText( yhteensa.display() );
+    Euro korko = muodostaja_.laskeKorko(ui->mmAvoin->euro(),
+        ui->mmViivastysAlkaa->date(),
+        ui->mmViivastysLoppuu->date(),
+        ui->mmViivastysCheck->isChecked() ? ui->viivkorkoSpin->value() : 0);
+    Euro yhteensa = ui->mmAvoin->euro() + (ui->mmMuistutusCheck->isChecked() ? Euro::fromDouble(ui->mmMuistutusMaara->value()) : Euro(0)) + korko;
+    ui->mmViivastysMaara->setText(korko.display());
+    ui->mmYhteensa->setText(yhteensa.display());
 }
 
 void MaksumuistusDialogi::valmisteleTallennus()
@@ -93,12 +90,12 @@ void MaksumuistusDialogi::valmisteleTallennus()
     // EraId on alkuperäisen laskun vastaviennin erä
     int eraId = tosite()->lasku().aiemmat().value(0).toMap().value("viennit").toList().value(0).toMap().value("era").toMap().value("id").toInt();
 
-    muodostaja_.muodostaMuistutukset( tosite(),
-                                      ui->laskuPvm->date(),
-                                      eraId,
-                                      ui->mmMuistutusCheck->isChecked() ? ui->mmMuistutusMaara->euro() : Euro(0),
-                                      ui->mmAvoin->euro(),
-                                      ui->mmViivastysAlkaa->date(),
-                                      ui->mmViivastysLoppuu->date(),
-                                      ui->mmViivastysCheck ? ui->viivkorkoSpin->value() : 0.0);
+    muodostaja_.muodostaMuistutukset(tosite(),
+        ui->laskuPvm->date(),
+        eraId,
+        ui->mmMuistutusCheck->isChecked() ? ui->mmMuistutusMaara->euro() : Euro(0),
+        ui->mmAvoin->euro(),
+        ui->mmViivastysAlkaa->date(),
+        ui->mmViivastysLoppuu->date(),
+        ui->mmViivastysCheck ? ui->viivkorkoSpin->value() : 0.0);
 }

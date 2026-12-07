@@ -24,18 +24,19 @@ class PlanModel;
 class TilausValintaSivu;
 
 namespace Ui {
-    class TilausYhteys;
-    class TilausVahvistus;
+class TilausYhteys;
+class TilausVahvistus;
 }
 
-class TilausWizard : public QWizard
-{
+class TilausWizard : public QWizard {
     Q_OBJECT
 public:
     TilausWizard();
     int nextId() const override;
 
-    enum { VALINTA, YHTEYSTIEDOT, VAHVISTUS};
+    enum { VALINTA,
+        YHTEYSTIEDOT,
+        VAHVISTUS };
 
     void nayta();
 
@@ -49,28 +50,30 @@ protected:
     PlanModel* planModel_;
     QVariantMap current_;
 
-    TilausValintaSivu *valintaSivu_;
+    TilausValintaSivu* valintaSivu_;
 
     class TilausYhteysSivu : public QWizardPage {
     public:
         TilausYhteysSivu();
         virtual bool isComplete() const override;
         virtual void initializePage() override;
-        virtual void cleanupPage() override {;}
+        virtual void cleanupPage() override { ; }
+
     protected:
         void paivitaY();
         void verkkolaskulle();
 
-        Ui::TilausYhteys *ui;
+        Ui::TilausYhteys* ui;
     };
 
     class TilausVahvistusSivu : public QWizardPage {
     public:
-        TilausVahvistusSivu(TilausWizard *velho);
+        TilausVahvistusSivu(TilausWizard* velho);
         void initializePage() override;
+
     protected:
-        Ui::TilausVahvistus *ui;
-        TilausWizard *velho_;
+        Ui::TilausVahvistus* ui;
+        TilausWizard* velho_;
     };
 };
 

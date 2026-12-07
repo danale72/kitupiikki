@@ -24,8 +24,7 @@
 /**
  * @brief The TiliMuuntoModelin sisäinen tietorakenne
  */
-class TilinMuunnos
-{
+class TilinMuunnos {
 public:
     TilinMuunnos(int numero = 0, QString nimi = QString(), int muunnettu = 0, Euro saldo = Euro::Zero);
     QString tiliStr() const;
@@ -33,10 +32,10 @@ public:
     int alkuperainen() const { return alkuperainenTilinumero_; }
     QString tiliNimi() const { return tilinNimi_; }
     int muunnettu() const { return muunnettuTilinumero_; }
-    Euro saldo() const { return saldo_;}
+    Euro saldo() const { return saldo_; }
 
     void setMuunnettu(int tilinumero);
-    void setSaldo(const Euro& saldo);    
+    void setSaldo(const Euro& saldo);
 
 protected:
     int alkuperainenTilinumero_;
@@ -48,12 +47,10 @@ protected:
 /**
  * @brief The TiliMuuntoModel class
  */
-class TiliMuuntoModel : public QAbstractTableModel
-{
+class TiliMuuntoModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    enum Sarake
-    {
+    enum Sarake {
         ALKUPERAINEN,
         NIMI,
         UUSI,
@@ -66,24 +63,23 @@ public:
         TILINAVAUS_MUOKKAA_SALDO
     };
 
-    TiliMuuntoModel(QObject *parent = nullptr);
-    TiliMuuntoModel(const QList<QPair<int, QString>> &tilit);
+    TiliMuuntoModel(QObject* parent = nullptr);
+    TiliMuuntoModel(const QList<QPair<int, QString>>& tilit);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
-    bool setData(const QModelIndex &index, const QVariant &value, int role);
-    Qt::ItemFlags flags(const QModelIndex &index) const;
+    QVariant data(const QModelIndex& index, int role) const;
+    bool setData(const QModelIndex& index, const QVariant& value, int role);
+    Qt::ItemFlags flags(const QModelIndex& index) const;
 
     int tilinumeroIndeksilla(int indeksi) const;
-
 
     /**
      * @brief Tilien muunnostaulukko (alkuperäinen, muunnettu)
      * @return
      */
-    QMap<QString,int> muunnettu();
+    QMap<QString, int> muunnettu();
 
     /**
      * @brief Yksittäinen muunnettu tilinumero
@@ -91,7 +87,6 @@ public:
      * @return Muunnettu tilinumero
      */
     int muunnettu(int alkuperainen) const;
-
 
     void lisaa(int numero, const QString& nimi, Euro saldo = Euro::Zero);
 
@@ -102,13 +97,11 @@ public:
 
 protected:
     QList<TilinMuunnos> data_;
-    QMap<QString,int> muunteluLista_;
+    QMap<QString, int> muunteluLista_;
 
     TiliMuuntoMoodi moodi_ = TUONTI_VAIN_TILIT;
 
     static QRegularExpression TyhjaPoisRE__;
-
-
 };
 
 #endif // TILIMUUNTOMODEL_H

@@ -5,13 +5,13 @@
 
 class AlvLaskelma;
 
-class LaatijanAlv : public LaatijanRaportti
-{
+class LaatijanAlv : public LaatijanRaportti {
     Q_OBJECT
 public:
-    LaatijanAlv(RaportinLaatija *laatija, const RaporttiValinnat& valinnat);
+    LaatijanAlv(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
 
     void laadi() override;
+
 private:
     void laadittu(RaportinKirjoittaja kirjoittaja);
 

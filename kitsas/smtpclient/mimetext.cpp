@@ -22,7 +22,7 @@
 
 /* [1] Constructors and Destructors */
 
-MimeText::MimeText(const QString &txt)
+MimeText::MimeText(const QString& txt)
 {
     this->text = txt;
     this->cType = "text/plain";
@@ -34,27 +34,26 @@ MimeText::~MimeText() { }
 
 /* [1] --- */
 
-
 /* [2] Getters and Setters */
 
-void MimeText::setText(const QString & text)
+void MimeText::setText(const QString& text)
 {
     this->text = text;
 }
 
-const QString & MimeText::getText() const
+const QString& MimeText::getText() const
 {
     return text;
 }
 
 /* [2] --- */
 
-
 /* [3] Protected Methods */
 
-void MimeText::writeContent(QIODevice &device) const {
-//    MimePart::writeContent(device, QStringEncoder(this->cCharset.toStdString().c_str()).encode(text));
-      MimePart::writeContent( device, text.toUtf8() );
+void MimeText::writeContent(QIODevice& device) const
+{
+    //    MimePart::writeContent(device, QStringEncoder(this->cCharset.toStdString().c_str()).encode(text));
+    MimePart::writeContent(device, text.toUtf8());
 }
 
 /* [3] --- */

@@ -45,12 +45,10 @@ class QLabel;
  * RaportinKirjoittaja-olion, johon raportti on kirjoitettu.
  *
  */
-class RaporttiWidget : public QWidget
-{
+class RaporttiWidget : public QWidget {
     Q_OBJECT
 public:
-    RaporttiWidget(QWidget *parent = nullptr);
-
+    RaporttiWidget(QWidget* parent = nullptr);
 
 signals:
 
@@ -72,8 +70,7 @@ protected:
     bool onko(RaporttiValinnat::Valinta valinta) const;
 
 protected:
-    QWidget *raporttiWidget;
-
+    QWidget* raporttiWidget;
 };
 
 #endif // RAPORTTIWIDGET_H

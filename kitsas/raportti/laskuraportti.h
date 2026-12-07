@@ -24,8 +24,7 @@
 /**
  * @brief Laskujen raportointi
  */
-class LaskuRaportti : public RaporttiWidget
-{
+class LaskuRaportti : public RaporttiWidget {
     Q_OBJECT
 public:
     LaskuRaportti();
@@ -41,7 +40,7 @@ protected slots:
     void tyyppivaihtuu();
 
 protected:
-    Ui::Laskuraportti *ui;
+    Ui::Laskuraportti* ui;
 };
 
 #endif // LASKURAPORTTI_H

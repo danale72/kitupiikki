@@ -2,19 +2,18 @@
 
 Maksutapa::Maksutapa()
 {
-
 }
 
-Maksutapa::Maksutapa(const QVariantMap &map) 
+Maksutapa::Maksutapa(const QVariantMap& map)
 {
-    QMapIterator<QString,QVariant> i(map);
-    while(i.hasNext()) {
+    QMapIterator<QString, QVariant> i(map);
+    while (i.hasNext()) {
         i.next();
         tekstit_.insert(i.key(), i.value().toString());
     }
 }
 
-QString Maksutapa::nimi(const QString &kieli) const
+QString Maksutapa::nimi(const QString& kieli) const
 {
     return teksti(kieli);
 }
@@ -51,13 +50,13 @@ void Maksutapa::asetaTili(const int tili)
 
 void Maksutapa::asetaUusiEra(bool uusiEra)
 {
-    if( uusiEra)
-        tekstit_.insert("ERA","-1");
+    if (uusiEra)
+        tekstit_.insert("ERA", "-1");
     else
         tekstit_.remove("ERA");
 }
 
-void Maksutapa::asetaKuva(const QString &kuva)
+void Maksutapa::asetaKuva(const QString& kuva)
 {
     tekstit_.insert("KUVA", kuva);
 }

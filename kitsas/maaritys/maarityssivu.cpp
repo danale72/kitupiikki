@@ -59,54 +59,55 @@
 #include <QDebug>
 #include <QSizePolicy>
 
-MaaritysSivu::MaaritysSivu() :
-    KitupiikkiSivu(nullptr), nykyinen(nullptr), nykyItem(nullptr)
+MaaritysSivu::MaaritysSivu()
+    : KitupiikkiSivu(nullptr)
+    , nykyinen(nullptr)
+    , nykyItem(nullptr)
 {
 
     lista = new QListWidget;
 
     lisaaSivu(tr("Minä"), MINA, "mina", QIcon(":/pic/mies.png"));
     lisaaSivu(tr("Käyttöliittymä"), ULKOASU, "kayttoliittyma", QIcon(":/pic/teksti.png"));
-    lisaaSivu(tr("Perusvalinnat"), PERUSVALINNAT, "perusvalinnat", QIcon(":/pic/asetusloota.png"),"perus");
-    lisaaSivu(tr("Yhteystiedot ja toiminimet"), YHTEYSTIEDOT, "yhteystiedot", QIcon(":/pic/yhteystiedot.png"),"yhteys");
-    lisaaSivu(tr("Liitteiden käsittely"), LIITTEET, "liitteet", QIcon(":/pic/liite.png"),"liitteet");
-    lisaaSivu(tr("Käyttöoikeudet"), KAYTTOOIKEUDET, "kayttooikeudet", QIcon(":/pic/asiakkaat.png"),"oikeudet");
+    lisaaSivu(tr("Perusvalinnat"), PERUSVALINNAT, "perusvalinnat", QIcon(":/pic/asetusloota.png"), "perus");
+    lisaaSivu(tr("Yhteystiedot ja toiminimet"), YHTEYSTIEDOT, "yhteystiedot", QIcon(":/pic/yhteystiedot.png"), "yhteys");
+    lisaaSivu(tr("Liitteiden käsittely"), LIITTEET, "liitteet", QIcon(":/pic/liite.png"), "liitteet");
+    lisaaSivu(tr("Käyttöoikeudet"), KAYTTOOIKEUDET, "kayttooikeudet", QIcon(":/pic/asiakkaat.png"), "oikeudet");
     lisaaSivu(tr("Tililuettelo"), TILIKARTTA, "tililuettelo", QIcon(":/pic/valilehdet.png"), "tilit");
-    lisaaSivu(tr("Kohdennukset"),KOHDENNUS, "kohdennukset", QIcon(":/pic/kohdennus.png"), "kohdennukset");
-    lisaaSivu(tr("Tilinavaus"),TILINAVAUS,  "tilinavaus", QIcon(":/pic/rahaa.png"), "tilinavaus");
+    lisaaSivu(tr("Kohdennukset"), KOHDENNUS, "kohdennukset", QIcon(":/pic/kohdennus.png"), "kohdennukset");
+    lisaaSivu(tr("Tilinavaus"), TILINAVAUS, "tilinavaus", QIcon(":/pic/rahaa.png"), "tilinavaus");
     lisaaSivu(tr("Laskutus"), LASKUTUS, "laskutus", QIcon(":/pic/lasku.png"));
     lisaaSivu(tr("Laskujen tekstit"), LASKUTEKSTIT, "laskutekstit", QIcon(":/pic/laskuteksti.png"), "laskutekstit");
-    lisaaSivu(tr("Laskujen bannerit"), BANNERIT, "bannerit", QIcon(":/pic/kuva2.png"),"bannerit");
-    lisaaSivu(tr("Oletustilit"),OLETUSTILIT,"oletustilit",QIcon(":/pic/uusitosite.png"));
+    lisaaSivu(tr("Laskujen bannerit"), BANNERIT, "bannerit", QIcon(":/pic/kuva2.png"), "bannerit");
+    lisaaSivu(tr("Oletustilit"), OLETUSTILIT, "oletustilit", QIcon(":/pic/uusitosite.png"));
     lisaaSivu(tr("Maksutavat"), MAKSUTAVAT, "maksutavat", QIcon(":/pic/kateinen.png"), "maksutavat");
-    lisaaSivu(tr("Tositesarjat"), TOSITESARJAT, "tositesarjat", QIcon(":/pic/arkisto64.png"),"tositesarjat");
+    lisaaSivu(tr("Tositesarjat"), TOSITESARJAT, "tositesarjat", QIcon(":/pic/arkisto64.png"), "tositesarjat");
     lisaaSivu(tr("Sähköpostin lähetys"), SAHKOPOSTI, "sahkoposti", QIcon(":/pic/email.png"));
-    lisaaSivu(tr("Laskujen kierto"), KIERTO, "kierto", QIcon(":/pic/kierto.svg"),"kierto");
-    lisaaSivu(tr("Verkkolasku"), VERKKOLASKU,"verkkolaskut",QIcon(":/pic/verkkolasku.png"),"verkkolasku");    
-    lisaaSivu(tr("Kirjattavien kansio"), INBOX,"inbox",QIcon(":/pic/inbox.png"));
-    lisaaSivu(tr("Verot"), VERO,"veronmaksu", QIcon(":/pic/vero.png"),"vero");
-    lisaaSivu(tr("Palkkakirjaustilit"), PALKKAKIRJAUS,"palkkatilit", QIcon(":/pic/yrittaja.png"));
+    lisaaSivu(tr("Laskujen kierto"), KIERTO, "kierto", QIcon(":/pic/kierto.svg"), "kierto");
+    lisaaSivu(tr("Verkkolasku"), VERKKOLASKU, "verkkolaskut", QIcon(":/pic/verkkolasku.png"), "verkkolasku");
+    lisaaSivu(tr("Kirjattavien kansio"), INBOX, "inbox", QIcon(":/pic/inbox.png"));
+    lisaaSivu(tr("Verot"), VERO, "veronmaksu", QIcon(":/pic/vero.png"), "vero");
+    lisaaSivu(tr("Palkkakirjaustilit"), PALKKAKIRJAUS, "palkkatilit", QIcon(":/pic/yrittaja.png"));
     lisaaSivu(tr("Raportit"), RAPORTIT, "raportit", QIcon(":/pic/print.png"));
-    lisaaSivu(tr("Tilinpäätöksen malli"), LIITETIETOKAAVA,"tilinpaatos", QIcon(":/pic/tekstisivu.png"));
-    lisaaSivu(tr("Tilikartan päivitys"), PAIVITYS, "paivitys", QIcon(":/pic/paivita.png"),"paivita");
-    lisaaSivu(tr("Lisäpalvelut"), LISAPALVELUT, "lisapalvelut", QIcon(":/pic/palat.svg"),"ekstrat");
-
+    lisaaSivu(tr("Tilinpäätöksen malli"), LIITETIETOKAAVA, "tilinpaatos", QIcon(":/pic/tekstisivu.png"));
+    lisaaSivu(tr("Tilikartan päivitys"), PAIVITYS, "paivitys", QIcon(":/pic/paivita.png"), "paivita");
+    lisaaSivu(tr("Lisäpalvelut"), LISAPALVELUT, "lisapalvelut", QIcon(":/pic/palat.svg"), "ekstrat");
 
     // connect( lista, SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), this, SLOT(valitseSivu(QListWidgetItem*)));
-    connect(lista, &QListWidget::itemClicked, this, [this] (QListWidgetItem* item) { this->valitseSivu(item); });
+    connect(lista, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) { this->valitseSivu(item); });
 
-    QHBoxLayout *leiska = new QHBoxLayout;
-    leiska->addWidget(lista,0);
+    QHBoxLayout* leiska = new QHBoxLayout;
+    leiska->addWidget(lista, 0);
     lista->setSizePolicy(QSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding));
 
     sivuleiska = new QVBoxLayout;
     leiska->addLayout(sivuleiska, 1);
 
-    perunappi = new QPushButton(QIcon(":/pic/sulje.png"),tr("Peru"));
-    tallennanappi = new QPushButton(QIcon(":/pic/ok.png"),  tr("Tallenna"));
+    perunappi = new QPushButton(QIcon(":/pic/sulje.png"), tr("Peru"));
+    tallennanappi = new QPushButton(QIcon(":/pic/ok.png"), tr("Tallenna"));
     tallennanappi->setShortcut(QKeySequence(QKeySequence::Save));
 
-    QHBoxLayout *nappiLeiska = new QHBoxLayout;
+    QHBoxLayout* nappiLeiska = new QHBoxLayout;
     nappiLeiska->addStretch();
     nappiLeiska->addWidget(tallennanappi);
     nappiLeiska->addWidget(perunappi);
@@ -115,38 +116,35 @@ MaaritysSivu::MaaritysSivu() :
 
     setLayout(leiska);
 
-    connect( perunappi, SIGNAL(clicked(bool)), this, SLOT(peru()));
-    connect( tallennanappi, SIGNAL(clicked(bool)), this, SLOT(tallenna()));
-    connect( kp(), SIGNAL(tilikausiPaatetty()), this, SLOT(paivitaNakyvat()));
+    connect(perunappi, SIGNAL(clicked(bool)), this, SLOT(peru()));
+    connect(tallennanappi, SIGNAL(clicked(bool)), this, SLOT(tallenna()));
+    connect(kp(), SIGNAL(tilikausiPaatetty()), this, SLOT(paivitaNakyvat()));
 
-    connect( kp(), &Kirjanpito::perusAsetusMuuttui, this, &MaaritysSivu::paivitaNakyvat);
+    connect(kp(), &Kirjanpito::perusAsetusMuuttui, this, &MaaritysSivu::paivitaNakyvat);
 }
 
 void MaaritysSivu::siirrySivulle()
 {
-    paivitaNakyvat();   // Piilottaa luettelosta ne valinnat, jotka eivät ole käytössä
+    paivitaNakyvat(); // Piilottaa luettelosta ne valinnat, jotka eivät ole käytössä
 
-    if( lista->currentItem() && !lista->currentItem()->isHidden() )
-        valitseSivu( lista->currentItem());
+    if (lista->currentItem() && !lista->currentItem()->isHidden())
+        valitseSivu(lista->currentItem());
     else
-        valitseSivu( lista->item(0)->isHidden() ? lista->item(1) : lista->item(0) );
+        valitseSivu(lista->item(0)->isHidden() ? lista->item(1) : lista->item(0));
 }
 
 bool MaaritysSivu::poistuSivulta(int /* minne */)
 {
-    if( nykyinen && nykyinen->onkoMuokattu())
-    {
+    if (nykyinen && nykyinen->onkoMuokattu()) {
         // Nykyistä on muokattu eikä tallennettu
-        if( QMessageBox::question(this, tr("Kitsas"), tr("Asetuksia on muutettu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?")) != QMessageBox::Yes)
-        {            
+        if (QMessageBox::question(this, tr("Kitsas"), tr("Asetuksia on muutettu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?")) != QMessageBox::Yes) {
             nykyItem->setSelected(true);
             lista->setCurrentItem(nykyItem);
             return false;
         }
     }
 
-    if( nykyinen )
-    {
+    if (nykyinen) {
         delete nykyinen;
         nykyinen = nullptr;
     }
@@ -156,54 +154,46 @@ bool MaaritysSivu::poistuSivulta(int /* minne */)
 
 QString MaaritysSivu::ohjeSivunNimi()
 {
-    if( nykyItem )
+    if (nykyItem)
         return nykyItem->data(OHJEOSOITE).toString();
     return QString();
 }
 
-
 void MaaritysSivu::peru()
 {
-    if( nykyinen )
-    {
-        if( nykyinen->onkoMuokattu())
-        {
+    if (nykyinen) {
+        if (nykyinen->onkoMuokattu()) {
             // Jos on muokattu, varmistetaan vielä poistuminen!
-            if( QMessageBox::question(this, tr("Kitsas"), tr("Asetuksia on muutettu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?")) != QMessageBox::Yes)
-            {
+            if (QMessageBox::question(this, tr("Kitsas"), tr("Asetuksia on muutettu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?")) != QMessageBox::Yes) {
                 return;
             }
         }
 
         nykyinen->nollaa();
-        tallennanappi->setEnabled( nykyinen->onkoMuokattu());
+        tallennanappi->setEnabled(nykyinen->onkoMuokattu());
     }
 }
 
 void MaaritysSivu::tallenna()
 {
-    if( nykyinen )
+    if (nykyinen)
         nykyinen->tallenna();
-    if(nykyinen)
-        tallennanappi->setEnabled( nykyinen->onkoMuokattu());
+    if (nykyinen)
+        tallennanappi->setEnabled(nykyinen->onkoMuokattu());
     paivitaNakyvat();
 }
 
-
-void MaaritysSivu::valitseSivu(QListWidgetItem *item)
+void MaaritysSivu::valitseSivu(QListWidgetItem* item)
 {
 
-    if( !item)
+    if (!item)
         return;
 
-    if( nykyinen)
-    {
-        if( nykyinen->onkoMuokattu() )
-        {
+    if (nykyinen) {
+        if (nykyinen->onkoMuokattu()) {
             // Nykyistä on muokattu eikä tallennettu
-            if( QMessageBox::question(this, tr("Kitsas"), tr("Asetuksia on muutettu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?")) != QMessageBox::Yes)
-            {
-                lista->selectionModel()->select(  lista->model()->index(nykyItem->data(Qt::UserRole).toInt(),0), QItemSelectionModel::SelectCurrent );
+            if (QMessageBox::question(this, tr("Kitsas"), tr("Asetuksia on muutettu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?")) != QMessageBox::Yes) {
+                lista->selectionModel()->select(lista->model()->index(nykyItem->data(Qt::UserRole).toInt(), 0), QItemSelectionModel::SelectCurrent);
                 return;
             }
         }
@@ -215,85 +205,79 @@ void MaaritysSivu::valitseSivu(QListWidgetItem *item)
 
     int sivu = item->data(Qt::UserRole).toInt();
 
-    if(sivu == MINA)
+    if (sivu == MINA)
         nykyinen = new MinaMaaritys;
-    else if( sivu == ULKOASU)
+    else if (sivu == ULKOASU)
         nykyinen = new UlkoasuMaaritys;
-    else if( sivu == PERUSVALINNAT)
+    else if (sivu == PERUSVALINNAT)
         nykyinen = new Perusvalinnat;
-    else if( sivu == YHTEYSTIEDOT) {
+    else if (sivu == YHTEYSTIEDOT) {
         nykyinen = new ToiminimiMaaritys;
-    }
-    else if( sivu == LIITTEET)
+    } else if (sivu == LIITTEET)
         nykyinen = new LiiteMaaritys;
-    else if( sivu == TILINAVAUS)
+    else if (sivu == TILINAVAUS)
         nykyinen = new Tilinavaus;
-    else if( sivu == TILIKARTTA)
+    else if (sivu == TILIKARTTA)
         nykyinen = new TilikarttaMuokkaus;
-    else if( sivu == KOHDENNUS)
+    else if (sivu == KOHDENNUS)
         nykyinen = new KohdennusMuokkaus;
-    else if( sivu == RAPORTIT)
+    else if (sivu == RAPORTIT)
         nykyinen = new RaportinMuokkaus;
-    else if( sivu == LIITETIETOKAAVA)
+    else if (sivu == LIITETIETOKAAVA)
         nykyinen = new LiitetietokaavaMuokkaus;
-    else if( sivu == LASKUTUS) {
+    else if (sivu == LASKUTUS) {
         nykyinen = new LaskuMaaritys;
-    } else if( sivu == LASKUTEKSTIT) {
+    } else if (sivu == LASKUTEKSTIT) {
         nykyinen = new LaskuTekstiMaaritys;
-    } else if( sivu == BANNERIT) {
+    } else if (sivu == BANNERIT) {
         nykyinen = new BannerMaaritys;
-    } else if( sivu == OLETUSTILIT) {
+    } else if (sivu == OLETUSTILIT) {
         nykyinen = new TallentavaMaaritysWidget;
-        Ui::OletusTiliMaaritys *ui = new Ui::OletusTiliMaaritys;
+        Ui::OletusTiliMaaritys* ui = new Ui::OletusTiliMaaritys;
         ui->setupUi(nykyinen);
-    } else if( sivu == VERO) {
+    } else if (sivu == VERO) {
         nykyinen = new VeroMaaritys;
-    }
-    else if( sivu == MAKSUTAVAT)
+    } else if (sivu == MAKSUTAVAT)
         nykyinen = new MaksutapaSivu;
-    else if( sivu == TOSITESARJAT)
+    else if (sivu == TOSITESARJAT)
         nykyinen = new TositesarjaMaaritys;
-    else if(sivu == SAHKOPOSTI)
+    else if (sivu == SAHKOPOSTI)
         nykyinen = new EmailMaaritys;
-    else if(sivu == INBOX)
+    else if (sivu == INBOX)
         nykyinen = new InboxMaaritys;
-    else if( sivu == VERKKOLASKU)
+    else if (sivu == VERKKOLASKU)
         nykyinen = new VerkkolaskuMaaritys;
-    else if( sivu == PAIVITYS)
+    else if (sivu == PAIVITYS)
         nykyinen = new TilikarttaPaivitys;
-    else if( sivu == KAYTTOOIKEUDET)
+    else if (sivu == KAYTTOOIKEUDET)
         nykyinen = new KayttoOikeusSivu;
-    else if(sivu == KIERTO)
+    else if (sivu == KIERTO)
         nykyinen = new KiertoMaaritys;
-    else if(sivu == PALKKAKIRJAUS)
+    else if (sivu == PALKKAKIRJAUS)
         nykyinen = new PalkkatiliMaaritys;
-    else if(sivu == LISAPALVELUT)
+    else if (sivu == LISAPALVELUT)
         nykyinen = new LisaPalvelutMaaritys;
     else
-        nykyinen = new Perusvalinnat;   // Tilipäinen
+        nykyinen = new Perusvalinnat; // Tilipäinen
 
-    sivuleiska->insertWidget(0, nykyinen );
-    qApp->processEvents();  // Jotta tulee näkyväksi ja voidaan säätää kokoa
+    sivuleiska->insertWidget(0, nykyinen);
+    qApp->processEvents(); // Jotta tulee näkyväksi ja voidaan säätää kokoa
     nykyinen->nollaa();
 
     item->setSelected(true);
     nykyItem = item;
 
-    perunappi->setVisible( nykyinen->naytetaankoTallennus());
-    tallennanappi->setVisible( nykyinen->naytetaankoTallennus());
-    tallennanappi->setEnabled( nykyinen->onkoMuokattu() );
+    perunappi->setVisible(nykyinen->naytetaankoTallennus());
+    tallennanappi->setVisible(nykyinen->naytetaankoTallennus());
+    tallennanappi->setEnabled(nykyinen->onkoMuokattu());
 
-    connect( nykyinen, SIGNAL(tallennaKaytossa(bool)), tallennanappi, SLOT(setEnabled(bool)));
-
-
+    connect(nykyinen, SIGNAL(tallennaKaytossa(bool)), tallennanappi, SLOT(setEnabled(bool)));
 }
 
 void MaaritysSivu::valitseSivu(const QString& otsikko)
 {
-    valitseSivu( item(otsikko) );
+    valitseSivu(item(otsikko));
 }
-
-
 
 void MaaritysSivu::paivitaNakyvat()
 {
@@ -301,74 +285,63 @@ void MaaritysSivu::paivitaNakyvat()
     const QList<int> perusvalinnoilla = QList<int>() << PERUSVALINNAT << YHTEYSTIEDOT << LIITTEET << KOHDENNUS
                                                      << LASKUTUS << LASKUTEKSTIT << BANNERIT << SAHKOPOSTI << INBOX << VERKKOLASKU;
     const QList<int> taydetOikeudet = QList<int>() << TILIKARTTA << TILINAVAUS << OLETUSTILIT << KAYTTOOIKEUDET << MAKSUTAVAT
-                                                    << TOSITESARJAT << VERO << PALKKAKIRJAUS << RAPORTIT << KIERTO << LISAPALVELUT << VERO << PAIVITYS;
-    for(const auto& valinta : perusvalinnoilla)
-        item(valinta)->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::PERUSASETUKSET) );
-    for(const auto& valinta : taydetOikeudet)
-        item(valinta)->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET) );
+                                                   << TOSITESARJAT << VERO << PALKKAKIRJAUS << RAPORTIT << KIERTO << LISAPALVELUT << VERO << PAIVITYS;
+    for (const auto& valinta : perusvalinnoilla)
+        item(valinta)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::PERUSASETUKSET));
+    for (const auto& valinta : taydetOikeudet)
+        item(valinta)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET));
 
-
-    item( MINA )->setHidden( !kp()->pilvi()->kayttaja() );
+    item(MINA)->setHidden(!kp()->pilvi()->kayttaja());
     // Tilinavaus
     // Jos tilit avattavissa eikä avaustilikautta ole vielä päätetty
-    item( TILINAVAUS )->setHidden( kp()->asetukset()->luku("Tilinavaus") == 0 || kp()->tilitpaatetty() > kp()->asetukset()->pvm("TilinavausPvm") ||
-                                   !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET) || !kp()->tilikaudet()->tilikausiPaivalle(kp()->asetukset()->pvm("TilinavausPvm")).alkaa().isValid());
-    item( PAIVITYS )->setHidden( !TilikarttaPaivitys::onkoPaivitettavaa() || !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET));
-    item( KAYTTOOIKEUDET)->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::KAYTTOOIKEUDET));
-    item( LIITTEET )->setHidden(false); // Liittemääreet aina käytössä
-    item( SAHKOPOSTI )->setHidden( kp()->yhteysModel() && !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET) );
-        // Jos avoimena olevaan kirjanpitoon ei ole asetusoikeuksia, piilotetaan. Siis silloin kun kirjanpitoa ei ole avoinna, voi muokata konekohtaisia asetuksia.
-    item( VERKKOLASKU )->setHidden( !kp()->yhteysModel() ||
-           !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN | YhteysModel::KIERTO_SELAAMINEN) ||
-          (!qobject_cast<PilviModel*>(kp()->yhteysModel()) && !kp()->pilvi()->tilausvoimassa() ) ||
-          ( !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET) &&
-            !(kp()->asetukset()->luku("FinvoiceKaytossa") > 0 && kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAHETTAMINEN))) );
+    item(TILINAVAUS)->setHidden(kp()->asetukset()->luku("Tilinavaus") == 0 || kp()->tilitpaatetty() > kp()->asetukset()->pvm("TilinavausPvm") || !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET) || !kp()->tilikaudet()->tilikausiPaivalle(kp()->asetukset()->pvm("TilinavausPvm")).alkaa().isValid());
+    item(PAIVITYS)->setHidden(!TilikarttaPaivitys::onkoPaivitettavaa() || !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET));
+    item(KAYTTOOIKEUDET)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::KAYTTOOIKEUDET));
+    item(LIITTEET)->setHidden(false); // Liittemääreet aina käytössä
+    item(SAHKOPOSTI)->setHidden(kp()->yhteysModel() && !kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET));
+    // Jos avoimena olevaan kirjanpitoon ei ole asetusoikeuksia, piilotetaan. Siis silloin kun kirjanpitoa ei ole avoinna, voi muokata konekohtaisia asetuksia.
+    item(VERKKOLASKU)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN | YhteysModel::KIERTO_SELAAMINEN) || (!qobject_cast<PilviModel*>(kp()->yhteysModel()) && !kp()->pilvi()->tilausvoimassa()) || (!kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET) && !(kp()->asetukset()->luku("FinvoiceKaytossa") > 0 && kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAHETTAMINEN))));
 
-    item( LASKUTUS )->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN) );
-    item( LASKUTEKSTIT )->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN) );
-    item( BANNERIT )->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN) );
-    item( KIERTO )->setHidden( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::KIERTO_SELAAMINEN | YhteysModel::KIERTO_LISAAMINEN | YhteysModel::KIERTO_TARKASTAMINEN | YhteysModel::KIERTO_HYVAKSYMINEN) );
+    item(LASKUTUS)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN));
+    item(LASKUTEKSTIT)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN));
+    item(BANNERIT)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_LAATIMINEN | YhteysModel::LASKU_LAHETTAMINEN));
+    item(KIERTO)->setHidden(!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::KIERTO_SELAAMINEN | YhteysModel::KIERTO_LISAAMINEN | YhteysModel::KIERTO_TARKASTAMINEN | YhteysModel::KIERTO_HYVAKSYMINEN));
 
     // TODO: Disablointi palvelimen mukaan
-    PilviModel *pilvi = qobject_cast<PilviModel*>(kp()->yhteysModel());
-    if( pilvi == nullptr)
-        item( KIERTO )->setHidden(true); // Kierto on käytössä vain pilvessä
+    PilviModel* pilvi = qobject_cast<PilviModel*>(kp()->yhteysModel());
+    if (pilvi == nullptr)
+        item(KIERTO)->setHidden(true); // Kierto on käytössä vain pilvessä
 
-    item(LISAPALVELUT)->setHidden(!pilvi || !kp()->pilvi()->pilvi().aktiivinen()
-                                  || pilvi->onkoOikeutta(YhteysModel::LISAOSA_KAYTTO));
+    item(LISAPALVELUT)->setHidden(!pilvi || !kp()->pilvi()->pilvi().aktiivinen() || pilvi->onkoOikeutta(YhteysModel::LISAOSA_KAYTTO));
 }
 
-
-void MaaritysSivu::lisaaSivu(const QString &otsikko, MaaritysSivu::Sivut sivu, const QString &ohjesivu, const QIcon &kuvake, const QString& nimi)
+void MaaritysSivu::lisaaSivu(const QString& otsikko, MaaritysSivu::Sivut sivu, const QString& ohjesivu, const QIcon& kuvake, const QString& nimi)
 {
-    QListWidgetItem *item = new QListWidgetItem();
-    item->setText( otsikko );
+    QListWidgetItem* item = new QListWidgetItem();
+    item->setText(otsikko);
     item->setIcon(kuvake);
-    item->setData( SIVUTUNNISTE, QVariant(sivu));
-    item->setData( SIVUNNIMI, nimi.isEmpty() ? otsikko : nimi);
-    item->setData( OHJEOSOITE, "asetukset/" + ohjesivu );
+    item->setData(SIVUTUNNISTE, QVariant(sivu));
+    item->setData(SIVUNNIMI, nimi.isEmpty() ? otsikko : nimi);
+    item->setData(OHJEOSOITE, "asetukset/" + ohjesivu);
 
-
-    lista->addItem( item);
+    lista->addItem(item);
 }
 
-QListWidgetItem *MaaritysSivu::item(const QString nimi)
+QListWidgetItem* MaaritysSivu::item(const QString nimi)
 {
-    for(int i=0; i < lista->count(); i++)
-    {
-        QListWidgetItem *item = lista->item(i);
-        if( item->data(Qt::UserRole+1).toString() == nimi )
+    for (int i = 0; i < lista->count(); i++) {
+        QListWidgetItem* item = lista->item(i);
+        if (item->data(Qt::UserRole + 1).toString() == nimi)
             return item;
     }
     return nullptr;
 }
 
-QListWidgetItem *MaaritysSivu::item(int sivu)
+QListWidgetItem* MaaritysSivu::item(int sivu)
 {
-    for(int i=0; i < lista->count(); i++)
-    {
-        QListWidgetItem *item = lista->item(i);
-        if( item->data(Qt::UserRole).toInt() == sivu )
+    for (int i = 0; i < lista->count(); i++) {
+        QListWidgetItem* item = lista->item(i);
+        if (item->data(Qt::UserRole).toInt() == sivu)
             return item;
     }
     return nullptr;

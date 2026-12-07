@@ -3,8 +3,7 @@
 
 #include <QTableView>
 
-class KoosteRaportitView : public QTableView
-{
+class KoosteRaportitView : public QTableView {
     Q_OBJECT
 public:
     KoosteRaportitView();

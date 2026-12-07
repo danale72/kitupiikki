@@ -20,38 +20,35 @@
 
 #include <QWizardPage>
 
-
 class UusiVelho;
 
 namespace Ui {
-    class TilikausiSivu;
+class TilikausiSivu;
 }
 
 /**
  * @brief Uuden kirjanpidon velhon sivu, jossa määritellään nykyinen ja edellinen tilikausi
  */
-class TilikausiSivu : public QWizardPage
-{
+class TilikausiSivu : public QWizardPage {
     Q_OBJECT
 
 protected:
-    Ui::TilikausiSivu *ui;
+    Ui::TilikausiSivu* ui;
 
 public:
-    TilikausiSivu(UusiVelho *wizard);
+    TilikausiSivu(UusiVelho* wizard);
     ~TilikausiSivu() override;
 
     bool isComplete() const override;
     bool validatePage() override;
-    void cleanupPage() override {;}
+    void cleanupPage() override { ; }
 
 public slots:
     void alkuPaivaMuuttui(const QDate& date);
     void loppuPaivaMuuttui();
 
 private:
-    UusiVelho *velho;
-
+    UusiVelho* velho;
 };
 
 #endif // TILIKAUSISIVU_H

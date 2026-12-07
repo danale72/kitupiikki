@@ -19,8 +19,7 @@
 
 #include "abstraktitoimittaja.h"
 
-class FinvoiceToimittaja : public AbstraktiToimittaja
-{
+class FinvoiceToimittaja : public AbstraktiToimittaja {
     Q_OBJECT
 public:
     FinvoiceToimittaja(QObject* parent);
@@ -34,20 +33,16 @@ protected:
 
     QVariantMap finvoiceJson();
 
-
     void aloitaMaventa();
     void liiteLiitetty(QVariant* data);
     void lahetaMaventa();
     void maventaToimitettu(QVariant* data);
     void maventaVirhe(int koodi, const QString& selitys);
 
-
-
-    QVariantMap init_;    
+    QVariantMap init_;
 
     QVariantList liitteet_;
     int liiteIndeksi_ = -1;
-
 };
 
 #endif // FINVOICETOIMITTAJA_H

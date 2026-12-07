@@ -23,32 +23,32 @@
 #include <QRegularExpression>
 #include <QDebug>
 
-TuontiTulkki::TuontiTulkki(SqlModel *model) :
-    SQLiteRoute(model, "/tuontitulkki")
+TuontiTulkki::TuontiTulkki(SqlModel* model)
+    : SQLiteRoute(model, "/tuontitulkki")
 {
-
 }
 
-QVariant TuontiTulkki::post(const QString &/*polku*/, const QVariant &data)
+QVariant TuontiTulkki::post(const QString& /*polku*/, const QVariant& data)
 {
     QVariantMap map = data.toMap();
 
-    if( map.value("tyyppi").toInt() == TositeTyyppi::TILIOTE)
-        return tiliote(map);    
+    if (map.value("tyyppi").toInt() == TositeTyyppi::TILIOTE)
+        return tiliote(map);
 
     return map;
 }
 
-QVariant TuontiTulkki::tiliote( QVariantMap &map)
+QVariant TuontiTulkki::tiliote(QVariantMap& map)
 {
     QVariantList tapahtumat = map.value("tapahtumat").toList();
 
     QMutableListIterator<QVariant> iter(tapahtumat);
-    while( iter.hasNext()) {
-        QVariantMap tapahtuma = iter.next().toMap();        
-        if( tapahtuma.value("euro").toDouble() > 0)
+    while (iter.hasNext()) {
+        QVariantMap tapahtuma = iter.next().toMap();
+        if (tapahtuma.value("euro").toDouble() > 0)
             tilioteTulorivi(tapahtuma);
-        else tilioteMenorivi(tapahtuma);
+        else
+            tilioteMenorivi(tapahtuma);
 
         iter.setValue(tapahtuma);
     }
@@ -56,19 +56,19 @@ QVariant TuontiTulkki::tiliote( QVariantMap &map)
     return map;
 }
 
-void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
+void TuontiTulkki::tilioteTulorivi(QVariantMap& rivi)
 {
     // Ensisijaisesti etsitään viitteellä
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
 
     QString viite = rivi.value("viite").toString();
-    if( !viite.isEmpty()) {
+    if (!viite.isEmpty()) {
 
         // Etsitään vakioviitettä
         kysely.prepare(QStringLiteral("SELECT tili, kohdennus, otsikko FROM Vakioviite WHERE viite=?"));
         kysely.addBindValue(viite.toInt());
         kysely.exec();
-        if( kysely.next()) {
+        if (kysely.next()) {
             rivi.insert("selite", kysely.value("otsikko"));
             rivi.insert("tili", kysely.value("tili"));
             rivi.insert("kohdennus", kysely.value("kohdennus"));
@@ -76,7 +76,7 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
         }
 
         // RF-muodossa olevat viitteet muutetaan kansalliseen muotoon
-        if( viite.startsWith("RF"))
+        if (viite.startsWith("RF"))
             viite = viite.mid(4);
 
         kysely.prepare(QStringLiteral("SELECT Vienti.eraid, Vienti.tili, Vienti.kumppani, Kumppani.nimi, Tosite.pvm, Vienti.selite, Tosite.tunniste, Tosite.sarja FROM Vienti "
@@ -85,33 +85,33 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
                                       "WHERE Vienti.tyyppi=? AND Tosite.Viite=? AND Tosite.tila >= 100"));
         kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS);
         kysely.addBindValue(viite);
-        if( kysely.exec() && kysely.next()) {
-           rivi.insert("saajamaksajaid", kysely.value(2));
-           rivi.insert("saajamaksaja", kysely.value(3));
-           QVariantMap eramap;
-           eramap.insert("id", kysely.value(0));
-           eramap.insert("pvm", kysely.value(4));
-           eramap.insert("tunniste", kysely.value(6));
-           eramap.insert("sarja", kysely.value(7));
-           rivi.insert("era", eramap);
-           rivi.insert("tili",kysely.value(1));
-           rivi.insert("selite", kysely.value(5));
-           return;
+        if (kysely.exec() && kysely.next()) {
+            rivi.insert("saajamaksajaid", kysely.value(2));
+            rivi.insert("saajamaksaja", kysely.value(3));
+            QVariantMap eramap;
+            eramap.insert("id", kysely.value(0));
+            eramap.insert("pvm", kysely.value(4));
+            eramap.insert("tunniste", kysely.value(6));
+            eramap.insert("sarja", kysely.value(7));
+            rivi.insert("era", eramap);
+            rivi.insert("tili", kysely.value(1));
+            rivi.insert("selite", kysely.value(5));
+            return;
         }
     }
 
-    QPair<int, QString> kumppani = kumppaniNimella( rivi.value("saajamaksaja").toString() );
+    QPair<int, QString> kumppani = kumppaniNimella(rivi.value("saajamaksaja").toString());
     rivi.insert("saajamaksaja", kumppani.second);
-    if( kumppani.first)
+    if (kumppani.first)
         rivi.insert("saajamaksajaid", kumppani.first);
 
     // Korkotulot kirjataan KTO-koodin perusteella
-    if( rivi.value("ktokoodi").toInt() == 750) {
+    if (rivi.value("ktokoodi").toInt() == 750) {
         rivi.insert("tili", kp()->asetukset()->luku("PankkiMaksettavakorko"));
         return;
     }
 
-    if( kumppani.first) {
+    if (kumppani.first) {
 
         int tili = 0;
         QVariantMap era;
@@ -129,23 +129,20 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
         kysely.addBindValue(rivi.value("pvm").toDate());
         kysely.exec();
 
-
-
-        while( kysely.next()) {
-            if( kysely.value(5).toLongLong() == qRound64(rivi.value("euro").toDouble() * 100) &&
-                    kysely.value(6).toLongLong() == 0l) {
-                if(!tili) {
+        while (kysely.next()) {
+            if (kysely.value(5).toLongLong() == qRound64(rivi.value("euro").toDouble() * 100) && kysely.value(6).toLongLong() == 0l) {
+                if (!tili) {
                     era.insert("id", kysely.value(0));
                     era.insert("pvm", kysely.value(1));
                     era.insert("tunniste", kysely.value(3));
                     era.insert("sarja", kysely.value(4));
                     tili = kysely.value(2).toInt();
                 } else {
-                    tili = -1;      // Löydetty monta, joten ei valita niistä yhtäkään
+                    tili = -1; // Löydetty monta, joten ei valita niistä yhtäkään
                 }
             }
         }
-        if( tili > 0) {
+        if (tili > 0) {
             rivi.insert("era", era);
             rivi.insert("tili", tili);
             return;
@@ -157,50 +154,47 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
         kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
         kysely.addBindValue(kumppani.first);
         kysely.exec();
-        if( kysely.next())
+        if (kysely.next())
             rivi.insert("tili", kysely.value(0));
-
-
     }
 }
 
-void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
+void TuontiTulkki::tilioteMenorivi(QVariantMap& rivi)
 {
     // Yritetään löytää vastapuoli ensisijaisesti tilinumerolla;
-    QPair<int,QString> kumppani;
+    QPair<int, QString> kumppani;
 
-    if( rivi.contains("iban"))
+    if (rivi.contains("iban"))
         kumppani = kumppaniIbanilla(rivi.value("iban").toString());
-    if( !kumppani.first )
-        kumppani = kumppaniNimella( rivi.value("saajamaksaja").toString());
+    if (!kumppani.first)
+        kumppani = kumppaniNimella(rivi.value("saajamaksaja").toString());
 
-    if( kumppani.first) {
+    if (kumppani.first) {
         rivi.insert("saajamaksajaid", kumppani.first);
         rivi.insert("saajamaksaja", kumppani.second);
     }
 
     // VEROHALLINNON TUNNISTAMINEN
     // Tunnistetaan viitenumerosta, onko oma-aloitteista veroa vai ennakkoveroa
-    if( rivi.value("saajamaksaja").toString().toUpper() == "VEROHALLINTO") {
+    if (rivi.value("saajamaksaja").toString().toUpper() == "VEROHALLINTO") {
         QString viite = rivi.value("viite").toString();
-        if( kp()->asetukset()->asetus(AsetusModel::VeroTuloViite).endsWith(viite)) {
+        if (kp()->asetukset()->asetus(AsetusModel::VeroTuloViite).endsWith(viite)) {
             rivi.insert("tili", kp()->asetukset()->luku("Tuloveroennakkotili"));
             return;
         } else {
             rivi.insert("tili", kp()->asetukset()->luku("VeroOmaverotili"));
             return;
         }
-
     }
 
     // Pankkimaksut
-    if( rivi.value("ktokoodi").toInt() == 730)
+    if (rivi.value("ktokoodi").toInt() == 730)
         rivi.insert("tili", kp()->asetukset()->luku("PankkiPalvelumaksutili"));
-    else if( rivi.value("ktokoodi").toInt() == 740)
+    else if (rivi.value("ktokoodi").toInt() == 740)
         rivi.insert("tili", kp()->asetukset()->luku("PankkiMaksettavakorko"));
-    else if( kumppani.first){
+    else if (kumppani.first) {
         // 1) Viitemaksun etsiminen
-        QSqlQuery kysely( db() );
+        QSqlQuery kysely(db());
 
         kysely.prepare(QStringLiteral("SELECT Vienti.eraid, Vienti.tili, Vienti.selite, Tosite.pvm, Tosite.tunniste, Tosite.sarja, "
                                       "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.eraid), "
@@ -213,21 +207,20 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
         kysely.addBindValue(rivi.value("viite").toString());
         kysely.addBindValue(kumppani.first);
         kysely.exec();
-        while( kysely.next()) {
+        while (kysely.next()) {
             // Jos erä on jo maksettu, ei se kelpaa
-           if( kysely.value(7).toLongLong() != qRound64(rivi.value("euro").toDouble() * -100) ||
-                   kysely.value(6).toLongLong() != 0l )
-               continue;
+            if (kysely.value(7).toLongLong() != qRound64(rivi.value("euro").toDouble() * -100) || kysely.value(6).toLongLong() != 0l)
+                continue;
 
-           QVariantMap eramap;
-           eramap.insert("id", kysely.value(0));
-           eramap.insert("pvm", kysely.value(3));
-           eramap.insert("tunniste", kysely.value(4));
-           eramap.insert("sarja", kysely.value(5));
-           rivi.insert("era", eramap);
-           rivi.insert("tili",kysely.value(1));
-           rivi.insert("selite", kysely.value(2));
-           return;
+            QVariantMap eramap;
+            eramap.insert("id", kysely.value(0));
+            eramap.insert("pvm", kysely.value(3));
+            eramap.insert("tunniste", kysely.value(4));
+            eramap.insert("sarja", kysely.value(5));
+            rivi.insert("era", eramap);
+            rivi.insert("tili", kysely.value(1));
+            rivi.insert("selite", kysely.value(2));
+            return;
         }
         // 2) Viitteettömän erän etsiminen
 
@@ -248,26 +241,23 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
         kysely.addBindValue(rivi.value("pvm").toDate());
         kysely.exec();
 
-
-
-        while( kysely.next()) {
-            if( kysely.value(6).toLongLong() == qRound64(rivi.value("euro").toDouble() * -100) &&
-                    kysely.value(5).toLongLong() == 0l) {
-                if(!tili) {
+        while (kysely.next()) {
+            if (kysely.value(6).toLongLong() == qRound64(rivi.value("euro").toDouble() * -100) && kysely.value(5).toLongLong() == 0l) {
+                if (!tili) {
                     era.insert("id", kysely.value(0));
                     era.insert("pvm", kysely.value(1));
                     era.insert("tunniste", kysely.value(3));
                     era.insert("sarja", kysely.value(4));
                     tili = kysely.value(2).toInt();
                 } else {
-                    tili = -1;      // Löydetty monta, joten ei valita niistä yhtäkään
+                    tili = -1; // Löydetty monta, joten ei valita niistä yhtäkään
                 }
             }
         }
-        if( tili > 0) {
+        if (tili > 0) {
             rivi.insert("era", era);
             rivi.insert("tili", tili);
-            rivi.insert("laskupvm",pvm);
+            rivi.insert("laskupvm", pvm);
             return;
         }
 
@@ -277,46 +267,45 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
         kysely.addBindValue(TositeVienti::OSTO + TositeVienti::KIRJAUS);
         kysely.addBindValue(kumppani.first);
         kysely.exec();
-        if( kysely.next())
+        if (kysely.next())
             rivi.insert("tili", kysely.value(0));
-
     }
 }
 
-QPair<int,QString> TuontiTulkki::kumppaniNimella(const QString &nimi)
+QPair<int, QString> TuontiTulkki::kumppaniNimella(const QString& nimi)
 {
-    QSqlQuery kysely( db());
+    QSqlQuery kysely(db());
 
     // Siivotaan skandeja, jotta saadaan merkkikokoriippumaton haku
     QString hakunimi(nimi);
-    hakunimi.replace(QRegularExpression("[åäöÅÄÖ']"),"_");
+    hakunimi.replace(QRegularExpression("[åäöÅÄÖ']"), "_");
 
     kysely.prepare(QStringLiteral("SELECT id, nimi FROM Kumppani WHERE nimi LIKE ?"));
     kysely.addBindValue(hakunimi);
-    if( kysely.exec() && kysely.next()) {
-        return qMakePair( kysely.value(0).toInt(), kysely.value(1).toString() );
+    if (kysely.exec() && kysely.next()) {
+        return qMakePair(kysely.value(0).toInt(), kysely.value(1).toString());
     }
 
     // Muuten tehdään nimihaku paloista, jolloin useimmat henkilönimet löytyvät
     QStringList paloina = hakunimi.split(QRegularExpression("\\s"));
-    if( paloina.size() > 1) {
+    if (paloina.size() > 1) {
         kysely.prepare(QStringLiteral("SELECT id,nimi FROM Kumppani WHERE nimi LIKE ? AND nimi LIKE ?"));
         kysely.addBindValue(QStringLiteral("%") + paloina.value(0) + QLatin1Char('%'));
         kysely.addBindValue(QStringLiteral("%") + paloina.value(1) + QLatin1Char('%'));
-        if( kysely.exec() && kysely.next()) {
-            return qMakePair( kysely.value(0).toInt(), kysely.value(1).toString() );
+        if (kysely.exec() && kysely.next()) {
+            return qMakePair(kysely.value(0).toInt(), kysely.value(1).toString());
         }
     }
 
     return qMakePair(0, nimi);
 }
 
-QPair<int, QString> TuontiTulkki::kumppaniIbanilla(const QString &iban)
+QPair<int, QString> TuontiTulkki::kumppaniIbanilla(const QString& iban)
 {
-    QSqlQuery kysely( db());
+    QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("SELECT id, nimi FROM KumppaniIban JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id WHERE iban=?"));
     kysely.addBindValue(iban);
-    if( kysely.exec() && kysely.next())
+    if (kysely.exec() && kysely.next())
         return qMakePair(kysely.value(0).toInt(), kysely.value(1).toString());
     return qMakePair(0, QString());
 }

@@ -20,12 +20,10 @@
 #include "abstraktitoimittaja.h"
 #include "emailasetukset.h"
 
-class SahkopostiToimittaja : public AbstraktiToimittaja
-{
+class SahkopostiToimittaja : public AbstraktiToimittaja {
     Q_OBJECT
 public:
     SahkopostiToimittaja(QObject* parent = nullptr);
-
 
 protected:
     virtual void toimita() override;

@@ -28,12 +28,11 @@ class EnnakkoHyvitysDialogi;
 class EnnakkoHyvitysModel;
 class LaskuDialogi;
 
-class EnnakkoHyvitysDialogi : public QDialog
-{
+class EnnakkoHyvitysDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit EnnakkoHyvitysDialogi(EnnakkoHyvitysModel *model, QWidget* parent = nullptr);
+    explicit EnnakkoHyvitysDialogi(EnnakkoHyvitysModel* model, QWidget* parent = nullptr);
     ~EnnakkoHyvitysDialogi() override;
 
     int eraId() const;
@@ -43,7 +42,7 @@ private slots:
     void riviValittu(const QItemSelection& valinta);
 
 private:
-    Ui::EnnakkoHyvitysDialogi *ui;    
+    Ui::EnnakkoHyvitysDialogi* ui;
 };
 
 #endif // ENNAKKOHYVITYSDIALOGI_H

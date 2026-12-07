@@ -25,37 +25,31 @@
 #include "smtpmime_global.h"
 #include "mimemessage.h"
 
-
-class SMTP_MIME_EXPORT SmtpClient : public QObject
-{
+class SMTP_MIME_EXPORT SmtpClient : public QObject {
     Q_OBJECT
-    Q_ENUMS (AuthMethod SmtpError ConnectionType ClientState)
+    Q_ENUMS(AuthMethod SmtpError ConnectionType ClientState)
 public:
-
     /* [0] Enumerations */
 
-    enum AuthMethod
-    {
+    enum AuthMethod {
         AuthPlain,
         AuthLogin
     };
 
-    enum SmtpError
-    {
+    enum SmtpError {
         ConnectionTimeoutError = 0,
         ResponseTimeoutError = 1,
         AuthenticationError = 2,
         MailSendingError = 3,
-        ServerError = 4,    // 4xx smtp error
-        ClientError = 5,    // 5xx smtp error
+        ServerError = 4, // 4xx smtp error
+        ClientError = 5, // 5xx smtp error
         SocketError = 6
     };
 
-    enum ConnectionType
-    {
+    enum ConnectionType {
         TcpConnection = 0,
         SslConnection = 1,
-        TlsConnection = 2      // STARTTLS
+        TlsConnection = 2 // STARTTLS
     };
 
     enum ClientState {
@@ -100,15 +94,13 @@ public:
 
     /* [0] --- */
 
-
     /* [1] Constructors and Destructors */
 
-    SmtpClient(const QString & host = "localhost", int port = 25, ConnectionType ct = TcpConnection);
+    SmtpClient(const QString& host = "localhost", int port = 25, ConnectionType ct = TcpConnection);
 
     ~SmtpClient();
 
     /* [1] --- */
-
 
     /* [2] Getters and Setters */
 
@@ -117,7 +109,7 @@ public:
     ConnectionType getConnectionType() const;
 
     QString getName() const;
-    void setName(const QString &name);
+    void setName(const QString& name);
 
     QString getResponseText() const;
     int getResponseCode() const;
@@ -126,12 +118,11 @@ public:
 
     /* [2] --- */
 
-
     /* [3] Public methods */
 
     void connectToHost();
-    void login(const QString &user, const QString &password, AuthMethod method = AuthLogin);
-    void sendMail(const MimeMessage & email);
+    void login(const QString& user, const QString& password, AuthMethod method = AuthLogin);
+    void sendMail(const MimeMessage& email);
     void quit();
     void reset();
 
@@ -143,7 +134,6 @@ public:
     /* [3] --- */
 
 protected:
-
     /* [4] Protected members */
 
     struct AuthInfo {
@@ -151,11 +141,15 @@ protected:
         QString password;
         AuthMethod authMethod;
 
-        AuthInfo(const QString & username = "", const QString &password = "", AuthMethod authMethod = AuthPlain) :
-            username(username), password(password), authMethod(authMethod) {}
+        AuthInfo(const QString& username = "", const QString& password = "", AuthMethod authMethod = AuthPlain)
+            : username(username)
+            , password(password)
+            , authMethod(authMethod)
+        {
+        }
     };
 
-    QTcpSocket *socket;
+    QTcpSocket* socket;
     ClientState state;
 
     const QString host;
@@ -175,25 +169,26 @@ protected:
     bool isMailSent;
     bool isReset;
 
-    const MimeMessage *email;
+    const MimeMessage* email;
 
     int rcptType;
-    enum _RcptType { _TO = 1, _CC = 2, _BCC = 3};
+    enum _RcptType { _TO = 1,
+        _CC = 2,
+        _BCC = 3 };
 
     QList<EmailAddress>::const_iterator addressIt;
     QList<EmailAddress>::const_iterator addressItEnd;
 
     /* [4] --- */
 
-
     /* [5] Protected methods */
     void login();
     void setConnectionType(ConnectionType ct);
     void changeState(ClientState state);
     void processResponse();
-    void sendMessage(const QString &text);
+    void sendMessage(const QString& text);
     void emitError(SmtpClient::SmtpError e);
-    void waitForEvent(int msec, const char *successSignal);
+    void waitForEvent(int msec, const char* successSignal);
 
     /* [5] --- */
 
@@ -207,7 +202,6 @@ protected slots:
     void socketEncrypted();
 
     /* [6] --- */
-
 
 signals:
 
@@ -223,7 +217,6 @@ signals:
     void disconnected();
 
     /* [7] --- */
-
 };
 
 #endif // SMTPCLIENT_H

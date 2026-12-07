@@ -20,55 +20,55 @@
 
 #include <QJsonDocument>
 
-TositesarjaMaaritys::TositesarjaMaaritys() :
-    ui( new Ui::Tositesarjat)
+TositesarjaMaaritys::TositesarjaMaaritys()
+    : ui(new Ui::Tositesarjat)
 {
     ui->setupUi(this);
 }
 
 bool TositesarjaMaaritys::nollaa()
 {
-    ui->eriSarjaan->setChecked( kp()->asetukset()->onko(AsetusModel::EriSarjaan) );
-    ui->samaRadio->setChecked( !ui->eriSarjaan->isChecked());
-    ui->kateisCheck->setChecked( kp()->asetukset()->onko(AsetusModel::KateisSarjaan) );
+    ui->eriSarjaan->setChecked(kp()->asetukset()->onko(AsetusModel::EriSarjaan));
+    ui->samaRadio->setChecked(!ui->eriSarjaan->isChecked());
+    ui->kateisCheck->setChecked(kp()->asetukset()->onko(AsetusModel::KateisSarjaan));
 
-    QVariantMap map = QJsonDocument::fromJson( kp()->asetukset()->asetus(AsetusModel::Tositesarjat).toUtf8() ).toVariant().toMap();
-    ui->kateisLine->setText( map.value("K").toString() );
+    QVariantMap map = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::Tositesarjat).toUtf8()).toVariant().toMap();
+    ui->kateisLine->setText(map.value("K").toString());
 
     ui->view->setColumnCount(2);
-    ui->view->setEnabled( ui->eriSarjaan->isChecked() );
-    ui->kateisLine->setEnabled( ui->kateisCheck->isChecked());
+    ui->view->setEnabled(ui->eriSarjaan->isChecked());
+    ui->kateisLine->setEnabled(ui->kateisCheck->isChecked());
 
     int rivi = 0;
-    for(int i=0; i < kp()->tositeTyypit()->rowCount(); i++) {
-        int koodi = kp()->tositeTyypit()->index(i,0).data(TositeTyyppiModel::KoodiRooli).toInt();
-        if( koodi < TositeTyyppi::JARJESTELMATOSITE) {
-            ui->view->setRowCount(rivi+1);
-            QTableWidgetItem* item = new QTableWidgetItem( kp()->tositeTyypit()->kuvake(koodi),
-                                                           kp()->tositeTyypit()->nimi(koodi));
-            item->setFlags( Qt::ItemIsEnabled);
-            ui->view->setItem(rivi,0, item);
-            item = new QTableWidgetItem( map.value( QString::number(koodi) ).toString() );
+    for (int i = 0; i < kp()->tositeTyypit()->rowCount(); i++) {
+        int koodi = kp()->tositeTyypit()->index(i, 0).data(TositeTyyppiModel::KoodiRooli).toInt();
+        if (koodi < TositeTyyppi::JARJESTELMATOSITE) {
+            ui->view->setRowCount(rivi + 1);
+            QTableWidgetItem* item = new QTableWidgetItem(kp()->tositeTyypit()->kuvake(koodi),
+                kp()->tositeTyypit()->nimi(koodi));
+            item->setFlags(Qt::ItemIsEnabled);
+            ui->view->setItem(rivi, 0, item);
+            item = new QTableWidgetItem(map.value(QString::number(koodi)).toString());
             item->setData(Qt::UserRole, koodi);
-            item->setFlags( Qt::ItemIsEnabled | Qt::ItemIsEditable);
+            item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsEditable);
             ui->view->setItem(rivi, 1, item);
             rivi++;
         }
     }
-    ui->view->setRowCount(rivi+1);
-    QTableWidgetItem *item = new QTableWidgetItem( QIcon(":/pic/ratas.png"), tr("Järjestelmätositteet") );
-    item->setFlags( Qt::ItemIsEnabled);
-    ui->view->setItem(rivi,0,item);
-    item = new QTableWidgetItem( map.value("*").toString() );
-    item->setFlags( Qt::ItemIsEnabled | Qt::ItemIsEditable);
+    ui->view->setRowCount(rivi + 1);
+    QTableWidgetItem* item = new QTableWidgetItem(QIcon(":/pic/ratas.png"), tr("Järjestelmätositteet"));
+    item->setFlags(Qt::ItemIsEnabled);
+    ui->view->setItem(rivi, 0, item);
+    item = new QTableWidgetItem(map.value("*").toString());
+    item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsEditable);
     ui->view->setItem(rivi, 1, item);
     ui->view->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
 
-    connect( ui->eriSarjaan, &QRadioButton::clicked, this, &TositesarjaMaaritys::tallenna);
-    connect( ui->samaRadio, &QRadioButton::clicked, this, &TositesarjaMaaritys::tallenna);
-    connect( ui->kateisCheck, &QRadioButton::clicked, this, &TositesarjaMaaritys::tallenna);
-    connect( ui->kateisLine, &QLineEdit::editingFinished, this, &TositesarjaMaaritys::tallenna);
-    connect( ui->view, &QTableWidget::cellChanged , this, &TositesarjaMaaritys::tallenna);
+    connect(ui->eriSarjaan, &QRadioButton::clicked, this, &TositesarjaMaaritys::tallenna);
+    connect(ui->samaRadio, &QRadioButton::clicked, this, &TositesarjaMaaritys::tallenna);
+    connect(ui->kateisCheck, &QRadioButton::clicked, this, &TositesarjaMaaritys::tallenna);
+    connect(ui->kateisLine, &QLineEdit::editingFinished, this, &TositesarjaMaaritys::tallenna);
+    connect(ui->view, &QTableWidget::cellChanged, this, &TositesarjaMaaritys::tallenna);
 
     return true;
 }
@@ -79,13 +79,13 @@ bool TositesarjaMaaritys::tallenna()
     asetukset.insert("erisarjaan", ui->eriSarjaan->isChecked() ? "ON" : "EI");
     asetukset.insert("kateissarjaan", ui->kateisCheck->isChecked());
 
-    if( ui->eriSarjaan->isChecked()) {
+    if (ui->eriSarjaan->isChecked()) {
 
         QVariantMap sarjamap;
         sarjamap.insert("K", ui->kateisLine->text());
-        for(int i=0; i < ui->view->rowCount(); i++) {
-            sarjamap.insert( ui->view->item(i,1)->data(Qt::UserRole).toString(),
-                             ui->view->item(i,1)->data(Qt::DisplayRole));
+        for (int i = 0; i < ui->view->rowCount(); i++) {
+            sarjamap.insert(ui->view->item(i, 1)->data(Qt::UserRole).toString(),
+                ui->view->item(i, 1)->data(Qt::DisplayRole));
         }
         asetukset.insert("tositesarjat", QJsonDocument::fromVariant(sarjamap).toJson());
     }

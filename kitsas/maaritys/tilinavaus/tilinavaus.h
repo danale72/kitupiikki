@@ -32,11 +32,10 @@ class QSortFilterProxyModel;
  * edellisestä tilinpäätöksestä
  *
  */
-class Tilinavaus : public MaaritysWidget
-{
+class Tilinavaus : public MaaritysWidget {
     Q_OBJECT
 public:
-    explicit Tilinavaus(QWidget *parent = nullptr);
+    explicit Tilinavaus(QWidget* parent = nullptr);
     ~Tilinavaus() override;
 
 signals:
@@ -57,10 +56,10 @@ public:
     bool tallenna() override;
     bool onkoMuokattu() override;
 
-    QString ohjesivu() override { return "maaritykset/tilinavaus";}
+    QString ohjesivu() override { return "maaritykset/tilinavaus"; }
 
 private:
-    Ui::Tilinavaus *ui;
+    Ui::Tilinavaus* ui;
 };
 
 #endif // TILINAVAUS_H

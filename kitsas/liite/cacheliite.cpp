@@ -5,34 +5,30 @@
 
 CacheLiite::CacheLiite()
 {
-
 }
 
-CacheLiite::CacheLiite(LiiteTila tila) :
-    tila_{tila}
+CacheLiite::CacheLiite(LiiteTila tila)
+    : tila_ { tila }
 {
-
 }
 
-void CacheLiite::setData(const QByteArray &data)
+void CacheLiite::setData(const QByteArray& data)
 {
-    data_ = data;        
-    tila_ = HAETTU;    
+    data_ = data;
+    tila_ = HAETTU;
     thumb_ = QPixmap();
     thumbLaskettu_ = false;
-
 }
 
-void CacheLiite::asetaSeuraava(CacheLiite *seuraava)
+void CacheLiite::asetaSeuraava(CacheLiite* seuraava)
 {
     seuraava_ = seuraava;
 }
 
-void CacheLiite::asetaEdellinen(CacheLiite *edellinen)
+void CacheLiite::asetaEdellinen(CacheLiite* edellinen)
 {
     edellinen_ = edellinen;
 }
-
 
 void CacheLiite::lukitse()
 {
@@ -41,8 +37,9 @@ void CacheLiite::lukitse()
 
 void CacheLiite::vapauta()
 {
-    if(lukko_) lukko_--;
-    if(!lukko_ && tila_ == KELVOTON) {
+    if (lukko_)
+        lukko_--;
+    if (!lukko_ && tila_ == KELVOTON) {
         data_.clear();
     }
 }
@@ -54,36 +51,36 @@ bool CacheLiite::kaytettavissa() const
 
 void CacheLiite::tyhjenna()
 {
-    data_.clear();    
+    data_.clear();
     tila_ = TYHJENNETTY;
     thumb_ = QPixmap();
     thumbLaskettu_ = false;
 }
 
-QByteArray *CacheLiite::dataPtr()
+QByteArray* CacheLiite::dataPtr()
 {
-    if( kaytettavissa() && lukossa())
+    if (kaytettavissa() && lukossa())
         return &data_;
     else
         return nullptr;
 }
 
 QPixmap CacheLiite::thumb() const
-{    
-    if( tila_ != HAETTU)
+{
+    if (tila_ != HAETTU)
         return QPixmap();
-    if( thumbLaskettu_ )
+    if (thumbLaskettu_)
         return thumb_;
 
     thumbLaskettu_ = true;
     // PDF:stä ei saa kuvaa QImagella; näytetään oletuskuvake
-    if( data_.startsWith("%PDF"))
+    if (data_.startsWith("%PDF"))
         return thumb_;
 
     QImage image = QImage::fromData(data_);
-    if( image.isNull())
+    if (image.isNull())
         return thumb_;
-    image = image.scaled(64,64,Qt::KeepAspectRatio);
+    image = image.scaled(64, 64, Qt::KeepAspectRatio);
     QImage filled(image.size(), QImage::Format_RGB32);
     filled.fill(Qt::white);
     QPainter p(&filled);

@@ -1,7 +1,7 @@
 #include "mimebytearrayattachment.h"
 
-MimeByteArrayAttachment::MimeByteArrayAttachment(const QString& name, const QByteArray &content) :
-    MimePart()
+MimeByteArrayAttachment::MimeByteArrayAttachment(const QString& name, const QByteArray& content)
+    : MimePart()
 {
     this->cType = "application/octet-stream";
     this->cEncoding = Base64;
@@ -9,5 +9,4 @@ MimeByteArrayAttachment::MimeByteArrayAttachment(const QString& name, const QByt
     this->content = content;
 }
 
-MimeByteArrayAttachment::~MimeByteArrayAttachment() {}
-
+MimeByteArrayAttachment::~MimeByteArrayAttachment() { }

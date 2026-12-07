@@ -6,13 +6,12 @@
 #include <QUuid>
 #include <QBuffer>
 
-
-BannerModel::BannerModel(QObject *parent)
+BannerModel::BannerModel(QObject* parent)
     : QAbstractListModel(parent)
 {
 }
 
-int BannerModel::rowCount(const QModelIndex &parent) const
+int BannerModel::rowCount(const QModelIndex& parent) const
 {
     // For list models only the root node (an invalid parent) should return the list's size. For all
     // other (valid) parents, rowCount() should return 0 so that it does not become a tree model.
@@ -22,31 +21,30 @@ int BannerModel::rowCount(const QModelIndex &parent) const
     return bannerit_.count() + 1;
 }
 
-QVariant BannerModel::data(const QModelIndex &index, int role) const
+QVariant BannerModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    if( !index.row()) {
+    if (!index.row()) {
         switch (role) {
-            case IdRooli:
-                return QString();
-            case NimiRooli:
-                return tr("Ei banneria");
-            case KuvaRooli:
-            {
-                QImage scaled(800,200,QImage::Format_RGB16);
-                scaled.fill(QColor(Qt::white));
-                return QPixmap::fromImage(scaled);
-            }
-            case IndeksiRooli:
-                return -1;
-            default:
-                return QVariant();
+        case IdRooli:
+            return QString();
+        case NimiRooli:
+            return tr("Ei banneria");
+        case KuvaRooli: {
+            QImage scaled(800, 200, QImage::Format_RGB16);
+            scaled.fill(QColor(Qt::white));
+            return QPixmap::fromImage(scaled);
+        }
+        case IndeksiRooli:
+            return -1;
+        default:
+            return QVariant();
         }
     }
 
-    if( role == KuvaRooli )
+    if (role == KuvaRooli)
         varmistaKuvat();
 
     const Banneri banneri = bannerit_.at(index.row() - 1);
@@ -61,10 +59,9 @@ QVariant BannerModel::data(const QModelIndex &index, int role) const
     default:
         return QVariant();
     }
-
 }
 
-void BannerModel::lisaa(const QString &nimi, const QImage &kuva)
+void BannerModel::lisaa(const QString& nimi, const QImage& kuva)
 {
     const QString id = QUuid::createUuid().toString();
 
@@ -77,28 +74,27 @@ void BannerModel::lisaa(const QString &nimi, const QImage &kuva)
     QByteArray ba;
     QBuffer buffer(&ba);
     buffer.open(QIODevice::WriteOnly);
-    kuva.save(&buffer,"JPEG",80);
+    kuva.save(&buffer, "JPEG", 80);
     buffer.close();
 
     KpKysely* kysely = kpk(QString(KYSELYPOLKU.arg(id)), KpKysely::PUT);
     kysely->lahetaTiedosto(ba);
-
 }
 
-void BannerModel::muuta(const QString id, const QString &nimi, const QImage &kuva)
+void BannerModel::muuta(const QString id, const QString& nimi, const QImage& kuva)
 {
-    for(int i=0; i < bannerit_.count(); i++) {
-        if(bannerit_.at(i).id() == id) {
+    for (int i = 0; i < bannerit_.count(); i++) {
+        if (bannerit_.at(i).id() == id) {
             bannerit_[i].asetaNimi(nimi);
             bannerit_[i].asetaKuva(kuva);
-            emit dataChanged(index(i+1), index(i+1));
+            emit dataChanged(index(i + 1), index(i + 1));
 
             kp()->asetukset()->aseta(ASETUSPOLKU.arg(id), nimi);
 
             QByteArray ba;
             QBuffer buffer(&ba);
             buffer.open(QIODevice::WriteOnly);
-            kuva.save(&buffer,"JPEG",80);
+            kuva.save(&buffer, "JPEG", 80);
             buffer.close();
 
             KpKysely* kysely = kpk(QString(KYSELYPOLKU.arg(id)), KpKysely::PUT);
@@ -106,13 +102,12 @@ void BannerModel::muuta(const QString id, const QString &nimi, const QImage &kuv
             return;
         }
     }
-
 }
 
 void BannerModel::poista(const QString id)
 {
-    for(int i=0; i < bannerit_.count(); i++) {
-        if( bannerit_.at(i).id() == id) {
+    for (int i = 0; i < bannerit_.count(); i++) {
+        if (bannerit_.at(i).id() == id) {
             beginRemoveRows(QModelIndex(), i, i);
             bannerit_.removeAt(i);
             endRemoveRows();
@@ -128,11 +123,12 @@ void BannerModel::lataa()
     bannerit_.clear();
     latausLista_.clear();
 
-    for(auto avain : kp()->asetukset()->avaimet(ASETUSPOLKU.arg(QString()))) {
+    for (auto avain : kp()->asetukset()->avaimet(ASETUSPOLKU.arg(QString()))) {
         const QString id = avain.mid(avain.lastIndexOf("/") + 1);
         const QString nimi = kp()->asetukset()->asetus(avain);
 
-        if( nimi.isEmpty()) continue;
+        if (nimi.isEmpty())
+            continue;
 
         bannerit_.append(Banneri(id, nimi));
         latausLista_.append(id);
@@ -141,13 +137,13 @@ void BannerModel::lataa()
     endResetModel();
 
     // Paikallisissa kirjanpidoissa kuvat haetaan vasta, kun niitä tarvitaan
-    if( kp()->onkoPilvessa())
+    if (kp()->onkoPilvessa())
         varmistaKuvat();
 }
 
 void BannerModel::varmistaKuvat() const
 {
-    if( kuvatLadattu_ )
+    if (kuvatLadattu_)
         return;
     kuvatLadattu_ = true;
     const_cast<BannerModel*>(this)->lataaKuva();
@@ -156,8 +152,8 @@ void BannerModel::varmistaKuvat() const
 QImage BannerModel::kuva(const QString uuid) const
 {
     varmistaKuvat();
-    for(int i=0; i < bannerit_.count(); i++) {
-        if( bannerit_.at(i).id() == uuid) {
+    for (int i = 0; i < bannerit_.count(); i++) {
+        if (bannerit_.at(i).id() == uuid) {
             return bannerit_.at(i).kuva();
         }
     }
@@ -166,24 +162,23 @@ QImage BannerModel::kuva(const QString uuid) const
 
 void BannerModel::lataaKuva()
 {
-    if( !latausLista_.isEmpty()) {
+    if (!latausLista_.isEmpty()) {
         QString uid = latausLista_.takeLast();
         KpKysely* kysely = kpk(KYSELYPOLKU.arg(uid));
-        connect( kysely, &KpKysely::vastaus, this, [this, uid](QVariant* vastaus)
-            { this->kuvaSaapuu(uid, vastaus);});
+        connect(kysely, &KpKysely::vastaus, this, [this, uid](QVariant* vastaus) { this->kuvaSaapuu(uid, vastaus); });
         kysely->kysy();
     }
 }
 
-void BannerModel::kuvaSaapuu(const QString &uuid, QVariant *reply)
+void BannerModel::kuvaSaapuu(const QString& uuid, QVariant* reply)
 {
     QByteArray ba = reply->toByteArray();
-    QImage kuva = QImage::fromData( ba );
+    QImage kuva = QImage::fromData(ba);
 
-    for(int i=0; i < bannerit_.count(); i++) {
-        if(bannerit_.at(i).id() == uuid) {
+    for (int i = 0; i < bannerit_.count(); i++) {
+        if (bannerit_.at(i).id() == uuid) {
             bannerit_[i].asetaKuva(kuva);
-            emit dataChanged(index(i+1), index(i+1));
+            emit dataChanged(index(i + 1), index(i + 1));
             break;
         }
     }
@@ -195,13 +190,13 @@ const QString BannerModel::KYSELYPOLKU = "/liitteet/0/banner-%1";
 
 BannerModel::Banneri::Banneri()
 {
-
 }
 
-BannerModel::Banneri::Banneri(const QString &id, const QString &nimi, const QImage &kuva) :
-    id_{id}, nimi_{nimi}, kuva_{kuva}
+BannerModel::Banneri::Banneri(const QString& id, const QString& nimi, const QImage& kuva)
+    : id_ { id }
+    , nimi_ { nimi }
+    , kuva_ { kuva }
 {
-
 }
 
 QPixmap BannerModel::Banneri::kuvake() const
@@ -210,12 +205,12 @@ QPixmap BannerModel::Banneri::kuvake() const
     return QPixmap::fromImage(scaled);
 }
 
-void BannerModel::Banneri::asetaKuva(const QImage &image)
+void BannerModel::Banneri::asetaKuva(const QImage& image)
 {
     kuva_ = image;
 }
 
-void BannerModel::Banneri::asetaNimi(const QString &nimi)
+void BannerModel::Banneri::asetaNimi(const QString& nimi)
 {
     nimi_ = nimi;
 }

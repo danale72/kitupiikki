@@ -40,30 +40,29 @@
 #include "naytin/naytinikkuna.h"
 #include "alv/alvilmoitustenmodel.h"
 
-
-TilinPaattaja::TilinPaattaja(Tilikausi kausi,ArkistoSivu *arkisto , QWidget *parent) :
-    QDialog(parent),
-    tilikausi(kausi),
-    arkistosivu(arkisto),
-    ui(new Ui::TilinPaattaja)
+TilinPaattaja::TilinPaattaja(Tilikausi kausi, ArkistoSivu* arkisto, QWidget* parent)
+    : QDialog(parent)
+    , tilikausi(kausi)
+    , arkistosivu(arkisto)
+    , ui(new Ui::TilinPaattaja)
 {
     ui->setupUi(this);
-    restoreGeometry( kp()->settings()->value("TilinpaatosDialogi").toByteArray());
+    restoreGeometry(kp()->settings()->value("TilinpaatosDialogi").toByteArray());
 
     ui->tilioimattaFrame->hide();
     paivitaDialogi();
 
-    connect( ui->lukitseNappi, SIGNAL(clicked(bool)), this, SLOT(lukitse()));
-    connect( ui->poistoNappi, SIGNAL(clicked(bool)), this, SLOT(teePoistot()));
-    connect( ui->jaksotusNappi, &QPushButton::clicked, this, &TilinPaattaja::teeJaksotukset);
-    connect( ui->tuloveroNappi, &QPushButton::clicked, this, &TilinPaattaja::kirjaaTulovero);
-    connect( ui->tilinpaatosNappi, SIGNAL(clicked(bool)), this, SLOT(muokkaa()));
-    connect( ui->tulostaNappi, SIGNAL(clicked(bool)), this, SLOT(esikatsele()));
-    connect( ui->mappiNappi, &QPushButton::clicked, this, &TilinPaattaja::mappi);
-    connect( ui->vahvistaNappi, SIGNAL(clicked(bool)), this, SLOT(vahvista()));
-    connect( ui->yksityistiliButton, &QPushButton::clicked, this, &TilinPaattaja::paataYksityisTilit);
+    connect(ui->lukitseNappi, SIGNAL(clicked(bool)), this, SLOT(lukitse()));
+    connect(ui->poistoNappi, SIGNAL(clicked(bool)), this, SLOT(teePoistot()));
+    connect(ui->jaksotusNappi, &QPushButton::clicked, this, &TilinPaattaja::teeJaksotukset);
+    connect(ui->tuloveroNappi, &QPushButton::clicked, this, &TilinPaattaja::kirjaaTulovero);
+    connect(ui->tilinpaatosNappi, SIGNAL(clicked(bool)), this, SLOT(muokkaa()));
+    connect(ui->tulostaNappi, SIGNAL(clicked(bool)), this, SLOT(esikatsele()));
+    connect(ui->mappiNappi, &QPushButton::clicked, this, &TilinPaattaja::mappi);
+    connect(ui->vahvistaNappi, SIGNAL(clicked(bool)), this, SLOT(vahvista()));
+    connect(ui->yksityistiliButton, &QPushButton::clicked, this, &TilinPaattaja::paataYksityisTilit);
 
-    connect( ui->ohjeNappi, &QPushButton::clicked, [] { kp()->ohje("tilikaudet/tilinpaatos/"); });
+    connect(ui->ohjeNappi, &QPushButton::clicked, [] { kp()->ohje("tilikaudet/tilinpaatos/"); });
 }
 
 TilinPaattaja::~TilinPaattaja()
@@ -77,45 +76,43 @@ void TilinPaattaja::paivitaDialogi()
     // Haetaan tilikausi uudelleen tietokannasta siltä varalta, että vaikkapa
     // poistotieto olisi päivittynyt ...
 
-    tilikausi = kp()->tilikaudet()->tilikausiPaivalle( tilikausi.paattyy() );
+    tilikausi = kp()->tilikaudet()->tilikausiPaivalle(tilikausi.paattyy());
 
     QString varoitukset;
 
     bool lukittu = kp()->tilitpaatetty() >= tilikausi.paattyy();
 
     ui->otsikkoLabel->setText(tr("Tilinpäätös tilikaudelle %1 - %2")
-                              .arg(tilikausi.alkaa().toString("dd.MM.yyyy"),
-                              tilikausi.paattyy().toString("dd.MM.yyyy")));
+                                  .arg(tilikausi.alkaa().toString("dd.MM.yyyy"),
+                                      tilikausi.paattyy().toString("dd.MM.yyyy")));
 
-    ui->valmisteluRyhma->setEnabled( !lukittu);
+    ui->valmisteluRyhma->setEnabled(!lukittu);
     ui->lukitseNappi->setVisible(!lukittu);
     ui->lukitseTehty->setVisible(lukittu);
     ui->lukittuLabel->setVisible(lukittu);
     ui->tilinpaatosNappi->setEnabled(lukittu);
 
-    if( kp()->paivamaara() < tilikausi.paattyy() )
-    {
+    if (kp()->paivamaara() < tilikausi.paattyy()) {
         varoitukset.append(tr("<p><b>Tilikausi on vielä kesken</b><br>"
                               "Jatka tilinpäätösen laatimista vain, mikäli olet täysin "
                               "varma siitä, että kaikki tilikaudelle kuuluvat kirjaukset on jo tehty."));
     }
 
-    if( kp()->onkoAlvVelvollinen( tilikausi.paattyy() ) && !kp()->alvIlmoitukset()->onkoIlmoitettu( tilikausi.paattyy() ) )
-    {
+    if (kp()->onkoAlvVelvollinen(tilikausi.paattyy()) && !kp()->alvIlmoitukset()->onkoIlmoitettu(tilikausi.paattyy())) {
         // Alv-ilmoitusta ei ole tehty koko tilikaudelle!
-        varoitukset.append( tr("<p><b>Arvonlisäilmoitusta ei ole annettu tilikauden loppuun saakka.</b></p>") );
+        varoitukset.append(tr("<p><b>Arvonlisäilmoitusta ei ole annettu tilikauden loppuun saakka.</b></p>"));
     }
 
-    ui->varoKuvake->setVisible( !varoitukset.isEmpty() );
+    ui->varoKuvake->setVisible(!varoitukset.isEmpty());
     ui->varoLabel->setText(varoitukset);
 
-    KpKysely *kysely = kpk(QString("/tilikaudet/%1").arg(tilikausi.paattyy().toString(Qt::ISODate)));
-    connect( kysely, &KpKysely::vastaus, this, &TilinPaattaja::dataSaapuu);
+    KpKysely* kysely = kpk(QString("/tilikaudet/%1").arg(tilikausi.paattyy().toString(Qt::ISODate)));
+    connect(kysely, &KpKysely::vastaus, this, &TilinPaattaja::dataSaapuu);
     kysely->kysy();
 
     tilinpaatosOlemassa_ = false;
     KpKysely* tkysely = kpk(QString("/liitteet/0/TP_%1").arg(tilikausi.paattyy().toString(Qt::ISODate)), KpKysely::GET);
-    connect( tkysely, &KpKysely::vastaus, this, [this, lukittu] () {
+    connect(tkysely, &KpKysely::vastaus, this, [this, lukittu]() {
         this->ui->tulostaNappi->setEnabled(lukittu);
         this->ui->vahvistaNappi->setEnabled(lukittu);
         tilinpaatosOlemassa_ = true;
@@ -127,35 +124,37 @@ void TilinPaattaja::paivitaDialogi()
 
 void TilinPaattaja::lukitse()
 {
-    if( ui->varoLabel->text().length())
-    {
+    if (ui->varoLabel->text().length()) {
         // Lisävaroitus jos huomioitavaa ...
 
         QString varoitus = tr("<p><b>Haluatko todella lukita tilikauden alla olevista varoituksista "
-                              "huolimatta: </b></p> %1").arg(ui->varoLabel->text());
-        if( QMessageBox::critical(this, tr("Tilinpäätöksen laatiminen"),
-                                  varoitus, QMessageBox::Yes | QMessageBox::Cancel) != QMessageBox::Yes )
+                              "huolimatta: </b></p> %1")
+                               .arg(ui->varoLabel->text());
+        if (QMessageBox::critical(this, tr("Tilinpäätöksen laatiminen"),
+                varoitus, QMessageBox::Yes | QMessageBox::Cancel)
+            != QMessageBox::Yes)
             return;
     }
     // Sitten kirjanpidon lukitseminen ja siihen liittyvä varoitus
     QDialog dlg(this);
     Ui::LukitseTilikausi ui;
-    ui.setupUi( &dlg );
-    if( dlg.exec() != QDialog::Accepted)
+    ui.setupUi(&dlg);
+    if (dlg.exec() != QDialog::Accepted)
         return;
 
     // Lukitaan tilikausi!
     kp()->asetukset()->aseta("TilitPaatetty", tilikausi.paattyy());
     // Laaditaan arkisto
-    if( QMessageBox::question(this, tr("Tilikauden lukitseminen"),
-                              tr("Haluatko muodostaa lukitusta tilikaudesta sähköisen arkiston?"),
-                              QMessageBox::Yes | QMessageBox::No,
-                              QMessageBox::Yes) == QMessageBox::Yes)
+    if (QMessageBox::question(this, tr("Tilikauden lukitseminen"),
+            tr("Haluatko muodostaa lukitusta tilikaudesta sähköisen arkiston?"),
+            QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::Yes)
+        == QMessageBox::Yes)
         arkistosivu->teeArkisto(tilikausi);
 
-    if( tilinpaatosOlemassa_ ) {
+    if (tilinpaatosOlemassa_) {
         QMessageBox::information(this, tr("Tilinpäätöksen päivittäminen"),
-                                tr("Jos olet muokannut tilinpäätökseen vaikuttavia tietoja, muodosta tilinpäätösdokumentti uudelleen <b>Liitetiedot</b>-kohdasta."));
+            tr("Jos olet muokannut tilinpäätökseen vaikuttavia tietoja, muodosta tilinpäätösdokumentti uudelleen <b>Liitetiedot</b>-kohdasta."));
     }
 
     paivitaDialogi();
@@ -163,77 +162,76 @@ void TilinPaattaja::lukitse()
 
 void TilinPaattaja::teePoistot()
 {
-    Poistaja *poistaja = new Poistaja(this);
-    connect( poistaja, &Poistaja::poistettu, this, &TilinPaattaja::paivitaDialogi);
+    Poistaja* poistaja = new Poistaja(this);
+    connect(poistaja, &Poistaja::poistettu, this, &TilinPaattaja::paivitaDialogi);
     poistaja->teepoistot(tilikausi, data_.value("poistot").toList());
 }
 
 void TilinPaattaja::teeJaksotukset()
 {
-    Jaksottaja *jaksottaja = new Jaksottaja(this);
-    connect( jaksottaja, &Jaksottaja::jaksotettu, this, &TilinPaattaja::paivitaDialogi);
+    Jaksottaja* jaksottaja = new Jaksottaja(this);
+    connect(jaksottaja, &Jaksottaja::jaksotettu, this, &TilinPaattaja::paivitaDialogi);
     jaksottaja->teeJaksotukset(tilikausi, data_.value("jaksotukset").toList(), data_.value("verosaaminen").toDouble());
 }
 
 void TilinPaattaja::kirjaaTulovero()
 {
-    TuloveroDialog *dlg = new TuloveroDialog(this);
+    TuloveroDialog* dlg = new TuloveroDialog(this);
     connect(dlg, &TuloveroDialog::tallennettu, this, &TilinPaattaja::paivitaDialogi);
-    dlg->alusta( data_.value("tulovero").toMap(), tilikausi);
+    dlg->alusta(data_.value("tulovero").toMap(), tilikausi);
     dlg->show();
 }
 
 void TilinPaattaja::muokkaa()
 {
-    TilinpaatosEditori *editori = new TilinpaatosEditori(tilikausi, this );
-    connect( editori, &TilinpaatosEditori::tallennettu, this, &TilinPaattaja::paivitaDialogi );
+    TilinpaatosEditori* editori = new TilinpaatosEditori(tilikausi, this);
+    connect(editori, &TilinpaatosEditori::tallennettu, this, &TilinPaattaja::paivitaDialogi);
 
-    connect( this, SIGNAL(vahvistettu()), editori, SLOT(close()));
+    connect(this, SIGNAL(vahvistettu()), editori, SLOT(close()));
 
     editori->show();
-    editori->move( parentWidget()->mapToGlobal( QPoint(25,25) ) );
-    editori->resize( parentWidget()->size() );
-
-
+    editori->move(parentWidget()->mapToGlobal(QPoint(25, 25)));
+    editori->resize(parentWidget()->size());
 }
 
 void TilinPaattaja::esikatsele()
 {
     // Avataan tilinpäätös
-    NaytinIkkuna::naytaLiite(0, QString("TP_%1").arg(tilikausi.paattyy().toString(Qt::ISODate)) );
+    NaytinIkkuna::naytaLiite(0, QString("TP_%1").arg(tilikausi.paattyy().toString(Qt::ISODate)));
 }
 
 void TilinPaattaja::mappi()
 {
     AineistoDialog* aineisto = new AineistoDialog();
     aineisto->aineisto(tilikausi.alkaa(),
-                       kp()->asetukset()->asetus(AsetusModel::TilinpaatosKieli));
+        kp()->asetukset()->asetus(AsetusModel::TilinpaatosKieli));
 }
 
 void TilinPaattaja::vahvista()
 {
-    if( QMessageBox::question(this, tr("Vahvista tilinpäätös"),
-                              tr("Onko tilinpäätös vahvistettu lopulliseksi?\n"
-                                 "Vahvistettua tilinpäätöstä ei voi enää muokata.")) != QMessageBox::Yes)
+    if (QMessageBox::question(this, tr("Vahvista tilinpäätös"),
+            tr("Onko tilinpäätös vahvistettu lopulliseksi?\n"
+               "Vahvistettua tilinpäätöstä ei voi enää muokata."))
+        != QMessageBox::Yes)
         return;
 
     tilikausi.set("vahvistettu", kp()->paivamaara());
     tilikausi.tallenna();
-    emit kp()->onni("Tilinpäätös vahvistettu", Kirjanpito::Onnistui);
+    emit kp() -> onni("Tilinpäätös vahvistettu", Kirjanpito::Onnistui);
     emit vahvistettu();
     close();
 }
 
 void TilinPaattaja::paataYksityisTilit()
 {
-    YksityistilienPaattaja *dlg = new YksityistilienPaattaja(this);
+    YksityistilienPaattaja* dlg = new YksityistilienPaattaja(this);
     const QVariant map = data_.value("yksityistilit");
     dlg->alusta(tilikausi, map.toMap());
-    connect( dlg, &YksityistilienPaattaja::tallennettu, this, &TilinPaattaja::paivitaDialogi);
+    connect(dlg, &YksityistilienPaattaja::tallennettu, this, &TilinPaattaja::paivitaDialogi);
     dlg->show();
 }
 
-void TilinPaattaja::dataSaapuu(QVariant *data)
+void TilinPaattaja::dataSaapuu(QVariant* data)
 {
     data_ = data->toMap();
 
@@ -241,33 +239,31 @@ void TilinPaattaja::dataSaapuu(QVariant *data)
     bool eipoistoja = data_.value("poistot").toList().isEmpty();
 
     ui->eiPoistettavaaLabel->setVisible(eipoistoja && !poistotkirjattu);
-    ui->poistoTehty->setVisible( poistotkirjattu );
-    ui->poistotKirjattuLabel->setVisible( poistotkirjattu );
+    ui->poistoTehty->setVisible(poistotkirjattu);
+    ui->poistotKirjattuLabel->setVisible(poistotkirjattu);
 
     ui->poistoNappi->setVisible(!poistotkirjattu && !eipoistoja);
 
     bool jaksotuksetkirjattu = data_.value("jaksotukset").toString() == "kirjattu";
-    bool eijaksotuksia = data_.value("jaksotukset").toList().isEmpty() &&
-            !data_.contains("verosaaminen");
+    bool eijaksotuksia = data_.value("jaksotukset").toList().isEmpty() && !data_.contains("verosaaminen");
     bool kppaattyy = kp()->tilikaudet()->kirjanpitoLoppuu() == tilikausi.paattyy();
 
-    ui->eiJaksotettavaaLabel->setVisible( !jaksotuksetkirjattu && eijaksotuksia);
-    ui->jaksotTehty->setVisible( jaksotuksetkirjattu );
-    ui->jaksotKirjattuLabel->setVisible( jaksotuksetkirjattu );
+    ui->eiJaksotettavaaLabel->setVisible(!jaksotuksetkirjattu && eijaksotuksia);
+    ui->jaksotTehty->setVisible(jaksotuksetkirjattu);
+    ui->jaksotKirjattuLabel->setVisible(jaksotuksetkirjattu);
     ui->jaksotusNappi->setVisible(!jaksotuksetkirjattu && !eijaksotuksia && !kppaattyy);
     ui->jaksoStop->setVisible(kppaattyy && !eijaksotuksia);
     ui->jaksoAvaa->setVisible(kppaattyy && !eijaksotuksia);
-
 
     bool verokirjattu = data_.value("tulovero").toString() == "kirjattu";
     bool eiverotettavaa = qAbs(data_.value("tulovero").toMap().value("tulo").toDouble()) < 1e-3;
     const QString& muoto = kp()->asetukset()->asetus(AsetusModel::Muoto);
     bool vaaramuoto = muoto == "ay" || muoto == "ky"
-            || muoto == "tmi";
+        || muoto == "tmi";
 
-    if( vaaramuoto )
+    if (vaaramuoto)
         ui->eiveroaLabel->setText(tr("Tuloverotus yrittäjän verotuksessa"));
-    else if( eiverotettavaa)
+    else if (eiverotettavaa)
         ui->eiveroaLabel->setText(tr("Ei verotettavaa tuloverossa"));
     ui->eiveroaLabel->setVisible(!verokirjattu && (vaaramuoto || eiverotettavaa));
     ui->veroTehty->setVisible(verokirjattu);
@@ -276,11 +272,11 @@ void TilinPaattaja::dataSaapuu(QVariant *data)
 
     const int tilioimattomia = data_.value("tilioimatta").toInt();
     ui->tilioimattaFrame->setVisible(tilioimattomia);
-    if( tilioimattomia ) {
+    if (tilioimattomia) {
         ui->lukitseNappi->setEnabled(false);
     }
 
-    ui->yksityistiliGroup->setVisible( muoto == "tmi" );
+    ui->yksityistiliGroup->setVisible(muoto == "tmi");
     const bool yksityistilitPaatetty = data_.value("yksityistilit").toString() == "kirjattu";
     bool lukittu = kp()->tilitpaatetty() >= tilikausi.paattyy();
 
@@ -290,8 +286,7 @@ void TilinPaattaja::dataSaapuu(QVariant *data)
     ui->yksityistiliButton->setEnabled(!kppaattyy && lukittu);
     ui->yksityistilitStop->setVisible(kppaattyy);
     ui->yksityistilitStopLabel->setVisible(kppaattyy);
-    if( muoto == "tmi") {
+    if (muoto == "tmi") {
         ui->vahvistaLabel->setText(tr("11. Lukitse tilinpäätös"));
     }
-
 }

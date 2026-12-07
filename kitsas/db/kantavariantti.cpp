@@ -17,48 +17,47 @@
 #include "kantavariantti.h"
 #include <QDate>
 
-KantaVariantti::KantaVariantti(const QVariantMap &data) :
-    data_(data)
+KantaVariantti::KantaVariantti(const QVariantMap& data)
+    : data_(data)
 {
-
 }
 
-QVariant KantaVariantti::arvo(const QString &avain) const
+QVariant KantaVariantti::arvo(const QString& avain) const
 {
     return data_.value(avain);
 }
 
-QString KantaVariantti::str(const QString &avain) const
+QString KantaVariantti::str(const QString& avain) const
 {
     // Koska JSON käsittää kaikki luvut desimaalilukuina, esitetään
     // kaikki doublet merkkijonoissa kokonaislukuina
     const QVariant& variant = data_.value(avain);
 
-    if( variant.type() == QVariant::Double) {
-        return QString::number( variant.toLongLong() );
+    if (variant.type() == QVariant::Double) {
+        return QString::number(variant.toLongLong());
     }
 
     return arvo(avain).toString();
 }
 
-int KantaVariantti::luku(const QString &avain) const
+int KantaVariantti::luku(const QString& avain) const
 {
     return arvo(avain).toInt();
 }
 
-double KantaVariantti::dbl(const QString &avain) const
+double KantaVariantti::dbl(const QString& avain) const
 {
     return arvo(avain).toDouble();
 }
 
-QDate KantaVariantti::pvm(const QString &avain) const
+QDate KantaVariantti::pvm(const QString& avain) const
 {
     return arvo(avain).toDate();
 }
 
-Euro KantaVariantti::euro(const QString &avain) const
+Euro KantaVariantti::euro(const QString& avain) const
 {
-    return Euro::fromVariant( arvo(avain) );
+    return Euro::fromVariant(arvo(avain));
 }
 
 void KantaVariantti::clear()
@@ -66,37 +65,36 @@ void KantaVariantti::clear()
     data_.clear();
 }
 
-void KantaVariantti::set(const QString &avain, const QVariant &arvo)
+void KantaVariantti::set(const QString& avain, const QVariant& arvo)
 {
-    if( arvo.isNull())
+    if (arvo.isNull())
         data_.remove(avain);
     else
         data_.insert(avain, arvo);
 }
 
-void KantaVariantti::setEuro(const QString &avain, const Euro &arvo)
+void KantaVariantti::setEuro(const QString& avain, const Euro& arvo)
 {
     data_.insert(avain, arvo.toVariant());
 }
 
-void KantaVariantti::setInt(const QString &avain, int arvo)
+void KantaVariantti::setInt(const QString& avain, int arvo)
 {
-    if( !arvo)
+    if (!arvo)
         data_.remove(avain);
     else
         data_.insert(avain, arvo);
 }
 
-void KantaVariantti::setStr(const QString &avain, const QString& arvo)
+void KantaVariantti::setStr(const QString& avain, const QString& arvo)
 {
-    if( arvo.isEmpty() )
+    if (arvo.isEmpty())
         data_.remove(avain);
     else
         data_.insert(avain, arvo);
 }
 
-void KantaVariantti::unset(const QString &avain)
+void KantaVariantti::unset(const QString& avain)
 {
     data_.remove(avain);
 }
-

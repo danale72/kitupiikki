@@ -5,8 +5,7 @@
 #include <QRegularExpression>
 #include "model/euro.h"
 
-class TaulukonKasittelija
-{
+class TaulukonKasittelija {
 public:
     static QString processTable(const QString& table);
 
@@ -24,6 +23,7 @@ protected:
         bool isZero() const;
         bool isSum() const;
         Euro sum() const;
+
     protected:
         QString cleaned() const;
 
@@ -34,14 +34,13 @@ protected:
         static QRegularExpression emptyCleaner__;
     };
 
-
     class Row {
     public:
         Row();
         Row(const QString& content);
 
         bool isEmpty() const;
-        bool isZero() const;        
+        bool isZero() const;
         QString content(TaulukonKasittelija* processer) const;
         Euro sum(int column) const;
 
@@ -49,21 +48,19 @@ protected:
 
     protected:
         QVector<Cell> cells_;
-
     };
 
 private:
     TaulukonKasittelija();
     QString process(const QString& table);
     void checkEmptyColumns();
-    void makeTable(const QString& table);    
+    void makeTable(const QString& table);
     QString getTable();
 
 private:
     QString tag_;
     QList<Row> rows_;
     QVector<bool> emptyColumns_;
-
 };
 
 #endif // TAULUKONKASITTELIJA_H

@@ -29,23 +29,23 @@
 #include <QToolButton>
 #include <QLabel>
 
-SaldoDock *SaldoDock::dock()
+SaldoDock* SaldoDock::dock()
 {
-    if( !instanssi__)
+    if (!instanssi__)
         instanssi__ = new SaldoDock();
     return instanssi__;
 }
 
-SaldoDock::SaldoDock() :
-    QDockWidget(tr("Saldot")),
-    view_(new QTableView(this)),
-    model_(new SaldoModel(this)),
-    proxy_( new QSortFilterProxyModel(this))
+SaldoDock::SaldoDock()
+    : QDockWidget(tr("Saldot"))
+    , view_(new QTableView(this))
+    , model_(new SaldoModel(this))
+    , proxy_(new QSortFilterProxyModel(this))
 {
     setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea | Qt::BottomDockWidgetArea);
 
-    connect( kp(), &Kirjanpito::kirjanpitoaMuokattu, this, &SaldoDock::paivita );
-    connect( kp(), &Kirjanpito::tietokantaVaihtui, this, &SaldoDock::alusta);
+    connect(kp(), &Kirjanpito::kirjanpitoaMuokattu, this, &SaldoDock::paivita);
+    connect(kp(), &Kirjanpito::tietokantaVaihtui, this, &SaldoDock::alusta);
 
     proxy_->setSourceModel(model_);
     view_->setModel(proxy_);
@@ -76,16 +76,16 @@ SaldoDock::SaldoDock() :
     leiska->addLayout(napit);
     leiska->addWidget(view_);
 
-    QWidget *widget = new QWidget();
+    QWidget* widget = new QWidget();
     widget->setLayout(leiska);
     this->setWidget(widget);
 
-//    setTitleBarWidget(new QWidget(this));
-    setFilter( kp()->settings()->value("SaldoDockValinta").toInt() );
+    //    setTitleBarWidget(new QWidget(this));
+    setFilter(kp()->settings()->value("SaldoDockValinta").toInt());
 
-    connect( rahavarat_, &QToolButton::clicked, this, [this] { this->setFilter(RAHAVARAT);});
-    connect( suosikit_, &QToolButton::clicked, this,  [this] { this->setFilter(SUOSIKIT);});
-    connect( kaikki_, &QToolButton::clicked, this, [this] { this->setFilter(KAIKKI);});
+    connect(rahavarat_, &QToolButton::clicked, this, [this] { this->setFilter(RAHAVARAT); });
+    connect(suosikit_, &QToolButton::clicked, this, [this] { this->setFilter(SUOSIKIT); });
+    connect(kaikki_, &QToolButton::clicked, this, [this] { this->setFilter(KAIKKI); });
 
     view_->setSelectionMode(QTableView::NoSelection);
     view_->setAlternatingRowColors(true);
@@ -95,24 +95,21 @@ SaldoDock::SaldoDock() :
 
 void SaldoDock::paivita()
 {
-    if( isVisible() )
+    if (isVisible())
         model_->paivitaSaldot();
 }
 
 void SaldoDock::alusta()
 {
-    if( kp()->yhteysModel() == nullptr ||
-            !kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS + YhteysModel::TOSITE_LUONNOS + YhteysModel::TOSITE_MUOKKAUS
-                                                                               + YhteysModel::RAPORTIT + YhteysModel::TILINPAATOS + YhteysModel::ASETUKSET) )
-    {
+    if (kp()->yhteysModel() == nullptr || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS + YhteysModel::TOSITE_LUONNOS + YhteysModel::TOSITE_MUOKKAUS + YhteysModel::RAPORTIT + YhteysModel::TILINPAATOS + YhteysModel::ASETUKSET)) {
         hide();
     } else {
-        setVisible( kp()->settings()->value("SaldoDock").toBool() );
+        setVisible(kp()->settings()->value("SaldoDock").toBool());
         paivita();
     }
 }
 
-void SaldoDock::showEvent(QShowEvent *event)
+void SaldoDock::showEvent(QShowEvent* event)
 {
     paivita();
     QDockWidget::showEvent(event);
@@ -120,19 +117,19 @@ void SaldoDock::showEvent(QShowEvent *event)
 
 void SaldoDock::setFilter(int index)
 {
-    if( index == RAHAVARAT) {
+    if (index == RAHAVARAT) {
         proxy_->setFilterRole(SaldoModel::TyyppiRooli);
         proxy_->setFilterRegularExpression("AR.*");
-    } else if( index == SUOSIKIT ) {
+    } else if (index == SUOSIKIT) {
         proxy_->setFilterRole(SaldoModel::SuosioRooli);
         proxy_->setFilterFixedString("2");
     } else {
         proxy_->setFilterFixedString("");
     }
 
-    rahavarat_->setChecked( index == RAHAVARAT );
-    suosikit_->setChecked( index == SUOSIKIT );
-    kaikki_->setChecked( index == KAIKKI);
+    rahavarat_->setChecked(index == RAHAVARAT);
+    suosikit_->setChecked(index == SUOSIKIT);
+    kaikki_->setChecked(index == KAIKKI);
 
     kp()->settings()->setValue("SaldoDockValinta", index);
 }

@@ -27,8 +27,7 @@
 /**
  * @brief  Yksi raportin sarake, RaportinKirjoittajan sisäiseen käyttöön
  */
-struct RaporttiSarake
-{
+struct RaporttiSarake {
     QString leveysteksti;
     int jakotekija = 0;
     int leveysprossa = 0;
@@ -77,8 +76,7 @@ struct RaporttiSarake
  * @endcode
  *
  */
-class RaportinKirjoittaja
-{
+class RaportinKirjoittaja {
 
 public:
     RaportinKirjoittaja(bool csvKaytossa = true);
@@ -113,8 +111,8 @@ public:
      */
     void lisaaPvmSarake();
 
-    void lisaaOtsake(const RaporttiRivi &otsikkorivi);
-    void lisaaRivi(const RaporttiRivi &rivi = RaporttiRivi(RaporttiRivi::EICSV));
+    void lisaaOtsake(const RaporttiRivi& otsikkorivi);
+    void lisaaRivi(const RaporttiRivi& rivi = RaporttiRivi(RaporttiRivi::EICSV));
     void lisaaRivit(const QList<RaporttiRivi> rivit);
 
     /**
@@ -131,14 +129,14 @@ public:
      * @param alkusivunumero Ensimmäisen tulostettavan sivun numero. Jos 0 ei tulosteta sivunumeroita.
      * @return sivuja tulostettu
      */
-    int tulosta(QPagedPaintDevice *printer, QPainter *painter, bool raidoita = false, int alkusivunumero = 1,
+    int tulosta(QPagedPaintDevice* printer, QPainter* painter, bool raidoita = false, int alkusivunumero = 1,
         bool naytaPaivamaara = true) const;
 
     /**
      * @brief Palauttaa raportin html-muodossa
      * @return
      */
-    QString html(bool linkit=false) const;
+    QString html(bool linkit = false) const;
 
     /**
      * @brief pdf Raportti pdf-muodossa
@@ -147,7 +145,7 @@ public:
      * @return
      */
     QByteArray pdf(bool taustaraidat = false, bool kaytaA4 = false,
-                   QPageLayout* leiska = nullptr) const;
+        QPageLayout* leiska = nullptr) const;
 
     /**
      * @brief Palauttaa raportin csv-muodossa
@@ -162,16 +160,15 @@ public:
     QString otsikko() const { return otsikko_; }
     QString kausiteksti() const { return kausiteksti_; }
 
-    bool csvKaytossa() const { return csvKaytossa_;}
+    bool csvKaytossa() const { return csvKaytossa_; }
 
-    void tulostaYlatunniste(QPainter *painter, int sivu, bool naytaPaivamaara = true) const;
+    void tulostaYlatunniste(QPainter* painter, int sivu, bool naytaPaivamaara = true) const;
 
     bool tyhja() const { return rivit_.isEmpty(); }
-    int riveja() const { return  rivit_.count(); }
-    int sarakkeita() const { return sarakkeet_.count();}
+    int riveja() const { return rivit_.count(); }
+    int sarakkeita() const { return sarakkeet_.count(); }
 
     void asetaKieli(const QString& kieli);
-
 
 signals:
 
@@ -180,7 +177,6 @@ public slots:
 protected:
     QString kaanna(const QString& teksti) const;
     bool mahtuukoSivulle(QPainter* painter, int sivunLeveys) const;
-
 
 protected:
     QString otsikko_;
@@ -191,8 +187,6 @@ protected:
     QList<RaporttiSarake> sarakkeet_;
     QList<RaporttiRivi> otsakkeet_;
     QList<RaporttiRivi> rivit_;
-
-
 };
 
 #endif // RAPORTINKIRJOITTAJA_H

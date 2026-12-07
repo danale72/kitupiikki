@@ -1,6 +1,5 @@
 #include "liite.h"
 
-
 #include "db/kirjanpito.h"
 #include "liitecache.h"
 
@@ -19,14 +18,14 @@ Liite::Liite() :
 }
 */
 
-Liite::Liite(LiitteetModel *model, const QVariantMap &map, bool haeHeti) :
-    model_(model)
+Liite::Liite(LiitteetModel* model, const QVariantMap& map, bool haeHeti)
+    : model_(model)
 {
     liiteId_ = map.value("id").toInt();
     nimi_ = map.value("nimi").toString();
     rooli_ = map.value("roolinimi").toString();
     tyyppi_ = map.value("tyyppi").toString();
-    if( haeHeti ) {
+    if (haeHeti) {
         cache_ = kp()->liiteCache()->liite(liiteId_);
         hakuPyydetty_ = true;
     } else {
@@ -37,7 +36,7 @@ Liite::Liite(LiitteetModel *model, const QVariantMap &map, bool haeHeti) :
 
 void Liite::varmistaHaku() const
 {
-    if( hakuPyydetty_ || !liiteId_ )
+    if (hakuPyydetty_ || !liiteId_)
         return;
     hakuPyydetty_ = true;
     // Palauttaa saman välimuistiolion, joten lukitus säilyy
@@ -49,8 +48,8 @@ bool Liite::odotetaan() const
     return hakuPyydetty_ && tila() == HAETAAN;
 }
 
-Liite::Liite(LiitteetModel *model, const QByteArray &ba, const QString &polku, const QString& rooli) :
-    model_(model)
+Liite::Liite(LiitteetModel* model, const QByteArray& ba, const QString& polku, const QString& rooli)
+    : model_(model)
 {
     QFileInfo info(polku);
     tila_ = TALLENNETTAVA;
@@ -58,12 +57,11 @@ Liite::Liite(LiitteetModel *model, const QByteArray &ba, const QString &polku, c
     liiteId_ = 0;
     nimi_ = info.fileName();
     polku_ = polku;
-    rooli_ = rooli;    
+    rooli_ = rooli;
     tyyppi_ = KpKysely::tiedostotyyppi(ba);
     cache_ = new CacheLiite();
     cache_->lukitse();
     cache_->setData(ba);
-
 }
 
 /*
@@ -82,7 +80,7 @@ Liite::Liite(const Liite &liite)
 Liite::~Liite()
 {
     cache_->vapauta();
-    if( !liiteId_)
+    if (!liiteId_)
         delete cache_;
 }
 
@@ -93,7 +91,7 @@ bool Liite::kaytettavissa() const
 
 Liite::LiiteTila Liite::tila() const
 {
-    if( tila_ == HAETAAN && kaytettavissa()) {
+    if (tila_ == HAETAAN && kaytettavissa()) {
         return HAETTU;
     } else {
         return tila_;
@@ -105,7 +103,7 @@ QPixmap Liite::thumb() const
     return cache_->thumb();
 }
 
-QByteArray *Liite::dataPtr() const
+QByteArray* Liite::dataPtr() const
 {
     varmistaHaku();
     return cache_->dataPtr();
@@ -116,78 +114,75 @@ void Liite::liita(bool ocr)
     vaihdaTila(LIITETAAN);
     KpKysely* liitekysely = kpk("/liitteet", KpKysely::POST);
 
-    if(ocr)
+    if (ocr)
         liitekysely->lisaaAttribuutti("ocr", "json");
 
-    connect( liitekysely, &KpKysely::lisaysVastaus, this, &Liite::liitetty);
-    connect( liitekysely, &KpKysely::virhe, this, &Liite::tallennusVirhe);
+    connect(liitekysely, &KpKysely::lisaysVastaus, this, &Liite::liitetty);
+    connect(liitekysely, &KpKysely::virhe, this, &Liite::tallennusVirhe);
 
-    QMap<QString,QString> meta;
+    QMap<QString, QString> meta;
     meta.insert("Filename", nimi());
     meta.insert("Content-type", tyyppi());
-    liitekysely->lahetaTiedosto( *dataPtr(), meta);
+    liitekysely->lahetaTiedosto(*dataPtr(), meta);
 }
 
 void Liite::tallenna(int tositeId)
 {
-    KpKysely* liitekysely = rooli().isEmpty() ?
-                kpk(QString("/liitteet/%1").arg(tositeId), KpKysely::POST) :
-                kpk(QString("/liitteet/%1/%2").arg(tositeId).arg(rooli()), KpKysely::PUT);
+    KpKysely* liitekysely = rooli().isEmpty() ? kpk(QString("/liitteet/%1").arg(tositeId), KpKysely::POST) : kpk(QString("/liitteet/%1/%2").arg(tositeId).arg(rooli()), KpKysely::PUT);
 
-    connect( liitekysely, &KpKysely::vastaus, this, &Liite::tallennettu);
-    connect( liitekysely, &KpKysely::virhe, this, &Liite::tallennusVirhe);
+    connect(liitekysely, &KpKysely::vastaus, this, &Liite::tallennettu);
+    connect(liitekysely, &KpKysely::virhe, this, &Liite::tallennusVirhe);
 
-    QMap<QString,QString> meta;
+    QMap<QString, QString> meta;
     meta.insert("Filename", nimi());
     meta.insert("Content-type", tyyppi());
-    liitekysely->lahetaTiedosto( *dataPtr(), meta);
-
+    liitekysely->lahetaTiedosto(*dataPtr(), meta);
 }
 
 void Liite::poista()
 {
-    if( !liiteId_) return;
+    if (!liiteId_)
+        return;
 
-    KpKysely* poisto = kpk( QString("/liitteet/%1").arg( liiteId_ ), KpKysely::DELETE);
+    KpKysely* poisto = kpk(QString("/liitteet/%1").arg(liiteId_), KpKysely::DELETE);
     poisto->kysy();
 
     kp()->liiteCache()->poistaPoistettu(liiteId_);
     liiteId_ = 0;
-
 }
 
 void Liite::poistaInboxistaLisattyTiedosto(const QString& siirtokansio)
 {
-    if( siirtokansio.isEmpty()) {
+    if (siirtokansio.isEmpty()) {
         QFile::remove(polku_);
     } else {
         QDir kohde(siirtokansio);
         QFileInfo info(polku_);
         QString tnimi = info.fileName();
         // #809 Jos tiedosto on jo, nimetään se hiljaisesti uudelleen
-        for(int yritys=1; kohde.exists(tnimi) && yritys < 1000; yritys++) {
+        for (int yritys = 1; kohde.exists(tnimi) && yritys < 1000; yritys++) {
             tnimi = QString("%1_%2.%3").arg(info.baseName()).arg(yritys).arg(info.completeSuffix());
         }
-        if( QFile::copy( info.absoluteFilePath(), kohde.absoluteFilePath(tnimi) )) {
+        if (QFile::copy(info.absoluteFilePath(), kohde.absoluteFilePath(tnimi))) {
             QFile::remove(info.absoluteFilePath());
         }
     }
 }
 
-void Liite::liitetty(const QVariant &reply, int lisattyId)
+void Liite::liitetty(const QVariant& reply, int lisattyId)
 {
     liiteId_ = lisattyId;
     vaihdaTila(LIITETTY);
 
-    if( liiteId_ > 0)
+    if (liiteId_ > 0)
         kp()->liiteCache()->lisaaTallennettu(liiteId_, cache_);
 
     QVariantMap map = reply.toMap();
-    if(!map.isEmpty())
+    if (!map.isEmpty())
         model_->ocr(map);
 }
 
-void Liite::tallennettu(const QVariant *data)
+void Liite::tallennettu(const QVariant* data)
 {
     QVariantMap map = data->toMap();
 
@@ -197,17 +192,16 @@ void Liite::tallennettu(const QVariant *data)
     liiteId_ = map.value("liiteId", map.value("liite")).toInt();
     vaihdaTila(TALLENNETTU);
 
-    if( liiteId_ > 0)
+    if (liiteId_ > 0)
         kp()->liiteCache()->lisaaTallennettu(liiteId_, cache_);
 }
-
-
 
 void Liite::tallennusVirhe(int virhe, const QString selitys)
 {
     QMessageBox::critical(nullptr, tr("Liitteen tallentaminen epäonnistui"),
-                                   tr("Liitteen tallentamisessa tapahtui virhe %1 : %2")
-                          .arg(virhe).arg(selitys));
+        tr("Liitteen tallentamisessa tapahtui virhe %1 : %2")
+            .arg(virhe)
+            .arg(selitys));
     model_->ilmoitaTallennusVirhe(virhe, selitys);
 }
 
@@ -216,6 +210,3 @@ void Liite::vaihdaTila(LiiteTila uusiTila)
     tila_ = uusiTila;
     model_->liitteenTilaVaihtui(uusiTila);
 }
-
-
-

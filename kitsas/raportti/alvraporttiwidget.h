@@ -23,8 +23,7 @@
 /**
  * @brief Alv-erittelyn tulostava raportti
  */
-class AlvRaporttiWidget : public RaporttiWidget
-{
+class AlvRaporttiWidget : public RaporttiWidget {
     Q_OBJECT
 public:
     AlvRaporttiWidget();
@@ -35,9 +34,7 @@ protected:
     void tallenna() override;
 
 protected:
-    Ui::PvmVali *ui;
-
-
+    Ui::PvmVali* ui;
 };
 
 #endif // ALVRAPORTTIWIDGET_H

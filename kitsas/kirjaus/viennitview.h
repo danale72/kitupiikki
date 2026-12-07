@@ -24,11 +24,10 @@ class Tosite;
 /**
  * @brief Vientiruudukko kirjausnäkymässä
  */
-class ViennitView : public QTableView
-{
+class ViennitView : public QTableView {
     Q_OBJECT
 public:
-    ViennitView(QWidget *parent = nullptr);
+    ViennitView(QWidget* parent = nullptr);
     ~ViennitView();
 
     void setTosite(Tosite* tosite);
@@ -36,7 +35,7 @@ public:
 protected:
     void seuraavaSarake();
 
-    bool eventFilter(QObject *watched, QEvent *event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     void keyPressEvent(QKeyEvent* event) override;
     void closeEditor(QWidget* editor, QAbstractItemDelegate::EndEditHint hint) override;

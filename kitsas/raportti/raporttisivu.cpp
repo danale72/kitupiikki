@@ -41,22 +41,21 @@
 #include "kooste/raporttikoostajawidget.h"
 #include "kooste/koosteraportitview.h"
 
-
-RaporttiSivu::RaporttiSivu(QWidget *parent) : KitupiikkiSivu(parent),
-    nykyinen(nullptr)
+RaporttiSivu::RaporttiSivu(QWidget* parent)
+    : KitupiikkiSivu(parent)
+    , nykyinen(nullptr)
 {
     lista = new QListWidget;
 
     wleiska = new QHBoxLayout;
 
-    QHBoxLayout *paaleiska = new QHBoxLayout;
-    paaleiska->addWidget(lista,0);
+    QHBoxLayout* paaleiska = new QHBoxLayout;
+    paaleiska->addWidget(lista, 0);
     paaleiska->addLayout(wleiska, 1);
 
     setLayout(paaleiska);
 
-    connect( lista, SIGNAL(currentItemChanged(QListWidgetItem*,QListWidgetItem*)), this, SLOT(raporttiValittu(QListWidgetItem*)));
-
+    connect(lista, SIGNAL(currentItemChanged(QListWidgetItem*, QListWidgetItem*)), this, SLOT(raporttiValittu(QListWidgetItem*)));
 }
 
 void RaporttiSivu::siirrySivulle()
@@ -64,60 +63,58 @@ void RaporttiSivu::siirrySivulle()
     // Laitetaan valinnat listaan
     lista->clear();
 
-    lisaaRaportti(tr("Päiväkirja"),"Päiväkirja",":/pic/Paivakirja64.png");
-    lisaaRaportti(tr("Pääkirja"),"Pääkirja",":/pic/Diary64.png");
-    lisaaRaportti(tr("Tositeluettelo"),"Tositeluettelo",":/pic/dokumentti.png");
+    lisaaRaportti(tr("Päiväkirja"), "Päiväkirja", ":/pic/Paivakirja64.png");
+    lisaaRaportti(tr("Pääkirja"), "Pääkirja", ":/pic/Diary64.png");
+    lisaaRaportti(tr("Tositeluettelo"), "Tositeluettelo", ":/pic/dokumentti.png");
 
     lisaaRaportti(tr("Tase"), "Tase", ":/pic/tekstisivu.png");
     lisaaRaportti(tr("Tuloslaskelma"), "Tuloslaskelma", ":/pic/tekstisivu.png");
 
-    if( kp()->onkoPilvessa() ) {
+    if (kp()->onkoPilvessa()) {
         lisaaRaportti(tr("Tase kuukausittain"), "Kk/Tase", ":/pic/calendar.png");
         lisaaRaportti(tr("Tuloslaskelma kuukausittain"), "Kk/Tuloslaskelma", ":/pic/calendar.png");
     }
 
-    if( kp()->kohdennukset()->kustannuspaikkoja())
+    if (kp()->kohdennukset()->kustannuspaikkoja())
         lisaaRaportti(tr("Kustannuspaikat"), "Kustannuspaikat", ":/pic/kohdennus.png");
-    if( kp()->kohdennukset()->projekteja())
+    if (kp()->kohdennukset()->projekteja())
         lisaaRaportti(tr("Projektit"), "Projektit", ":/pic/projekti.png");
 
     // Lisätään muokattavat raportit
     QStringList raporttilista;
 
-    for (QString rnimi : kp()->asetukset()->avaimet("Raportti/") )
-    {
+    for (QString rnimi : kp()->asetukset()->avaimet("Raportti/")) {
         // Kohdennusraportit kuitenkin vain, jos kohdennuksia käytettävissä
-        if( kp()->asetukset()->asetus(rnimi).startsWith(":kohdennus") && !kp()->kohdennukset()->kohdennuksia() )
+        if (kp()->asetukset()->asetus(rnimi).startsWith(":kohdennus") && !kp()->kohdennukset()->kohdennuksia())
             continue;
 
         // Raporttilajit: Jos lajillinen raportti (esim. Tase/PMA, tulee listalle kuitenkin vain Tase yhteen kertaan
-        if( rnimi.count(QChar('/')) > 1)
-            rnimi = rnimi.left( rnimi.lastIndexOf(QChar('/')) );
+        if (rnimi.count(QChar('/')) > 1)
+            rnimi = rnimi.left(rnimi.lastIndexOf(QChar('/')));
 
-        if( !raporttilista.contains(rnimi))
+        if (!raporttilista.contains(rnimi))
             raporttilista.append(rnimi);
     }
     raporttilista.sort(Qt::CaseInsensitive);
-    for( const QString& nimi : raporttilista)
-    {
-        lisaaRaportti( nimi.mid(9), nimi, ":/pic/tekstisivu.png");
+    for (const QString& nimi : raporttilista) {
+        lisaaRaportti(nimi.mid(9), nimi, ":/pic/tekstisivu.png");
     }
 
-    lisaaRaportti(tr("Budjettivertailu"),"Budjettivertailu",":/pic/raha2.png");
+    lisaaRaportti(tr("Budjettivertailu"), "Budjettivertailu", ":/pic/raha2.png");
 
-    lisaaRaportti(tr("Tase-erittely"),"TaseErittely",":/pic/valilehdet.png");
+    lisaaRaportti(tr("Tase-erittely"), "TaseErittely", ":/pic/valilehdet.png");
 
-    lisaaRaportti(tr("Tililuettelo"),"Tilikartta",":/pic/valilehdet.png");
+    lisaaRaportti(tr("Tililuettelo"), "Tilikartta", ":/pic/valilehdet.png");
 
     lisaaRaportti(tr("Laskut"), "Laskut", ":/pic/lasku.png");
-    lisaaRaportti(tr("Myynti"),"Myynti",":/pic/suorite.png");
+    lisaaRaportti(tr("Myynti"), "Myynti", ":/pic/suorite.png");
 
-    if( kp()->asetukset()->onko("AlvVelvollinen") )
+    if (kp()->asetukset()->onko("AlvVelvollinen"))
         lisaaRaportti(tr("Arvonlisäveron erittely"), "AlvErittely", ":/pic/vero.png");
 
     lisaaRaportti(tr("Tositekooste"), "Tositekooste", ":/pic/arkisto64.png");
 
-    if( kp()->onkoPilvessa() ) {
+    if (kp()->onkoPilvessa()) {
         // TODO: Nämä näkyviin vain PRO-puolelle
         lisaaRaportti(tr("Lähetä raporttikooste"), "Raporttikooste", ":/pic/email.png");
         lisaaRaportti(tr("Lähetetyt raporttikoosteet"), "Koostelista", ":/pic/arkisto64.png");
@@ -128,86 +125,80 @@ void RaporttiSivu::siirrySivulle()
 
 bool RaporttiSivu::poistuSivulta(int /* minne */)
 {
-    if( nykyinen )
-    {
+    if (nykyinen) {
         tallennaValinnat();
-        wleiska->removeWidget( nykyinen );
-        delete( nykyinen );
+        wleiska->removeWidget(nykyinen);
+        delete (nykyinen);
         nykyinen = nullptr;
     }
     return true;
-
 }
 
-void RaporttiSivu::raporttiValittu(QListWidgetItem *item)
+void RaporttiSivu::raporttiValittu(QListWidgetItem* item)
 {
-    if( !item)
+    if (!item)
         return;
 
-    if( nykyinen )
-    {
+    if (nykyinen) {
         tallennaValinnat();
-        wleiska->removeWidget( nykyinen );
+        wleiska->removeWidget(nykyinen);
         nykyinen->deleteLater();
         nykyinen = nullptr;
     }
 
-
     QString raporttinimi = item->data(RAPORTTINIMI).toString();
 
-    if( raporttinimi == "Päiväkirja")
+    if (raporttinimi == "Päiväkirja")
         nykyinen = new PvmRaporttiWidget("paivakirja");
-    else if( raporttinimi == "Pääkirja")
+    else if (raporttinimi == "Pääkirja")
         nykyinen = new PvmRaporttiWidget("paakirja");
-    else if( raporttinimi == "Tilikartta")
+    else if (raporttinimi == "Tilikartta")
         nykyinen = new TilikarttaRaportti();
-    else if( raporttinimi == "Tositeluettelo")
+    else if (raporttinimi == "Tositeluettelo")
         nykyinen = new PvmRaporttiWidget("tositeluettelo");
-    else if( raporttinimi == "TaseErittely")
+    else if (raporttinimi == "TaseErittely")
         nykyinen = new PvmRaporttiWidget("taseerittely");
-    else if( raporttinimi == "Laskut")
+    else if (raporttinimi == "Laskut")
         nykyinen = new LaskuRaportti();
-    else if( raporttinimi == "Myynti")
+    else if (raporttinimi == "Myynti")
         nykyinen = new PvmRaporttiWidget("myynti");
-    else if( raporttinimi == "Budjettivertailu")
+    else if (raporttinimi == "Budjettivertailu")
         nykyinen = new Budjettivertailu;
-    else if( raporttinimi == "Tase")
+    else if (raporttinimi == "Tase")
         nykyinen = new TaseTulosRaportti("tase");
-    else if( raporttinimi == "Tuloslaskelma")
+    else if (raporttinimi == "Tuloslaskelma")
         nykyinen = new TaseTulosRaportti("tulos");
-    else if( raporttinimi == "Kk/Tase")
+    else if (raporttinimi == "Kk/Tase")
         nykyinen = new TaseTulosRaportti("tase", true);
-    else if( raporttinimi == "Kk/Tuloslaskelma")
+    else if (raporttinimi == "Kk/Tuloslaskelma")
         nykyinen = new TaseTulosRaportti("tulos", true);
-    else if( raporttinimi == "Kustannuspaikat")
+    else if (raporttinimi == "Kustannuspaikat")
         nykyinen = new TaseTulosRaportti("kohdennus");
-    else if( raporttinimi == "Projektit")
+    else if (raporttinimi == "Projektit")
         nykyinen = new TaseTulosRaportti("projektit");
-    else if( raporttinimi == "AlvErittely")
+    else if (raporttinimi == "AlvErittely")
         nykyinen = new AlvRaporttiWidget();
-    else if( raporttinimi == "Tositekooste")
+    else if (raporttinimi == "Tositekooste")
         nykyinen = new LiitePoiminta();
-    else if( raporttinimi == "Raporttikooste")
+    else if (raporttinimi == "Raporttikooste")
         nykyinen = new RaporttiKoostajaWidget();
-    else if( raporttinimi == "Koostelista")
+    else if (raporttinimi == "Koostelista")
         nykyinen = new KoosteRaportitView;
 
-
-    if( nykyinen )
+    if (nykyinen)
         wleiska->addWidget(nykyinen);
-
 }
 
-void RaporttiSivu::lisaaRaportti(const QString &otsikko, const QString &nimi, const QString &kuvakenimi)
+void RaporttiSivu::lisaaRaportti(const QString& otsikko, const QString& nimi, const QString& kuvakenimi)
 {
-    QListWidgetItem *uusi = new QListWidgetItem( QIcon(kuvakenimi), otsikko, lista);
-    uusi->setData( RAPORTTINIMI, nimi);
+    QListWidgetItem* uusi = new QListWidgetItem(QIcon(kuvakenimi), otsikko, lista);
+    uusi->setData(RAPORTTINIMI, nimi);
 }
 
 void RaporttiSivu::tallennaValinnat()
 {
     RaporttiWidget* raportti = qobject_cast<RaporttiWidget*>(nykyinen);
-    if( raportti ) {
+    if (raportti) {
         raportti->tallennaValinnat();
     }
 }

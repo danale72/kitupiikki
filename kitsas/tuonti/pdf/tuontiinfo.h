@@ -5,8 +5,7 @@
 
 namespace Tuonti {
 
-class TuontiInfo : public TuontiApuInfo
-{
+class TuontiInfo : public TuontiApuInfo {
 public:
     TuontiInfo();
 

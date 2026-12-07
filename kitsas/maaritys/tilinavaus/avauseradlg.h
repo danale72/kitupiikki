@@ -26,29 +26,28 @@ namespace Ui {
 class AvausEraDlg;
 }
 
-class AvausEraDlg : public QDialog
-{
+class AvausEraDlg : public QDialog {
     Q_OBJECT
 
-public:    
+public:
     AvausEraDlg(TilinavausModel::Erittely erittely, QList<AvausEra> erat, int tilinumero, QWidget* parent = nullptr);
 
-/*
-    explicit AvausEraDlg(int tili, bool kohdennukset = false,
-                         QList<AvausEra> erat = QList<AvausEra>(), QWidget *parent = nullptr);
-*/
+    /*
+        explicit AvausEraDlg(int tili, bool kohdennukset = false,
+                             QList<AvausEra> erat = QList<AvausEra>(), QWidget *parent = nullptr);
+    */
     ~AvausEraDlg();
 
-    QList<AvausEra> erat() const;    
+    QList<AvausEra> erat() const;
 
 protected slots:
     void paivitaSumma();
     void lisaaTarvittaessa();
 
-    void erittely(const QModelIndex &index);
+    void erittely(const QModelIndex& index);
 
 private:
-    Ui::AvausEraDlg *ui;
+    Ui::AvausEraDlg* ui;
 
     TilinavausModel::Erittely erittelyTyyppi_;
     AvausEraKantaModel* model_ = nullptr;

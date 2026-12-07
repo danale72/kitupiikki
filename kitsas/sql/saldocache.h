@@ -22,8 +22,7 @@
  * muokkaavan kyselyn (POST/PUT/PATCH/DELETE ja liitteet), kirjanpidon vaihtumisen ja
  * kirjanpitoaMuokattu-signaalin yhteydessä.
  */
-class SaldoCache
-{
+class SaldoCache {
 public:
     static bool onkoValimuistissa(const QString& polku);
 

@@ -26,8 +26,7 @@ class SQLiteKysely;
  * Omistaa QSqlDatabase-yhteyden ja reitittää KpKyselyt samoille route-luokille.
  * SQLite-kohtaiset PRAGMA- ja tiedostotoiminnot jäävät SQLiteModeliin.
  */
-class SqlModel : public YhteysModel
-{
+class SqlModel : public YhteysModel {
     Q_OBJECT
 
 public:
@@ -41,7 +40,7 @@ public:
     ~SqlModel() override;
 
     KpKysely* kysely(const QString& polku = QString(),
-                     KpKysely::Metodi metodi = KpKysely::GET) override;
+        KpKysely::Metodi metodi = KpKysely::GET) override;
 
     void sulje() override;
 
@@ -49,8 +48,8 @@ public:
 
     qlonglong oikeudet() const override;
 
-    void reitita(SQLiteKysely *reititettavakysely, const QVariant& data);
-    void reitita(SQLiteKysely* reititettavakysely, const QByteArray &ba, const QMap<QString,QString> &meta);
+    void reitita(SQLiteKysely* reititettavakysely, const QVariant& data);
+    void reitita(SQLiteKysely* reititettavakysely, const QByteArray& ba, const QMap<QString, QString>& meta);
 
     virtual qint64 tietokannanKoko() const;
 
@@ -59,7 +58,7 @@ public:
     static void asetaKyselyLoki(bool lokitetaanko) { lokitaKyselyt__ = lokitetaanko; }
 
     /** Kaavioversion 24 jälkeen lisätyt indeksit (nimi -> CREATE INDEX -lause), samat kuin luo.sql:ssä */
-    static QList<QPair<QString,QString>> lisaIndeksit();
+    static QList<QPair<QString, QString>> lisaIndeksit();
     /** Kaaviosta poistetut tarpeettomat indeksit (PK/UNIQUE kattaa ne jo) */
     static QStringList poistetutIndeksit();
 
@@ -67,9 +66,9 @@ public slots:
     void tyhjennaValimuisti();
 
 protected:
-    SqlModel(const QString& ajuri, const QString& yhteysnimi, QObject *parent = nullptr);
+    SqlModel(const QString& ajuri, const QString& yhteysnimi, QObject* parent = nullptr);
 
-    void lisaaRoute(SQLiteRoute *route);
+    void lisaaRoute(SQLiteRoute* route);
     void varmistaUid();
     void merkitseAvatuksi();
     /**

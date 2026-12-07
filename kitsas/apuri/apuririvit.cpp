@@ -20,35 +20,32 @@
 #include "model/tositevienti.h"
 #include "model/tosite.h"
 
-ApuriRivit::ApuriRivit(QObject *parent)
+ApuriRivit::ApuriRivit(QObject* parent)
     : QAbstractTableModel(parent)
 {
-
 }
 
 QVariant ApuriRivit::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::TextAlignmentRole)
-        return QVariant( Qt::AlignCenter | Qt::AlignVCenter);
-    else if( role != Qt::DisplayRole )
+    if (role == Qt::TextAlignmentRole)
+        return QVariant(Qt::AlignCenter | Qt::AlignVCenter);
+    else if (role != Qt::DisplayRole)
         return QVariant();
-    else if( orientation == Qt::Horizontal)
-    {
-        switch (section)
-        {
+    else if (orientation == Qt::Horizontal) {
+        switch (section) {
 
-            case TILI:
-                return tr("Tili");
-            case ALV:
-                return tr("Alv");
-            case EUROA:
-                return tr("€");
+        case TILI:
+            return tr("Tili");
+        case ALV:
+            return tr("Alv");
+        case EUROA:
+            return tr("€");
         }
     }
     return QVariant();
 }
 
-int ApuriRivit::rowCount(const QModelIndex &parent) const
+int ApuriRivit::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -56,7 +53,7 @@ int ApuriRivit::rowCount(const QModelIndex &parent) const
     return rivit_.count();
 }
 
-int ApuriRivit::columnCount(const QModelIndex &parent) const
+int ApuriRivit::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -64,78 +61,64 @@ int ApuriRivit::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant ApuriRivit::data(const QModelIndex &index, int role) const
+QVariant ApuriRivit::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    if( role == Qt::DisplayRole) {
-        if( index.column() == TILI) {
-            Tili* tilini = kp()->tilit()->tili( rivit_.at(index.row()).tilinumero() );
-            if( tilini )
-                return  tilini->nimi() ;
-        } else if( index.column() == ALV) {
+    if (role == Qt::DisplayRole) {
+        if (index.column() == TILI) {
+            Tili* tilini = kp()->tilit()->tili(rivit_.at(index.row()).tilinumero());
+            if (tilini)
+                return tilini->nimi();
+        } else if (index.column() == ALV) {
             double alv = rivit_.at(index.row()).alvprosentti();
             int alvtyyppi = rivit_.at(index.row()).alvkoodi();
-            if( alv < 1e-3 || kp()->alvTyypit()->nollaTyyppi(alvtyyppi))
+            if (alv < 1e-3 || kp()->alvTyypit()->nollaTyyppi(alvtyyppi))
                 return QVariant();
             else
-                return QString("%L1 %").arg(alv,0,'f',1);
+                return QString("%L1 %").arg(alv, 0, 'f', 1);
+        } else if (index.column() == EUROA) {
+            return rivit_.at(index.row()).naytettava().display(false);
         }
-        else if( index.column() == EUROA)
-        {
-            return rivit_.at( index.row() ).naytettava().display(false);
-        }
-    }
-    else if( role == Qt::TextAlignmentRole)
-    {
-        if( index.column()==EUROA)
+    } else if (role == Qt::TextAlignmentRole) {
+        if (index.column() == EUROA)
             return QVariant(Qt::AlignRight | Qt::AlignVCenter);
         else
-            return QVariant( Qt::AlignLeft | Qt::AlignVCenter);
+            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
 
-    }
-    else if( role == Qt::DecorationRole && index.column() == ALV) {
-        return kp()->alvTyypit()->kuvakeKoodilla( rivit_.at(index.row()).alvkoodi() );
+    } else if (role == Qt::DecorationRole && index.column() == ALV) {
+        return kp()->alvTyypit()->kuvakeKoodilla(rivit_.at(index.row()).alvkoodi());
     }
     return QVariant();
 }
 
-void ApuriRivit::lisaa(const QVariantMap &map)
+void ApuriRivit::lisaa(const QVariantMap& map)
 {
     TositeVienti vienti(map);
 
-    if( vienti.tyyppi() % 100 == TositeVienti::KIRJAUS) {
-        rivit_.append( ApuriRivi( vienti, plusOnKredit()) );
-    } else if( !rivit_.count()) {
+    if (vienti.tyyppi() % 100 == TositeVienti::KIRJAUS) {
+        rivit_.append(ApuriRivi(vienti, plusOnKredit()));
+    } else if (!rivit_.count()) {
         ;
-    } else if( vienti.alvKoodi() / 100 == AlvKoodi::ALVKIRJAUS / 100) {
+    } else if (vienti.alvKoodi() / 100 == AlvKoodi::ALVKIRJAUS / 100) {
         const int verokoodi = vienti.alvKoodi() % 100;
-        const bool kaanteinenAlv =
-            verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO ||
-            verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT ||
-            verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT ||
-            verokoodi == AlvKoodi::MAAHANTUONTI ||
-            verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;
-        Euro vero = plusOnKredit() == kaanteinenAlv ?
-            vienti.debetEuro() - vienti.kreditEuro() :
-            vienti.kreditEuro() - vienti.debetEuro();
-        rivit_[ rivit_.count()-1].setNetonVero(vero, vienti.id());
-    } else if( vienti.alvKoodi() / 100 == AlvKoodi::ALVVAHENNYS / 100) {
-        Euro vahennys = plusOnKredit() ?
-                vienti.kreditEuro() - vienti.debetEuro():
-                vienti.debetEuro() - vienti.kreditEuro();
-        if( !rivit_[rivit_.count()-1].bruttoSyotetty())
-            rivit_[ rivit_.count() - 1].setNetonVero(vahennys, 0);
-        rivit_[ rivit_.count() - 1 ].setAlvvahennys(true, vienti.id());
-    } else if( vienti.alvKoodi() == AlvKoodi::VAHENNYSKELVOTON) {
-        rivit_[ rivit_.count() - 1].setVahentamaton( vienti.id());
-    } else if( vienti.alvKoodi() == AlvKoodi::MAAHANTUONTI_VERO) {
-        rivit_[ rivit_.count() - 1 ].setMaahantuonninAlv(vienti.id());
+        const bool kaanteinenAlv = verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT || verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || verokoodi == AlvKoodi::MAAHANTUONTI || verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;
+        Euro vero = plusOnKredit() == kaanteinenAlv ? vienti.debetEuro() - vienti.kreditEuro() : vienti.kreditEuro() - vienti.debetEuro();
+        rivit_[rivit_.count() - 1].setNetonVero(vero, vienti.id());
+    } else if (vienti.alvKoodi() / 100 == AlvKoodi::ALVVAHENNYS / 100) {
+        Euro vahennys = plusOnKredit() ? vienti.kreditEuro() - vienti.debetEuro() : vienti.debetEuro() - vienti.kreditEuro();
+        if (!rivit_[rivit_.count() - 1].bruttoSyotetty())
+            rivit_[rivit_.count() - 1].setNetonVero(vahennys, 0);
+        rivit_[rivit_.count() - 1].setAlvvahennys(true, vienti.id());
+    } else if (vienti.alvKoodi() == AlvKoodi::VAHENNYSKELVOTON) {
+        rivit_[rivit_.count() - 1].setVahentamaton(vienti.id());
+    } else if (vienti.alvKoodi() == AlvKoodi::MAAHANTUONTI_VERO) {
+        rivit_[rivit_.count() - 1].setMaahantuonninAlv(vienti.id());
     }
 }
 
-int ApuriRivit::lisaaRivi(int tili, const QDate &pvm)
+int ApuriRivit::lisaaRivi(int tili, const QDate& pvm)
 {
     beginInsertRows(QModelIndex(), rowCount(), rowCount());
     rivit_.append(ApuriRivi(tili, pvm));
@@ -143,7 +126,7 @@ int ApuriRivit::lisaaRivi(int tili, const QDate &pvm)
     return rowCount() - 1;
 }
 
-void ApuriRivit::lisaaRivi(const ApuriRivi &rivi)
+void ApuriRivit::lisaaRivi(const ApuriRivi& rivi)
 {
     beginInsertRows(QModelIndex(), rowCount(), rowCount());
     rivit_.append(rivi);
@@ -152,16 +135,16 @@ void ApuriRivit::lisaaRivi(const ApuriRivi &rivi)
 
 void ApuriRivit::poistaRivi(int rivi)
 {
-    if(rivi < rowCount() && rowCount() > 1) {
+    if (rivi < rowCount() && rowCount() > 1) {
         beginRemoveRows(QModelIndex(), rivi, rivi);
         rivit_.removeAt(rivi);
         endRemoveRows();
     }
 }
 
-ApuriRivi *ApuriRivit::rivi(int indeksi)
+ApuriRivi* ApuriRivit::rivi(int indeksi)
 {
-    if( indeksi == rivit_.count())
+    if (indeksi == rivit_.count())
         rivit_.append(ApuriRivi());
     return &rivit_[indeksi];
 }
@@ -173,7 +156,7 @@ ApuriRivi ApuriRivit::at(int indeksi) const
 
 ApuriRivi ApuriRivit::eka() const
 {
-    if( rivit_.isEmpty())
+    if (rivit_.isEmpty())
         return ApuriRivi();
     return rivit_.at(0);
 }
@@ -189,11 +172,11 @@ QVariantList ApuriRivit::viennit(Tosite* tosite)
 {
     QVariantList lista;
 
-    for(int i=0; i < rowCount(); i++) {
+    for (int i = 0; i < rowCount(); i++) {
         const ApuriRivi& rivi = rivit_.at(i);
-        if( tosite->data(Tosite::TILA).toInt() == Tosite::MALLIPOHJA || (rivi.brutto() && rivi.tilinumero() )  )
-            lista.append( rivit_.at(i).viennit( tyyppi(), plusOnKredit(),
-                                              tosite->otsikko(), tosite->kumppanimap(), tosite->pvm()) );
+        if (tosite->data(Tosite::TILA).toInt() == Tosite::MALLIPOHJA || (rivi.brutto() && rivi.tilinumero()))
+            lista.append(rivit_.at(i).viennit(tyyppi(), plusOnKredit(),
+                tosite->otsikko(), tosite->kumppanimap(), tosite->pvm()));
     }
 
     return lista;
@@ -201,11 +184,11 @@ QVariantList ApuriRivit::viennit(Tosite* tosite)
 
 void ApuriRivit::asetaTyyppi(TositeVienti::VientiTyyppi tyyppi, bool plusOnKredit)
 {
-    tyyppi_ = tyyppi;    
+    tyyppi_ = tyyppi;
     plusOnKredit_ = plusOnKredit;
 }
 
-void ApuriRivit::asetaRivit(const QList<ApuriRivi> &rivit)
+void ApuriRivit::asetaRivit(const QList<ApuriRivi>& rivit)
 {
     beginResetModel();
     rivit_ = rivit;
@@ -215,16 +198,15 @@ void ApuriRivit::asetaRivit(const QList<ApuriRivi> &rivit)
 Euro ApuriRivit::summa() const
 {
     Euro yhteensa;
-    for(int i=0; i < rowCount(); i++)
+    for (int i = 0; i < rowCount(); i++)
         yhteensa += rivit_.at(i).naytettava();
-    if( plusOnKredit() )
+    if (plusOnKredit())
         return yhteensa;
     else
-        return Euro::Zero-yhteensa;
+        return Euro::Zero - yhteensa;
 }
 
 QList<ApuriRivi> ApuriRivit::rivit() const
 {
     return rivit_;
 }
-

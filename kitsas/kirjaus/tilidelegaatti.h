@@ -20,20 +20,18 @@
 
 #include <QItemDelegate>
 
-
 /**
  * @brief Delegaatti tilin valitsemiseen täydennyksen avulla
  */
-class TiliDelegaatti : public QItemDelegate
-{
+class TiliDelegaatti : public QItemDelegate {
     Q_OBJECT
 
 public:
     TiliDelegaatti(QObject* parent = nullptr);
 
-    QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const;
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const;
 
     void etsiKayttoon(bool onko);
     void naytaKaikki();
@@ -41,8 +39,6 @@ public:
 protected:
     bool etsiKaytossa_ = true;
     bool naytaKaikki_ = false;
-
-
 };
 
 #endif // TILIDELEGAATTI_H

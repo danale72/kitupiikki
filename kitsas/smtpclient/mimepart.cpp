@@ -40,20 +40,19 @@ MimePart::~MimePart()
 
 /* [1] --- */
 
-
 /* [2] Getters and Setters */
 
-void MimePart::setContent(const QByteArray & content)
+void MimePart::setContent(const QByteArray& content)
 {
     this->content = content;
 }
 
-void MimePart::setHeader(const QString & header)
+void MimePart::setHeader(const QString& header)
 {
     this->headerLines = header;
 }
 
-void MimePart::addHeaderLine(const QString & line)
+void MimePart::addHeaderLine(const QString& line)
 {
     this->headerLines += line + "\r\n";
 }
@@ -68,7 +67,7 @@ QByteArray MimePart::getContent() const
     return content;
 }
 
-void MimePart::setContentId(const QString & cId)
+void MimePart::setContentId(const QString& cId)
 {
     this->cId = cId;
 }
@@ -78,7 +77,7 @@ QString MimePart::getContentId() const
     return this->cId;
 }
 
-void MimePart::setContentName(const QString & cName)
+void MimePart::setContentName(const QString& cName)
 {
     this->cName = cName;
 }
@@ -88,7 +87,7 @@ QString MimePart::getContentName() const
     return this->cName;
 }
 
-void MimePart::setContentType(const QString & cType)
+void MimePart::setContentType(const QString& cType)
 {
     this->cType = cType;
 }
@@ -98,7 +97,7 @@ QString MimePart::getContentType() const
     return this->cType;
 }
 
-void MimePart::setCharset(const QString & charset)
+void MimePart::setCharset(const QString& charset)
 {
     this->cCharset = charset;
 }
@@ -118,16 +117,17 @@ MimePart::Encoding MimePart::getEncoding() const
     return this->cEncoding;
 }
 
-void MimePart::setMaxLineLength(const int length) {
+void MimePart::setMaxLineLength(const int length)
+{
     maxLineLength = length;
 }
 
-int MimePart::getMaxLineLength() const {
+int MimePart::getMaxLineLength() const
+{
     return maxLineLength;
 }
 
 /* [2] --- */
-
 
 /* [3] Public methods */
 
@@ -139,7 +139,8 @@ QString MimePart::toString() const
     return QString(out.buffer());
 }
 
-void MimePart::writeToDevice(QIODevice &device) const {
+void MimePart::writeToDevice(QIODevice& device) const
+{
     QString header;
 
     /* === Header Prepare === */
@@ -161,8 +162,7 @@ void MimePart::writeToDevice(QIODevice &device) const {
 
     /* Content-Transfer-Encoding */
     header.append("Content-Transfer-Encoding: ");
-    switch (cEncoding)
-    {
+    switch (cEncoding) {
     case _7Bit:
         header.append("7bit\r\n");
         break;
@@ -197,20 +197,18 @@ void MimePart::writeToDevice(QIODevice &device) const {
     writeContent(device);
 }
 
-
-
 /* [3] --- */
-
 
 /* [4] Protected methods */
 
-void MimePart::writeContent(QIODevice &device) const {
+void MimePart::writeContent(QIODevice& device) const
+{
     this->writeContent(device, content);
 }
 
-void MimePart::writeContent(QIODevice &device, const QByteArray &content) const {
-    switch (cEncoding)
-    {
+void MimePart::writeContent(QIODevice& device, const QByteArray& content) const
+{
+    switch (cEncoding) {
     case _7Bit:
     case _8Bit:
         device.write(content);

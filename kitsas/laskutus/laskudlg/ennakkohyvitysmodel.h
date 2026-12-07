@@ -19,26 +19,27 @@
 
 #include <QAbstractTableModel>
 
-class EnnakkoHyvitysModel : public QAbstractTableModel
-{
+class EnnakkoHyvitysModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit EnnakkoHyvitysModel(QObject *parent = nullptr);
+    explicit EnnakkoHyvitysModel(QObject* parent = nullptr);
 
-    enum { PVM, SELITE, AVOINNA};
+    enum { PVM,
+        SELITE,
+        AVOINNA };
     enum { EraIdRooli = Qt::UserRole + 1,
-           PvmRooli = Qt::UserRole + 2,
-           EuroRooli = Qt::UserRole + 3};
+        PvmRooli = Qt::UserRole + 2,
+        EuroRooli = Qt::UserRole + 3 };
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
 public slots:
     void lataaErat(int asiakasId);

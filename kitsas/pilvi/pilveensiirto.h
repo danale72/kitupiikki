@@ -28,16 +28,18 @@ namespace Ui {
 class PilveenSiirto;
 }
 
-class PilveenSiirto : public QDialog
-{
+class PilveenSiirto : public QDialog {
     Q_OBJECT
 
 public:
     enum {
-        ALOITUS, KAYNNISSA, VALMIS, YLIISO
+        ALOITUS,
+        KAYNNISSA,
+        VALMIS,
+        YLIISO
     };
 
-    explicit PilveenSiirto(QWidget *parent = nullptr);
+    explicit PilveenSiirto(QWidget* parent = nullptr);
     ~PilveenSiirto() override;
 
     void accept() override;
@@ -69,7 +71,7 @@ private:
     void tallennaTuotteet();
     void tuotteetSaapuu(const QVariant* data);
     void tallennaSeuraavaTuote();
-    void valmis(QVariant *data);
+    void valmis(QVariant* data);
     void infoSaapuu(QVariant* data);
     void siirtoVirhe(int koodi);
 
@@ -81,13 +83,13 @@ private:
     void paivitaInfot();
 
 private:
-    Ui::PilveenSiirto *ui;
+    Ui::PilveenSiirto* ui;
     PilviModel* pilviModel_;
 
     int tositelkm_ = 0;
     int liitelkm_ = 0;
     int pilviId_ = 0;
-    int yrityksia_ = 0;    
+    int yrityksia_ = 0;
 
     QQueue<int> kumppanit;
     QQueue<int> tositteet;
@@ -97,7 +99,6 @@ private:
     QStringList tilikaudet;
     QVariantList vakioviitteet;
     QVariantList tuotteet_;
-
 };
 
 #endif // PILVEENSIIRTO_H

@@ -5,11 +5,10 @@
 #include <QDateTime>
 #include "pilvi/pilviextra.h"
 
-class LisaPalveluWidget : public QGroupBox
-{
+class LisaPalveluWidget : public QGroupBox {
     Q_OBJECT
 public:
-    explicit LisaPalveluWidget(const QVariantMap& data = QVariantMap(), QWidget *parent = nullptr);
+    explicit LisaPalveluWidget(const QVariantMap& data = QVariantMap(), QWidget* parent = nullptr);
 
 protected:
     void updateUi();
@@ -30,11 +29,8 @@ protected:
     QString lastLink_;
     QDateTime linkTime_;
 
-
 signals:
     void updateStatus();
-
-
 };
 
 #endif // LISAPALVELUWIDGET_H

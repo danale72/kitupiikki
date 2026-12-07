@@ -26,20 +26,18 @@ namespace Ui {
 class TallennettuWidget;
 }
 
-class TallennettuWidget : public QWidget
-{
+class TallennettuWidget : public QWidget {
     Q_OBJECT
 
 public:
-    explicit TallennettuWidget(QWidget *parent = nullptr);
+    explicit TallennettuWidget(QWidget* parent = nullptr);
     ~TallennettuWidget() override;
-
 
     void nayta(int tunnus, const QDate& paiva, const QString& sarja = QString(), int tila = Tosite::KIRJANPIDOSSA, int aika = 45000);
     void piiloon();
 
 private:
-    Ui::TallennettuWidget *ui;
+    Ui::TallennettuWidget* ui;
 
     void mousePressEvent(QMouseEvent* event) override;
 

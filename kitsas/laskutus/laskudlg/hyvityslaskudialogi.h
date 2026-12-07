@@ -19,8 +19,7 @@
 
 #include "rivillinenlaskudialogi.h"
 
-class HyvitysLaskuDialogi : public RivillinenLaskuDialogi
-{
+class HyvitysLaskuDialogi : public RivillinenLaskuDialogi {
     Q_OBJECT
 public:
     HyvitysLaskuDialogi(Tosite* tosite, QWidget* parent = nullptr);
@@ -28,7 +27,7 @@ public:
     void asetaEra(int eraId);
 
 protected:
-    QString ohje() override { return "laskutus/myynnit/hyvityslasku/";}
+    QString ohje() override { return "laskutus/myynnit/hyvityslasku/"; }
     void valmisteleTallennus() override;
 
     int eraId_ = 0;

@@ -22,23 +22,20 @@
 #include "kieli/monikielinen.h"
 
 namespace Ui {
-    class RaportinMuokkaus;
+class RaportinMuokkaus;
 }
 
 class RaporttiMuokkausModel;
 
-
-class RaportinMuokkaus : public MaaritysWidget
-{
+class RaportinMuokkaus : public MaaritysWidget {
     Q_OBJECT
 public:
-    RaportinMuokkaus(QWidget *parent = nullptr);
+    RaportinMuokkaus(QWidget* parent = nullptr);
 
     bool nollaa() override;
     bool onkoMuokattu() override;
     bool tallenna() override;
     bool naytetaankoVienti() override { return true; }
-
 
 protected:
     void lataa(const QString& raportti);
@@ -59,7 +56,6 @@ protected:
     RaporttiMuokkausModel* model_;
     Monikielinen nimi_;
     Monikielinen muoto_;
-
 };
 
 #endif // RAPORTINMUOKKAUS_H

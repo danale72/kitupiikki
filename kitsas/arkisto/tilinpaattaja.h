@@ -35,12 +35,11 @@ class ArkistoSivu;
  * esikatselu/tulostaminen ja lopulta vahvistaminen
  *
  */
-class TilinPaattaja : public QDialog
-{
+class TilinPaattaja : public QDialog {
     Q_OBJECT
 
 public:
-    explicit TilinPaattaja(Tilikausi kausi, ArkistoSivu* arkisto, QWidget *parent = nullptr);
+    explicit TilinPaattaja(Tilikausi kausi, ArkistoSivu* arkisto, QWidget* parent = nullptr);
     ~TilinPaattaja();
 
 public slots:
@@ -66,8 +65,8 @@ signals:
 
 private:
     Tilikausi tilikausi;
-    ArkistoSivu *arkistosivu;
-    Ui::TilinPaattaja *ui;
+    ArkistoSivu* arkistosivu;
+    Ui::TilinPaattaja* ui;
     QVariantMap data_;
     bool tilinpaatosOlemassa_ = false;
 };

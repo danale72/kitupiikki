@@ -13,10 +13,10 @@
 #include "db/kirjanpito.h"
 #include "pilvi/pilvimodel.h"
 
-DebugTiedotDlg::DebugTiedotDlg(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::DebugTiedotDlg),
-    jarjestelma{ new JarjestelmaTiedot(this)}
+DebugTiedotDlg::DebugTiedotDlg(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::DebugTiedotDlg)
+    , jarjestelma { new JarjestelmaTiedot(this) }
 {
     ui->setupUi(this);
 
@@ -42,7 +42,7 @@ QVariantMap DebugTiedotDlg::data()
 void DebugTiedotDlg::sent()
 {
     QMessageBox::information(this, tr("Tiedot lähetetty"),
-                             tr("Tekniset tiedot on nyt lähetty tuen luettavaksi."));
+        tr("Tekniset tiedot on nyt lähetty tuen luettavaksi."));
 
     QDialog::accept();
 }
@@ -50,14 +50,13 @@ void DebugTiedotDlg::sent()
 void DebugTiedotDlg::virhe()
 {
     QMessageBox::critical(this, tr("Tietojen lähettäminen epäonnistui"),
-                          tr("Tietojen lähettäminen tukee epäonnistui. Yritä hetken kuluttua uudestaan."));
+        tr("Tietojen lähettäminen tukee epäonnistui. Yritä hetken kuluttua uudestaan."));
 }
 
 void DebugTiedotDlg::accept()
 {
     KpKysely* kysymys = kp()->pilvi()->loginKysely("/support", KpKysely::POST);
-    connect( kysymys, &KpKysely::vastaus, this, &DebugTiedotDlg::sent);
-    connect( kysymys, &KpKysely::virhe, this, &DebugTiedotDlg::virhe);
+    connect(kysymys, &KpKysely::vastaus, this, &DebugTiedotDlg::sent);
+    connect(kysymys, &KpKysely::virhe, this, &DebugTiedotDlg::virhe);
     kysymys->kysy(data());
 }
-

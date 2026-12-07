@@ -21,16 +21,16 @@
 #include <QWizardPage>
 
 namespace Ui {
-    class UusiTiedot;
+class UusiTiedot;
 }
 
 class TiedotSivu : public QWizardPage {
     Q_OBJECT
 public:
-    TiedotSivu(UusiVelho *wizard);
+    TiedotSivu(UusiVelho* wizard);
     void initializePage() override;
     bool validatePage() override;
-    void cleanupPage() override {;}
+    void cleanupPage() override { ; }
 
 protected slots:
     void haeytunnarilla();
@@ -40,8 +40,8 @@ protected slots:
     void haeBic();
 
 protected:
-    Ui::UusiTiedot *ui;
-    UusiVelho *velho;
+    Ui::UusiTiedot* ui;
+    UusiVelho* velho;
 };
 
 #endif // TIEDOTSIVU_H

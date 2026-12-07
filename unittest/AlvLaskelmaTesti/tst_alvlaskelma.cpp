@@ -35,8 +35,7 @@
 
 // add necessary includes here
 
-class AlvLaskelmaTest : public QObject
-{
+class AlvLaskelmaTest : public QObject {
     Q_OBJECT
 
 public:
@@ -54,10 +53,7 @@ private slots:
     void suhteutuskuukaudet();
     void cleanup();
 
-
 protected:
-
-
 };
 
 AlvLaskelmaTest::AlvLaskelmaTest()
@@ -68,9 +64,10 @@ AlvLaskelmaTest::~AlvLaskelmaTest()
 {
 }
 
-void AlvLaskelmaTest::initTestCase() {
+void AlvLaskelmaTest::initTestCase()
+{
     static char appName[] = "Test";
-    static char *argv[] = {appName, nullptr};
+    static char* argv[] = { appName, nullptr };
     static int argc = 1;
     new QApplication(argc, argv);
     Kielet::alustaKielet(":/tr/tulkki.json");
@@ -82,19 +79,19 @@ void AlvLaskelmaTest::init()
     const QString FILE = "/tmp/alv_laskelma_testi_1.kitsas";
 
     QFile::remove(FILE);
-    QFile::copy(":/testidata/oy.kitsas",FILE);
-    QFile::setPermissions(FILE, QFileDevice::WriteUser | QFileDevice::ReadUser );
+    QFile::copy(":/testidata/oy.kitsas", FILE);
+    QFile::setPermissions(FILE, QFileDevice::WriteUser | QFileDevice::ReadUser);
     kp()->avaaTietokanta("/tmp/alv_laskelma_testi_1.kitsas");
 }
 
 void AlvLaskelmaTest::bruttoMyynti()
 {
     Tosite tosite;
-    tosite.asetaPvm(QDate(2020,01,10));
+    tosite.asetaPvm(QDate(2020, 01, 10));
     tosite.asetaTyyppi(TositeTyyppi::TULO);
 
     TositeVienti vasta;
-    vasta.setPvm(QDate(2020,01,10));
+    vasta.setPvm(QDate(2020, 01, 10));
     vasta.setTyyppi(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS);
     vasta.setDebet(124.00);
     vasta.setTili(1910);
@@ -102,7 +99,7 @@ void AlvLaskelmaTest::bruttoMyynti()
     tosite.viennit()->lisaa(vasta);
 
     TositeVienti myynti;
-    myynti.setPvm(QDate(2020,01,10));
+    myynti.setPvm(QDate(2020, 01, 10));
     myynti.setTyyppi(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
     myynti.setTili(3000);
     myynti.setKredit(124.00);
@@ -112,34 +109,31 @@ void AlvLaskelmaTest::bruttoMyynti()
     tosite.viennit()->lisaa(myynti);
     tosite.tallenna();
 
-
     AlvLaskelma laskelma;
-    laskelma.laske(QDate(2020,01,01), QDate(2020,01,31));    
+    laskelma.laske(QDate(2020, 01, 01), QDate(2020, 01, 31));
 
     qDebug() << laskelma.tosite_->tallennettava();
     qDebug() << laskelma.koodattu_;
 
-
-    QCOMPARE( laskelma.koodattu_.value(301).cents(), 2400);
-    QCOMPARE( laskelma.koodattu_.value(308).cents(), 2400);
-    QCOMPARE( laskelma.maksettava().cents(), 2400);
+    QCOMPARE(laskelma.koodattu_.value(301).cents(), 2400);
+    QCOMPARE(laskelma.koodattu_.value(308).cents(), 2400);
+    QCOMPARE(laskelma.maksettava().cents(), 2400);
 
     laskelma.tallenna();
     kp()->tilit()->haeSaldot();
 
-    QCOMPARE( kp()->tilit()->saldo(3000), 100.0);
-    QCOMPARE( kp()->tilit()->saldo(2920), 24.0);
-
+    QCOMPARE(kp()->tilit()->saldo(3000), 100.0);
+    QCOMPARE(kp()->tilit()->saldo(2920), 24.0);
 }
 
 void AlvLaskelmaTest::bruttoOsto()
 {
     Tosite tosite;
-    tosite.asetaPvm(QDate(2020,01,10));
+    tosite.asetaPvm(QDate(2020, 01, 10));
     tosite.asetaTyyppi(TositeTyyppi::MENO);
 
     TositeVienti vasta;
-    vasta.setPvm(QDate(2020,01,10));
+    vasta.setPvm(QDate(2020, 01, 10));
     vasta.setTili(1910);
     vasta.setTyyppi(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS);
     vasta.setKredit(124.00);
@@ -147,7 +141,7 @@ void AlvLaskelmaTest::bruttoOsto()
     tosite.viennit()->lisaa(vasta);
 
     TositeVienti myynti;
-    myynti.setPvm(QDate(2020,01,10));
+    myynti.setPvm(QDate(2020, 01, 10));
     myynti.setTyyppi(TositeVienti::OSTO + TositeVienti::KIRJAUS);
     myynti.setTili(4000);
     myynti.setDebet(124.00);
@@ -158,30 +152,30 @@ void AlvLaskelmaTest::bruttoOsto()
 
     tosite.tallenna();
 
-
     AlvLaskelma laskelma;
-    laskelma.laske(QDate(2020,01,01), QDate(2020,01,31));
+    laskelma.laske(QDate(2020, 01, 01), QDate(2020, 01, 31));
 
     qDebug() << laskelma.koodattu_;
 
-    QCOMPARE( laskelma.koodattu_.value(307).cents(), 2400);
-    QCOMPARE( laskelma.koodattu_.value(308).cents(), -2400);
-    QCOMPARE( laskelma.maksettava().cents(), -2400);
+    QCOMPARE(laskelma.koodattu_.value(307).cents(), 2400);
+    QCOMPARE(laskelma.koodattu_.value(308).cents(), -2400);
+    QCOMPARE(laskelma.maksettava().cents(), -2400);
 
     laskelma.tallenna();
     kp()->tilit()->haeSaldot();
 
     QCOMPARE(kp()->tilit()->saldo(4000), -100.0);
-    QCOMPARE( kp()->tilit()->saldo(2920), -24.0);
+    QCOMPARE(kp()->tilit()->saldo(2920), -24.0);
 }
 
-void AlvLaskelmaTest::nettoMyynti() {
+void AlvLaskelmaTest::nettoMyynti()
+{
     Tosite tosite;
-    tosite.asetaPvm(QDate(2020,01,10));
+    tosite.asetaPvm(QDate(2020, 01, 10));
     tosite.asetaTyyppi(TositeTyyppi::TULO);
 
     TositeVienti vasta;
-    vasta.setPvm(QDate(2020,01,10));
+    vasta.setPvm(QDate(2020, 01, 10));
     vasta.setTyyppi(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS);
     vasta.setDebet(124.00);
     vasta.setTili(1910);
@@ -189,7 +183,7 @@ void AlvLaskelmaTest::nettoMyynti() {
     tosite.viennit()->lisaa(vasta);
 
     TositeVienti myynti;
-    myynti.setPvm(QDate(2020,01,10));
+    myynti.setPvm(QDate(2020, 01, 10));
     myynti.setTyyppi(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
     myynti.setTili(3000);
     myynti.setKredit(100.00);
@@ -199,7 +193,7 @@ void AlvLaskelmaTest::nettoMyynti() {
     tosite.viennit()->lisaa(myynti);
 
     TositeVienti vero;
-    vero.setPvm(QDate(2020,01,10));
+    vero.setPvm(QDate(2020, 01, 10));
     vero.setTyyppi(TositeVienti::MYYNTI + TositeVienti::ALVKIRJAUS);
     vero.setTili(2939);
     vero.setKredit(24.00);
@@ -211,31 +205,31 @@ void AlvLaskelmaTest::nettoMyynti() {
     tosite.tallenna();
 
     AlvLaskelma laskelma;
-    laskelma.laske(QDate(2020,01,01), QDate(2020,01,31));
+    laskelma.laske(QDate(2020, 01, 01), QDate(2020, 01, 31));
 
     qDebug() << laskelma.tosite_->tallennettava();
     qDebug() << laskelma.koodattu_;
 
-    QCOMPARE( laskelma.koodattu_.value(301).cents(),2400);
-    QCOMPARE( laskelma.koodattu_.value(308).cents(), 2400);
-    QCOMPARE( laskelma.maksettava().cents(), 2400);
+    QCOMPARE(laskelma.koodattu_.value(301).cents(), 2400);
+    QCOMPARE(laskelma.koodattu_.value(308).cents(), 2400);
+    QCOMPARE(laskelma.maksettava().cents(), 2400);
 
     laskelma.tallenna();
     kp()->tilit()->haeSaldot();
 
-    QCOMPARE( kp()->tilit()->saldo(3000), 100.0);
-    QCOMPARE( kp()->tilit()->saldo(2939), 0.0);
-    QCOMPARE( kp()->tilit()->saldo(2920), 24.0);
-
+    QCOMPARE(kp()->tilit()->saldo(3000), 100.0);
+    QCOMPARE(kp()->tilit()->saldo(2939), 0.0);
+    QCOMPARE(kp()->tilit()->saldo(2920), 24.0);
 }
 
-void AlvLaskelmaTest::nettoOsto() {
+void AlvLaskelmaTest::nettoOsto()
+{
     Tosite tosite;
-    tosite.asetaPvm(QDate(2020,01,10));
+    tosite.asetaPvm(QDate(2020, 01, 10));
     tosite.asetaTyyppi(TositeTyyppi::MENO);
 
     TositeVienti vasta;
-    vasta.setPvm(QDate(2020,01,10));
+    vasta.setPvm(QDate(2020, 01, 10));
     vasta.setTyyppi(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS);
     vasta.setKredit(124.00);
     vasta.setTili(1910);
@@ -243,7 +237,7 @@ void AlvLaskelmaTest::nettoOsto() {
     tosite.viennit()->lisaa(vasta);
 
     TositeVienti osto;
-    osto.setPvm(QDate(2020,01,10));
+    osto.setPvm(QDate(2020, 01, 10));
     osto.setTyyppi(TositeVienti::OSTO + TositeVienti::KIRJAUS);
     osto.setTili(4000);
     osto.setDebet(100.00);
@@ -253,7 +247,7 @@ void AlvLaskelmaTest::nettoOsto() {
     tosite.viennit()->lisaa(osto);
 
     TositeVienti vero;
-    vero.setPvm(QDate(2020,01,10));
+    vero.setPvm(QDate(2020, 01, 10));
     vero.setTyyppi(TositeVienti::OSTO + TositeVienti::ALVKIRJAUS);
     vero.setTili(1763);
     vero.setDebet(24.00);
@@ -265,31 +259,31 @@ void AlvLaskelmaTest::nettoOsto() {
     tosite.tallenna();
 
     AlvLaskelma laskelma;
-    laskelma.laske(QDate(2020,01,01), QDate(2020,01,31));
+    laskelma.laske(QDate(2020, 01, 01), QDate(2020, 01, 31));
 
     qDebug() << laskelma.tosite_->tallennettava();
     qDebug() << laskelma.koodattu_;
 
-    QCOMPARE( laskelma.koodattu_.value(307).cents(), 2400);
-    QCOMPARE( laskelma.koodattu_.value(308).cents(), -2400);
-    QCOMPARE( laskelma.maksettava().cents(), -2400);
+    QCOMPARE(laskelma.koodattu_.value(307).cents(), 2400);
+    QCOMPARE(laskelma.koodattu_.value(308).cents(), -2400);
+    QCOMPARE(laskelma.maksettava().cents(), -2400);
 
     laskelma.tallenna();
     kp()->tilit()->haeSaldot();
 
-    QCOMPARE( kp()->tilit()->saldo(4000), -100.0);
-    QCOMPARE( kp()->tilit()->saldo(1763), 0.0);
-    QCOMPARE( kp()->tilit()->saldo(2920), -24.0);
-
+    QCOMPARE(kp()->tilit()->saldo(4000), -100.0);
+    QCOMPARE(kp()->tilit()->saldo(1763), 0.0);
+    QCOMPARE(kp()->tilit()->saldo(2920), -24.0);
 }
 
-void AlvLaskelmaTest::alijaamahyvitys() {
+void AlvLaskelmaTest::alijaamahyvitys()
+{
     Tosite tosite;
-    tosite.asetaPvm(QDate(2020,01,10));
+    tosite.asetaPvm(QDate(2020, 01, 10));
     tosite.asetaTyyppi(TositeTyyppi::TULO);
 
     TositeVienti vasta;
-    vasta.setPvm(QDate(2020,01,10));
+    vasta.setPvm(QDate(2020, 01, 10));
     vasta.setTyyppi(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS);
     vasta.setDebet(18600.00);
     vasta.setTili(1910);
@@ -297,7 +291,7 @@ void AlvLaskelmaTest::alijaamahyvitys() {
     tosite.viennit()->lisaa(vasta);
 
     TositeVienti myynti;
-    myynti.setPvm(QDate(2020,01,10));
+    myynti.setPvm(QDate(2020, 01, 10));
     myynti.setTyyppi(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
     myynti.setTili(3000);
     myynti.setKredit(18600.00);
@@ -307,31 +301,30 @@ void AlvLaskelmaTest::alijaamahyvitys() {
     tosite.viennit()->lisaa(myynti);
     tosite.tallenna();
 
-
     AlvLaskelma laskelma;
-    laskelma.laske(QDate(2020,01,01), QDate(2020,12,31));
+    laskelma.laske(QDate(2020, 01, 01), QDate(2020, 12, 31));
 
     qDebug() << laskelma.tosite_->tallennettava();
     qDebug() << laskelma.koodattu_;
 
-    QCOMPARE( laskelma.koodattu_.value(301).cents(), 360000);
-    QCOMPARE( laskelma.koodattu_.value(315).cents(), 1500000);
-    QCOMPARE( laskelma.koodattu_.value(316).cents(), 360000);
-    QCOMPARE( laskelma.koodattu_.value(317).cents(), 270000);
-    QCOMPARE( laskelma.koodattu_.value(308).cents(), 90000);
-    QCOMPARE( laskelma.maksettava().cents(),90000);
+    QCOMPARE(laskelma.koodattu_.value(301).cents(), 360000);
+    QCOMPARE(laskelma.koodattu_.value(315).cents(), 1500000);
+    QCOMPARE(laskelma.koodattu_.value(316).cents(), 360000);
+    QCOMPARE(laskelma.koodattu_.value(317).cents(), 270000);
+    QCOMPARE(laskelma.koodattu_.value(308).cents(), 90000);
+    QCOMPARE(laskelma.maksettava().cents(), 90000);
 }
 
-void AlvLaskelmaTest::suhteutuskuukaudet() {
+void AlvLaskelmaTest::suhteutuskuukaudet()
+{
 
-    QCOMPARE( AlvLaskelma::huojennusKuukaudet(QDate(2000,1,1), QDate(2000,12,31)), 12);
-    QCOMPARE( AlvLaskelma::huojennusKuukaudet(QDate(2000,1,2), QDate(2000,12,31)), 11);
-    QCOMPARE( AlvLaskelma::huojennusKuukaudet(QDate(2000,1,2), QDate(2000,12,30)), 10);
-    QCOMPARE( AlvLaskelma::huojennusKuukaudet(QDate(1999,12,1), QDate(2000,12,31)), 13);
-    QCOMPARE( AlvLaskelma::huojennusKuukaudet(QDate(1999,12,1), QDate(2001,1,31)), 14);
-    QCOMPARE( AlvLaskelma::huojennusKuukaudet(QDate(1999,12,1), QDate(2001,1,15)), 13);
+    QCOMPARE(AlvLaskelma::huojennusKuukaudet(QDate(2000, 1, 1), QDate(2000, 12, 31)), 12);
+    QCOMPARE(AlvLaskelma::huojennusKuukaudet(QDate(2000, 1, 2), QDate(2000, 12, 31)), 11);
+    QCOMPARE(AlvLaskelma::huojennusKuukaudet(QDate(2000, 1, 2), QDate(2000, 12, 30)), 10);
+    QCOMPARE(AlvLaskelma::huojennusKuukaudet(QDate(1999, 12, 1), QDate(2000, 12, 31)), 13);
+    QCOMPARE(AlvLaskelma::huojennusKuukaudet(QDate(1999, 12, 1), QDate(2001, 1, 31)), 14);
+    QCOMPARE(AlvLaskelma::huojennusKuukaudet(QDate(1999, 12, 1), QDate(2001, 1, 15)), 13);
 }
-
 
 void AlvLaskelmaTest::cleanup()
 {

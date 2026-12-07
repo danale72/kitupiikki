@@ -22,8 +22,7 @@
 class TuoteTuontiModel;
 class QDialogButtonBox;
 
-class TuoteTuontiDialogi : public QDialog
-{
+class TuoteTuontiDialogi : public QDialog {
 
 public:
     TuoteTuontiDialogi(const QString& tiedosto, QWidget* parent = nullptr);
@@ -34,9 +33,9 @@ protected:
     void tallennaSeuraava();
 
 private:
-    TuoteTuontiModel *model_;
+    TuoteTuontiModel* model_;
     QVariantList tallennusLista_;
-    QDialogButtonBox *bbox;
+    QDialogButtonBox* bbox;
 };
 
 #endif // TUOTETUONTIDIALOGI_H

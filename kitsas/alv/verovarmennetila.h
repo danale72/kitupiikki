@@ -4,11 +4,10 @@
 #include <QObject>
 #include <QDateTime>
 
-class VeroVarmenneTila : public QObject
-{
+class VeroVarmenneTila : public QObject {
     Q_OBJECT
 public:
-    explicit VeroVarmenneTila(QObject *parent = nullptr);
+    explicit VeroVarmenneTila(QObject* parent = nullptr);
 
     void paivita();
     void tyhjenna();
@@ -16,10 +15,10 @@ public:
     void set(const QVariantMap& map);
     QString toString() const;
 
-    QString status() const { return status_;}
-    QString errorCode() const { return errorCode_;}
-    QDateTime statusTime() const { return statusTime_;}
-    bool isValid() const { return status_ == "OK" || status_ == "OF";}
+    QString status() const { return status_; }
+    QString errorCode() const { return errorCode_; }
+    QDateTime statusTime() const { return statusTime_; }
+    bool isValid() const { return status_ == "OK" || status_ == "OF"; }
 
     QString information() const;
 

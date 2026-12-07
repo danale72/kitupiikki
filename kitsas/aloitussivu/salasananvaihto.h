@@ -23,12 +23,11 @@ namespace Ui {
 class Salasananvaihto;
 }
 
-class Salasananvaihto : public QDialog
-{
+class Salasananvaihto : public QDialog {
     Q_OBJECT
 
 public:
-    explicit Salasananvaihto(QWidget *parent = nullptr);
+    explicit Salasananvaihto(QWidget* parent = nullptr);
     ~Salasananvaihto();
 
     void accept() override;
@@ -37,7 +36,7 @@ public:
     void vaihdettu();
 
 private:
-    Ui::Salasananvaihto *ui;
+    Ui::Salasananvaihto* ui;
 };
 
 #endif // SALASANANVAIHTO_H

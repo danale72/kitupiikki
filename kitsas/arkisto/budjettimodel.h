@@ -35,26 +35,27 @@ class QSortFilterProxyModel;
  * @since 1.1
  *
  */
-class BudjettiModel : public QAbstractTableModel
-{
+class BudjettiModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum Sarake
-    {
-        NRO, NIMI, EDELLINEN, EUROT
+    enum Sarake {
+        NRO,
+        NIMI,
+        EDELLINEN,
+        EUROT
     };
 
-    BudjettiModel(QObject *parent = nullptr);
+    BudjettiModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     int columnCount(const QModelIndex& parent) const override;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
 
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
-    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
+    bool setData(const QModelIndex& index, const QVariant& value, int role) override;
 
     bool onkoMuokattu() const { return muokattu_; }
 
@@ -79,16 +80,14 @@ signals:
     void summaMuuttui(qlonglong summa, qlonglong kokosumma);
 
 protected:
-    QSortFilterProxyModel *proxy_;
+    QSortFilterProxyModel* proxy_;
     QVariantMap data_;
     QVariantMap edellinen_;
 
-    QDate paivamaara_;    
+    QDate paivamaara_;
     int kohdennusid_ = 0;
 
     bool muokattu_ = false;
-
-
 };
 
 #endif // BUDJETTIMODEL_H

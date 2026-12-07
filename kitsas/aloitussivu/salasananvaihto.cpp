@@ -24,9 +24,9 @@
 #include <QRegularExpression>
 #include <QMessageBox>
 
-Salasananvaihto::Salasananvaihto(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::Salasananvaihto)
+Salasananvaihto::Salasananvaihto(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::Salasananvaihto)
 {
     ui->setupUi(this);
     check();
@@ -52,7 +52,6 @@ void Salasananvaihto::accept()
     connect(kysely, &KpKysely::virhe, this, &Salasananvaihto::virhe);
 
     kysely->kysy(map);
-
 }
 
 void Salasananvaihto::check()
@@ -61,21 +60,18 @@ void Salasananvaihto::check()
 
     QString uusi = ui->uusi1->text();
 
-    if( ui->vanha->text().length() < 5) {
+    if (ui->vanha->text().length() < 5) {
         ui->status->setText(tr("Kirjoita vanha salasana"));
-    } else if(uusi.length() < 10) {
+    } else if (uusi.length() < 10) {
         ui->status->setText(tr("Uuden salasanan on oltava vähintään 10 merkkiä pitkä."));
-    } else if(!uusi.contains(QRegularExpression("[A-Z]")) ||
-              !uusi.contains(QRegularExpression("[a-z]")) ||
-              !uusi.contains(QRegularExpression("[0-9]"))) {
+    } else if (!uusi.contains(QRegularExpression("[A-Z]")) || !uusi.contains(QRegularExpression("[a-z]")) || !uusi.contains(QRegularExpression("[0-9]"))) {
         ui->status->setText(tr("Uudessa salasanassa on oltava pieniä ja isoja kirjaimia sekä numeroita."));
-    } else if(uusi != ui->uusi2->text()) {
+    } else if (uusi != ui->uusi2->text()) {
         ui->status->setText(tr("Salasanat eivät täsmää"));
     } else {
         ui->status->setText("");
         ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(true);
     }
-
 }
 
 void Salasananvaihto::virhe()
@@ -87,5 +83,4 @@ void Salasananvaihto::vaihdettu()
 {
     QMessageBox::information(this, tr("Salasana vaihdettu"), tr("Salasanasi on nyt vaihdettu."));
     QDialog::accept();
-
 }

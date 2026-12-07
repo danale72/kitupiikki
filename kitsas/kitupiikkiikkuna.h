@@ -58,14 +58,26 @@ class TallennettuWidget;
  * Pääikkunassa on vasemmalla työkalurivi, josta toimintosivu valitaan
  *
  */
-class KitupiikkiIkkuna : public QMainWindow
-{
+class KitupiikkiIkkuna : public QMainWindow {
     Q_OBJECT
 public:
-    KitupiikkiIkkuna(QWidget *parent = nullptr);
+    KitupiikkiIkkuna(QWidget* parent = nullptr);
     ~KitupiikkiIkkuna();
 
-    enum Sivu { ALOITUSSIVU, KIRJAUSSIVU, SELAUSSIVU, KIERTOSIVU, LASKUTUSSIVU, TULOSTESIVU, ARKISTOSIVU, ALVSIVU, VEROSIVU, MAARITYSSIVU, LISAOSASIVU, HUBTOIMISTOSIVU, MAJAVASIVU, SIVUT_LOPPU    };
+    enum Sivu { ALOITUSSIVU,
+        KIRJAUSSIVU,
+        SELAUSSIVU,
+        KIERTOSIVU,
+        LASKUTUSSIVU,
+        TULOSTESIVU,
+        ARKISTOSIVU,
+        ALVSIVU,
+        VEROSIVU,
+        MAARITYSSIVU,
+        LISAOSASIVU,
+        HUBTOIMISTOSIVU,
+        MAJAVASIVU,
+        SIVUT_LOPPU };
 
 signals:
 
@@ -74,25 +86,25 @@ public slots:
      * @brief Vaihtaa näytettävän sivun
      * @param mikasivu Mikä sivu näytetään (enum)
      */
-    void valitseSivu(int mikasivu, bool paluu = false, bool siirry=true);
+    void valitseSivu(int mikasivu, bool paluu = false, bool siirry = true);
 
     void paivitaAktiivisuudet();
 
     void palaaSivulta();
 
-    void selaaTilia(int tilinumero, const Tilikausi &tilikausi);
+    void selaaTilia(int tilinumero, const Tilikausi& tilikausi);
 
     void uusiKirjausIkkuna();
     void uusiSelausIkkuna();
     void uusiLasku();
-    void naytaToimisto(const QString& id);    
+    void naytaToimisto(const QString& id);
 
     void naytaTallennettu(int tunnus, const QDate& paiva, const QString& sarja, int tila);
 
 protected slots:
     void aktivoiSivu(QAction* aktio);
     void naytaTosite(int tositeid, QList<int> lista = QList<int>(), KirjausSivu::Takaisinpaluu paluu = KirjausSivu::PALATAAN_AINA);
-    void ktpKasky(const QString &kasky);
+    void ktpKasky(const QString& kasky);
 
     /**
      * @brief Näyttää lyhyen ajan viestiä onnistumisesta
@@ -115,62 +127,57 @@ protected slots:
     void paivitaPossu();
 
 protected:
-    void mousePressEvent(QMouseEvent *event);
-    bool eventFilter(QObject *watched, QEvent *event);
+    void mousePressEvent(QMouseEvent* event);
+    bool eventFilter(QObject* watched, QEvent* event);
     void closeEvent(QCloseEvent* event);
     void resizeEvent(QResizeEvent* event);
 
 protected:
+    QStackedWidget* pino;
+    QToolBar* toolbar;
+    QActionGroup* aktioryhma;
 
-    QStackedWidget *pino;
-    QToolBar *toolbar;
-    QActionGroup *aktioryhma;
+    QAction* sivuaktiot[SIVUT_LOPPU];
+    KitupiikkiSivu* sivut[SIVUT_LOPPU];
 
-    QAction* sivuaktiot[SIVUT_LOPPU ];
-    KitupiikkiSivu* sivut[SIVUT_LOPPU ];
-
-    QDockWidget *harjoitusDock;
-    QDockWidget *inboxDock;
+    QDockWidget* harjoitusDock;
+    QDockWidget* inboxDock;
 
     TallennettuWidget* tallennettuWidget_;
 
-    AloitusSivu *aloitussivu;
-    KirjausSivu *kirjaussivu;
-    LaskuSivu *laskutussivu;
-    SelausWg *selaussivu;
+    AloitusSivu* aloitussivu;
+    KirjausSivu* kirjaussivu;
+    LaskuSivu* laskutussivu;
+    SelausWg* selaussivu;
     KiertoSivu* kiertosivu;
-    RaporttiSivu *raporttisivu;
-    MaaritysSivu *maarityssivu;
-    ArkistoSivu *arkistosivu;
-    AlvSivu *alvsivu;
-    VeroSivu *verosivu;
-    LisaosaSivu *lisaosaSivu;    
+    RaporttiSivu* raporttisivu;
+    MaaritysSivu* maarityssivu;
+    ArkistoSivu* arkistosivu;
+    AlvSivu* alvsivu;
+    VeroSivu* verosivu;
+    LisaosaSivu* lisaosaSivu;
     HubToimistoSivu* hubToimistoSivu;
     HubToimistoSivu* majavaSivu;
 
-    KitupiikkiSivu *nykysivu;
+    KitupiikkiSivu* nykysivu;
 
     QStack<int> edellisetIndeksit;
 
     QAction* uusiKirjausAktio;
     QAction* uusiSelausAktio;
-    QAction* uusiLaskuAktio;    
+    QAction* uusiLaskuAktio;
 
     OnniWidget* onni_;
 
-
-
 protected:
-    QAction *lisaaSivu(const QString& nimi, const QString& kuva,
-                          const QString& vihje, const QString& pikanappain, Sivu sivutunnus, KitupiikkiSivu *sivu);
+    QAction* lisaaSivu(const QString& nimi, const QString& kuva,
+        const QString& vihje, const QString& pikanappain, Sivu sivutunnus, KitupiikkiSivu* sivu);
     void lisaaSivut();
 
     void luoHarjoitusDock();
     void luoInboxDock();
 
     void suljeIkkunat();
-
-
 };
 
 #endif // KITUPIIKKIIKKUNA_H

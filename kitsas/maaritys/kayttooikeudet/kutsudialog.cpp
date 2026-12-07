@@ -23,9 +23,9 @@
 #include <QRegularExpression>
 #include <QPushButton>
 
-KutsuDialog::KutsuDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::KutsuDialog)
+KutsuDialog::KutsuDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::KutsuDialog)
 {
     ui->setupUi(this);
 
@@ -44,10 +44,7 @@ void KutsuDialog::check()
 {
     QRegularExpression emailRe(R"(^.*@.*\.\w+$)");
 
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(
-                emailRe.match(ui->emailEdit->text()).hasMatch() &&
-                ui->nimiEdit->text().length() > 3);
-
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(emailRe.match(ui->emailEdit->text()).hasMatch() && ui->nimiEdit->text().length() > 3);
 }
 
 void KutsuDialog::kutsuttu()
@@ -58,8 +55,8 @@ void KutsuDialog::kutsuttu()
 void KutsuDialog::accept()
 {
     KpKysely* kysely = kpk(QString("%1/invite")
-                           .arg(kp()->pilvi()->pilviLoginOsoite()),
-                           KpKysely::POST);
+                               .arg(kp()->pilvi()->pilviLoginOsoite()),
+        KpKysely::POST);
     QVariantMap map;
     map.insert("email", ui->emailEdit->text());
     map.insert("name", ui->nimiEdit->text());
@@ -68,11 +65,11 @@ void KutsuDialog::accept()
     kysely->kysy(map);
 }
 
-QString KutsuDialog::kutsu(const QString &email)
+QString KutsuDialog::kutsu(const QString& email)
 {
     KutsuDialog dlg;
     dlg.ui->emailEdit->setText(email);
-    if(dlg.exec() == QDialog::Accepted) {
+    if (dlg.exec() == QDialog::Accepted) {
         return dlg.ui->emailEdit->text();
     } else {
         return QString();

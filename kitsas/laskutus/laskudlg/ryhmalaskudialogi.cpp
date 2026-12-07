@@ -26,17 +26,17 @@
 #include <QMessageBox>
 #include <QTimer>
 
-RyhmaLaskuDialogi::RyhmaLaskuDialogi(Tosite *tosite, QWidget *parent) :
-    RivillinenLaskuDialogi(tosite, parent),
-    ryhmalaskuTab_(new RyhmalaskuTab),
-    tallennusTosite_(new Tosite(this))
+RyhmaLaskuDialogi::RyhmaLaskuDialogi(Tosite* tosite, QWidget* parent)
+    : RivillinenLaskuDialogi(tosite, parent)
+    , ryhmalaskuTab_(new RyhmalaskuTab)
+    , tallennusTosite_(new Tosite(this))
 {
     setWindowTitle(tr("Ryhmälasku"));
 
-    int toistoIndex = ui->tabWidget->indexOf( ui->tabWidget->findChild<QWidget*>("toisto") );
+    int toistoIndex = ui->tabWidget->indexOf(ui->tabWidget->findChild<QWidget*>("toisto"));
     ui->tabWidget->removeTab(toistoIndex);
 
-    ui->tabWidget->addTab( ryhmalaskuTab_, QIcon(":/pic/asiakkaat.png"), tr("Laskutettavat"));
+    ui->tabWidget->addTab(ryhmalaskuTab_, QIcon(":/pic/asiakkaat.png"), tr("Laskutettavat"));
 
     ui->asiakasLabel->hide();
     ui->asiakas->hide();
@@ -51,32 +51,32 @@ RyhmaLaskuDialogi::RyhmaLaskuDialogi(Tosite *tosite, QWidget *parent) :
     ui->laskutusCombo->hide();
 
     ui->luonnosNappi->hide();
-
 }
 
 void RyhmaLaskuDialogi::tallenna(int /* tilaan */)
 {
-    if( !tarkasta()) return;
+    if (!tarkasta())
+        return;
 
     jono_ = ryhmalaskuTab_->model()->laskutettavat();
-    if( jono_.isEmpty()) {
+    if (jono_.isEmpty()) {
         QMessageBox::information(this, tr("Ryhmälasku"),
-                                 tr("Lisää ensin laskun saajat Laskutettavat-välilehdelle."));
+            tr("Lisää ensin laskun saajat Laskutettavat-välilehdelle."));
     } else {
         ui->tallennaNappi->setEnabled(false);
         tositteelle();
-        connect( tallennusTosite_, &Tosite::laskuTallennettu, this, &RyhmaLaskuDialogi::tallennaSeuraava);
+        connect(tallennusTosite_, &Tosite::laskuTallennettu, this, &RyhmaLaskuDialogi::tallennaSeuraava);
         tallennaSeuraava();
     }
 }
 
 void RyhmaLaskuDialogi::tallennaSeuraava()
 {
-    if( jono_.isEmpty()) {
+    if (jono_.isEmpty()) {
         // Kaikki tallennettu
-        emit kp()->onni(tr("Laskut tallennettu Lähtevät-kansioon"));
+        emit kp() -> onni(tr("Laskut tallennettu Lähtevät-kansioon"));
         kp()->muokattu();
-        QTimer::singleShot(1500, this, [] { kp()->muokattu();});
+        QTimer::singleShot(1500, this, [] { kp()->muokattu(); });
         QDialog::accept();
         return;
     }
@@ -85,14 +85,13 @@ void RyhmaLaskuDialogi::tallennaSeuraava()
     tallennusTosite_->lataa(tosite()->tallennettava());
 
     tallennusTosite_->lasku().setLahetystapa(nykyinen.lahetystapa());
-    tallennusTosite_->lasku().setKieli( nykyinen.kieli() );
-    tallennusTosite_->asetaKumppani( nykyinen.map() );
-    tallennusTosite_->lasku().setEmail( nykyinen.email() );
-    tallennusTosite_->lasku().setOsoite( nykyinen.osoite() );
+    tallennusTosite_->lasku().setKieli(nykyinen.kieli());
+    tallennusTosite_->asetaKumppani(nykyinen.map());
+    tallennusTosite_->lasku().setEmail(nykyinen.email());
+    tallennusTosite_->lasku().setOsoite(nykyinen.osoite());
 
     RiviVientiGeneroija rivigeneroija(kp());
     rivigeneroija.generoiViennit(tallennusTosite_);
 
     tallennusTosite_->tallennaLasku(Tosite::VALMISLASKU);
 }
-

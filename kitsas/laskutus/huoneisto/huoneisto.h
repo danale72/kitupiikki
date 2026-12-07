@@ -21,11 +21,10 @@
 
 #include "huoneistolaskutusmodel.h"
 
-class Huoneisto : public QObject
-{
+class Huoneisto : public QObject {
     Q_OBJECT
 public:
-    explicit Huoneisto(QObject *parent = nullptr);
+    explicit Huoneisto(QObject* parent = nullptr);
 
     void lataa(int id);
     void tallenna();
@@ -36,10 +35,10 @@ public:
     void setAsiakas(int asiakas);
 
     QString nimi() const;
-    void setNimi(const QString &nimi);
+    void setNimi(const QString& nimi);
 
     QString muistiinpanot() const;
-    void setMuistiinpanot(const QString &muistiinpanot);
+    void setMuistiinpanot(const QString& muistiinpanot);
 
     HuoneistoLaskutusModel* laskutus();
 
@@ -52,14 +51,12 @@ signals:
     void ladattu();
     void tallennettu();
 
-
 private:
     int id_ = 0;
     int asiakas_ = 0;
     QString nimi_;
     QString muistiinpanot_;
     HuoneistoLaskutusModel laskutus_;
-
 };
 
 #endif // HUONEISTO_H

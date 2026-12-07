@@ -23,30 +23,31 @@
 class KiertoSelausModel;
 
 namespace Ui {
-    class KiertoSivu;
+class KiertoSivu;
 }
 
-class KiertoSivu : public KitupiikkiSivu
-{
+class KiertoSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
-    enum { TYOLISTA, KAIKKI};
+    enum { TYOLISTA,
+        KAIKKI };
 
-    KiertoSivu(QWidget *parent = nullptr);
+    KiertoSivu(QWidget* parent = nullptr);
     ~KiertoSivu() override;
 
     void siirrySivulle() override;
 
-    QString ohjeSivunNimi() override { return "kierto";}
+    QString ohjeSivunNimi() override { return "kierto"; }
 signals:
     void tositeValittu(int id, QList<int> lista, KirjausSivu::Takaisinpaluu paluu);
+
 private:
     void naytaTosite(const QModelIndex& index);
     void vaihdaTab(int tab);
 
 private:
     Ui::KiertoSivu* ui;
-    KiertoSelausModel *model;
+    KiertoSelausModel* model;
 };
 
 #endif // KIERTOSIVU_H

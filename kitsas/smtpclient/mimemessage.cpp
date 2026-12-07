@@ -26,8 +26,8 @@
 
 /* [1] Constructors and Destructors */
 
-MimeMessage::MimeMessage(bool createAutoMimeContent) :
-    hEncoding(MimePart::_8Bit)
+MimeMessage::MimeMessage(bool createAutoMimeContent)
+    : hEncoding(MimePart::_8Bit)
 {
     if (createAutoMimeContent)
         this->content = new MimeMultiPart();
@@ -39,25 +39,25 @@ MimeMessage::~MimeMessage()
 
 /* [1] --- */
 
-
 /* [2] Getters and Setters */
-MimePart& MimeMessage::getContent() {
+MimePart& MimeMessage::getContent()
+{
     return *content;
 }
 
-void MimeMessage::setContent(MimePart *content) {
+void MimeMessage::setContent(MimePart* content)
+{
     this->content = content;
 }
 
-void MimeMessage::setSender(const EmailAddress &sender)
+void MimeMessage::setSender(const EmailAddress& sender)
 {
     this->sender = sender;
 }
 
-void MimeMessage::addRecipient(const EmailAddress &rcpt, RecipientType type)
+void MimeMessage::addRecipient(const EmailAddress& rcpt, RecipientType type)
 {
-    switch (type)
-    {
+    switch (type) {
     case To:
         recipientsTo << rcpt;
         break;
@@ -70,32 +70,35 @@ void MimeMessage::addRecipient(const EmailAddress &rcpt, RecipientType type)
     }
 }
 
-void MimeMessage::addTo(const EmailAddress &rcpt) {
+void MimeMessage::addTo(const EmailAddress& rcpt)
+{
     this->recipientsTo << rcpt;
 }
 
-void MimeMessage::addCc(const EmailAddress &rcpt) {
+void MimeMessage::addCc(const EmailAddress& rcpt)
+{
     this->recipientsCc << rcpt;
 }
 
-void MimeMessage::addBcc(const EmailAddress &rcpt) {
+void MimeMessage::addBcc(const EmailAddress& rcpt)
+{
     this->recipientsBcc << rcpt;
 }
 
-void MimeMessage::addCustomHeader(const QString &header)
+void MimeMessage::addCustomHeader(const QString& header)
 {
     this->customHeaders << header;
 }
 
-void MimeMessage::setSubject(const QString & subject)
+void MimeMessage::setSubject(const QString& subject)
 {
     this->subject = subject;
 }
 
-void MimeMessage::addPart(MimePart *part)
+void MimeMessage::addPart(MimePart* part)
 {
     if (typeid(*content) == typeid(MimeMultiPart)) {
-        ((MimeMultiPart*) content)->addPart(part);
+        ((MimeMultiPart*)content)->addPart(part);
     };
 }
 
@@ -109,10 +112,9 @@ EmailAddress MimeMessage::getSender() const
     return sender;
 }
 
-const QList<EmailAddress> & MimeMessage::getRecipients(RecipientType type) const
+const QList<EmailAddress>& MimeMessage::getRecipients(RecipientType type) const
 {
-    switch (type)
-    {
+    switch (type) {
     default:
     case To:
         return recipientsTo;
@@ -128,20 +130,18 @@ QString MimeMessage::getSubject() const
     return subject;
 }
 
-const QList<MimePart*> & MimeMessage::getParts() const
+const QList<MimePart*>& MimeMessage::getParts() const
 {
     if (typeid(*content) == typeid(MimeMultiPart)) {
-        return ((MimeMultiPart*) content)->getParts();
-    }
-    else {
-        QList<MimePart*> *res = new QList<MimePart*>();
+        return ((MimeMultiPart*)content)->getParts();
+    } else {
+        QList<MimePart*>* res = new QList<MimePart*>();
         res->append(content);
         return *res;
     }
 }
 
 /* [2] --- */
-
 
 /* [3] Public Methods */
 
@@ -153,25 +153,24 @@ QString MimeMessage::toString() const
     return QString(out.buffer());
 }
 
-QByteArray MimeMessage::formatAddress(const EmailAddress &address, MimePart::Encoding encoding) {
+QByteArray MimeMessage::formatAddress(const EmailAddress& address, MimePart::Encoding encoding)
+{
     QByteArray result;
     result.append(format(address.getName(), encoding));
     result.append((" <" + address.getAddress() + ">").toUtf8());
     return result;
 }
 
-QByteArray MimeMessage::format(const QString &text, MimePart::Encoding encoding)
+QByteArray MimeMessage::format(const QString& text, MimePart::Encoding encoding)
 {
     QByteArray result;
-    if (!text.isEmpty())
-    {
-        switch (encoding)
-        {
+    if (!text.isEmpty()) {
+        switch (encoding) {
         case MimePart::Base64:
             result.append(" =?utf-8?B?" + text.toUtf8().toBase64() + "?=");
             break;
         case MimePart::QuotedPrintable:
-            result.append(" =?utf-8?Q?" + QuotedPrintable::encode(text.toUtf8()).toLocal8Bit().replace(' ', "_").replace(':',"=3A") + "?=");
+            result.append(" =?utf-8?Q?" + QuotedPrintable::encode(text.toUtf8()).toLocal8Bit().replace(' ', "_").replace(':', "=3A") + "?=");
             break;
         default:
             result.append(" ").append(text.toLocal8Bit());
@@ -180,7 +179,8 @@ QByteArray MimeMessage::format(const QString &text, MimePart::Encoding encoding)
     return result;
 }
 
-void MimeMessage::writeToDevice(QIODevice &out) const {
+void MimeMessage::writeToDevice(QIODevice& out) const
+{
     /* =========== MIME HEADER ============ */
 
     /* ---------- Sender / From ----------- */
@@ -190,9 +190,10 @@ void MimeMessage::writeToDevice(QIODevice &out) const {
 
     /* ------- Recipients / To ---------- */
     header.append("To:");
-    for (int i = 0; i<recipientsTo.size(); ++i)
-    {
-        if (i != 0) { header.append(","); }
+    for (int i = 0; i < recipientsTo.size(); ++i) {
+        if (i != 0) {
+            header.append(",");
+        }
         header.append(formatAddress(recipientsTo.at(i), hEncoding));
     }
     header.append("\r\n");
@@ -202,9 +203,10 @@ void MimeMessage::writeToDevice(QIODevice &out) const {
     if (recipientsCc.size() != 0) {
         header.append("Cc:");
     }
-    for (int i = 0; i<recipientsCc.size(); ++i)
-    {
-        if (i != 0) { header.append(","); }
+    for (int i = 0; i < recipientsCc.size(); ++i) {
+        if (i != 0) {
+            header.append(",");
+        }
         header.append(formatAddress(recipientsCc.at(i), hEncoding));
     }
     if (recipientsCc.size() != 0) {

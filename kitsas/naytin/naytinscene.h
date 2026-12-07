@@ -5,12 +5,11 @@
 
 namespace Naytin {
 
-class NaytinScene : public QGraphicsScene
-{
+class NaytinScene : public QGraphicsScene {
     Q_OBJECT
 public:
-    explicit NaytinScene(QObject *parent = nullptr);
-    bool pudotusSallittu() const { return pudotusSallittu_;}
+    explicit NaytinScene(QObject* parent = nullptr);
+    bool pudotusSallittu() const { return pudotusSallittu_; }
     void salliPudotus(bool sallittu = true);
 
 signals:
@@ -19,7 +18,7 @@ signals:
 protected:
     void dragEnterEvent(QGraphicsSceneDragDropEvent* event) override;
     void dragMoveEvent(QGraphicsSceneDragDropEvent* event) override;
-    void dropEvent(QGraphicsSceneDragDropEvent *event) override;
+    void dropEvent(QGraphicsSceneDragDropEvent* event) override;
 
 protected:
     bool pudotusSallittu_ = false;

@@ -21,8 +21,7 @@
 
 #include "selausmodel.h"
 
-class SelausProxyModel : public QSortFilterProxyModel
-{
+class SelausProxyModel : public QSortFilterProxyModel {
 public:
     SelausProxyModel(SelausModel* model, QObject* parent = nullptr);
 
@@ -37,8 +36,6 @@ protected:
     int tiliSuodatus_ = 0;
     bool etsiSuodatusKaytossa_ = false;
     QString etsiSuodatus_;
-
-
 };
 
 #endif // SELAUSPROXYMODEL_H

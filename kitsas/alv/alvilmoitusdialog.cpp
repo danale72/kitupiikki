@@ -37,27 +37,26 @@
 #include <QRegularExpressionValidator>
 #include <QMessageBox>
 
-AlvIlmoitusDialog::AlvIlmoitusDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::AlvIlmoitusDialog)
+AlvIlmoitusDialog::AlvIlmoitusDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::AlvIlmoitusDialog)
 {
     setAttribute(Qt::WA_DeleteOnClose);
     ui->setupUi(this);
-    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("alv/ilmoitus/");});
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("alv/ilmoitus/"); });
 
     ui->puhelinEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("\\+\\d+")));
 
-    connect( ui->yhteysEdit, &QLineEdit::textEdited, this, &AlvIlmoitusDialog::tarkastaKelpo);
-    connect( ui->puhelinEdit, &QLineEdit::textEdited, this, &AlvIlmoitusDialog::tarkastaKelpo);
-    connect( ui->ilmoitaGroup, &QGroupBox::toggled, this, &AlvIlmoitusDialog::tarkastaKelpo);
+    connect(ui->yhteysEdit, &QLineEdit::textEdited, this, &AlvIlmoitusDialog::tarkastaKelpo);
+    connect(ui->puhelinEdit, &QLineEdit::textEdited, this, &AlvIlmoitusDialog::tarkastaKelpo);
+    connect(ui->ilmoitaGroup, &QGroupBox::toggled, this, &AlvIlmoitusDialog::tarkastaKelpo);
 
-    connect( ui->alaLvEdit, &KpEuroEdit::textEdited, this, &AlvIlmoitusDialog::paivitaHuojennus);
-    connect( ui->alaVeroEdit, &KpEuroEdit::textEdited, this, &AlvIlmoitusDialog::paivitaHuojennus);
-
+    connect(ui->alaLvEdit, &KpEuroEdit::textEdited, this, &AlvIlmoitusDialog::paivitaHuojennus);
+    connect(ui->alaVeroEdit, &KpEuroEdit::textEdited, this, &AlvIlmoitusDialog::paivitaHuojennus);
 
     ui->korjausCombo->addItem(tr("Laskuvirhe"), "CLC");
-    ui->korjausCombo->addItem(tr("Oikeuskäytännön muutos"),"LGL");
-    ui->korjausCombo->addItem(tr("Verotarkastuksessa saatu ohjaus"),"TXA");
+    ui->korjausCombo->addItem(tr("Oikeuskäytännön muutos"), "LGL");
+    ui->korjausCombo->addItem(tr("Verotarkastuksessa saatu ohjaus"), "TXA");
     ui->korjausCombo->addItem(tr("Laintulkintavirhe"), "LAW");
 }
 
@@ -65,7 +64,6 @@ AlvIlmoitusDialog::~AlvIlmoitusDialog()
 {
     delete ui;
 }
-
 
 void AlvIlmoitusDialog::accept()
 {
@@ -75,28 +73,27 @@ void AlvIlmoitusDialog::accept()
     bool huojennusRuksattu = ui->alarajaGroup->isChecked();
 
     // Korjataan huojennukseen syötetyt lukemat. Jos ei ruksattu, nollat
-    laskelma_->korjaaHuojennus( huojennusRuksattu ? ui->alaLvEdit->euro() : Euro::Zero,
-                                huojennusRuksattu ? ui->alaVeroEdit->euro() : Euro::Zero);
+    laskelma_->korjaaHuojennus(huojennusRuksattu ? ui->alaLvEdit->euro() : Euro::Zero,
+        huojennusRuksattu ? ui->alaVeroEdit->euro() : Euro::Zero);
     laskelma_->kirjoitaLaskelma();
     laskelma_->kirjaaVerot();
     laskelma_->kirjaaHuojennus();
 
-    laskelma_->valmisteleTosite();    
+    laskelma_->valmisteleTosite();
 
-    connect( laskelma_, &AlvLaskelma::tallennettu, this, &AlvIlmoitusDialog::laskemaTallennettu);
-    connect( laskelma_, &AlvLaskelma::ilmoitusVirhe, this, &AlvIlmoitusDialog::ilmoitusVirhe);
-    connect( laskelma_, &AlvLaskelma::tallennusVirhe, this, &AlvIlmoitusDialog::tallennusVirhe);
+    connect(laskelma_, &AlvLaskelma::tallennettu, this, &AlvIlmoitusDialog::laskemaTallennettu);
+    connect(laskelma_, &AlvLaskelma::ilmoitusVirhe, this, &AlvIlmoitusDialog::ilmoitusVirhe);
+    connect(laskelma_, &AlvLaskelma::tallennusVirhe, this, &AlvIlmoitusDialog::tallennusVirhe);
 
-
-    if( ui->ilmoitaGroup->isChecked() ) {
-        laskelma_->ilmoitaJaTallenna( ui->korjausCombo->isVisible() ? ui->korjausCombo->currentData().toString() : QString());
+    if (ui->ilmoitaGroup->isChecked()) {
+        laskelma_->ilmoitaJaTallenna(ui->korjausCombo->isVisible() ? ui->korjausCombo->currentData().toString() : QString());
     } else {
         laskelma_->tallenna();
     }
     kp()->odotusKursori(true);
     ui->buttonBox->setEnabled(false);
 
-    qApp->processEvents();   
+    qApp->processEvents();
 }
 
 void AlvIlmoitusDialog::reject()
@@ -105,8 +102,7 @@ void AlvIlmoitusDialog::reject()
     QDialog::reject();
 }
 
-
-void AlvIlmoitusDialog::otsikko(const QString &teksti)
+void AlvIlmoitusDialog::otsikko(const QString& teksti)
 {
     RaporttiRivi rivi;
     kirjoittaja->lisaaRivi();
@@ -115,47 +111,41 @@ void AlvIlmoitusDialog::otsikko(const QString &teksti)
     kirjoittaja->lisaaRivi(rivi);
 }
 
-void AlvIlmoitusDialog::luku(const QString &nimike, qlonglong senttia, bool viiva)
+void AlvIlmoitusDialog::luku(const QString& nimike, qlonglong senttia, bool viiva)
 {
     RaporttiRivi rivi;
     rivi.lisaa(nimike);
-    rivi.lisaa( senttia ,true);
-    if( viiva )
+    rivi.lisaa(senttia, true);
+    if (viiva)
         rivi.viivaYlle(true);
     kirjoittaja->lisaaRivi(rivi);
 }
 
 void AlvIlmoitusDialog::tarkastaKelpo()
 {
-    bool kelpo =
-            !ui->ilmoitaGroup->isChecked() ||
-            ( ui->yhteysEdit->text().length() > 4 &&
-            ui->puhelinEdit->text().length() > 8 );
+    bool kelpo = !ui->ilmoitaGroup->isChecked() || (ui->yhteysEdit->text().length() > 4 && ui->puhelinEdit->text().length() > 8);
     ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(kelpo);
 }
 
 void AlvIlmoitusDialog::paivitaHuojennus()
 {
     Euro huojennus = laskelma_->huojennuksenMaara(ui->alaLvEdit->euro(), ui->alaVeroEdit->euro());
-    if( huojennus ) {
-        ui->maaraLabel->setText( huojennus.display(true));
+    if (huojennus) {
+        ui->maaraLabel->setText(huojennus.display(true));
     } else {
-        ui->maaraLabel->setText( tr("Ei oikeuta alarajahuojennukseen"));
+        ui->maaraLabel->setText(tr("Ei oikeuta alarajahuojennukseen"));
     }
-
 }
 
-void AlvIlmoitusDialog::ilmoitusVirhe(const QString &koodi, const QString &viesti)
+void AlvIlmoitusDialog::ilmoitusVirhe(const QString& koodi, const QString& viesti)
 {
     kp()->odotusKursori(false);
     QMessageBox::critical(this, tr("Virhe ilmoittamisessa"),
-                          tr("Alv-ilmoituksen toimittaminen verottajalle epäonnistui.\n") +
-                          QString("%1\n(%2)").arg( viesti, koodi ) );
+        tr("Alv-ilmoituksen toimittaminen verottajalle epäonnistui.\n") + QString("%1\n(%2)").arg(viesti, koodi));
     ui->buttonBox->setEnabled(true);
 }
 
-
-void AlvIlmoitusDialog::tallennusVirhe(const QString &viesti)
+void AlvIlmoitusDialog::tallennusVirhe(const QString& viesti)
 {
     kp()->odotusKursori(false);
     QMessageBox::critical(this, tr("Virhe tallentamisessa"), viesti);
@@ -164,77 +154,72 @@ void AlvIlmoitusDialog::tallennusVirhe(const QString &viesti)
 
 void AlvIlmoitusDialog::naytaLaskelma(RaportinKirjoittaja rk)
 {
-    laskelma_ = qobject_cast<AlvLaskelma*>( sender() );
+    laskelma_ = qobject_cast<AlvLaskelma*>(sender());
 
     QString html = rk.html();
-    if( laskelma_->korvattava()) {
+    if (laskelma_->korvattava()) {
         // Uudelleen tehtävä ilmoitus: näytetään muutos aiemmin ilmoitettuun, jotta
         // korjaus voidaan ilmoittaa verottajalle
         const Euro aiempi = laskelma_->korvattavaMaksettava();
         const Euro uusi = laskelma_->maksettava();
         const QString vertailu = QString("<table style=\"background-color: #ffd699; color: black;\" cellpadding=\"6\" width=\"100%\"><tr><td>"
                                          "<b>%1</b><br>%2 %3<br>%4 %5<br><b>%6 %7</b></td></tr></table><br>")
-                .arg( tr("Alv-ilmoitus tehdään uudelleen. Aiempi ilmoitus poistetaan ja korvataan tällä."),
-                      tr("Aiemmin ilmoitettu maksettava vero:"), aiempi.display(true),
-                      tr("Uusi maksettava vero:"), uusi.display(true),
-                      tr("Muutos:"), (uusi - aiempi).display(true));
+                                     .arg(tr("Alv-ilmoitus tehdään uudelleen. Aiempi ilmoitus poistetaan ja korvataan tällä."),
+                                         tr("Aiemmin ilmoitettu maksettava vero:"), aiempi.display(true),
+                                         tr("Uusi maksettava vero:"), uusi.display(true),
+                                         tr("Muutos:"), (uusi - aiempi).display(true));
         html.replace("<body>", "<body>" + vertailu);
-        if( !html.contains(vertailu))
+        if (!html.contains(vertailu))
             html.prepend(vertailu);
     }
-    ui->ilmoitusBrowser->setHtml( html );
+    ui->ilmoitusBrowser->setHtml(html);
 
-    ui->alarajaGroup->setVisible( laskelma_->huojennusAika() );
-    ui->alarajaGroup->setChecked( laskelma_->huojennus());
-    ui->alaLvEdit->setEuro( laskelma_->liikevaihto() );
-    ui->alaVeroEdit->setEuro( laskelma_->verohuojennukseen() );
-    if( laskelma_->liikevaihto()) paivitaHuojennus();
+    ui->alarajaGroup->setVisible(laskelma_->huojennusAika());
+    ui->alarajaGroup->setChecked(laskelma_->huojennus());
+    ui->alaLvEdit->setEuro(laskelma_->liikevaihto());
+    ui->alaVeroEdit->setEuro(laskelma_->verohuojennukseen());
+    if (laskelma_->liikevaihto())
+        paivitaHuojennus();
 
     QPushButton* avaa = ui->buttonBox->addButton(tr("Tulosta"), QDialogButtonBox::ApplyRole);
     avaa->setIcon(QIcon(":/pic/print.png"));
-    connect( avaa, &QPushButton::clicked, [rk] {NaytinIkkuna::naytaRaportti(rk);});
+    connect(avaa, &QPushButton::clicked, [rk] { NaytinIkkuna::naytaRaportti(rk); });
 
-    bool ilmoitusKaytossa = kp()->alvIlmoitukset()->kaudet()->alvIlmoitusKaytossa() &&
-                            !kp()->onkoHarjoitus();
+    bool ilmoitusKaytossa = kp()->alvIlmoitukset()->kaudet()->alvIlmoitusKaytossa() && !kp()->onkoHarjoitus();
 
-    ui->ilmoitaGroup->setVisible( ilmoitusKaytossa );
-    ui->ilmoitaGroup->setChecked( ilmoitusKaytossa );
-    ui->ilmoitaItseLabel->setVisible( !ilmoitusKaytossa );
+    ui->ilmoitaGroup->setVisible(ilmoitusKaytossa);
+    ui->ilmoitaGroup->setChecked(ilmoitusKaytossa);
+    ui->ilmoitaItseLabel->setVisible(!ilmoitusKaytossa);
 
-    AlvKausi kausi = kp()->alvIlmoitukset()->kaudet()->kausi( laskelma_->loppupvm() );
+    AlvKausi kausi = kp()->alvIlmoitukset()->kaudet()->kausi(laskelma_->loppupvm());
     bool korjaus = kausi.tila() == AlvKausi::KASITELTY || kausi.tila() == AlvKausi::KASITTELYSSA;
 
     ui->korjausCombo->setVisible(korjaus);
     ui->korjausLabel->setVisible(korjaus);
-    ui->yhteysEdit->setText(  kp()->asetukset()->asetus(AsetusModel::VeroYhteysHenkilo) );
-    ui->puhelinEdit->setText( kp()->asetukset()->asetus(AsetusModel::VeroYhteysPuhelin));
-    if( ui->puhelinEdit->text().isEmpty())
+    ui->yhteysEdit->setText(kp()->asetukset()->asetus(AsetusModel::VeroYhteysHenkilo));
+    ui->puhelinEdit->setText(kp()->asetukset()->asetus(AsetusModel::VeroYhteysPuhelin));
+    if (ui->puhelinEdit->text().isEmpty())
         ui->puhelinEdit->setText("+358");
     tarkastaKelpo();
 
     show();
-
 }
 
 void AlvIlmoitusDialog::laskemaTallennettu()
 {
     kp()->odotusKursori(false);
-    if( ui->ilmoitaGroup->isVisible() && !ui->ilmoitaGroup->isChecked()) {
+    if (ui->ilmoitaGroup->isVisible() && !ui->ilmoitaGroup->isChecked()) {
         QMessageBox::information(this, tr("Arvonlisäverolaskelma tallennettu"),
-                                 tr("Et valinnut ilmoittamista verottajalle rajapinnan kautta") + "\n" +
-                                 tr("Huolehdi ilmoittamisesta verottajalle esimerkiksi OmaVerossa."));
-    } else if( laskelma_->korvattava() && !ui->ilmoitaGroup->isChecked()) {
+            tr("Et valinnut ilmoittamista verottajalle rajapinnan kautta") + "\n" + tr("Huolehdi ilmoittamisesta verottajalle esimerkiksi OmaVerossa."));
+    } else if (laskelma_->korvattava() && !ui->ilmoitaGroup->isChecked()) {
         QMessageBox::information(this, tr("Alv-ilmoitus tehty uudelleen"),
-                                 tr("Aiempi alv-ilmoitus on korvattu uudella.") + "\n" +
-                                 tr("Muutos maksettavaan veroon: %1").arg((laskelma_->maksettava() - laskelma_->korvattavaMaksettava()).display(true)) + "\n" +
-                                 tr("Huolehdi korjauksen ilmoittamisesta verottajalle esimerkiksi OmaVerossa."));
-    } else if( ui->ilmoitaGroup->isChecked()) {
-        emit kp()->onni(tr("Arvonlisäveroilmoitus annettu"));
+            tr("Aiempi alv-ilmoitus on korvattu uudella.") + "\n" + tr("Muutos maksettavaan veroon: %1").arg((laskelma_->maksettava() - laskelma_->korvattavaMaksettava()).display(true)) + "\n" + tr("Huolehdi korjauksen ilmoittamisesta verottajalle esimerkiksi OmaVerossa."));
+    } else if (ui->ilmoitaGroup->isChecked()) {
+        emit kp() -> onni(tr("Arvonlisäveroilmoitus annettu"));
     } else {
-        emit kp()->onni(tr("Arvonlisäverolaskelma tallennettu."));
+        emit kp() -> onni(tr("Arvonlisäverolaskelma tallennettu."));
     }
 
     laskelma_->deleteLater();
     QDialog::accept();
 }
-

@@ -4,8 +4,7 @@
 #include "laatijanraportti.h"
 #include "db/tilikausi.h"
 
-class LaatijanPaivakirja : public LaatijanRaportti
-{
+class LaatijanPaivakirja : public LaatijanRaportti {
     Q_OBJECT
 public:
     LaatijanPaivakirja(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);

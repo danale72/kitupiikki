@@ -24,26 +24,23 @@
 #include <QProgressDialog>
 #include <QSqlDatabase>
 
-bool SqliteAlustaja::luoKirjanpito(const QString &polku, const QVariantMap &initials)
+bool SqliteAlustaja::luoKirjanpito(const QString& polku, const QVariantMap& initials)
 {
     SqliteAlustaja alustaja;
 
     QVariantMap initMap = initials.value("init").toMap();
 
-    bool onnistui =  alustaja.alustaTietokanta(polku) &&
-            SqlAlustaja::kirjoitaInit(alustaja.db, initMap, alustaja.progress) &&
-            alustaja.lopputoimet() &&
-            !alustaja.progress->wasCanceled();
+    bool onnistui = alustaja.alustaTietokanta(polku) && SqlAlustaja::kirjoitaInit(alustaja.db, initMap, alustaja.progress) && alustaja.lopputoimet() && !alustaja.progress->wasCanceled();
 
     alustaja.progress->close();
 
     return onnistui;
 }
 
-SqliteAlustaja::SqliteAlustaja() :
-    QObject(nullptr)
+SqliteAlustaja::SqliteAlustaja()
+    : QObject(nullptr)
 {
-    progress = new QProgressDialog(tr("Alustetaan kirjanpitoa..."), tr("Peruuta"),0,10);
+    progress = new QProgressDialog(tr("Alustetaan kirjanpitoa..."), tr("Peruuta"), 0, 10);
     progress->setMinimumDuration(500);
 
     const QString nimi = QStringLiteral("uusi");
@@ -73,15 +70,15 @@ SqliteAlustaja::~SqliteAlustaja()
         QSqlDatabase::removeDatabase(nimi);
 }
 
-bool SqliteAlustaja::alustaTietokanta(const QString &polku)
+bool SqliteAlustaja::alustaTietokanta(const QString& polku)
 {
 
     progress->setValue(1);
     qApp->processEvents();
 
     db.setDatabaseName(polku);
-    if( !db.open() ){
-        QMessageBox::critical(nullptr, tr("Kirjanpidon %1 luominen epäonnistui").arg(polku), tr("Tietokannan luominen epäonnistui seuraavan virheen takia: %1").arg( db.lastError().text() ));
+    if (!db.open()) {
+        QMessageBox::critical(nullptr, tr("Kirjanpidon %1 luominen epäonnistui").arg(polku), tr("Tietokannan luominen epäonnistui seuraavan virheen takia: %1").arg(db.lastError().text()));
         return false;
     }
     progress->setValue(2);
@@ -89,7 +86,7 @@ bool SqliteAlustaja::alustaTietokanta(const QString &polku)
     // Kirjanpidon luomisen ajaksi synkronointi pois käytöstä
     db.exec("PRAGMA SYNCHRONOUS = OFF");
 
-    if( !SqlAlustaja::suoritaSqlResurssi(db, QStringLiteral(":/sqlite/luo.sql")) )
+    if (!SqlAlustaja::suoritaSqlResurssi(db, QStringLiteral(":/sqlite/luo.sql")))
         return false;
 
     progress->setValue(6);

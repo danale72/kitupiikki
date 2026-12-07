@@ -28,11 +28,10 @@ class QComboBox;
 
 class AsiakasToimittajaDlg;
 
-class AsiakasToimittajaValinta : public QWidget
-{
+class AsiakasToimittajaValinta : public QWidget {
     Q_OBJECT
 public:
-    AsiakasToimittajaValinta(QWidget *parent = nullptr);
+    AsiakasToimittajaValinta(QWidget* parent = nullptr);
 
     int id() const;
     QString nimi() const;
@@ -44,7 +43,7 @@ signals:
 
 public slots:
     void clear();
-    void tuonti(const QVariantMap &data);
+    void tuonti(const QVariantMap& data);
     void valitse(const QVariantMap& map);
     void valitse(int kumppaniId);
     void lataa(QVariant* data);
@@ -62,18 +61,17 @@ private slots:
 
 protected:
     void setId(int id);
-    bool eventFilter(QObject *watched, QEvent *event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     QComboBox* combo_;
     QPushButton* button_;
 
     AsiakasToimittajaListaModel* model_;
-    AsiakasToimittajaDlg *dlg_ = nullptr;
+    AsiakasToimittajaDlg* dlg_ = nullptr;
 
     int lataa_ = 0;
     bool modelLataa_ = false;
     QVariantMap map_;
-
 };
 
 #endif // ASIAKASTOIMITTAJAVALINTA_H

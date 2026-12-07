@@ -22,9 +22,7 @@
 
 class TositeRivit;
 
-
-class TositeriviAlv
-{
+class TositeriviAlv {
 public:
     TositeriviAlv(TositeRivit* rivit = nullptr);
 
@@ -36,8 +34,12 @@ public:
     int alvkoodi(int indeksi) const;
     double veroprosentti(int indeksi) const;
 
-    bool bruttoPeruste() { return  bruttoperuste_;}
-    void asetaBruttoPeruste(bool onko) { bruttoperuste_ = onko; paivita();}
+    bool bruttoPeruste() { return bruttoperuste_; }
+    void asetaBruttoPeruste(bool onko)
+    {
+        bruttoperuste_ = onko;
+        paivita();
+    }
 
     void paivita();
     QList<int> indeksitKaytossa() const;
@@ -49,16 +51,16 @@ protected:
         AlvTieto();
         AlvTieto(int verokoodi, double veroprosentti);
 
-        int verokoodi() const { return verokoodi_;}
-        double veroProsentti() const { return veroProsentinSadasosat_ / 100.0;}
+        int verokoodi() const { return verokoodi_; }
+        double veroProsentti() const { return veroProsentinSadasosat_ / 100.0; }
 
-        Euro netto() const { return netto_;}
-        Euro vero() const { return vero_;}
-        Euro brutto() const { return brutto_;}
+        Euro netto() const { return netto_; }
+        Euro vero() const { return vero_; }
+        Euro brutto() const { return brutto_; }
 
-        void lisaaNettoon(const Euro& euro) { netto_ += euro;}
-        void lisaaVeroon(const Euro& euro) { vero_ += euro;}
-        void lisaaBruttoon(const Euro& euro) { brutto_ += euro;}
+        void lisaaNettoon(const Euro& euro) { netto_ += euro; }
+        void lisaaVeroon(const Euro& euro) { vero_ += euro; }
+        void lisaaBruttoon(const Euro& euro) { brutto_ += euro; }
 
         void paivita(bool bruttoperuste);
         void clear();
@@ -79,7 +81,6 @@ protected:
     QList<AlvTieto> tiedot_;
     bool bruttoperuste_ = true;
     TositeRivit* rivit_;
-
 };
 
 #endif // TOSITERIVIALV_H

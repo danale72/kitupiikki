@@ -4,8 +4,7 @@
 #include <QLabel>
 #include <QColor>
 
-class VarinValinta : public QLabel
-{
+class VarinValinta : public QLabel {
     Q_OBJECT
 public:
     VarinValinta(QWidget* parent = nullptr);
@@ -22,7 +21,7 @@ signals:
 protected:
     QColor vari_;
 
-    void mousePressEvent(QMouseEvent *event) override;
+    void mousePressEvent(QMouseEvent* event) override;
 };
 
 #endif // VARINVALINTA_H

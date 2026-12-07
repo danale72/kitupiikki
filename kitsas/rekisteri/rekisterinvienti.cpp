@@ -23,19 +23,19 @@
 #include <QFile>
 #include <QMessageBox>
 
-void RekisterinVienti::vieRekisteri(QAbstractItemModel *model, const QString &tiedostonnimi)
+void RekisterinVienti::vieRekisteri(QAbstractItemModel* model, const QString& tiedostonnimi)
 {
     new RekisterinVienti(model, tiedostonnimi);
 }
 
-RekisterinVienti::RekisterinVienti(QAbstractItemModel *model, const QString &tiedostonnimi) :
-    tiedosto_(tiedostonnimi)
+RekisterinVienti::RekisterinVienti(QAbstractItemModel* model, const QString& tiedostonnimi)
+    : tiedosto_(tiedostonnimi)
 {
-    for(int i=0; i < model->rowCount(); i++) {
-        idt_.enqueue(model->index(i,0).data(AsiakasToimittajaListaModel::IdRooli).toInt());
+    for (int i = 0; i < model->rowCount(); i++) {
+        idt_.enqueue(model->index(i, 0).data(AsiakasToimittajaListaModel::IdRooli).toInt());
     }
 
-    for(int i=0; i<14; i++)
+    for (int i = 0; i < 14; i++)
         rk_.lisaaVenyvaSarake(100 / 14);
 
     RaporttiRivi rivi;
@@ -60,17 +60,17 @@ RekisterinVienti::RekisterinVienti(QAbstractItemModel *model, const QString &tie
 
 void RekisterinVienti::haeSeuraava()
 {
-    if( idt_.isEmpty()) {
+    if (idt_.isEmpty()) {
         valmis();
     } else {
         QString url = QString("/kumppanit/%1").arg(idt_.dequeue());
-        KpKysely *kysely = kpk(url);
+        KpKysely* kysely = kpk(url);
         connect(kysely, &KpKysely::vastaus, this, &RekisterinVienti::kumppaniSaapuu);
         kysely->kysy();
     }
 }
 
-void RekisterinVienti::kumppaniSaapuu(QVariant *data)
+void RekisterinVienti::kumppaniSaapuu(QVariant* data)
 {
     QVariantMap map = data->toMap();
 
@@ -85,7 +85,7 @@ void RekisterinVienti::kumppaniSaapuu(QVariant *data)
     rivi.lisaa(map.value("puhelin").toString());
     rivi.lisaa(map.value("kieli").toString());
     rivi.lisaa(map.value("alvtunnus").toString());
-    rivi.lisaa( AsiakasToimittajaDlg::alvToY( map.value("alvtunnus").toString() ) );
+    rivi.lisaa(AsiakasToimittajaDlg::alvToY(map.value("alvtunnus").toString()));
     rivi.lisaa(map.value("lisatiedot").toString());
     rivi.lisaa(map.value("ovt").toString());
     rivi.lisaa(map.value("operaattori").toString());
@@ -97,12 +97,12 @@ void RekisterinVienti::kumppaniSaapuu(QVariant *data)
 void RekisterinVienti::valmis()
 {
     QFile tiedosto(tiedosto_);
-    if( tiedosto.open(QIODevice::WriteOnly)) {
+    if (tiedosto.open(QIODevice::WriteOnly)) {
         tiedosto.write(rk_.csv());
-        emit kp()->onni(tr("%1 yhteystietoa viety").arg(rk_.riveja()));
+        emit kp() -> onni(tr("%1 yhteystietoa viety").arg(rk_.riveja()));
     } else {
         QMessageBox::critical(nullptr, tr("Rekisterin vienti"),
-                              tr("Tiedostoon %1 kirjoittaminen epäonnistui").arg(tiedosto_));
+            tr("Tiedostoon %1 kirjoittaminen epäonnistui").arg(tiedosto_));
     }
     deleteLater();
 }

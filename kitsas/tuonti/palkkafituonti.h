@@ -21,9 +21,7 @@
 
 #include <QVariant>
 
-
-class PalkkaFiTuonti
-{
+class PalkkaFiTuonti {
 protected:
     PalkkaFiTuonti();
 
@@ -32,7 +30,7 @@ public:
 
 protected:
     QVariantMap muunto_;
-    const TositeVienti tuoRivi(const QString& rivi, const QDate &pvm, const QString &otsikko);
+    const TositeVienti tuoRivi(const QString& rivi, const QDate& pvm, const QString& otsikko);
 };
 
 #endif // PALKKAFITUONTI_H

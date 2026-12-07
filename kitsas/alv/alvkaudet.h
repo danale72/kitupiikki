@@ -6,17 +6,25 @@
 
 class AlvKausi {
 public:
-    enum IlmoitusTila { PUUTTUVA, KASITELTY, KASITTELYSSA, ARVIOITU, ERAANTYNYT, EIKAUTTA  };
-    enum KaudenPituus { KUUKAUSI, NELJANNES, VUOSI, EITIEDOSSA };
+    enum IlmoitusTila { PUUTTUVA,
+        KASITELTY,
+        KASITTELYSSA,
+        ARVIOITU,
+        ERAANTYNYT,
+        EIKAUTTA };
+    enum KaudenPituus { KUUKAUSI,
+        NELJANNES,
+        VUOSI,
+        EITIEDOSSA };
 
     AlvKausi();
-    AlvKausi(const QVariantMap &map);
+    AlvKausi(const QVariantMap& map);
 
-    QDate alkupvm() const { return alkupvm_;}
-    QDate loppupvm() const { return loppupvm_;}
-    QDate erapvm() const { return erapvm_;}
-    IlmoitusTila tila() const { return tila_;}
-    KaudenPituus pituus() const { return pituus_;}
+    QDate alkupvm() const { return alkupvm_; }
+    QDate loppupvm() const { return loppupvm_; }
+    QDate erapvm() const { return erapvm_; }
+    IlmoitusTila tila() const { return tila_; }
+    KaudenPituus pituus() const { return pituus_; }
     QString tilaInfo() const;
 
 protected:
@@ -27,14 +35,14 @@ protected:
     KaudenPituus pituus_;
 };
 
-
-class AlvKaudet : public QObject
-{
+class AlvKaudet : public QObject {
     Q_OBJECT
 public:
-    enum VarmenneTila { EIKAYTOSSA, OK, VIRHE };
+    enum VarmenneTila { EIKAYTOSSA,
+        OK,
+        VIRHE };
 
-    explicit AlvKaudet(QObject *parent = nullptr);
+    explicit AlvKaudet(QObject* parent = nullptr);
 
     void haeKaudet();
     void tyhjenna();
@@ -44,8 +52,8 @@ public:
     bool onko();
     QString virhe() const;
 
-    static bool descSort(const AlvKausi &a, const AlvKausi& b);
-    bool alvIlmoitusKaytossa() const { return varmenneTila == OK;}
+    static bool descSort(const AlvKausi& a, const AlvKausi& b);
+    bool alvIlmoitusKaytossa() const { return varmenneTila == OK; }
 
 signals:
     void haettu();
@@ -59,7 +67,6 @@ private:
 
     int haussa_ = 0;
     VarmenneTila varmenneTila = EIKAYTOSSA;
-
 };
 
 #endif // ALVKAUDET_H

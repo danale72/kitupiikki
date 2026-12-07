@@ -23,8 +23,7 @@
 
 #include "euro.h"
 
-class TositeVienti : public QVariantMap
-{
+class TositeVienti : public QVariantMap {
 public:
     enum Avain {
         ID,
@@ -71,45 +70,44 @@ public:
 
     };
 
-
     TositeVienti(const QVariantMap& vienti = QVariantMap());
 
     QVariant data(int kentta) const;
     void set(int kentta, const QVariant& arvo);
     QVariant tallennettava() const;
 
-    int id() const { return data(ID).toInt();}
-    QDate pvm() const { return  data(PVM).toDate();}
-    int alvkoodi() const { return data(ALVKOODI).toInt();}
-    int tili() const { return data(TILI).toInt();}
+    int id() const { return data(ID).toInt(); }
+    QDate pvm() const { return data(PVM).toDate(); }
+    int alvkoodi() const { return data(ALVKOODI).toInt(); }
+    int tili() const { return data(TILI).toInt(); }
 
-    double debet() const { return data(DEBET).toDouble();}
+    double debet() const { return data(DEBET).toDouble(); }
     qlonglong debetSnt() const;
     Euro debetEuro() const { return Euro::fromVariant(data(DEBET)); }
 
-    double kredit() const { return data(KREDIT).toDouble();}
+    double kredit() const { return data(KREDIT).toDouble(); }
     qlonglong kreditSnt() const;
-    Euro kreditEuro() const { return Euro::fromVariant(data(KREDIT));}
+    Euro kreditEuro() const { return Euro::fromVariant(data(KREDIT)); }
 
-    int alvKoodi() const { return data(ALVKOODI).toInt();}
-    double alvProsentti() const { return data(ALVPROSENTTI).toDouble();}
-    int kohdennus() const { return  data(KOHDENNUS).toInt();}
-    QString selite() const { return data(SELITE).toString();}
+    int alvKoodi() const { return data(ALVKOODI).toInt(); }
+    double alvProsentti() const { return data(ALVPROSENTTI).toDouble(); }
+    int kohdennus() const { return data(KOHDENNUS).toInt(); }
+    QString selite() const { return data(SELITE).toString(); }
     QVariantMap era() const;
     int eraId() const;
     int kumppaniId() const;
     QString kumppaniNimi() const;
-    QVariantMap kumppaniMap() const { return data(KUMPPANI).toMap();}
+    QVariantMap kumppaniMap() const { return data(KUMPPANI).toMap(); }
     QVariantList merkkaukset() const;
-    QString arkistotunnus() const { return data(ARKISTOTUNNUS).toString();}
+    QString arkistotunnus() const { return data(ARKISTOTUNNUS).toString(); }
     int tyyppi() const { return data(TYYPPI).toInt(); }
     QString palkkakoodi() const { return data(PALKKAKOODI).toString(); }
-    int tasaerapoisto() const { return data(TASAERAPOISTO).toInt();}
-    QDate jaksoalkaa() const { return data(JAKSOALKAA).toDate();}
-    QDate jaksoloppuu() const { return data(JAKSOLOPPUU).toDate();}
-    QString viite() const { return data(VIITE).toString();}
+    int tasaerapoisto() const { return data(TASAERAPOISTO).toInt(); }
+    QDate jaksoalkaa() const { return data(JAKSOALKAA).toDate(); }
+    QDate jaksoloppuu() const { return data(JAKSOLOPPUU).toDate(); }
+    QString viite() const { return data(VIITE).toString(); }
     QDate ostopvm() const { return data(OSTOPVM).toDate(); }
-    QVariantMap tilioteTieto() const { return data(TILIOTE).toMap();}
+    QVariantMap tilioteTieto() const { return data(TILIOTE).toMap(); }
 
     void setPvm(const QDate& pvm);
     void setTili(int tili);
@@ -129,9 +127,9 @@ public:
     void setAlvProsentti(double prosentti);
     void setAlvProsentti(const QString& prosentti);
     void setKohdennus(int kohdennus);
-    void setMerkkaukset( QVariantList merkkaukset);
-    void setJaksoalkaa( const QDate& pvm);
-    void setJaksoloppuu( const QDate& pvm );
+    void setMerkkaukset(QVariantList merkkaukset);
+    void setJaksoalkaa(const QDate& pvm);
+    void setJaksoloppuu(const QDate& pvm);
     void setEra(int era);
     void setEra(const QVariantMap& era);
     void setArkistotunnus(const QString& tunnus);
@@ -150,8 +148,7 @@ public:
     void siivoa();
 
 private:
-    static std::map<int,QString> avaimet__;
-
+    static std::map<int, QString> avaimet__;
 };
 
 #endif // TOSITEVIENTI_H

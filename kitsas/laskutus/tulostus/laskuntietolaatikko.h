@@ -24,42 +24,39 @@
 class KitsasInterface;
 class QPainter;
 
-
-class LaskunTietoLaatikko
-{
+class LaskunTietoLaatikko {
 public:
-    LaskunTietoLaatikko( KitsasInterface* kitsas_);
-    void lataa(Tosite &tosite);
+    LaskunTietoLaatikko(KitsasInterface* kitsas_);
+    void lataa(Tosite& tosite);
     qreal laskeLaatikko(QPainter* painter, qreal leveys);
     void piirra(QPainter* painter);
 
-    qreal korkeus() const { return laatikko_.bottom();}
-    qreal leveys() const { return laatikko_.width();}
+    qreal korkeus() const { return laatikko_.bottom(); }
+    qreal leveys() const { return laatikko_.width(); }
 
-    void ylatunniste(QPainter *painter);
+    void ylatunniste(QPainter* painter);
 
-protected:    
-    void piirraLaatikko( QPainter *painter);
-    void piirraTekstit( QPainter *painter );
-    void piirraHarjoitus( QPainter *painter );
-    void piirraTulostusPaiva(QPainter *painter);
-
+protected:
+    void piirraLaatikko(QPainter* painter);
+    void piirraTekstit(QPainter* painter);
+    void piirraHarjoitus(QPainter* painter);
+    void piirraTulostusPaiva(QPainter* painter);
 
     void lisaa(const QString& avain, const QString& arvo);
-    void lisaa(const QString& avain, const QDate& pvm);    
+    void lisaa(const QString& avain, const QDate& pvm);
 
     void ylatunnisteNimialue(QPainter* painter);
     void ylatunnisteOtsikko(QPainter* painter);
     void ylatunnistePvmalue(QPainter* painter);
-
 
 private:
     class TietoRivi {
     public:
         TietoRivi();
         TietoRivi(const QString& otsikko, const QString& tieto);
-        QString otsikko() const { return otsikko_;}
-        QString tieto() const {return tieto_;}
+        QString otsikko() const { return otsikko_; }
+        QString tieto() const { return tieto_; }
+
     private:
         QString otsikko_;
         QString tieto_;
@@ -72,15 +69,13 @@ private:
 
     qreal rivinKorkeus_;
 
-    int otsikkoleveys_ = 0;    
+    int otsikkoleveys_ = 0;
     QRectF laatikko_;
 
     QList<TietoRivi> rivit_;
     QString otsikko_;
     QColor variVarjo_;
     QColor variKehys_;
-
 };
-
 
 #endif // LASKUNTIETOLAATIKKO_H

@@ -16,17 +16,16 @@
 */
 #include "avauserakantamodel.h"
 
-AvausEraKantaModel::AvausEraKantaModel(QObject *parent) :
-    QAbstractTableModel{parent}
+AvausEraKantaModel::AvausEraKantaModel(QObject* parent)
+    : QAbstractTableModel { parent }
 {
-
 }
 
 QList<AvausEra> AvausEraKantaModel::erat() const
 {
     QList<AvausEra> erat;
-    for( const auto& era : qAsConst( erat_ ))
-        if( era.saldo())
+    for (const auto& era : qAsConst(erat_))
+        if (era.saldo())
             erat.append(era);
     return erat;
 }
@@ -34,7 +33,7 @@ QList<AvausEra> AvausEraKantaModel::erat() const
 Euro AvausEraKantaModel::summa() const
 {
     Euro s;
-    for( const auto& era : qAsConst( erat_ ))
+    for (const auto& era : qAsConst(erat_))
         s += era.saldo();
     return s;
 }
@@ -45,4 +44,3 @@ void AvausEraKantaModel::lataa(QList<AvausEra> erat)
     erat_ = erat;
     endResetModel();
 }
-

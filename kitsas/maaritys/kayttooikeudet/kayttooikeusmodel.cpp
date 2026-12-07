@@ -23,14 +23,12 @@
 #include <QNetworkReply>
 #include <QApplication>
 
-
-
-KayttooikeusModel::KayttooikeusModel(QObject *parent)
+KayttooikeusModel::KayttooikeusModel(QObject* parent)
     : QAbstractListModel(parent)
 {
 }
 
-int KayttooikeusModel::rowCount(const QModelIndex &parent) const
+int KayttooikeusModel::rowCount(const QModelIndex& parent) const
 {
     // For list models only the root node (an invalid parent) should return the list's size. For all
     // other (valid) parents, rowCount() should return 0 so that it does not become a tree model.
@@ -40,7 +38,7 @@ int KayttooikeusModel::rowCount(const QModelIndex &parent) const
     return kayttajat_.count();
 }
 
-QVariant KayttooikeusModel::data(const QModelIndex &index, int role) const
+QVariant KayttooikeusModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -58,10 +56,10 @@ QVariant KayttooikeusModel::data(const QModelIndex &index, int role) const
     case VahvistettuRooli:
         return kayttaja.vahvistettu();
     case Qt::DecorationRole:
-        if( kayttaja.oikeudet().contains("Om"))
+        if (kayttaja.oikeudet().contains("Om"))
             return QIcon(":/pic/yrittaja.png");
         else
-            return QIcon(":/pic/mies.png");        
+            return QIcon(":/pic/mies.png");
     }
 
     return QVariant();
@@ -69,45 +67,45 @@ QVariant KayttooikeusModel::data(const QModelIndex &index, int role) const
 
 void KayttooikeusModel::paivita()
 {
-    KpKysely* kysely = kpk( QString("%1/permissions/%2")
-                            .arg(kp()->pilvi()->pilviLoginOsoite())
-                            .arg(kp()->pilvi()->pilviId()));
+    KpKysely* kysely = kpk(QString("%1/permissions/%2")
+                               .arg(kp()->pilvi()->pilviLoginOsoite())
+                               .arg(kp()->pilvi()->pilviId()));
     connect(kysely, &KpKysely::vastaus, this, &KayttooikeusModel::listaSaapuu);
     kysely->kysy();
 }
 
-QModelIndex KayttooikeusModel::lisaa(const QString &email, const QString nimi)
+QModelIndex KayttooikeusModel::lisaa(const QString& email, const QString nimi)
 {
     beginInsertRows(QModelIndex(), kayttajat_.count(), kayttajat_.count());
     kayttajat_.append(Kayttaja(email, nimi));
     endInsertRows();
-    return index(kayttajat_.count()-1,0);
+    return index(kayttajat_.count() - 1, 0);
 }
 
-void KayttooikeusModel::listaSaapuu(QVariant *data)
+void KayttooikeusModel::listaSaapuu(QVariant* data)
 {
     beginResetModel();
 
     kayttajat_.clear();
-    for(const auto& item : data->toList())
+    for (const auto& item : data->toList())
         kayttajat_.append(Kayttaja(item));
 
     endResetModel();
 }
 
-KayttooikeusModel::Kayttaja::Kayttaja(const QVariant &data)
+KayttooikeusModel::Kayttaja::Kayttaja(const QVariant& data)
 {
     QVariantMap map = data.toMap();
     nimi_ = map.value("name").toString();
     email_ = map.value("email").toString();
     vahvistettu_ = map.value("confirmed").toBool();
     QVariantList list = map.value("rights").toList();
-    for(const auto& item: qAsConst( list )) {
+    for (const auto& item : qAsConst(list)) {
         oikeudet_.append(item.toString());
     }
 }
 
-KayttooikeusModel::Kayttaja::Kayttaja(const QString &email, const QString &nimi)
+KayttooikeusModel::Kayttaja::Kayttaja(const QString& email, const QString& nimi)
 {
     email_ = email;
     nimi_ = nimi;
@@ -117,7 +115,6 @@ QString KayttooikeusModel::Kayttaja::nimi() const
 {
     return nimi_;
 }
-
 
 QString KayttooikeusModel::Kayttaja::email() const
 {

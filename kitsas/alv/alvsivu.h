@@ -22,20 +22,16 @@
 
 #include "../kitupiikkisivu.h"
 
-
-
 namespace Ui {
 class AlvSivu;
 }
 
 class IlmoitinTuottaja;
 
-
 /**
  * @brief Arvonlisäveromääritysten sivu, jolla tehdään alv-tilitys
  */
-class AlvSivu : public KitupiikkiSivu
-{
+class AlvSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
     AlvSivu();
@@ -44,7 +40,7 @@ public:
 
     void siirrySivulle() override;
 
-    QString ohjeSivunNimi() override { return "alv";}
+    QString ohjeSivunNimi() override { return "alv"; }
 
 public slots:
     void paivitaLoppu();
@@ -54,8 +50,7 @@ public slots:
     void poistaIlmoitus();
     void teeUudelleen();
     void riviValittu();
-    void tallennaIlmoitinAineisto();     
-
+    void tallennaIlmoitinAineisto();
 
 protected:
     void paivita();
@@ -67,14 +62,13 @@ protected:
     void yhteenvetoIlmoitus();
 
 private:
-    Ui::AlvSivu *ui;
-    IlmoitinTuottaja *ilmoitin;
+    Ui::AlvSivu* ui;
+    IlmoitinTuottaja* ilmoitin;
     QDate seuraavaAlkaa;
     QDate seuraavaLoppuu;
     bool alustaa_ = true;
 
     QVariantMap yhteenvetoIlmoitus_;
-
 };
 
 #endif // ALVMAARITYS_H

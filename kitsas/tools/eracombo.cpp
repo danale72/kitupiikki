@@ -28,11 +28,11 @@
 #include "db/tositetyyppimodel.h"
 #include "pilvi/pilvimodel.h"
 
-EraCombo::EraCombo(QWidget *parent) :
-    QComboBox (parent)
+EraCombo::EraCombo(QWidget* parent)
+    : QComboBox(parent)
 {
-    connect( this, qOverload<int>(&EraCombo::currentIndexChanged),
-             this, &EraCombo::vaihtui);
+    connect(this, qOverload<int>(&EraCombo::currentIndexChanged),
+        this, &EraCombo::vaihtui);
 }
 
 int EraCombo::valittuEra() const
@@ -47,7 +47,7 @@ EraMap EraCombo::eraMap() const
 
 void EraCombo::asetaTili(int tili, int asiakas)
 {
-    if( tili != tili_ || asiakas != asiakas_) {
+    if (tili != tili_ || asiakas != asiakas_) {
         tili_ = tili;
         asiakas_ = asiakas;
         asiakasNimi_ = asiakas ? AsiakasToimittajaListaModel::instanssi()->nimi(asiakas) : QString();
@@ -67,7 +67,7 @@ void EraCombo::valitseEiEraa()
     paivita();
 }
 
-void EraCombo::valitse(const EraMap &eraMap)
+void EraCombo::valitse(const EraMap& eraMap)
 {
     era_ = eraMap;
     paivita();
@@ -78,23 +78,22 @@ void EraCombo::paivita()
     paivitetaan_ = true;
     clear();
 
-
-    if( era_.eratyyppi() == EraMap::Lasku ) {
+    if (era_.eratyyppi() == EraMap::Lasku) {
         QString txt = QString("%1 %2 %3")
-                .arg(era_.pvm().toString("dd.MM.yyyy"), era_.nimi(), era_.kumppaniNimi());
+                          .arg(era_.pvm().toString("dd.MM.yyyy"), era_.nimi(), era_.kumppaniNimi());
 
-        if( era_.saldo() ) {
+        if (era_.saldo()) {
             txt.append(" (" + era_.saldo().display() + ")");
         }
 
-        addItem( era_.saldo() || era_.tunniste() == 0 ? kp()->tositeTyypit()->kuvake(era_.tositetyyppi())
-                       : QIcon(":/pic/ok.png"),
-                 txt,
-                 era_ );
-    } else if( era_.eratyyppi() == EraMap::Asiakas) {
-        addItem(QIcon(":/pic/mies.png"), asiakasNimiIdlla(era_.id() ), era_);
-    } else if( era_.eratyyppi() == EraMap::Huoneisto) {
-        addItem(QIcon(":/pic/talo.png"),  huoneistoNimiIdlla(era_.id()) ,era_);
+        addItem(era_.saldo() || era_.tunniste() == 0 ? kp()->tositeTyypit()->kuvake(era_.tositetyyppi())
+                                                     : QIcon(":/pic/ok.png"),
+            txt,
+            era_);
+    } else if (era_.eratyyppi() == EraMap::Asiakas) {
+        addItem(QIcon(":/pic/mies.png"), asiakasNimiIdlla(era_.id()), era_);
+    } else if (era_.eratyyppi() == EraMap::Huoneisto) {
+        addItem(QIcon(":/pic/talo.png"), huoneistoNimiIdlla(era_.id()), era_);
     }
 
     addItem(QIcon(":/pic/huomio.png"), tr("Ei tase-erää (Erittelemätön)"), EraMap(EraMap::EiEraa));
@@ -104,14 +103,14 @@ void EraCombo::paivita()
     const Tili* tili = kp()->tilit()->tili(tili_);
     const bool myyntisaamista = tili && tili->onko(TiliLaji::MYYNTISAATAVA);
 
-    if( asiakas_ && qobject_cast<PilviModel*>(kp()->yhteysModel()) && myyntisaamista) {
-        addItem(QIcon(":/pic/mies.png"),  asiakasNimi_, EraMap::AsiakasEra(asiakas_, asiakasNimi_) );
+    if (asiakas_ && qobject_cast<PilviModel*>(kp()->yhteysModel()) && myyntisaamista) {
+        addItem(QIcon(":/pic/mies.png"), asiakasNimi_, EraMap::AsiakasEra(asiakas_, asiakasNimi_));
     }
-    if( kp()->huoneistot()->rowCount() && myyntisaamista)
+    if (kp()->huoneistot()->rowCount() && myyntisaamista)
         addItem(QIcon(":/pic/talo.png"), tr("Huoneisto"), EraMap(EraMap::Huoneisto));
 
     int indeksi = findData(era_);
-    setCurrentIndex( indeksi > -1 ? indeksi : 0 );
+    setCurrentIndex(indeksi > -1 ? indeksi : 0);
 
     paivitetaan_ = false;
 }
@@ -119,42 +118,39 @@ void EraCombo::paivita()
 void EraCombo::vaihtui()
 {
     int indeksi = currentIndex();
-    if( indeksi < 0 || paivitetaan_) {
+    if (indeksi < 0 || paivitetaan_) {
         return;
     }
 
     int vanhaId = era_.id();
     EraMap uusi = currentData().toMap();
 
-    if( uusi.id() == EraMap::Valitse ) {
+    if (uusi.id() == EraMap::Valitse) {
         EraEranValintaDialog dlg(tili_, asiakas_, era_.id(), this);
-        if( dlg.exec() == QDialog::Accepted) {
-            valitse( dlg.valittu());
-        }     
-    } else if( uusi.id() == EraMap::Huoneisto) {
+        if (dlg.exec() == QDialog::Accepted) {
+            valitse(dlg.valittu());
+        }
+    } else if (uusi.id() == EraMap::Huoneisto) {
         HuoneistoEranValintaDialog dlg(era_.huoneistoId(), this);
-        if( dlg.exec() == QDialog::Accepted) {
-            valitse( dlg.valittu() );
+        if (dlg.exec() == QDialog::Accepted) {
+            valitse(dlg.valittu());
         }
     } else {
         era_ = uusi;
     }
 
-    if( vanhaId != era_.id())
-        emit valittu( era_);
+    if (vanhaId != era_.id())
+        emit valittu(era_);
 
     paivita();
 }
 
 QString EraCombo::asiakasNimiIdlla(int era) const
 {
-    return AsiakasToimittajaListaModel::instanssi()->nimi( era / -10);
+    return AsiakasToimittajaListaModel::instanssi()->nimi(era / -10);
 }
 
 QString EraCombo::huoneistoNimiIdlla(int era) const
 {
-    return kp()->huoneistot()->tunnus( era / -10 );
+    return kp()->huoneistot()->tunnus(era / -10);
 }
-
-
-

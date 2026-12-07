@@ -22,27 +22,26 @@
 #include <QDebug>
 #include "db/tositetyyppimodel.h"
 
-TuotteetRoute::TuotteetRoute(SqlModel *model)
+TuotteetRoute::TuotteetRoute(SqlModel* model)
     : SQLiteRoute(model, "/tuotteet")
 {
-
 }
 
-QVariant TuotteetRoute::get(const QString &polku, const QUrlQuery &urlquery)
+QVariant TuotteetRoute::get(const QString& polku, const QUrlQuery& urlquery)
 {
-    if( polku == "myynti")
+    if (polku == "myynti")
         return myynti(urlquery);
 
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
     kysely.exec("SELECT * FROM Tuote ORDER BY nimike");
     return resultList(kysely);
 }
 
-QVariant TuotteetRoute::post(const QString &/*polku*/, const QVariant &data)
+QVariant TuotteetRoute::post(const QString& /*polku*/, const QVariant& data)
 {
     QVariantMap map = data.toMap();
     QVariantMap jemma = map;
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
     kysely.prepare("INSERT INTO Tuote (nimike, json) VALUES (?,?)");
     kysely.addBindValue(map.take("nimike").toString());
     kysely.addBindValue(mapToJson(map));
@@ -51,14 +50,14 @@ QVariant TuotteetRoute::post(const QString &/*polku*/, const QVariant &data)
     return jemma;
 }
 
-QVariant TuotteetRoute::put(const QString &polku, const QVariant &data)
+QVariant TuotteetRoute::put(const QString& polku, const QVariant& data)
 {
     QVariantMap map = data.toMap();
     QVariantMap jemma = map;
-    QSqlQuery kysely( db() );
-    kysely.prepare( "INSERT INTO Tuote (id, nimike,json) VALUES (?,?,?) "
-                    "ON CONFLICT (id) DO UPDATE SET nimike=EXCLUDED.nimike, json=EXCLUDED.json" );
-    kysely.addBindValue( polku.toInt() );
+    QSqlQuery kysely(db());
+    kysely.prepare("INSERT INTO Tuote (id, nimike,json) VALUES (?,?,?) "
+                   "ON CONFLICT (id) DO UPDATE SET nimike=EXCLUDED.nimike, json=EXCLUDED.json");
+    kysely.addBindValue(polku.toInt());
     map.remove("id");
     kysely.addBindValue(map.take("nimike").toString());
     kysely.addBindValue(mapToJson(map));
@@ -66,44 +65,43 @@ QVariant TuotteetRoute::put(const QString &polku, const QVariant &data)
     return jemma;
 }
 
-QVariant TuotteetRoute::doDelete(const QString &polku)
+QVariant TuotteetRoute::doDelete(const QString& polku)
 {
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("DELETE FROM Tuote WHERE id=?"));
     kysely.addBindValue(polku.toInt());
     kysely.exec();
     return QVariant();
 }
 
-
-
-QVariant TuotteetRoute::myynti(const QUrlQuery &urlquery)
+QVariant TuotteetRoute::myynti(const QUrlQuery& urlquery)
 {
     QStringList ehdot;
     QVariantList arvot;
     ehdot << "Tosite.tila >= 100";
     ehdot << QString("Tosite.tyyppi <> %1 ").arg(TositeTyyppi::MAKSUMUISTUTUS);
-    auto sidoPvm = [&](const QString &ehto, const QString &arvo) {
+    auto sidoPvm = [&](const QString& ehto, const QString& arvo) {
         const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
-        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+        if (pvm.isValid() && pvm.toString(Qt::ISODate) == arvo) {
             ehdot.append(ehto);
             arvot.append(pvm);
         } else {
             ehdot.append(QStringLiteral("1=0"));
         }
     };
-    if( urlquery.hasQueryItem("alkupvm"))
+    if (urlquery.hasQueryItem("alkupvm"))
         sidoPvm(QStringLiteral("pvm >= ?"), urlquery.queryItemValue("alkupvm"));
-    if( urlquery.hasQueryItem("loppupvm"))
+    if (urlquery.hasQueryItem("loppupvm"))
         sidoPvm(QStringLiteral("pvm <= ?"), urlquery.queryItemValue("loppupvm"));
 
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
     QVariantList vastaus;
 
-    kysely.prepare( QStringLiteral("SELECT tuote, myyntikpl, ahinta, Rivi.json AS json FROM Rivi JOIN Tosite ON Rivi.tosite=Tosite.id "
-                                   " WHERE ") + ehdot.join(" AND ")
-                 +  QStringLiteral(" ORDER BY tuote")  );
-    for( const QVariant& arvo : arvot )
+    kysely.prepare(QStringLiteral("SELECT tuote, myyntikpl, ahinta, Rivi.json AS json FROM Rivi JOIN Tosite ON Rivi.tosite=Tosite.id "
+                                  " WHERE ")
+        + ehdot.join(" AND ")
+        + QStringLiteral(" ORDER BY tuote"));
+    for (const QVariant& arvo : arvot)
         kysely.addBindValue(arvo);
     kysely.exec();
 
@@ -112,13 +110,13 @@ QVariant TuotteetRoute::myynti(const QUrlQuery &urlquery)
     double netto = 0;
     double kpl = 0;
 
-    while( kysely.next() ) {
-        if( tuote != -1 && tuote != kysely.value("tuote").toInt()) {
+    while (kysely.next()) {
+        if (tuote != -1 && tuote != kysely.value("tuote").toInt()) {
             QVariantMap map;
             map.insert("brutto", brutto);
             map.insert("kpl", kpl);
             map.insert("myynti", netto);
-            if(tuote) {
+            if (tuote) {
                 map.insert("nimike", kp()->tuotteet()->nimike(tuote));
                 map.insert("tuote", tuote ? tuote : QVariant());
             }
@@ -134,18 +132,17 @@ QVariant TuotteetRoute::myynti(const QUrlQuery &urlquery)
         double alennus = jsonMap.value("aleprosentti").toDouble();
         double alv = jsonMap.value("alvkoodi").toInt() == AlvKoodi::MYYNNIT_NETTO ? jsonMap.value("alvprosentti").toDouble() : 0;
 
-
         tuote = kysely.value("tuote").toInt();
         kpl += maara;
-        netto += maara * ahinta * ( 100.0 - alennus ) / 100.0;
-        brutto += maara * ahinta * ( 100.0 - alennus ) * ( 100 + alv) / 10000.0;
+        netto += maara * ahinta * (100.0 - alennus) / 100.0;
+        brutto += maara * ahinta * (100.0 - alennus) * (100 + alv) / 10000.0;
     }
-    if( tuote != -1) {
+    if (tuote != -1) {
         QVariantMap map;
         map.insert("brutto", brutto);
         map.insert("kpl", kpl);
         map.insert("myynti", netto);
-        if(tuote) {
+        if (tuote) {
             map.insert("nimike", kp()->tuotteet()->nimike(tuote));
             map.insert("tuote", tuote ? tuote : QVariant());
         }

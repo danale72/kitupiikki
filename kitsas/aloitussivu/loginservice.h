@@ -11,24 +11,22 @@ class QPushButton;
 class QCheckBox;
 class QLabel;
 
-class LoginService : public QObject
-{
+class LoginService : public QObject {
     Q_OBJECT
 public:
-    explicit LoginService(QWidget *parent = nullptr);
+    explicit LoginService(QWidget* parent = nullptr);
 
-    void registerWidgets( QLineEdit* emailEdit, QLineEdit* passwordEdit,
-                          QLabel* messageLabel, QCheckBox* rememberBox,
-                          QPushButton* loginButon, QPushButton* forgotButton,
-                          QLabel* passwordLabel);
+    void registerWidgets(QLineEdit* emailEdit, QLineEdit* passwordEdit,
+        QLabel* messageLabel, QCheckBox* rememberBox,
+        QPushButton* loginButon, QPushButton* forgotButton,
+        QLabel* passwordLabel);
 
     void keyLogin();
 
-    static QString verkkovirheteksti(QNetworkReply::NetworkError virhe, const QString &virheTeksti);
+    static QString verkkovirheteksti(QNetworkReply::NetworkError virhe, const QString& virheTeksti);
 
 signals:
-    void logged(PilviKayttaja kayttaja);    
-
+    void logged(PilviKayttaja kayttaja);
 
 private:
     void emailMuokattu();
@@ -49,8 +47,6 @@ private:
 
     void auth(QVariantMap map);
 
-
-
 protected:
     QLineEdit* emailEdit_ = nullptr;
     QLineEdit* passwordEdit_ = nullptr;
@@ -63,10 +59,8 @@ protected:
 private:
     bool emailOk_ = false;
 
-
 public:
     static QRegularExpression emailRE;
-
 };
 
 #endif // LOGINSERVICE_H

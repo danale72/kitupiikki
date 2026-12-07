@@ -23,17 +23,17 @@
 
 class QPainter;
 
-class LaskuInfoLaatikko
-{
+class LaskuInfoLaatikko {
 public:
     LaskuInfoLaatikko();
     void lisaa(const QString& otsikko, const QString& teksti);
     qreal laskeKoko(QPainter* painter, qreal leveys);
-    void piirra(QPainter* painter, qreal x, qreal y, const QColor &vari);
+    void piirra(QPainter* painter, qreal x, qreal y, const QColor& vari);
 
-    QSizeF koko() const { return koko_;}
+    QSizeF koko() const { return koko_; }
+
 private:
-    QList<QPair<QString,QString>> tekstit_;
+    QList<QPair<QString, QString>> tekstit_;
     QSizeF koko_;
 
     const qreal pistekoko_ = 8;

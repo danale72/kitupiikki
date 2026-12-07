@@ -32,23 +32,24 @@
  *
  *
  */
-class TiliModel : public QAbstractTableModel
-{
+class TiliModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-
-    enum Sarake
-    {
-        NRONIMI, NUMERO, NIMI, TYYPPI, ALV, SALDO
+    enum Sarake {
+        NRONIMI,
+        NUMERO,
+        NIMI,
+        TYYPPI,
+        ALV,
+        SALDO
     };
 
-    enum
-    {        
+    enum {
         NroRooli = Qt::UserRole + 2,
         NimiRooli = Qt::UserRole + 3,
         NroNimiRooli = Qt::UserRole + 4,
         OtsikkotasoRooli = Qt::UserRole + 5,
-        TyyppiRooli = Qt::UserRole + 6,        
+        TyyppiRooli = Qt::UserRole + 6,
         TilaRooli = Qt::UserRole + 8,
         OhjeRooli = Qt::UserRole + 9,
         LajitteluRooli = Qt::UserRole + 10,
@@ -56,26 +57,25 @@ public:
         TilaValintaRooli = Qt::UserRole + 13
     };
 
-
-    TiliModel(QObject *parent = nullptr);
+    TiliModel(QObject* parent = nullptr);
     ~TiliModel();
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent) const;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const;
+    int columnCount(const QModelIndex& parent) const;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
+    QVariant data(const QModelIndex& index, int role) const;
 
     Tili* lisaaTili(int numero, int otsikkotaso);
-    void tallenna(Tili *tili);
+    void tallenna(Tili* tili);
 
-    void poistaRivi( int riviIndeksi );
+    void poistaRivi(int riviIndeksi);
 
-    Tili *tili(const QString& tilinumero) const;
+    Tili* tili(const QString& tilinumero) const;
 
-    Tili *tili(int numero) const;
+    Tili* tili(int numero) const;
     Tili tiliIndeksilla(int i) const { return *tiliLista_.at(i); }
-    Tili *tiliPIndeksilla(int i) const { return tiliLista_.at(i);}
+    Tili* tiliPIndeksilla(int i) const { return tiliLista_.at(i); }
 
     Tili tiliNumerolla(int numero, int otsikkotaso = 0) const;
     Tili tiliIbanilla(const QString& iban) const;
@@ -96,28 +96,26 @@ public:
 
     void paivitaTilat();
 
-    double saldo(int tilinumero) { return saldot_.value(tilinumero);}
+    double saldo(int tilinumero) { return saldot_.value(tilinumero); }
 
 public slots:
     void haeSaldot();
 
 private slots:
-    void saldotSaapuu(QVariant* saldot);    
+    void saldotSaapuu(QVariant* saldot);
 
 protected:
     void tyhjenna();
 
-
-protected:    
+protected:
     QList<Tili*> tiliLista_;
-    QHash<int,Tili*> nroHash_;
+    QHash<int, Tili*> nroHash_;
 
     QString muoto_;
     QSet<int> piilotetut_;
     QSet<int> suosikit_;
     QSet<int> naytettavat_;
-    QHash<int,double> saldot_;
-
+    QHash<int, double> saldot_;
 };
 
 #endif // TILIMODEL_H

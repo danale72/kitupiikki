@@ -19,9 +19,9 @@
 #define LASKUSIVU_H
 
 /**
-  * @dir laskutus
-  * @brief Laskujen laatiminen, selaaminen, maksaminen ja modelit
-  */
+ * @dir laskutus
+ * @brief Laskujen laatiminen, selaaminen, maksaminen ja modelit
+ */
 
 #include "kitupiikkisivu.h"
 
@@ -41,15 +41,25 @@ class LaskulistaWidget;
  *  Korvaa aiemman LaskutusSivun. Käyttöliittymä luodaan käsin (ilman ui-tiedostoa), jotta QSplitter
  *  saadaan toimimaan
  */
-class LaskuSivu : public KitupiikkiSivu
-{
+class LaskuSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
     LaskuSivu(QWidget* parent = nullptr);
     ~LaskuSivu() override;
 
-    enum PaaLehdet { MYYNTI, OSTO, REKISTERI, ASIAKAS, TOIMITTAJA, TUOTTEET, VAKIOVIITTEET, HUONEISTOT };
-    enum LajiLehdet { LUONNOKSET, LAHETETTAVAT, KAIKKI, AVOIMET, ERAANTYNEET };
+    enum PaaLehdet { MYYNTI,
+        OSTO,
+        REKISTERI,
+        ASIAKAS,
+        TOIMITTAJA,
+        TUOTTEET,
+        VAKIOVIITTEET,
+        HUONEISTOT };
+    enum LajiLehdet { LUONNOKSET,
+        LAHETETTAVAT,
+        KAIKKI,
+        AVOIMET,
+        ERAANTYNEET };
 
     void siirrySivulle() override;
     QString ohjeSivunNimi() override;
@@ -58,19 +68,16 @@ public:
 public slots:
     void paaTab(int indeksi);
 
-
 private:
     void luoUi();
 
-    QTabBar *paaTab_;
-    QSplitter *splitter_;
+    QTabBar* paaTab_;
+    QSplitter* splitter_;
     QLineEdit* asiakasSuodatusEdit_;
 
     KumppaniTuoteWidget* ryhmaWidget_;
     KumppaniTuoteWidget* kumppaniTuoteWidget_;
-    LaskulistaWidget *laskuWidget_;
-
-
+    LaskulistaWidget* laskuWidget_;
 };
 
 #endif // LASKUSIVU_H

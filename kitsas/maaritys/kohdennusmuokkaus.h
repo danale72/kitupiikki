@@ -28,15 +28,14 @@
 /**
  * @brief Kohdennusten muokkaussivu
  */
-class KohdennusMuokkaus : public MaaritysWidget
-{
+class KohdennusMuokkaus : public MaaritysWidget {
     Q_OBJECT
 public:
-    KohdennusMuokkaus(QWidget *parent = nullptr);
+    KohdennusMuokkaus(QWidget* parent = nullptr);
     ~KohdennusMuokkaus() override;
 
     bool nollaa() override;
-    bool naytetaankoTallennus() override { return false;}
+    bool naytetaankoTallennus() override { return false; }
 
 public slots:
     void uusi();
@@ -52,9 +51,8 @@ public slots:
     void riviValittu(const QModelIndex& index);
 
 protected:
-    Ui::Kohdennukset *ui;
-    QSortFilterProxyModel *proxy;
-
+    Ui::Kohdennukset* ui;
+    QSortFilterProxyModel* proxy;
 };
 
 #endif // KOHDENNUSMUOKKAUS_H

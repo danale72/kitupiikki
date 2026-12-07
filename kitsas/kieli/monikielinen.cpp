@@ -21,76 +21,75 @@
 
 Monikielinen::Monikielinen()
 {
-
 }
 
-Monikielinen::Monikielinen(const QVariant &var)
+Monikielinen::Monikielinen(const QVariant& var)
 {
     Monikielinen::aseta(var);
 }
 
-Monikielinen::Monikielinen(const QString &str)
+Monikielinen::Monikielinen(const QString& str)
 {
     aseta(str);
 }
 
-
-void Monikielinen::aseta(const QVariant &var)
+void Monikielinen::aseta(const QVariant& var)
 {
     tekstit_.clear();
-    if( !var.toMap().isEmpty() ) {
-        QMapIterator<QString,QVariant> iter(var.toMap());
-        while( iter.hasNext()) {
+    if (!var.toMap().isEmpty()) {
+        QMapIterator<QString, QVariant> iter(var.toMap());
+        while (iter.hasNext()) {
             iter.next();
-            if( iter.key().isUpper()) continue;
-            tekstit_.insert( iter.key(), iter.value().toString());
+            if (iter.key().isUpper())
+                continue;
+            tekstit_.insert(iter.key(), iter.value().toString());
         }
-    } else if(!var.toString().isEmpty()) {
+    } else if (!var.toString().isEmpty()) {
         tekstit_.insert("fi", var.toString());
     }
 }
 
-void Monikielinen::aseta(const QString &nimi, const QString &kieli)
+void Monikielinen::aseta(const QString& nimi, const QString& kieli)
 {
-    if( nimi.isEmpty())
+    if (nimi.isEmpty())
         tekstit_.remove(kieli);
     else
         tekstit_.insert(kieli, nimi);
 }
 
-void Monikielinen::aseta(const Monikielinen &kielinen)
+void Monikielinen::aseta(const Monikielinen& kielinen)
 {
     tekstit_ = kielinen.tekstit_;
 }
 
-void Monikielinen::aseta(const QString &str)
+void Monikielinen::aseta(const QString& str)
 {
-    QJsonDocument doc = QJsonDocument::fromJson( str.toUtf8() );
-    if( doc.isEmpty() && !str.isEmpty()) {
+    QJsonDocument doc = QJsonDocument::fromJson(str.toUtf8());
+    if (doc.isEmpty() && !str.isEmpty()) {
         tekstit_.insert("fi", str);
     } else {
-        Monikielinen::aseta( doc.toVariant());
+        Monikielinen::aseta(doc.toVariant());
     }
 }
 
-QString Monikielinen::teksti(const QString &kieli) const
+QString Monikielinen::teksti(const QString& kieli) const
 {
-    if( kieli.isEmpty() && Kielet::instanssi()) {
+    if (kieli.isEmpty() && Kielet::instanssi()) {
         const QString& oletus = Kielet::instanssi()->nykyinen();
-        if( tekstit_.contains(oletus)) {
+        if (tekstit_.contains(oletus)) {
             return tekstit_.value(oletus);
         }
-    } else if( tekstit_.contains(kieli)) {
+    } else if (tekstit_.contains(kieli)) {
         return tekstit_.value(kieli);
     }
-    if( tekstit_.contains("fi"))
+    if (tekstit_.contains("fi"))
         return tekstit_.value("fi");
-    if( !tekstit_.isEmpty())
+    if (!tekstit_.isEmpty())
         return tekstit_.first();
     return QString();
 }
 
-QString Monikielinen::kaannos(const QString &kieli) const
+QString Monikielinen::kaannos(const QString& kieli) const
 {
     return tekstit_.value(kieli);
 }
@@ -98,10 +97,10 @@ QString Monikielinen::kaannos(const QString &kieli) const
 QVariantMap Monikielinen::map() const
 {
     QVariantMap out;
-    QMapIterator<QString,QString> iter(tekstit_);
-    while( iter.hasNext()) {
+    QMapIterator<QString, QString> iter(tekstit_);
+    while (iter.hasNext()) {
         iter.next();
-        out.insert( iter.key(), iter.value());
+        out.insert(iter.key(), iter.value());
     }
     return out;
 }
@@ -111,4 +110,3 @@ QString Monikielinen::toString() const
     QJsonDocument doc = QJsonDocument::fromVariant(map());
     return QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
 }
-

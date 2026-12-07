@@ -19,26 +19,28 @@
 
 #include "avauserakantamodel.h"
 
-class AvausEraModel : public AvausEraKantaModel
-{
+class AvausEraModel : public AvausEraKantaModel {
     Q_OBJECT
 
 public:
-    enum { KUMPPANI, NIMI, SALDO, POISTOAIKA };
+    enum { KUMPPANI,
+        NIMI,
+        SALDO,
+        POISTOAIKA };
 
-    AvausEraModel(QObject *parent = nullptr, int poistoaika = 0);
+    AvausEraModel(QObject* parent = nullptr, int poistoaika = 0);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     // Editable:
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
@@ -48,7 +50,6 @@ public:
 
 protected:
     int poistoAika_ = 0;
-
 };
 
 #endif // AVAUSERAMODEL_H

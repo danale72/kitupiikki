@@ -33,12 +33,11 @@ class Poistaja;
  * Näyttää dialogin, jossa voi esikatsella poistoja, ja käyttäjän vahvistaessa
  * kirjaa poistot tositteella, jonka liitteeksi tulee poistolaskelma
  */
-class Poistaja : public QDialog
-{
+class Poistaja : public QDialog {
     Q_OBJECT
 
 public:
-    explicit Poistaja(QWidget *parent = nullptr);
+    explicit Poistaja(QWidget* parent = nullptr);
     ~Poistaja();
 
     bool teepoistot(const Tilikausi& kausi, const QVariantList& poistot);
@@ -49,8 +48,7 @@ signals:
 private:
     RaportinKirjoittaja poistoehdotus(const Tilikausi& kausi, const QVariantList& poistot);
 
-
-    Ui::Poistaja *ui;
+    Ui::Poistaja* ui;
 };
 
 #endif // POISTAJA_H

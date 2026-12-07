@@ -22,26 +22,27 @@
 class KitsasInterface;
 class YksikkoModel;
 
-class HuoneistoLaskutusModel : public QAbstractTableModel
-{
+class HuoneistoLaskutusModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum { NIMI, MAARA, YKSIKKO};
+    enum { NIMI,
+        MAARA,
+        YKSIKKO };
 
-    explicit HuoneistoLaskutusModel(KitsasInterface* kitsas, QObject *parent = nullptr);
+    explicit HuoneistoLaskutusModel(KitsasInterface* kitsas, QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
@@ -58,9 +59,9 @@ private:
         HuoneistoLaskutettava(int tuoteId, const QString& lkm);
         HuoneistoLaskutettava(const QVariantMap& map);
 
-        int tuoteId() const { return tuoteId_;}
-        QString lkm() const { return lkm_;}
-        void setLkm(const QString& lkm) { lkm_ = lkm;}
+        int tuoteId() const { return tuoteId_; }
+        QString lkm() const { return lkm_; }
+        void setLkm(const QString& lkm) { lkm_ = lkm; }
 
         QVariantMap map() const;
 

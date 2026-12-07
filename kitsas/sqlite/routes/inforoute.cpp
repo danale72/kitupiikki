@@ -21,31 +21,29 @@
 
 #include "model/tosite.h"
 
-InfoRoute::InfoRoute(SqlModel *model) :
-    SQLiteRoute(model,"/info")
+InfoRoute::InfoRoute(SqlModel* model)
+    : SQLiteRoute(model, "/info")
 {
-
 }
 
-QVariant InfoRoute::get(const QString &/*polku*/, const QUrlQuery &/*urlquery*/)
+QVariant InfoRoute::get(const QString& /*polku*/, const QUrlQuery& /*urlquery*/)
 {
     QVariantMap map;
-    if( auto *sql = qobject_cast<SqlModel*>(kp()->yhteysModel()) )
+    if (auto* sql = qobject_cast<SqlModel*>(kp()->yhteysModel()))
         map.insert("koko", sql->tietokannanKoko());
 
     QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("SELECT COUNT(id), "
-                        "COALESCE(SUM(CASE WHEN tila=? THEN 1 ELSE 0 END),0), "
-                        "COALESCE(SUM(CASE WHEN tila=? THEN 1 ELSE 0 END),0) FROM Tosite"));
+                                  "COALESCE(SUM(CASE WHEN tila=? THEN 1 ELSE 0 END),0), "
+                                  "COALESCE(SUM(CASE WHEN tila=? THEN 1 ELSE 0 END),0) FROM Tosite"));
     kysely.addBindValue(Tosite::VALMISLASKU);
     kysely.addBindValue(Tosite::SAAPUNUT);
     kysely.exec();
-    if(kysely.next()) {
+    if (kysely.next()) {
         map.insert("tositteita", kysely.value(0).toInt());
         map.insert("lahetettavia", kysely.value(1).toInt());
         map.insert("tyolista", kysely.value(2).toInt());
     }
 
     return map;
-
 }

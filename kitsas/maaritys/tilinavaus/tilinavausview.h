@@ -6,30 +6,24 @@
 class QSortFilterProxyModel;
 class TilinavausModel;
 
-
-class TilinAvausView : public QTableView
-{
+class TilinAvausView : public QTableView {
     Q_OBJECT
 public:
     TilinAvausView(QWidget* parent = nullptr);
 
-    TilinavausModel *avausModel();
+    TilinavausModel* avausModel();
 
     void naytaPiilotetut(bool naytetaanko);
     void naytaVainKirjaukset(bool naytetaanko);
     void suodata(const QString& suodatusteksti);
-    void nollaa();    
-
-
+    void nollaa();
 
 protected:
     TilinavausModel* model_;
     QSortFilterProxyModel* proxy_;
     QSortFilterProxyModel* suodatus_;
 
-
-    static QRegularExpression tiliRE__;    
-
+    static QRegularExpression tiliRE__;
 };
 
 #endif // TILINAVAUSVIEW_H

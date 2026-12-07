@@ -30,76 +30,71 @@
 
 #include <iostream>
 
-PilviKysely::PilviKysely(PilviModel *parent, KpKysely::Metodi metodi, QString polku)
-    : KpKysely (parent, metodi, polku)
+PilviKysely::PilviKysely(PilviModel* parent, KpKysely::Metodi metodi, QString polku)
+    : KpKysely(parent, metodi, polku)
 {
     Q_ASSERT(polku != "/viennit/-1");
 }
 
-void PilviKysely::kysy(const QVariant &data)
+void PilviKysely::kysy(const QVariant& data)
 {
-    PilviModel *model = qobject_cast<PilviModel*>( parent() );
+    PilviModel* model = qobject_cast<PilviModel*>(parent());
     QString osoite = polku().contains("//") ? polku() : model->pilvi().url() + polku();
-    QUrl url( osoite );
-    url.setQuery( urlKysely() );
+    QUrl url(osoite);
+    url.setQuery(urlKysely());
 
-    QNetworkRequest request( url );
+    QNetworkRequest request(url);
 
-    request.setRawHeader("Authorization", QString("bearer %1").arg( model->token() ).toLatin1());
-    request.setRawHeader("User-Agent", QString(qApp->applicationName() + " " + qApp->applicationVersion() ).toLatin1()  );
+    request.setRawHeader("Authorization", QString("bearer %1").arg(model->token()).toLatin1());
+    request.setRawHeader("User-Agent", QString(qApp->applicationName() + " " + qApp->applicationVersion()).toLatin1());
 
-    QNetworkReply *reply = nullptr;
+    QNetworkReply* reply = nullptr;
 
-    if( metodi() == GET)    {
-        reply = kp()->networkManager()->get( request );
-    } else if(metodi() == DELETE) {
-        reply = kp()->networkManager()->deleteResource( request );
-    } else  {
-        request.setRawHeader("Content-Type","application/json");
+    if (metodi() == GET) {
+        reply = kp()->networkManager()->get(request);
+    } else if (metodi() == DELETE) {
+        reply = kp()->networkManager()->deleteResource(request);
+    } else {
+        request.setRawHeader("Content-Type", "application/json");
         QByteArray ba = QJsonDocument::fromVariant(data).toJson(QJsonDocument::Compact);
 
-        if( metodi() == POST )
+        if (metodi() == POST)
             reply = kp()->networkManager()->post(request, ba);
-        else if( metodi() == PATCH)
+        else if (metodi() == PATCH)
             reply = kp()->networkManager()->sendCustomRequest(request, "PATCH", ba);
-        else if( metodi() == PUT)
+        else if (metodi() == PUT)
             reply = kp()->networkManager()->put(request, ba);
-
-
     }
 
-    connect( reply, &QNetworkReply::finished, this, &PilviKysely::vastausSaapuu );
+    connect(reply, &QNetworkReply::finished, this, &PilviKysely::vastausSaapuu);
     connect(reply, &QNetworkReply::errorOccurred, this,
-        [this](QNetworkReply::NetworkError code){ this->verkkovirhe(code); });
-
-
-
+        [this](QNetworkReply::NetworkError code) { this->verkkovirhe(code); });
 }
 
-void PilviKysely::lahetaTiedosto(const QByteArray &ba, const QMap<QString,QString>& meta)
+void PilviKysely::lahetaTiedosto(const QByteArray& ba, const QMap<QString, QString>& meta)
 {
-    PilviModel *model = qobject_cast<PilviModel*>( parent() );
+    PilviModel* model = qobject_cast<PilviModel*>(parent());
     QString osoite = polku().contains("//") ? polku() : model->pilvi().url() + polku();
 
-    QUrl url( osoite );
-    url.setQuery( urlKysely() );
-    QNetworkRequest request( url );
+    QUrl url(osoite);
+    url.setQuery(urlKysely());
+    QNetworkRequest request(url);
 
-    request.setRawHeader("Authorization", QString("bearer %1").arg( model->token() ).toLatin1());
-    request.setRawHeader("User-Agent", QString(qApp->applicationName() + " " + qApp->applicationVersion() ).toLatin1()  );
+    request.setRawHeader("Authorization", QString("bearer %1").arg(model->token()).toLatin1());
+    request.setRawHeader("User-Agent", QString(qApp->applicationName() + " " + qApp->applicationVersion()).toLatin1());
 
-    if( !meta.contains("Content-type")) {
+    if (!meta.contains("Content-type")) {
         QString tunnistettutyyppi = tiedostotyyppi(ba);
-        if( !tunnistettutyyppi.isNull())
+        if (!tunnistettutyyppi.isNull())
             request.setRawHeader("Content-type", tunnistettutyyppi.toLatin1());
     }
-    QMapIterator<QString,QString> iter(meta);
-    while( iter.hasNext()) {
+    QMapIterator<QString, QString> iter(meta);
+    while (iter.hasNext()) {
         iter.next();
         const QString name = iter.key();
         QString value = iter.value();
 
-        if( name == "Filename") {
+        if (name == "Filename") {
             // Turvataan tiedostonnimi skandeilta
             request.setRawHeader("Filename-Base64", value.toUtf8().toBase64());
             value.remove(turvaRe__);
@@ -107,43 +102,40 @@ void PilviKysely::lahetaTiedosto(const QByteArray &ba, const QMap<QString,QStrin
         request.setRawHeader(name.toLatin1(), value.toLatin1());
     }
 
-    QNetworkReply *reply = metodi()==KpKysely::POST ?
-                kp()->networkManager()->post(request, ba) :
-                kp()->networkManager()->put(request, ba);
-    connect( reply, &QNetworkReply::finished, this, &PilviKysely::vastausSaapuu);
+    QNetworkReply* reply = metodi() == KpKysely::POST ? kp()->networkManager()->post(request, ba) : kp()->networkManager()->put(request, ba);
+    connect(reply, &QNetworkReply::finished, this, &PilviKysely::vastausSaapuu);
     connect(reply, &QNetworkReply::errorOccurred, this,
-        [this](QNetworkReply::NetworkError code){ this->verkkovirhe(code); });
+        [this](QNetworkReply::NetworkError code) { this->verkkovirhe(code); });
 }
 
 void PilviKysely::vastausSaapuu()
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>( sender());
-    if( reply->error()) {
+    QNetworkReply* reply = qobject_cast<QNetworkReply*>(sender());
+    if (reply->error()) {
         QByteArray vastaus = reply->readAll();
 
-        qCritical() << " (VIRHE!) " << reply->error() << " " << reply->request().url().toString() ;
-        qCritical() <<  QString::fromUtf8(vastaus);
-
+        qCritical() << " (VIRHE!) " << reply->error() << " " << reply->request().url().toString();
+        qCritical() << QString::fromUtf8(vastaus);
 
         QString selite = QJsonDocument::fromJson(vastaus).object().value("virhe").toString();
         QVariant variantti = QJsonDocument::fromJson(vastaus).toVariant();
-        emit virhe( reply->error(), selite, variantti);
+        emit virhe(reply->error(), selite, variantti);
 
         return;
     } else {
         QByteArray luettu = reply->readAll();
 
-        if( reply->header(QNetworkRequest::ContentTypeHeader).toString().startsWith("application/json") ) {
+        if (reply->header(QNetworkRequest::ContentTypeHeader).toString().startsWith("application/json")) {
             vastaus_ = QJsonDocument::fromJson(luettu).toVariant();
         } else {
             vastaus_ = luettu;
-        }        
-        emit vastaus( &vastaus_ );
-        if( metodi() == KpKysely::POST) {
+        }
+        emit vastaus(&vastaus_);
+        if (metodi() == KpKysely::POST) {
             QString location = QString::fromLatin1(reply->rawHeader("Location"));
 
-            int lisattyid = location.mid( location.lastIndexOf('/') + 1 ).toInt();
-            if(lisattyid)
+            int lisattyid = location.mid(location.lastIndexOf('/') + 1).toInt();
+            if (lisattyid)
                 emit lisaysVastaus(vastaus_, lisattyid);
         }
     }
@@ -154,22 +146,22 @@ void PilviKysely::vastausSaapuu()
 
 void PilviKysely::verkkovirhe(QNetworkReply::NetworkError koodi)
 {
-    if( koodi == QNetworkReply::ConnectionRefusedError)
-        emit kp()->onni(tr("<b>Palvelimeen ei saada yhteyttä</b><br>Palvelin on ehkä tilapäisesti poissa käytöstä"), Kirjanpito::Verkkovirhe);
-    else if( koodi == QNetworkReply::RemoteHostClosedError)
-        emit kp()->onni(tr("<b>Yhteys katkesi</b><br>Syynä voi olla suuri samanaikaisten pyyntöjen määrä palvelimelle. <br>Yritä uudelleen hetken kuluttua."), Kirjanpito::Verkkovirhe);
-    else if( koodi == 8 || koodi == 9)
-        emit kp()->onni(tr("<b>Häiriö verkkoyhteydessä</b>"), Kirjanpito::Verkkovirhe);
-    else if( koodi < QNetworkReply::ContentAccessDenied)
-        emit kp()->onni(tr("<b>Verkkovirhe %1</b>").arg(koodi), Kirjanpito::Verkkovirhe);
-    else if( koodi == QNetworkReply::ContentAccessDenied)
-        emit kp()->onni(tr("<b>Oikeutesi eivät riitä tähän toimintoon</b>"), Kirjanpito::Stop);
-    else if( koodi == QNetworkReply::InternalServerError)
-        emit kp()->onni(tr("<b>Palvelinvirhe</b>"), Kirjanpito::Stop);
-    else if( koodi == QNetworkReply::ProtocolInvalidOperationError)
-        emit kp()->onni(tr("<b>Virhe palvelimella</b>"), Kirjanpito::Stop);
-    else if( koodi == QNetworkReply::UnknownServerError)
-        emit kp()->onni(tr("<b>Palvelinvirhe</b><br>Palvelu on ehkä tilapäisesti poissa käytöstä"), Kirjanpito::Verkkovirhe);
+    if (koodi == QNetworkReply::ConnectionRefusedError)
+        emit kp() -> onni(tr("<b>Palvelimeen ei saada yhteyttä</b><br>Palvelin on ehkä tilapäisesti poissa käytöstä"), Kirjanpito::Verkkovirhe);
+    else if (koodi == QNetworkReply::RemoteHostClosedError)
+        emit kp() -> onni(tr("<b>Yhteys katkesi</b><br>Syynä voi olla suuri samanaikaisten pyyntöjen määrä palvelimelle. <br>Yritä uudelleen hetken kuluttua."), Kirjanpito::Verkkovirhe);
+    else if (koodi == 8 || koodi == 9)
+        emit kp() -> onni(tr("<b>Häiriö verkkoyhteydessä</b>"), Kirjanpito::Verkkovirhe);
+    else if (koodi < QNetworkReply::ContentAccessDenied)
+        emit kp() -> onni(tr("<b>Verkkovirhe %1</b>").arg(koodi), Kirjanpito::Verkkovirhe);
+    else if (koodi == QNetworkReply::ContentAccessDenied)
+        emit kp() -> onni(tr("<b>Oikeutesi eivät riitä tähän toimintoon</b>"), Kirjanpito::Stop);
+    else if (koodi == QNetworkReply::InternalServerError)
+        emit kp() -> onni(tr("<b>Palvelinvirhe</b>"), Kirjanpito::Stop);
+    else if (koodi == QNetworkReply::ProtocolInvalidOperationError)
+        emit kp() -> onni(tr("<b>Virhe palvelimella</b>"), Kirjanpito::Stop);
+    else if (koodi == QNetworkReply::UnknownServerError)
+        emit kp() -> onni(tr("<b>Palvelinvirhe</b><br>Palvelu on ehkä tilapäisesti poissa käytöstä"), Kirjanpito::Verkkovirhe);
     kp()->odotusKursori(false);
 }
 

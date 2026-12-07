@@ -37,41 +37,40 @@
 #include <QJsonParseError>
 #include <QVariant>
 
-TpAloitus::TpAloitus(Tilikausi kausi, QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::TpAloitus),
-    tilikausi(kausi),
-    model(nullptr)
+TpAloitus::TpAloitus(Tilikausi kausi, QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::TpAloitus)
+    , tilikausi(kausi)
+    , model(nullptr)
 {
     ui->setupUi(this);
 
     int kaudenhenkilosto = kausi.henkilosto();
     int edellisenhenkilosto = kp()->tilikaudet()->tilikausiPaivalle(kausi.alkaa().addDays(-1)).henkilosto();
 
-    ui->henkilostoSpin->setValue( kaudenhenkilosto ? kaudenhenkilosto : edellisenhenkilosto );
+    ui->henkilostoSpin->setValue(kaudenhenkilosto ? kaudenhenkilosto : edellisenhenkilosto);
 
+    connect(ui->lataaNappi, SIGNAL(clicked(bool)), this, SLOT(lataaTiedosto()));
+    connect(ui->ohjeNappi, SIGNAL(clicked(bool)), this, SLOT(ohje()));
+    connect(ui->henkilostoSpin, SIGNAL(valueChanged(int)), this, SLOT(tarkistaPMA()));
 
-    connect( ui->lataaNappi, SIGNAL(clicked(bool)), this, SLOT(lataaTiedosto()));
-    connect( ui->ohjeNappi, SIGNAL(clicked(bool)), this, SLOT(ohje()));
-    connect( ui->henkilostoSpin, SIGNAL(valueChanged(int)), this, SLOT(tarkistaPMA()));
-
-    connect( ui->mikroRadio, SIGNAL(clicked(bool)), this, SLOT(lataa()));
-    connect( ui->pienRadio, SIGNAL(clicked(bool)), this, SLOT(lataa()));
+    connect(ui->mikroRadio, SIGNAL(clicked(bool)), this, SLOT(lataa()));
+    connect(ui->pienRadio, SIGNAL(clicked(bool)), this, SLOT(lataa()));
     connect(ui->taysRadio, SIGNAL(clicked(bool)), this, SLOT(lataa()));
 
     // Ladataan kielet
     QStringList kielet = kp()->asetukset()->avaimet("tppohja/");
-    for(QString kieli : kielet) {
+    for (QString kieli : kielet) {
         QString koodi = kieli.mid(8);
         QString kielitxt = kp()->asetukset()->kieli(koodi);
         ui->kieliCombo->addItem(QIcon(":/liput/" + koodi + ".png"), kielitxt, koodi);
     }
     // Sitten pitäisi valita nykyinen kieli
-    ui->kieliCombo->setCurrentIndex( ui->kieliCombo->findData(
-                                         kp()->asetukset()->asetus(AsetusModel::TilinpaatosKieli) ) );
+    ui->kieliCombo->setCurrentIndex(ui->kieliCombo->findData(
+        kp()->asetukset()->asetus(AsetusModel::TilinpaatosKieli)));
 
     tarkistaPMA();
-    connect( ui->kieliCombo, &QComboBox::currentTextChanged, this, &TpAloitus::lataa);    
+    connect(ui->kieliCombo, &QComboBox::currentTextChanged, this, &TpAloitus::lataa);
 }
 
 TpAloitus::~TpAloitus()
@@ -79,20 +78,18 @@ TpAloitus::~TpAloitus()
     delete ui;
 }
 
-void TpAloitus::valintaMuuttui(QStandardItem *item)
+void TpAloitus::valintaMuuttui(QStandardItem* item)
 {
     // Valinta muuttuu, jolloin varmistetaan, ettei uuden valitun kanssa
     // poissulkevia ole valittu
-    if( item->checkState() == Qt::Unchecked )
+    if (item->checkState() == Qt::Unchecked)
         return;
 
     QStringList poislista = item->data(PoisRooli).toStringList();
     foreach (QString poistettava, poislista) {
-        for( int i=0; i < model->rowCount(QModelIndex()); i++)
-        {
-            if( model->item(i)->data(TunnusRooli) == poistettava)
-            {
-                if( model->item(i)->checkState() != Qt::Unchecked)
+        for (int i = 0; i < model->rowCount(QModelIndex()); i++) {
+            if (model->item(i)->data(TunnusRooli) == poistettava) {
+                if (model->item(i)->checkState() != Qt::Unchecked)
                     model->item(i)->setCheckState(Qt::Unchecked);
                 continue;
             }
@@ -109,25 +106,22 @@ void TpAloitus::accept()
 void TpAloitus::lataaTiedosto()
 {
     QString tiedosto = QFileDialog::getOpenFileName(this, tr("Valitse tilinpäätöstiedosto"),
-                                                    QDir::homePath(), tr("Pdf-tiedostot (*.pdf)"));
-    if( !tiedosto.isEmpty() )
-    {
+        QDir::homePath(), tr("Pdf-tiedostot (*.pdf)"));
+    if (!tiedosto.isEmpty()) {
         QFile luku(tiedosto);
-        if(!luku.open(QIODevice::ReadOnly)) {
-            QMessageBox::critical(this, tr("Tiedostovirhe"), tr("Tiedoston %1 luku epäonnistui\n%2")
-                                  .arg(tiedosto)
-                                  .arg(luku.errorString()));
+        if (!luku.open(QIODevice::ReadOnly)) {
+            QMessageBox::critical(this, tr("Tiedostovirhe"), tr("Tiedoston %1 luku epäonnistui\n%2").arg(tiedosto).arg(luku.errorString()));
             return;
         }
-        if( luku.size() > 10L * 1024L * 1024L) {
+        if (luku.size() > 10L * 1024L * 1024L) {
             QMessageBox::critical(this, tr("Tiedostovirhe"), tr("Tiedoston koko on liian suuri. Voit lisätä enintään 10 megatavun kokoisen tiedoston."));
             return;
         }
-        QMap<QString,QString> meta;
-        meta.insert("Filename",tiedosto);
+        QMap<QString, QString> meta;
+        meta.insert("Filename", tiedosto);
         KpKysely* kysely = kpk(QString("/liitteet/0/TP_%1").arg(tilikausi.paattyy().toString(Qt::ISODate)), KpKysely::PUT);
-        connect( kysely, &KpKysely::vastaus, this, &TpAloitus::tiedostoLadattu);
-        kysely->lahetaTiedosto( luku.readAll(), meta);
+        connect(kysely, &KpKysely::vastaus, this, &TpAloitus::tiedostoLadattu);
+        kysely->lahetaTiedosto(luku.readAll(), meta);
     }
 }
 
@@ -151,42 +145,35 @@ void TpAloitus::ohje()
 
 void TpAloitus::tarkistaPMA()
 {
-    Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle( tilikausi.alkaa().addDays(-1) );
+    Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle(tilikausi.alkaa().addDays(-1));
 
-
-    if( kp()->asetukset()->asetus("muoto") == "tmi" &&
-            tilikausi.pieniElinkeinonharjoittaja() < 2 &&
-            edellinen.pieniElinkeinonharjoittaja() < 2)
-    {
-        // Elinkeinonharjoittajalla vähän toisenlainen        
+    if (kp()->asetukset()->asetus("muoto") == "tmi" && tilikausi.pieniElinkeinonharjoittaja() < 2 && edellinen.pieniElinkeinonharjoittaja() < 2) {
+        // Elinkeinonharjoittajalla vähän toisenlainen
         ui->saantoGroup->setVisible(false);
-        ui->vapaaehtoisLabel->setVisible( true );
+        ui->vapaaehtoisLabel->setVisible(true);
         ui->mikroRadio->setChecked(true);
 
-    }
-    else
-    {
+    } else {
         ui->vapaaehtoisLabel->setVisible(false);
 
-
         int pienuus = tilikausi.pienuus();
-        if( edellinen.pienuus() > pienuus)
+        if (edellinen.pienuus() > pienuus)
             pienuus = edellinen.pienuus();
 
-        ui->mikroRadio->setEnabled( pienuus == Tilikausi::MIKROYRITYS );
-        ui->pienRadio->setEnabled( pienuus == Tilikausi::PIENYRITYS || pienuus == Tilikausi::MIKROYRITYS);
+        ui->mikroRadio->setEnabled(pienuus == Tilikausi::MIKROYRITYS);
+        ui->pienRadio->setEnabled(pienuus == Tilikausi::PIENYRITYS || pienuus == Tilikausi::MIKROYRITYS);
 
-        ui->mikroRadio->setChecked( pienuus == Tilikausi::MIKROYRITYS);
-        ui->pienRadio->setChecked( pienuus == Tilikausi::PIENYRITYS);
-        ui->taysRadio->setChecked( pienuus == Tilikausi::YRITYS);
+        ui->mikroRadio->setChecked(pienuus == Tilikausi::MIKROYRITYS);
+        ui->pienRadio->setChecked(pienuus == Tilikausi::PIENYRITYS);
+        ui->taysRadio->setChecked(pienuus == Tilikausi::YRITYS);
     }
 
-    lataa();    // Lataa valinnat uudelleen
+    lataa(); // Lataa valinnat uudelleen
 }
 
 void TpAloitus::lataa()
 {
-    if(model)
+    if (model)
         delete model;
 
     model = new QStandardItemModel;
@@ -199,87 +186,72 @@ void TpAloitus::lataa()
     QRegularExpression ehtoRe("^\\?(?<avain>\\w+)=(?<arvo>.*)");
     ehtoRe.setPatternOptions(QRegularExpression::UseUnicodePropertiesOption);
 
-
     QFont lihava;
     lihava.setBold(true);
-    bool ehtotulosta = true;    // Onko ?-ehto voimassa
+    bool ehtotulosta = true; // Onko ?-ehto voimassa
 
-    foreach (QString rivi, kaava)
-    {
+    foreach (QString rivi, kaava) {
         // ?Avain=Arvo tulostumisen ehto asetuksissa
-        if( rivi.startsWith('?'))
-        {
+        if (rivi.startsWith('?')) {
             QRegularExpressionMatch emats = ehtoRe.match(rivi);
-            if( emats.hasMatch())
-            {
+            if (emats.hasMatch()) {
                 QString avain = emats.captured("avain");
                 QString ehtolause = emats.captured("arvo");
 
-                ehtotulosta =  kp()->asetukset()->asetus(avain).contains(QRegularExpression(ehtolause));                
-            }
-            else
+                ehtotulosta = kp()->asetukset()->asetus(avain).contains(QRegularExpression(ehtolause));
+            } else
                 // Jos ?-alkava rivi ei kelpo, niin tulostaa joka tapauksessa
                 ehtotulosta = true;
 
             continue;
         }
-        if( !ehtotulosta)
+        if (!ehtotulosta)
             continue;
 
         // Otsikkorivi
-        if( rivi.startsWith("##"))
-        {
-            QStandardItem *item = new QStandardItem( rivi.mid(2));
-            item->setFont( lihava );
-            item->setFlags( Qt::ItemIsEnabled);
+        if (rivi.startsWith("##")) {
+            QStandardItem* item = new QStandardItem(rivi.mid(2));
+            item->setFont(lihava);
+            item->setFlags(Qt::ItemIsEnabled);
             model->appendRow(item);
-        }
-        else
-        {
+        } else {
             // Onko valintarivi
             QRegularExpressionMatch mats = valintaRe.match(rivi);
-            if( mats.hasMatch() )
-            {
-                QStandardItem *item = new QStandardItem( mats.captured("naytto") );
+            if (mats.hasMatch()) {
+                QStandardItem* item = new QStandardItem(mats.captured("naytto"));
                 item->setCheckable(true);
-                item->setFlags( Qt::ItemIsEnabled | Qt::ItemIsUserCheckable );
-                item->setData( mats.captured("tunnus"), TunnusRooli );
+                item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
+                item->setData(mats.captured("tunnus"), TunnusRooli);
 
                 QString pois = mats.captured("pois");
-                if( !pois.isEmpty())
-                {
+                if (!pois.isEmpty()) {
                     QStringList poisTunnukset;
                     QRegularExpressionMatchIterator iter = poisRe.globalMatch(pois);
-                    while( iter.hasNext())
-                        poisTunnukset.append( iter.next().captured(1) );
+                    while (iter.hasNext())
+                        poisTunnukset.append(iter.next().captured(1));
 
                     // Jos tämä ehto koskee toisen kokoluokan yritystä,
                     // ei valintaa tallenneta eikä siten myöskään näytetä
 
-                    if(( poisTunnukset.contains("M") && ui->mikroRadio->isChecked()) ||
-                       ( poisTunnukset.contains("P") && ui->pienRadio->isChecked()) ||
-                       ( poisTunnukset.contains("I") && ui->taysRadio->isChecked()) )
+                    if ((poisTunnukset.contains("M") && ui->mikroRadio->isChecked()) || (poisTunnukset.contains("P") && ui->pienRadio->isChecked()) || (poisTunnukset.contains("I") && ui->taysRadio->isChecked()))
                         continue;
 
-                    item->setData( poisTunnukset, PoisRooli);
+                    item->setData(poisTunnukset, PoisRooli);
                 }
                 model->appendRow(item);
             }
         }
-
     }
-    ui->view->setModel( model );
+    ui->view->setModel(model);
 
     // Ladataan viimeiset tallennetut valinnat
     QStringList valitut = kp()->asetukset()->asetus("tilinpaatosvalinnat").split(",");
-    for(int i=0; i < model->rowCount(QModelIndex());i++)
-    {
-        if( model->item(i)->isCheckable() && valitut.contains(  model->item(i)->data(TunnusRooli).toString() ))
+    for (int i = 0; i < model->rowCount(QModelIndex()); i++) {
+        if (model->item(i)->isCheckable() && valitut.contains(model->item(i)->data(TunnusRooli).toString()))
             model->item(i)->setCheckState(Qt::Checked);
     }
 
-    connect( model, &QStandardItemModel::itemChanged, this, &TpAloitus::valintaMuuttui);
-
+    connect(model, &QStandardItemModel::itemChanged, this, &TpAloitus::valintaMuuttui);
 }
 
 void TpAloitus::talleta()
@@ -290,22 +262,20 @@ void TpAloitus::talleta()
     kp()->asetukset()->aseta("tpkieli", ui->kieliCombo->currentData().toString());
 
     QStringList valitut;
-    for(int i=0; i < model->rowCount(QModelIndex()); i++)
-    {
-        QStandardItem *item = model->item(i);
-        if( item->checkState() == Qt::Checked)
-            valitut.append( item->data(TunnusRooli).toString());
+    for (int i = 0; i < model->rowCount(QModelIndex()); i++) {
+        QStandardItem* item = model->item(i);
+        if (item->checkState() == Qt::Checked)
+            valitut.append(item->data(TunnusRooli).toString());
     }
-    if( ui->mikroRadio->isChecked())
+    if (ui->mikroRadio->isChecked())
         valitut.append("MIKRO");
-    else if( ui->pienRadio->isChecked())
+    else if (ui->pienRadio->isChecked())
         valitut.append("PIEN");
-    else if( ui->taysRadio->isChecked())
+    else if (ui->taysRadio->isChecked())
         valitut.append("ISO");
 
-    if( ui->henkilostoSpin->value() )       
+    if (ui->henkilostoSpin->value())
         valitut.append("HENKILOSTO");
 
-
-    kp()->asetukset()->aseta("tilinpaatosvalinnat",valitut.join(","));
+    kp()->asetukset()->aseta("tilinpaatosvalinnat", valitut.join(","));
 }

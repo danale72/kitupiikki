@@ -17,11 +17,11 @@
 #include "alvraporttiwidget.h"
 #include "alv/alvlaskelma.h"
 
-AlvRaporttiWidget::AlvRaporttiWidget() :
-    RaporttiWidget(nullptr),
-    ui( new Ui::PvmVali)
+AlvRaporttiWidget::AlvRaporttiWidget()
+    : RaporttiWidget(nullptr)
+    , ui(new Ui::PvmVali)
 {
-    ui->setupUi(raporttiWidget);    
+    ui->setupUi(raporttiWidget);
 
     lataa();
 }
@@ -33,15 +33,13 @@ AlvRaporttiWidget::~AlvRaporttiWidget()
 
 void AlvRaporttiWidget::lataa()
 {
-    ui->alkaa->setDate( arvo(RaporttiValinnat::AlvAlkuPvm).toDate() );
-    ui->paattyy->setDate( arvo(RaporttiValinnat::AlvLoppuPvm).toDate());
+    ui->alkaa->setDate(arvo(RaporttiValinnat::AlvAlkuPvm).toDate());
+    ui->paattyy->setDate(arvo(RaporttiValinnat::AlvLoppuPvm).toDate());
 }
 
 void AlvRaporttiWidget::tallenna()
 {
-    aseta( RaporttiValinnat::Tyyppi, "alv");
-    aseta( RaporttiValinnat::AlvAlkuPvm, ui->alkaa->date());
-    aseta( RaporttiValinnat::AlvLoppuPvm, ui->paattyy->date());
+    aseta(RaporttiValinnat::Tyyppi, "alv");
+    aseta(RaporttiValinnat::AlvAlkuPvm, ui->alkaa->date());
+    aseta(RaporttiValinnat::AlvLoppuPvm, ui->paattyy->date());
 }
-
-

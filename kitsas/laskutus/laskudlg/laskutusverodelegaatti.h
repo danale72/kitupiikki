@@ -25,17 +25,15 @@ class KantaLaskuDialogi;
 /**
  * @brief The Laskutuslomakkeen verovalinta
  */
-class LaskutusVeroDelegaatti : public QItemDelegate
-{
+class LaskutusVeroDelegaatti : public QItemDelegate {
 public:
     LaskutusVeroDelegaatti(KantaLaskuDialogi* dialogi);
 
-    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const;
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const;
 
     enum { MUUVEROVALINTA = 99 };
-
 };
 
 #endif // LASKUTUSVERODELEGAATTI_H

@@ -22,10 +22,8 @@
 #include "taydennysviennit.h"
 #include "apuri/apuririvi.h"
 
-class TilioteKirjausRivi : public TilioteRivi
-{
+class TilioteKirjausRivi : public TilioteRivi {
 public:
-
     TilioteKirjausRivi(TilioteModel* model);
     TilioteKirjausRivi(const QVariantList& data, TilioteModel* model);
     TilioteKirjausRivi(const QVariantMap& tuonti, TilioteModel* model);
@@ -35,9 +33,9 @@ public:
     bool setRiviData(int sarake, const QVariant& value);
     Qt::ItemFlags riviFlags(int sarake) const;
 
-    void peita(bool onko) { peitetty_ = onko;}
-    bool peitetty() const { return peitetty_;}
-    bool tuotu() const { return tuotu_;}
+    void peita(bool onko) { peitetty_ = onko; }
+    bool peitetty() const { return peitetty_; }
+    bool tuotu() const { return tuotu_; }
 
     QString pseudoarkistotunnus() const;
     void alkuperaistositeSaapuu(QVariant* data, int eraId);
@@ -47,36 +45,34 @@ public:
 
     Euro summa() const;
     QDate pvm() const { return paivamaara_; }
-    QString otsikko() const { return otsikko_;}
-    QString viite() const { return viite_;}
-    QDate ostoPvm() const { return ostoPvm_;}
-    QVariantMap kumppani() const { return kumppani_;}
-    TositeVienti::VientiTyyppi tyyppi() const { return tyyppi_;}
-    QString arkistotunnus() const { return arkistotunnus_;}
+    QString otsikko() const { return otsikko_; }
+    QString viite() const { return viite_; }
+    QDate ostoPvm() const { return ostoPvm_; }
+    QVariantMap kumppani() const { return kumppani_; }
+    TositeVienti::VientiTyyppi tyyppi() const { return tyyppi_; }
+    QString arkistotunnus() const { return arkistotunnus_; }
 
     int kohdennus() const;
 
-    void asetaPvm(const QDate& pvm) { paivamaara_ = pvm;}
-    void asetaOtsikko(const QString& otsikko) { otsikko_ = otsikko;}
-    void asetaKumppani(const QVariantMap& map) { kumppani_ = map;}
-    void asetaTyyppi(const TositeVienti::VientiTyyppi tyyppi) { tyyppi_ = tyyppi;}
-    void asetaViite(const QString& viite) { viite_ = viite;}
-    void asetaArkistotunnus(const QString& tunnus) { arkistotunnus_ = tunnus;}
+    void asetaPvm(const QDate& pvm) { paivamaara_ = pvm; }
+    void asetaOtsikko(const QString& otsikko) { otsikko_ = otsikko; }
+    void asetaKumppani(const QVariantMap& map) { kumppani_ = map; }
+    void asetaTyyppi(const TositeVienti::VientiTyyppi tyyppi) { tyyppi_ = tyyppi; }
+    void asetaViite(const QString& viite) { viite_ = viite; }
+    void asetaArkistotunnus(const QString& tunnus) { arkistotunnus_ = tunnus; }
 
     void lisaaVienti(const QVariantMap& map);
 
-    QList<ApuriRivi> rivit() const { return rivit_;}
+    QList<ApuriRivi> rivit() const { return rivit_; }
     void asetaRivit(ApuriRivit* rivit);
-
 
     QVariantList viennit(const int tilinumero) const;
 
 protected:
     void paivitaTyyppi();
-    void paivitaTyyppi(const EraMap& era, const int tilinumero);        
+    void paivitaTyyppi(const EraMap& era, const int tilinumero);
 
     QList<int> kirjausTilit() const;
-
 
     bool peitetty_ = false;
     bool tuotu_ = false;
@@ -95,7 +91,6 @@ protected:
     QDate ostoPvm_;
     int vientiId_ = 0;
     QVariantMap tilioteLisatieto_;
-
 };
 
 #endif // TILIOTEKIRJAUSRIVI_H

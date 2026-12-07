@@ -27,13 +27,11 @@
 #include "kieli/monikielinen.h"
 #include "laskutus/iban.h"
 
-
 /**
  * @brief Tilin tai otsikon tiedot
  *
  */
-class Tili : public KantaVariantti
-{
+class Tili : public KantaVariantti {
 public:
     Tili();
 
@@ -44,31 +42,30 @@ public:
     QString nimi(const QString& kieli = QString()) const;
     QString nimiNumero(const QString& kieli = QString()) const;
     QString nimiNumeroIban(const QString& kieli = QString()) const;
-    QString nimiKaannos(const QString& kieli) const { return nimi_.kaannos(kieli);}
+    QString nimiKaannos(const QString& kieli) const { return nimi_.kaannos(kieli); }
 
-    Monikielinen& nimiKielinen() { return nimi_;}
+    Monikielinen& nimiKielinen() { return nimi_; }
 
-    QString ohje(const QString& kieli=QString()) const;
-    QString ohjeKaannos(const QString& kieli) const { return ohje_.kaannos(kieli);}
+    QString ohje(const QString& kieli = QString()) const;
+    QString ohjeKaannos(const QString& kieli) const { return ohje_.kaannos(kieli); }
 
-    TiliTyyppi tyyppi() const { return tyyppi_;}
+    TiliTyyppi tyyppi() const { return tyyppi_; }
     QString tyyppiKoodi() const { return tyyppi().koodi(); }
 
     int tila() const { return tila_; }
     int otsikkotaso() const { return tyyppi().otsikkotaso(); }
 
-    int laajuus() const { return laajuus_;}
+    int laajuus() const { return laajuus_; }
 
-    int alvlaji() const { return luku("alvlaji");}
-    double alvprosentti() const { return dbl("alvprosentti");}
-
+    int alvlaji() const { return luku("alvlaji"); }
+    double alvprosentti() const { return dbl("alvprosentti"); }
 
     void asetaNumero(int numero);
-    void asetaNimi(const QString& nimi, const QString& kieli) { nimi_.aseta(nimi, kieli);}
+    void asetaNimi(const QString& nimi, const QString& kieli) { nimi_.aseta(nimi, kieli); }
     void asetaTyyppi(const QString& tyyppikoodi);
     void asetaTila(int tila) { tila_ = tila; }
-    void asetaOhje(const QString& ohje, const QString& kieli) { ohje_.aseta(ohje, kieli);}
-    void asetaLaajuus(int laajuus) { laajuus_ = laajuus;}
+    void asetaOhje(const QString& ohje, const QString& kieli) { ohje_.aseta(ohje, kieli); }
+    void asetaLaajuus(int laajuus) { laajuus_ = laajuus; }
 
     Tili* tamanOtsikko() { return tamanOtsikko_; }
     void asetaOtsikko(Tili* otsikko);
@@ -79,11 +76,9 @@ public:
      */
     bool onkoValidi() const;
 
-
     Iban iban() const;
     QString bic() const;
     QString pankki() const;
-
 
     /**
      * @brief Onko tili kysyttyä tyyppiä
@@ -96,17 +91,14 @@ public:
      */
     bool onko(TiliLaji::TiliLuonne luonne) const;
 
-
-    enum TaseErittelyTapa
-    {
+    enum TaseErittelyTapa {
         TASEERITTELY_SALDOT = 0,
         TASEERITTELY_MUUTOKSET = 1,
         TASEERITTELY_LISTA = 2,
         TASEERITTELY_TAYSI = 3
     };
 
-    enum TiliTila
-    {
+    enum TiliTila {
         TILI_PIILOSSA = 0,
         TILI_KAYTOSSA = 1,
         TILI_SUOSIKKI = 2,
@@ -125,11 +117,9 @@ public:
      *
      * @return
      */
-    bool eritellaankoTase() const  { return taseErittelyTapa() == TASEERITTELY_TAYSI ||
-                                  taseErittelyTapa() == TASEERITTELY_LISTA;  }
+    bool eritellaankoTase() const { return taseErittelyTapa() == TASEERITTELY_TAYSI || taseErittelyTapa() == TASEERITTELY_LISTA; }
 
     QVariantMap data() const;
-
 
 protected:
     int numero_;
@@ -142,7 +132,6 @@ protected:
     int laajuus_ = 0;
 
     Tili* tamanOtsikko_ = nullptr;
-
 };
 
 #endif // TILI_H

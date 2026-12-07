@@ -19,18 +19,16 @@
 #include <QComboBox>
 #include "tuotetuontimodel.h"
 
-TuoteTuontiDelegaatti::TuoteTuontiDelegaatti(QObject *parent)
+TuoteTuontiDelegaatti::TuoteTuontiDelegaatti(QObject* parent)
     : RekisteriTuontiDelegaatti(parent)
 {
-
 }
 
-QWidget *TuoteTuontiDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/, const QModelIndex &/*index*/) const
+QWidget* TuoteTuontiDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 {
-    QComboBox *combo = new QComboBox(parent);
+    QComboBox* combo = new QComboBox(parent);
 
-    for(int i=0; i <= TuoteTuontiModel::ALVPROSENTTI; i++)
+    for (int i = 0; i <= TuoteTuontiModel::ALVPROSENTTI; i++)
         combo->addItem(TuoteTuontiModel::otsikkoTeksti(i), i);
     return combo;
 }
-

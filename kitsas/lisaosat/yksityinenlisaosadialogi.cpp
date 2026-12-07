@@ -5,14 +5,14 @@
 #include <QDialogButtonBox>
 #include <QPushButton>
 
-YksityinenLisaosaDialogi::YksityinenLisaosaDialogi(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::YksityinenLisaosaDialogi)
+YksityinenLisaosaDialogi::YksityinenLisaosaDialogi(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::YksityinenLisaosaDialogi)
 {
     ui->setupUi(this);
     ui->lineEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("^[0-9A-F]{8}-[0-9A-F]{4}-[4][0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$", QRegularExpression::CaseInsensitiveOption)));
 
-    connect( ui->lineEdit, &QLineEdit::textEdited, this, &YksityinenLisaosaDialogi::refreshOk);
+    connect(ui->lineEdit, &QLineEdit::textEdited, this, &YksityinenLisaosaDialogi::refreshOk);
     refreshOk();
 }
 

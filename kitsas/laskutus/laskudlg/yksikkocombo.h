@@ -20,8 +20,7 @@
 #include <QComboBox>
 #include "../yksikkomodel.h"
 
-class YksikkoCombo : public QComboBox
-{
+class YksikkoCombo : public QComboBox {
     Q_OBJECT
 public:
     YksikkoCombo(QWidget* parent = nullptr, bool editable = true);
@@ -33,7 +32,7 @@ public:
     QString unKoodi() const;
 
 protected:
-    void focusOutEvent(QFocusEvent *e) override;
+    void focusOutEvent(QFocusEvent* e) override;
 
     void vaihtui(int indeksi);
     void syotetty(const QString& teksti);
@@ -42,7 +41,6 @@ protected:
 
     QString yksikko_;
     QString unKoodi_;
-
 };
 
 #endif // YKSIKKOCOMBO_H

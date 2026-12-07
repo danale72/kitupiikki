@@ -7,12 +7,11 @@ namespace Ui {
 class RaporttiKoostajaWidget;
 }
 
-class RaporttiKoostajaWidget : public QDialog
-{
+class RaporttiKoostajaWidget : public QDialog {
     Q_OBJECT
 
 public:
-    explicit RaporttiKoostajaWidget(QWidget *parent = nullptr);
+    explicit RaporttiKoostajaWidget(QWidget* parent = nullptr);
     ~RaporttiKoostajaWidget();
 
 private:
@@ -31,8 +30,7 @@ private:
     void send();
     void sended(QVariant* data);
 
-
-    Ui::RaporttiKoostajaWidget *ui;
+    Ui::RaporttiKoostajaWidget* ui;
 };
 
 #endif // RAPORTTIKOOSTAJAWIDGET_H

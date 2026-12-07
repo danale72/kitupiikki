@@ -12,16 +12,19 @@
 
 namespace Tuonti {
 
-class PdfLaskunTuoja
-{
+class PdfLaskunTuoja {
 public:
     PdfLaskunTuoja(PdfTiedosto* tiedosto, TuontiApuInfo info);
 
     const QVariantMap tuo();
 
 protected:
-    enum Muoto { Pvm, Viitenumero, Numero, Euromaara};
-    enum { MENO = 100, TULO = 200 };
+    enum Muoto { Pvm,
+        Viitenumero,
+        Numero,
+        Euromaara };
+    enum { MENO = 100,
+        TULO = 200 };
 
     bool haeLomakkeesta();
     void haeOtsakkeilla();
@@ -31,7 +34,7 @@ protected:
     void haeEuro();
 
     QVariant hae(const QStringList& tekstit, Muoto muoto);
-    QVariant tarkastaMuoto(PdfPala *pala, Muoto muoto);
+    QVariant tarkastaMuoto(PdfPala* pala, Muoto muoto);
     QStringList rivitPaloista(QList<PdfPala*> palat, const QStringList& siivottavat = QStringList());
     QString palatTekstina(QList<PdfPala*> palat);
 

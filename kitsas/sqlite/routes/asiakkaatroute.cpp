@@ -16,18 +16,17 @@
 */
 #include "asiakkaatroute.h"
 
-AsiakkaatRoute::AsiakkaatRoute(SqlModel *model) :
-    SQLiteRoute(model, "/asiakkaat")
+AsiakkaatRoute::AsiakkaatRoute(SqlModel* model)
+    : SQLiteRoute(model, "/asiakkaat")
 {
-
 }
 
-QVariant AsiakkaatRoute::get(const QString &/*polku*/, const QUrlQuery &/*urlquery*/)
+QVariant AsiakkaatRoute::get(const QString& /*polku*/, const QUrlQuery& /*urlquery*/)
 {
-        QSqlQuery kysely(db());
-        // Erien saldot lasketaan kerran ja vain laskujen erille; erääntyneisyys tulee
-        // laskun tositteen eräpäivästä. Saldoon lasketaan vain kirjanpidossa olevat viennit.
-        kysely.exec("select kumppani.id, kumppani.nimi, sum(summa.debetsnt) as summasnt, sum(avoin.sd) as avd, sum(avoin.sk) as avk, "
+    QSqlQuery kysely(db());
+    // Erien saldot lasketaan kerran ja vain laskujen erille; erääntyneisyys tulee
+    // laskun tositteen eräpäivästä. Saldoon lasketaan vain kirjanpidossa olevat viennit.
+    kysely.exec("select kumppani.id, kumppani.nimi, sum(summa.debetsnt) as summasnt, sum(avoin.sd) as avd, sum(avoin.sk) as avk, "
                 "sum(CASE WHEN summa.erapvm < current_date THEN avoin.sd END) as vad, "
                 "sum(CASE WHEN summa.erapvm < current_date THEN avoin.sk END) as vak from "
                 "Kumppani JOIN ( select debetsnt, vienti.kumppani, vienti.id as vienti, tosite.erapvm as erapvm FROM "
@@ -36,17 +35,17 @@ QVariant AsiakkaatRoute::get(const QString &/*polku*/, const QUrlQuery &/*urlque
                 "JOIN Tosite AS et ON e.tosite=et.id WHERE et.tila >= 100 "
                 "AND e.eraid IN (SELECT lv.id FROM Vienti AS lv WHERE lv.tyyppi=202) GROUP BY e.eraid) AS avoin ON avoin.eraid = summa.vienti "
                 "group by kumppani.id, kumppani.nimi order by kumppani.nimi ");
-        QVariantList lista = resultList(kysely);
+    QVariantList lista = resultList(kysely);
 
-        for(int i=0; i < lista.count(); i++) {
-            QVariantMap map = lista.at(i).toMap();
-            double avd = map.take("avd").toLongLong() / 100.0;
-            double avk = map.take("avk").toLongLong() / 100.0;
-            map.insert("avoin", avd - avk);
-            double evd = map.take("vad").toLongLong() / 100.0;
-            double evk = map.take("vak").toLongLong() / 100.0;
-            map.insert("eraantynyt", evd - evk);
-            lista[i] = map;
-        }
-        return lista;
+    for (int i = 0; i < lista.count(); i++) {
+        QVariantMap map = lista.at(i).toMap();
+        double avd = map.take("avd").toLongLong() / 100.0;
+        double avk = map.take("avk").toLongLong() / 100.0;
+        map.insert("avoin", avd - avk);
+        double evd = map.take("vad").toLongLong() / 100.0;
+        double evk = map.take("vak").toLongLong() / 100.0;
+        map.insert("eraantynyt", evd - evk);
+        lista[i] = map;
+    }
+    return lista;
 }

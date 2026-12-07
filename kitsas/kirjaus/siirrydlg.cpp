@@ -20,27 +20,26 @@
 #include "siirrydlg.h"
 #include "db/kirjanpito.h"
 
-SiirryDlg::SiirryDlg() :
-    ui(new Ui::SiirryDlg())
+SiirryDlg::SiirryDlg()
+    : ui(new Ui::SiirryDlg())
 {
     ui->setupUi(this);
 
-    if(!kp()->asetukset()->onko("erisarjaan"))
-    {
+    if (!kp()->asetukset()->onko("erisarjaan")) {
         ui->tyyppiLabel->hide();
         ui->tyyppiCombo->hide();
     } else {
         ui->tyyppiCombo->addItems(kp()->tositeSarjat());
     }
 
-    ui->nroEdit->setValidator( new QRegularExpressionValidator( QRegularExpression("\\d+")) );
+    ui->nroEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("\\d+")));
 
-    ui->kausiCombo->setModel( kp()->tilikaudet());
-    ui->kausiCombo->setModelColumn( TilikausiModel::LYHENNE);
+    ui->kausiCombo->setModel(kp()->tilikaudet());
+    ui->kausiCombo->setModelColumn(TilikausiModel::LYHENNE);
 
-    connect( ui->tyyppiCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(tarkista()));
-    connect( ui->nroEdit, SIGNAL(textChanged(QString)), this, SLOT(tarkista()));
-    connect( ui->kausiCombo, &QComboBox::currentTextChanged, this, &SiirryDlg::kausiVaihtui);
+    connect(ui->tyyppiCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(tarkista()));
+    connect(ui->nroEdit, SIGNAL(textChanged(QString)), this, SLOT(tarkista()));
+    connect(ui->kausiCombo, &QComboBox::currentTextChanged, this, &SiirryDlg::kausiVaihtui);
 
     kausiVaihtui();
 }
@@ -50,10 +49,9 @@ void SiirryDlg::tarkista()
     tosite = 0;
     ui->siirryNappi->setEnabled(false);
 
-    for(const auto& var : qAsConst(lista_)) {
+    for (const auto& var : qAsConst(lista_)) {
         QVariantMap map = var.toMap();
-        if( map.value("sarja").toString() == ui->tyyppiCombo->currentText() &&
-            map.value("tunniste").toString() == ui->nroEdit->text()) {
+        if (map.value("sarja").toString() == ui->tyyppiCombo->currentText() && map.value("tunniste").toString() == ui->nroEdit->text()) {
             tosite = map.value("id").toInt();
             ui->siirryNappi->setEnabled(true);
         }
@@ -65,11 +63,11 @@ void SiirryDlg::kausiVaihtui()
     KpKysely* kysely = kpk("/tositteet");
     kysely->lisaaAttribuutti("alkupvm", ui->kausiCombo->currentData(TilikausiModel::AlkaaRooli).toDate());
     kysely->lisaaAttribuutti("loppupvm", ui->kausiCombo->currentData(TilikausiModel::PaattyyRooli).toDate());
-    connect( kysely, &KpKysely::vastaus, this, &SiirryDlg::dataSaapui);
+    connect(kysely, &KpKysely::vastaus, this, &SiirryDlg::dataSaapui);
     kysely->kysy();
 }
 
-void SiirryDlg::dataSaapui(QVariant *data)
+void SiirryDlg::dataSaapui(QVariant* data)
 {
     lista_ = data->toList();
     tarkista();
@@ -80,11 +78,10 @@ int SiirryDlg::tositeId(QDate pvm, const QString& tositelaji)
     SiirryDlg dlg;
 
     dlg.ui->tyyppiCombo->setCurrentText(tositelaji);
-    dlg.ui->kausiCombo->setCurrentText( kp()->tilikausiPaivalle(pvm).kausitunnus() );
+    dlg.ui->kausiCombo->setCurrentText(kp()->tilikausiPaivalle(pvm).kausitunnus());
 
-    if( dlg.exec() == Accepted )
+    if (dlg.exec() == Accepted)
         return dlg.tosite;
 
     return 0;
-
 }

@@ -16,7 +16,7 @@
 */
 #include "alennustyyppimodel.h"
 
-AlennusTyyppiModel::AlennusTyyppiModel(QObject *parent)
+AlennusTyyppiModel::AlennusTyyppiModel(QObject* parent)
     : QAbstractListModel(parent)
 {
     // UNCL5189
@@ -24,7 +24,7 @@ AlennusTyyppiModel::AlennusTyyppiModel(QObject *parent)
     // Ellei muuta, käytetään 95 - Alennus
     lisaa(95, tr("Alennus"));
     lisaa(100, "Erikoistarjous");
-    lisaa(102,tr("Kiinteänpituinen kausi"));
+    lisaa(102, tr("Kiinteänpituinen kausi"));
     lisaa(103, tr("Tilapäinen"));
     lisaa(104, tr("Vakio"));
     lisaa(105, tr("Vuosittainen myynti"));
@@ -43,7 +43,7 @@ AlennusTyyppiModel::AlennusTyyppiModel(QObject *parent)
     lisaa(88, tr("Materiaalin ylijäämä/vähentäminen"));
 }
 
-int AlennusTyyppiModel::rowCount(const QModelIndex &parent) const
+int AlennusTyyppiModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -51,8 +51,7 @@ int AlennusTyyppiModel::rowCount(const QModelIndex &parent) const
     return alennusTyypit_.count();
 }
 
-
-QVariant AlennusTyyppiModel::data(const QModelIndex &index, int role) const
+QVariant AlennusTyyppiModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -60,25 +59,26 @@ QVariant AlennusTyyppiModel::data(const QModelIndex &index, int role) const
     const AlennusTyyppi& tyyppi = alennusTyypit_.at(index.row());
 
     switch (role) {
-    case Qt::DisplayRole: return tyyppi.nimi();
-    case KoodiRooli: return tyyppi.koodi();
+    case Qt::DisplayRole:
+        return tyyppi.nimi();
+    case KoodiRooli:
+        return tyyppi.koodi();
     default:
         return QVariant();
     }
 }
 
-void AlennusTyyppiModel::lisaa(int koodi, const QString &nimi)
+void AlennusTyyppiModel::lisaa(int koodi, const QString& nimi)
 {
     alennusTyypit_.append(AlennusTyyppi(koodi, nimi));
 }
 
 AlennusTyyppiModel::AlennusTyyppi::AlennusTyyppi()
 {
-
 }
 
-AlennusTyyppiModel::AlennusTyyppi::AlennusTyyppi(int koodi, const QString &nimi)
-    : koodi_(koodi), nimi_(nimi)
+AlennusTyyppiModel::AlennusTyyppi::AlennusTyyppi(int koodi, const QString& nimi)
+    : koodi_(koodi)
+    , nimi_(nimi)
 {
-
 }

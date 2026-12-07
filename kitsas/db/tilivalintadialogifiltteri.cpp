@@ -17,22 +17,21 @@
 #include "tilivalintadialogifiltteri.h"
 #include "db/tilimodel.h"
 
-TilivalintaDialogiFiltteri::TilivalintaDialogiFiltteri(QObject *parent)
+TilivalintaDialogiFiltteri::TilivalintaDialogiFiltteri(QObject* parent)
     : QSortFilterProxyModel(parent)
 {
-
 }
 
-void TilivalintaDialogiFiltteri::suodataTyypilla(const QString &tilityyppi)
+void TilivalintaDialogiFiltteri::suodataTyypilla(const QString& tilityyppi)
 {
     tyyppiSuodatus_ = QRegularExpression(tilityyppi);
     doFiltering();
     invalidate();
 }
 
-void TilivalintaDialogiFiltteri::suodataTekstilla(const QString &teksti)
+void TilivalintaDialogiFiltteri::suodataTekstilla(const QString& teksti)
 {
-    if( teksti.toInt()) {
+    if (teksti.toInt()) {
         numeroSuodatus_ = teksti;
         nimiSuodatus_.clear();
     } else {
@@ -63,30 +62,30 @@ void TilivalintaDialogiFiltteri::doFiltering()
     int tasolle = 0;
     suodatusSet_.clear();
 
-    for(int i = sourceModel()->rowCount()-1; i >= 0; i--) {
+    for (int i = sourceModel()->rowCount() - 1; i >= 0; i--) {
         QModelIndex sourceIndex = sourceModel()->index(i, 0);
 
         int otsikkotaso = sourceIndex.data(TiliModel::OtsikkotasoRooli).toInt();
-        if( otsikkotaso ) {
-            if( otsikot_ && tasolle > otsikkotaso) {
+        if (otsikkotaso) {
+            if (otsikot_ && tasolle > otsikkotaso) {
                 tasolle = otsikkotaso;
                 suodatusSet_.insert(i);
             }
         } else {
-            if( !numeroSuodatus_.isEmpty() && !sourceIndex.data(TiliModel::NroRooli).toString().startsWith(numeroSuodatus_))
+            if (!numeroSuodatus_.isEmpty() && !sourceIndex.data(TiliModel::NroRooli).toString().startsWith(numeroSuodatus_))
                 continue;
-            if( !nimiSuodatus_.isEmpty() && !sourceIndex.data(TiliModel::NimiRooli).toString().contains(nimiSuodatus_, Qt::CaseInsensitive))
+            if (!nimiSuodatus_.isEmpty() && !sourceIndex.data(TiliModel::NimiRooli).toString().contains(nimiSuodatus_, Qt::CaseInsensitive))
                 continue;
 
             int tila = sourceIndex.data(TiliModel::TilaRooli).toInt();
-            if( tilaSuodatus_ == KAYTOSSA && tila < Tili::TILI_KAYTOSSA)
+            if (tilaSuodatus_ == KAYTOSSA && tila < Tili::TILI_KAYTOSSA)
                 continue;
-            if( tilaSuodatus_ == SUOSIKIT && tila < Tili::TILI_SUOSIKKI)
+            if (tilaSuodatus_ == SUOSIKIT && tila < Tili::TILI_SUOSIKKI)
                 continue;
-            if( tilaSuodatus_ == KIRJATTU && qAbs(sourceIndex.data(TiliModel::SaldoRooli).toDouble()) < 1e-5)
+            if (tilaSuodatus_ == KIRJATTU && qAbs(sourceIndex.data(TiliModel::SaldoRooli).toDouble()) < 1e-5)
                 continue;
 
-            if( tilaSuodatus_ != KAIKKI && tyyppiSuodatus_.isValid() && !tyyppiSuodatus_.match(sourceIndex.data(TiliModel::TyyppiRooli).toString()).hasMatch())
+            if (tilaSuodatus_ != KAIKKI && tyyppiSuodatus_.isValid() && !tyyppiSuodatus_.match(sourceIndex.data(TiliModel::TyyppiRooli).toString()).hasMatch())
                 continue;
 
             tasolle = 255;
@@ -95,10 +94,9 @@ void TilivalintaDialogiFiltteri::doFiltering()
     }
 
     invalidateFilter();
-
 }
 
-bool TilivalintaDialogiFiltteri::filterAcceptsRow(int source_row, const QModelIndex &/*source_parent*/) const
+bool TilivalintaDialogiFiltteri::filterAcceptsRow(int source_row, const QModelIndex& /*source_parent*/) const
 {
     return suodatusSet_.contains(source_row);
 }

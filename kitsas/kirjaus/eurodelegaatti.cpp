@@ -17,35 +17,31 @@
 
 #include "eurodelegaatti.h"
 
-
 #include "tools/kpeuroedit.h"
 
-EuroDelegaatti::EuroDelegaatti(QObject *parent) :
-    QItemDelegate (parent)
+EuroDelegaatti::EuroDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *EuroDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /* option */, const QModelIndex & /* index */) const
+QWidget* EuroDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /* option */, const QModelIndex& /* index */) const
 {
-    KpEuroEdit *edit = new KpEuroEdit(parent);
+    KpEuroEdit* edit = new KpEuroEdit(parent);
     return edit;
 }
 
-void EuroDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void EuroDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    KpEuroEdit *edit = qobject_cast<KpEuroEdit*>(editor);
+    KpEuroEdit* edit = qobject_cast<KpEuroEdit*>(editor);
     const Euro euro(index.data(Qt::EditRole).toString());
-    edit->setEuro( euro );
-    if( !euro) {
-        edit->setMiinus( index.data(MiinusRooli).toBool() );
+    edit->setEuro(euro);
+    if (!euro) {
+        edit->setMiinus(index.data(MiinusRooli).toBool());
     }
-
 }
 
-void EuroDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void EuroDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    KpEuroEdit *edit = qobject_cast<KpEuroEdit*>(editor);
-    model->setData(index, edit->value() );
-
+    KpEuroEdit* edit = qobject_cast<KpEuroEdit*>(editor);
+    model->setData(index, edit->value());
 }

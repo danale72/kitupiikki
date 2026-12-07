@@ -31,13 +31,12 @@ class KohdennusDialog;
  * @brief Yhden kohdennuksen muokkaaminen
  *
  */
-class KohdennusDialog : public QDialog
-{
+class KohdennusDialog : public QDialog {
     Q_OBJECT
 
 public:
     KohdennusDialog(int index = -1,
-                    QWidget *parent = nullptr);
+        QWidget* parent = nullptr);
     ~KohdennusDialog();
 
 protected slots:
@@ -54,7 +53,7 @@ protected:
     void tallenna();
 
 private:
-    Ui::KohdennusDialog *ui;
+    Ui::KohdennusDialog* ui;
 
 protected:
     int index_ = -1;

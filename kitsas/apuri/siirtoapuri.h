@@ -27,16 +27,14 @@ namespace Ui {
 class SiirtoApuri;
 }
 
-class SiirtoApuri : public ApuriWidget
-{
+class SiirtoApuri : public ApuriWidget {
     Q_OBJECT
 
 public:
-    explicit SiirtoApuri(QWidget *parent = nullptr, Tosite* tosite = nullptr);
+    explicit SiirtoApuri(QWidget* parent = nullptr, Tosite* tosite = nullptr);
     virtual ~SiirtoApuri() override;
 
-
-    void otaFokus() override;    
+    void otaFokus() override;
     void laskuMaksettu(QList<TositeVienti> viennit);
     void laskuMaksettu(const QDate& pvm, const QString& otsikko, const int tili, const EraMap& era, const QVariantMap& kumppani, const Euro& euro, bool debet, const int vastatili);
 
@@ -44,7 +42,7 @@ private slots:
     void tililtaMuuttui();
     void tililleMuuttui();
     void eraValittu(bool debet, EraMap era);
-    void laskunmaksu();    
+    void laskunmaksu();
 
 protected:
     bool teeTositteelle() override;
@@ -53,10 +51,10 @@ protected:
     void haeAlkuperaistosite(bool debet, int eraId);
     void tositeSaapuu(bool debet, QVariant* data);
 
-    void erikoisviennit(const QVariantList &lista, double eurot, QVariantList& viennit);
+    void erikoisviennit(const QVariantList& lista, double eurot, QVariantList& viennit);
 
 private:
-    Ui::SiirtoApuri *ui;
+    Ui::SiirtoApuri* ui;
     QVariantList kreditAlkuperaiset_;
     QVariantList debetAlkuperaiset_;
 
@@ -67,8 +65,6 @@ private:
 
     int kreditId_ = 0;
     int debetId_ = 0;
-
-
 };
 
 #endif // SIIRTOAPURI_H

@@ -6,11 +6,10 @@
 class VeroVarmenneTila;
 
 namespace Ui {
-    class VeroMaaritys;
+class VeroMaaritys;
 }
 
-class VeroMaaritys : public TallentavaMaaritysWidget
-{
+class VeroMaaritys : public TallentavaMaaritysWidget {
     Q_OBJECT
 public:
     VeroMaaritys();
@@ -34,11 +33,9 @@ protected:
     void paivitaMaksuAlvTieto();
     void maksuAlv();
 
-
-
 private:
     Ui::VeroMaaritys* ui;
-    VeroVarmenneTila *tila;
+    VeroVarmenneTila* tila;
 };
 
 #endif // VEROMAARITYS_H

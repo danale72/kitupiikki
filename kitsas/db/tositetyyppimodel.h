@@ -21,37 +21,34 @@
 #include <QIcon>
 
 namespace TositeTyyppi {
-    enum Tyyppi
-    {
-        MUU = 0,
-        TUONTI = 90,
-        MENO = 100,
-        SAAPUNUTVERKKOLASKU=110,
-        KULULASKU = 120,
-        TULO = 200,
-        MYYNTILASKU = 210,
-        HYVITYSLASKU = 214,
-        MAKSUMUISTUTUS = 216,
-        SIIRTO = 300,
-        TILIOTE = 400,
-        PALKKA = 500,
-        MUISTIO = 700,
-        LIITETIETO = 800,
-        JARJESTELMATOSITE = 1000,
-        TILINAVAUS = 9010,
-        ALVLASKELMA = 9100,
-        YHTEENVETOILMOITUS = 9110,
-        POISTOLASKELMA = 9910,
-        JAKSOTUS = 9920,
-        TULOVERO = 9930,
-        YKSITYISTILIEN_PAATTAMINEN = 9040
-    };    
+enum Tyyppi {
+    MUU = 0,
+    TUONTI = 90,
+    MENO = 100,
+    SAAPUNUTVERKKOLASKU = 110,
+    KULULASKU = 120,
+    TULO = 200,
+    MYYNTILASKU = 210,
+    HYVITYSLASKU = 214,
+    MAKSUMUISTUTUS = 216,
+    SIIRTO = 300,
+    TILIOTE = 400,
+    PALKKA = 500,
+    MUISTIO = 700,
+    LIITETIETO = 800,
+    JARJESTELMATOSITE = 1000,
+    TILINAVAUS = 9010,
+    ALVLASKELMA = 9100,
+    YHTEENVETOILMOITUS = 9110,
+    POISTOLASKELMA = 9910,
+    JAKSOTUS = 9920,
+    TULOVERO = 9930,
+    YKSITYISTILIEN_PAATTAMINEN = 9040
+};
 }
 
-
-struct TositeTyyppiTietue
-{
-    TositeTyyppiTietue() {;}
+struct TositeTyyppiTietue {
+    TositeTyyppiTietue() { ; }
     TositeTyyppiTietue(TositeTyyppi::Tyyppi uKoodi, const QString& uNimi, const QString& uKuvake = QString(), bool uLisattavissa = false);
 
     TositeTyyppi::Tyyppi koodi;
@@ -60,11 +57,10 @@ struct TositeTyyppiTietue
     bool lisattavissa;
 };
 
-class TositeTyyppiModel : public QAbstractListModel
-{
+class TositeTyyppiModel : public QAbstractListModel {
     Q_OBJECT
-public:    
-    TositeTyyppiModel(QObject *parent = nullptr);
+public:
+    TositeTyyppiModel(QObject* parent = nullptr);
 
     enum {
         KoodiRooli = Qt::UserRole,
@@ -78,8 +74,8 @@ public:
         KATEISSARJA = 2
     };
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
 
     QString nimi(int koodi, const QString& kieli = QString()) const;
     QIcon kuvake(int koodi) const;
@@ -90,7 +86,7 @@ protected:
     void lisaa(TositeTyyppi::Tyyppi koodi, const QString& nimi, const QString& kuvake, bool lisattavissa = true);
 
     QList<TositeTyyppiTietue> tyypit_;
-    QMap<int,TositeTyyppiTietue> map_;
+    QMap<int, TositeTyyppiTietue> map_;
 };
 
 #endif // TOSITETYYPPIMODEL_H

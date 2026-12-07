@@ -27,17 +27,16 @@ TilikarttaRaportti::TilikarttaRaportti()
     : RaporttiWidget(nullptr)
 {
     ui = new Ui::TilikarttaRaportti;
-    ui->setupUi( raporttiWidget);
+    ui->setupUi(raporttiWidget);
 
-    connect( ui->tilikaudeltaCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(paivitaPaiva()));
+    connect(ui->tilikaudeltaCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(paivitaPaiva()));
 
-    ui->tilikaudeltaCombo->setModel( kp()->tilikaudet() );
-    ui->tilikaudeltaCombo->setModelColumn( TilikausiModel::KAUSI );
-    ui->tilikaudeltaCombo->setCurrentIndex( ui->tilikaudeltaCombo->count() - 1);    
+    ui->tilikaudeltaCombo->setModel(kp()->tilikaudet());
+    ui->tilikaudeltaCombo->setModelColumn(TilikausiModel::KAUSI);
+    ui->tilikaudeltaCombo->setCurrentIndex(ui->tilikaudeltaCombo->count() - 1);
 
-    ui->saldotDate->setDateRange( kp()->tilikaudet()->kirjanpitoAlkaa(),
-                                  kp()->tilikaudet()->kirjanpitoLoppuu());
-
+    ui->saldotDate->setDateRange(kp()->tilikaudet()->kirjanpitoAlkaa(),
+        kp()->tilikaudet()->kirjanpitoLoppuu());
 }
 
 TilikarttaRaportti::~TilikarttaRaportti()
@@ -48,7 +47,7 @@ TilikarttaRaportti::~TilikarttaRaportti()
 void TilikarttaRaportti::tallenna()
 {
     aseta(RaporttiValinnat::Tyyppi, "tililuettelo");
-    aseta(RaporttiValinnat::LuetteloPvm, ui->tilikaudeltaCombo->currentData( TilikausiModel::PaattyyRooli ).toDate());
+    aseta(RaporttiValinnat::LuetteloPvm, ui->tilikaudeltaCombo->currentData(TilikausiModel::PaattyyRooli).toDate());
     aseta(RaporttiValinnat::SaldoPvm, ui->saldotCheck->isChecked() ? ui->saldotDate->date() : QDate());
     aseta(RaporttiValinnat::Kieli, ui->kieliCombo->currentData());
 
@@ -56,19 +55,18 @@ void TilikarttaRaportti::tallenna()
     aseta(RaporttiValinnat::NaytaKirjausohjeet, ui->kirjausohjeet->isChecked());
     aseta(RaporttiValinnat::NaytaOtsikot, ui->otsikotCheck->isChecked());
 
-    if( ui->kaytossaRadio->isChecked())
-        aseta(RaporttiValinnat::LuettelonTilit,"kaytossa");
-    else if( ui->kirjauksiaRadio->isChecked())
-        aseta(RaporttiValinnat::LuettelonTilit,"kirjatut");
-    else if( ui->suosikkiRadio->isChecked())
-        aseta(RaporttiValinnat::LuettelonTilit,"suosikki");
+    if (ui->kaytossaRadio->isChecked())
+        aseta(RaporttiValinnat::LuettelonTilit, "kaytossa");
+    else if (ui->kirjauksiaRadio->isChecked())
+        aseta(RaporttiValinnat::LuettelonTilit, "kirjatut");
+    else if (ui->suosikkiRadio->isChecked())
+        aseta(RaporttiValinnat::LuettelonTilit, "suosikki");
     else
-        aseta(RaporttiValinnat::LuettelonTilit,"kaikki");
-
+        aseta(RaporttiValinnat::LuettelonTilit, "kaikki");
 }
 
 void TilikarttaRaportti::paivitaPaiva()
 {
-    Tilikausi kausi = kp()->tilikaudet()->tilikausiPaivalle( ui->tilikaudeltaCombo->currentData( TilikausiModel::PaattyyRooli ).toDate() );
-    ui->saldotDate->setDate( kausi.paattyy());
+    Tilikausi kausi = kp()->tilikaudet()->tilikausiPaivalle(ui->tilikaudeltaCombo->currentData(TilikausiModel::PaattyyRooli).toDate());
+    ui->saldotDate->setDate(kausi.paattyy());
 }

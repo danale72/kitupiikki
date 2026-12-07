@@ -10,17 +10,22 @@ class Liite : public QObject {
     Q_OBJECT
 
 public:
-    enum LiiteTila { HAETAAN, HAETTU, TALLENNETTAVA, TALLENNETTU, LIITETAAN, LIITETTY };
+    enum LiiteTila { HAETAAN,
+        HAETTU,
+        TALLENNETTAVA,
+        TALLENNETTU,
+        LIITETAAN,
+        LIITETTY };
 
-//    explicit Liite();
-//    Liite(const Liite& liite);
+    //    explicit Liite();
+    //    Liite(const Liite& liite);
 
     /**
      * @param haeHeti Haetaanko sisältö heti. Muuten se haetaan, kun sisältöä
      *        ensimmäisen kerran tarvitaan (varmistaHaku).
      */
     Liite(LiitteetModel* model, const QVariantMap& map, bool haeHeti = true);
-    Liite(LiitteetModel* model, const QByteArray& ba, const QString& polku = QString(), const QString &rooli = QString());
+    Liite(LiitteetModel* model, const QByteArray& ba, const QString& polku = QString(), const QString& rooli = QString());
 
     ~Liite();
 
@@ -30,11 +35,11 @@ public:
     /** Onko sisältöä pyydetty, mutta se ei ole vielä saapunut */
     bool odotetaan() const;
 
-    int id() const { return liiteId_;}
-    QString nimi() const { return nimi_;}
-    QString rooli() const { return rooli_;}
-    QString tyyppi() const { return tyyppi_;}
-    QString polku() const { return polku_;}
+    int id() const { return liiteId_; }
+    QString nimi() const { return nimi_; }
+    QString rooli() const { return rooli_; }
+    QString tyyppi() const { return tyyppi_; }
+    QString polku() const { return polku_; }
 
     LiiteTila tila() const;
 
@@ -45,8 +50,7 @@ public:
     void tallenna(int tositeId);
     void poista();
 
-    void poistaInboxistaLisattyTiedosto(const QString &siirtokansio);
-
+    void poistaInboxistaLisattyTiedosto(const QString& siirtokansio);
 
 protected:
     void setThumb();
@@ -57,7 +61,6 @@ protected:
     void tallennusVirhe(int virhe, const QString selitys);
 
     void vaihdaTila(Liite::LiiteTila uusiTila);
-
 
     LiitteetModel* model_ = nullptr;
 

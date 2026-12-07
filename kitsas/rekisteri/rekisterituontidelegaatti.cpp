@@ -18,33 +18,29 @@
 #include <QComboBox>
 #include "rekisterituontimodel.h"
 
-RekisteriTuontiDelegaatti::RekisteriTuontiDelegaatti(QObject *parent)
+RekisteriTuontiDelegaatti::RekisteriTuontiDelegaatti(QObject* parent)
     : QItemDelegate(parent)
 {
-
 }
 
-QWidget *RekisteriTuontiDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /*option*/, const QModelIndex &/*index*/) const
+QWidget* RekisteriTuontiDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 {
-    QComboBox *combo = new QComboBox(parent);
+    QComboBox* combo = new QComboBox(parent);
 
-    for(int i=0; i<=RekisteriTuontiModel::LISATIETO; i++)
-        combo->addItem( RekisteriTuontiModel::otsikkoTeksti(i), i );
+    for (int i = 0; i <= RekisteriTuontiModel::LISATIETO; i++)
+        combo->addItem(RekisteriTuontiModel::otsikkoTeksti(i), i);
 
     return combo;
 }
 
-void RekisteriTuontiDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void RekisteriTuontiDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    QComboBox *combo = qobject_cast<QComboBox*>(editor);
-    combo->setCurrentIndex( combo->findData( index.data() ) );
+    QComboBox* combo = qobject_cast<QComboBox*>(editor);
+    combo->setCurrentIndex(combo->findData(index.data()));
 }
 
-void RekisteriTuontiDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void RekisteriTuontiDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    QComboBox *combo = qobject_cast<QComboBox*>(editor);
+    QComboBox* combo = qobject_cast<QComboBox*>(editor);
     model->setData(index, combo->currentData());
 }
-
-
-

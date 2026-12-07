@@ -18,25 +18,27 @@
 #include "db/kirjanpito.h"
 #include <QDate>
 
-
-EnnakkoHyvitysModel::EnnakkoHyvitysModel(QObject *parent)
+EnnakkoHyvitysModel::EnnakkoHyvitysModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant EnnakkoHyvitysModel::headerData(int section, Qt::Orientation orientation, int role) const
-{    
-    if( orientation == Qt::Horizontal && role == Qt::DisplayRole) {
+{
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         switch (section) {
-            case PVM: return tr("Päivämäärä");
-            case SELITE: return tr("Otsikko");
-            case AVOINNA: return tr("Euroa");
+        case PVM:
+            return tr("Päivämäärä");
+        case SELITE:
+            return tr("Otsikko");
+        case AVOINNA:
+            return tr("Euroa");
         }
     }
     return QVariant();
 }
 
-int EnnakkoHyvitysModel::rowCount(const QModelIndex &parent) const
+int EnnakkoHyvitysModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -44,7 +46,7 @@ int EnnakkoHyvitysModel::rowCount(const QModelIndex &parent) const
     return lista_.count();
 }
 
-int EnnakkoHyvitysModel::columnCount(const QModelIndex &parent) const
+int EnnakkoHyvitysModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -52,23 +54,26 @@ int EnnakkoHyvitysModel::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant EnnakkoHyvitysModel::data(const QModelIndex &index, int role) const
+QVariant EnnakkoHyvitysModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     QVariantMap map = lista_.value(index.row()).toMap();
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
-            case PVM: return map.value("pvm").toDate().toString("dd.MM.yyyy");
-            case SELITE: return map.value("selite");
-            case AVOINNA: return QString("%L1").arg(map.value("avoin").toDouble(),0,'f',2);
+        case PVM:
+            return map.value("pvm").toDate().toString("dd.MM.yyyy");
+        case SELITE:
+            return map.value("selite");
+        case AVOINNA:
+            return QString("%L1").arg(map.value("avoin").toDouble(), 0, 'f', 2);
         }
-    } else if( role == EraIdRooli)
+    } else if (role == EraIdRooli)
         return map.value("id");
-    else if( role == PvmRooli)
+    else if (role == PvmRooli)
         return map.value("pvm");
-    else if( role == EuroRooli)
+    else if (role == EuroRooli)
         return map.value("avoin").toDouble();
 
     return QVariant();
@@ -76,8 +81,8 @@ QVariant EnnakkoHyvitysModel::data(const QModelIndex &index, int role) const
 
 void EnnakkoHyvitysModel::lataaErat(int asiakasId)
 {
-    if( asiakasId ) {
-        KpKysely *kysely = kpk("/erat");
+    if (asiakasId) {
+        KpKysely* kysely = kpk("/erat");
         kysely->lisaaAttribuutti("tili", kp()->asetukset()->luku(AsetusModel::LaskuEnnakkoTili));
         kysely->lisaaAttribuutti("asiakas", asiakasId);
         connect(kysely, &KpKysely::vastaus, this, &EnnakkoHyvitysModel::eratSaapuu);
@@ -89,7 +94,7 @@ void EnnakkoHyvitysModel::lataaErat(int asiakasId)
     }
 }
 
-void EnnakkoHyvitysModel::eratSaapuu(const QVariant *data)
+void EnnakkoHyvitysModel::eratSaapuu(const QVariant* data)
 {
     beginResetModel();
     lista_ = data->toList();

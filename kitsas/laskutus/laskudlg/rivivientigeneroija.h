@@ -22,8 +22,7 @@
 class Tosite;
 class KitsasInterface;
 
-class RiviVientiGeneroija
-{
+class RiviVientiGeneroija {
 public:
     RiviVientiGeneroija(KitsasInterface* kitsas);
 
@@ -39,10 +38,9 @@ protected:
     void generoiVeroviennit(const QDate& pvm);
     void generoiVeroVienti(const double prosentti, const Euro& vero, const QDate& pvm);
 
-
 private:
     TositeriviAlv alv_;
-    KitsasInterface *kitsas_;
+    KitsasInterface* kitsas_;
 
     Tosite* tosite_ = nullptr;
 

@@ -20,14 +20,13 @@
 #include "maarityswidget.h"
 
 namespace Ui {
-    class InboxMaaritys;
+class InboxMaaritys;
 }
 
 /**
  * @brief Kirjattavien kansion valinta
  */
-class InboxMaaritys : public MaaritysWidget
-{
+class InboxMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     InboxMaaritys();
@@ -44,8 +43,7 @@ public slots:
     void valitseKopioKansio();
 
 private:
-    Ui::InboxMaaritys *ui_;
-
+    Ui::InboxMaaritys* ui_;
 };
 
 #endif // INBOXMAARITYS_H

@@ -15,7 +15,6 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
-
 #include <QSplitter>
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -37,9 +36,10 @@
 #include "db/kirjanpito.h"
 #include "tallennettuwidget.h"
 
-KirjausSivu::KirjausSivu(KitupiikkiIkkuna *ikkuna, QList<int> selausLista) :
-    KitupiikkiSivu(nullptr), ikkuna_(ikkuna),
-    tallennettuWidget_{new TallennettuWidget(this)}
+KirjausSivu::KirjausSivu(KitupiikkiIkkuna* ikkuna, QList<int> selausLista)
+    : KitupiikkiSivu(nullptr)
+    , ikkuna_(ikkuna)
+    , tallennettuWidget_ { new TallennettuWidget(this) }
 {
 
     kirjauswg = new KirjausWg(this, selausLista);
@@ -57,19 +57,19 @@ KirjausSivu::KirjausSivu(KitupiikkiIkkuna *ikkuna, QList<int> selausLista) :
 
     splitter->restoreState(kp()->settings()->value("KirjausSplitter").toByteArray());
 
-    QHBoxLayout *leiska = new QHBoxLayout;
+    QHBoxLayout* leiska = new QHBoxLayout;
     leiska->addWidget(splitter);
 
     setLayout(leiska);
 
-    connect( kirjauswg, &KirjausWg::naytaPohjat, liitewg, &NaytaLiiteWidget::naytaPohjat);
-    connect( kirjauswg, &KirjausWg::tulostaLiite, liitewg, &NaytaLiiteWidget::tulosta);
-    connect( kirjauswg, &KirjausWg::avaaLiite, liitewg, &NaytaLiiteWidget::avaa);
-    connect( kirjauswg, &KirjausWg::tallennaLiite, liitewg, &NaytaLiiteWidget::tallenna);
+    connect(kirjauswg, &KirjausWg::naytaPohjat, liitewg, &NaytaLiiteWidget::naytaPohjat);
+    connect(kirjauswg, &KirjausWg::tulostaLiite, liitewg, &NaytaLiiteWidget::tulosta);
+    connect(kirjauswg, &KirjausWg::avaaLiite, liitewg, &NaytaLiiteWidget::avaa);
+    connect(kirjauswg, &KirjausWg::tallennaLiite, liitewg, &NaytaLiiteWidget::tallenna);
 
-    connect( liitewg, &NaytaLiiteWidget::lataaPohja, kirjauswg, &KirjausWg::lataaTosite);
+    connect(liitewg, &NaytaLiiteWidget::lataaPohja, kirjauswg, &KirjausWg::lataaTosite);
 
-    connect( splitter, SIGNAL(splitterMoved(int,int)), this, SLOT(talletaSplitter()));
+    connect(splitter, SIGNAL(splitterMoved(int, int)), this, SLOT(talletaSplitter()));
 }
 
 KirjausSivu::~KirjausSivu()
@@ -85,27 +85,23 @@ void KirjausSivu::siirrySivulle()
 
 bool KirjausSivu::poistuSivulta(int minne)
 {
-    if( ((kirjausWg()->gui()->tallennaButton->isEnabled() && kirjausWg()->gui()->tallennaButton->isVisible() ) || kirjausWg()->gui()->valmisNappi->isEnabled() ) &&
-            kirjausWg()->tosite()->viennit()->rowCount() && kirjausWg()->tosite()->muutettu() )
-    {
-        if( minne == KitupiikkiIkkuna::SELAUSSIVU && ikkuna_ )
-        {
+    if (((kirjausWg()->gui()->tallennaButton->isEnabled() && kirjausWg()->gui()->tallennaButton->isVisible()) || kirjausWg()->gui()->valmisNappi->isEnabled()) && kirjausWg()->tosite()->viennit()->rowCount() && kirjausWg()->tosite()->muutettu()) {
+        if (minne == KitupiikkiIkkuna::SELAUSSIVU && ikkuna_) {
             // Jos muokatusta tositteesta halutaan poistua selaukseen, avataankin uusi selaus
             ikkuna_->uusiSelausIkkuna();
             return false;
         }
 
-        if( QMessageBox::question(this, qApp->applicationName(), tr("Nykyistä kirjausta on muokattu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?"), QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Discard)
-        {
+        if (QMessageBox::question(this, qApp->applicationName(), tr("Nykyistä kirjausta on muokattu. Poistutko sivulta tallentamatta tekemiäsi muutoksia?"), QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Discard) {
             return false;
         }
     }
     return true;
 }
 
-void KirjausSivu::tallennettu(int tunnus, const QDate &paiva, const QString &sarja, int tila)
+void KirjausSivu::tallennettu(int tunnus, const QDate& paiva, const QString& sarja, int tila)
 {
-    if( ikkuna_ && palataanTakaisin_ == PALATAAN_AINA ) {
+    if (ikkuna_ && palataanTakaisin_ == PALATAAN_AINA) {
         ikkuna_->naytaTallennettu(tunnus, paiva, sarja, tila);
     } else {
         tallennettuWidget_->nayta(tunnus, paiva, sarja, tila, 60000);
@@ -126,22 +122,20 @@ void KirjausSivu::naytaTosite(int tositeId, int tositetyyppi, QList<int> selausL
     kirjausWg()->paivitaSelausLista(selausLista);
     palataanTakaisin_ = takaisinpaluu;
 
-    if( tositetyyppi > -1) {
+    if (tositetyyppi > -1) {
         QDate pvm = kp()->paivamaara();
-        if( pvm > kp()->tilikaudet()->kirjanpitoLoppuu())
+        if (pvm > kp()->tilikaudet()->kirjanpitoLoppuu())
             pvm = kp()->tilikaudet()->kirjanpitoLoppuu();
-        kirjausWg()->tosite()->nollaa( pvm, tositetyyppi );
+        kirjausWg()->tosite()->nollaa(pvm, tositetyyppi);
     }
-    if( tositeId > -1) {
+    if (tositeId > -1) {
         kirjauswg->lataaTosite(tositeId);
     }
-
 }
 
 void KirjausSivu::tositeKasitelty(bool tallennettu)
 {
-    if( palataanTakaisin_ == PALATAAN_AINA ||
-            ( palataanTakaisin_ == PALATAAN_HYLATYSTA && !tallennettu ))
+    if (palataanTakaisin_ == PALATAAN_AINA || (palataanTakaisin_ == PALATAAN_HYLATYSTA && !tallennettu))
         emit palaaEdelliselleSivulle();
 }
 
@@ -152,19 +146,15 @@ void KirjausSivu::talletaSplitter()
 
 void KirjausSivu::lisaaKirjattavienKansiosta()
 {
-    QDir dir( kp()->settings()->value( kp()->asetukset()->uid() + "/KirjattavienKansio" ).toString());
-    dir.setFilter( QDir::Files );
-    dir.setSorting( QDir::Name );
+    QDir dir(kp()->settings()->value(kp()->asetukset()->uid() + "/KirjattavienKansio").toString());
+    dir.setFilter(QDir::Files);
+    dir.setSorting(QDir::Name);
     QFileInfoList list = dir.entryInfoList();
-    for( const QFileInfo& info : qAsConst(list))
-    {
+    for (const QFileInfo& info : qAsConst(list)) {
         QString tiedostonimi = info.fileName().toLower();
-        if( tiedostonimi.endsWith(".pdf")  || tiedostonimi.endsWith(".jpg") ||
-            tiedostonimi.endsWith(".jpeg") || tiedostonimi.endsWith(".png"))
-        {
-            kirjausWg()->lisaaLiite( info.absoluteFilePath() );
-            break;  // Lisätään vain yksi
+        if (tiedostonimi.endsWith(".pdf") || tiedostonimi.endsWith(".jpg") || tiedostonimi.endsWith(".jpeg") || tiedostonimi.endsWith(".png")) {
+            kirjausWg()->lisaaLiite(info.absoluteFilePath());
+            break; // Lisätään vain yksi
         }
     }
 }
-

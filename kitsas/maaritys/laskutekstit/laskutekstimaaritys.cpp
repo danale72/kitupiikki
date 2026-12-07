@@ -7,8 +7,9 @@
 #include <QModelIndex>
 #include <QItemSelectionModel>
 
-LaskuTekstiMaaritys::LaskuTekstiMaaritys() :
-    ui_(new Ui::LaskuTekstitMaaritys), model_(new LaskuTekstitModel(this))
+LaskuTekstiMaaritys::LaskuTekstiMaaritys()
+    : ui_(new Ui::LaskuTekstitMaaritys)
+    , model_(new LaskuTekstitModel(this))
 {
     ui_->setupUi(this);
     ui_->listView->setModel(model_);
@@ -17,16 +18,16 @@ LaskuTekstiMaaritys::LaskuTekstiMaaritys() :
     ui_->kieliTab->addTab(QIcon(":/liput/sv.png"), tr("ruotsi"));
     ui_->kieliTab->addTab(QIcon(":/liput/en.png"), tr("englanti"));
 
-    ui_->otsikkoEdit->setFixedHeight( ui_->otsikkoLabel->height() * 3 / 2 );
+    ui_->otsikkoEdit->setFixedHeight(ui_->otsikkoLabel->height() * 3 / 2);
 
-    connect( ui_->listView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &LaskuTekstiMaaritys::valitseTeksti);
-    connect( ui_->kieliTab, &QTabBar::currentChanged, this, &LaskuTekstiMaaritys::lataaTekstit);
+    connect(ui_->listView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &LaskuTekstiMaaritys::valitseTeksti);
+    connect(ui_->kieliTab, &QTabBar::currentChanged, this, &LaskuTekstiMaaritys::lataaTekstit);
 
-    connect( ui_->otsikkoEdit, &QPlainTextEdit::textChanged, this, &LaskuTekstiMaaritys::otsikkoMuuttunut);
-    connect( ui_->sisaltoEdit, &QPlainTextEdit::textChanged, this, &LaskuTekstiMaaritys::sisaltoMuuttunut);
+    connect(ui_->otsikkoEdit, &QPlainTextEdit::textChanged, this, &LaskuTekstiMaaritys::otsikkoMuuttunut);
+    connect(ui_->sisaltoEdit, &QPlainTextEdit::textChanged, this, &LaskuTekstiMaaritys::sisaltoMuuttunut);
 
-    new EmailKentanKorostin( ui_->otsikkoEdit->document());
-    new EmailKentanKorostin( ui_->sisaltoEdit->document());
+    new EmailKentanKorostin(ui_->otsikkoEdit->document());
+    new EmailKentanKorostin(ui_->sisaltoEdit->document());
 }
 
 LaskuTekstiMaaritys::~LaskuTekstiMaaritys()
@@ -37,7 +38,7 @@ LaskuTekstiMaaritys::~LaskuTekstiMaaritys()
 bool LaskuTekstiMaaritys::nollaa()
 {
     model_->nollaa();
-    ui_->listView->selectionModel()->setCurrentIndex( model_->index(0), QItemSelectionModel::Select);
+    ui_->listView->selectionModel()->setCurrentIndex(model_->index(0), QItemSelectionModel::Select);
     return true;
 }
 
@@ -55,10 +56,10 @@ bool LaskuTekstiMaaritys::onkoMuokattu()
 void LaskuTekstiMaaritys::valitseTeksti()
 {
     int rivi = ui_->listView->currentIndex().row();
-    if( rivi > -1) {
-        ui_->kuvausLabel->setText( model_->kuvaus(rivi) );
-        ui_->otsikkoLabel->setVisible( model_->onkoOtsikkoa(rivi) );
-        ui_->otsikkoEdit->setVisible( model_->onkoOtsikkoa(rivi));
+    if (rivi > -1) {
+        ui_->kuvausLabel->setText(model_->kuvaus(rivi));
+        ui_->otsikkoLabel->setVisible(model_->onkoOtsikkoa(rivi));
+        ui_->otsikkoEdit->setVisible(model_->onkoOtsikkoa(rivi));
         lataaTekstit();
     }
 }
@@ -67,27 +68,27 @@ void LaskuTekstiMaaritys::lataaTekstit()
 {
     int rivi = ui_->listView->currentIndex().row();
     const QString nKieli = kieli();
-    if( rivi > -1) {
-        ui_->otsikkoEdit->setPlainText( model_->otsikko(rivi, nKieli) );
-        ui_->sisaltoEdit->setPlainText( model_->sisalto(rivi, nKieli) );
+    if (rivi > -1) {
+        ui_->otsikkoEdit->setPlainText(model_->otsikko(rivi, nKieli));
+        ui_->sisaltoEdit->setPlainText(model_->sisalto(rivi, nKieli));
     }
 }
 
 void LaskuTekstiMaaritys::otsikkoMuuttunut()
 {
     int rivi = ui_->listView->currentIndex().row();
-    if( rivi > -1) {
+    if (rivi > -1) {
         model_->asetaOtsikko(rivi, kieli(), ui_->otsikkoEdit->toPlainText());
-        emit tallennaKaytossa( onkoMuokattu() );
+        emit tallennaKaytossa(onkoMuokattu());
     }
 }
 
 void LaskuTekstiMaaritys::sisaltoMuuttunut()
 {
     int rivi = ui_->listView->currentIndex().row();
-    if( rivi > -1) {
+    if (rivi > -1) {
         model_->asetaSisalto(rivi, kieli(), ui_->sisaltoEdit->toPlainText());
-        emit tallennaKaytossa( onkoMuokattu() );
+        emit tallennaKaytossa(onkoMuokattu());
     }
 }
 
@@ -95,9 +96,9 @@ QString LaskuTekstiMaaritys::kieli() const
 {
     int tab = ui_->kieliTab->currentIndex();
 
-    if( tab == 1)
+    if (tab == 1)
         return "sv";
-    else if( tab == 2)
+    else if (tab == 2)
         return "en";
     else
         return "fi";

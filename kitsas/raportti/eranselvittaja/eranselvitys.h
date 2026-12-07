@@ -16,11 +16,10 @@ class QAction;
 
 class QTableView;
 
-class EranSelvitys : public QMainWindow
-{
+class EranSelvitys : public QMainWindow {
     Q_OBJECT
 public:
-    explicit EranSelvitys(QDate startDate, QDate endDate, QWidget *parent = nullptr);
+    explicit EranSelvitys(QDate startDate, QDate endDate, QWidget* parent = nullptr);
     ~EranSelvitys();
 
 signals:
@@ -52,9 +51,9 @@ protected:
     void vientiListaPaivitetty();
 
     EranSelvitysTiliModel* tiliModel_;
-    EranSelvitysEraModel *eraModel_;
-    EranSelvitysViennit *viennit_;
-    EranSelvitysSortFilterProxyModel *proxyModel_;
+    EranSelvitysEraModel* eraModel_;
+    EranSelvitysViennit* viennit_;
+    EranSelvitysSortFilterProxyModel* proxyModel_;
 
     QTableView* tiliView_;
     QTableView* eraView_;
@@ -72,7 +71,6 @@ protected:
     QAction* erittelematonAktio_;
     QAction* nollausAktio_;
     QAction* nimeaAktio_;
-
 };
 
 #endif // ERANSELVITYS_H

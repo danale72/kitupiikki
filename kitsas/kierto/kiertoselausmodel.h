@@ -19,12 +19,11 @@
 
 #include <QAbstractTableModel>
 
-class KiertoSelausModel : public QAbstractTableModel
-{
+class KiertoSelausModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit KiertoSelausModel(QObject *parent = nullptr);
+    explicit KiertoSelausModel(QObject* parent = nullptr);
 
     enum {
         TILA,
@@ -44,10 +43,10 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void lataa();
     void naytaKaikki(bool nayta);

@@ -11,14 +11,12 @@ class QPdfDocument;
 
 namespace Tuonti {
 
-
-class PdfSivu
-{
+class PdfSivu {
 public:
     PdfSivu();
     ~PdfSivu();
 
-    void tuo(QPdfDocument* doc, int sivu, const QPdfSelection &selection, bool rivit = false);
+    void tuo(QPdfDocument* doc, int sivu, const QPdfSelection& selection, bool rivit = false);
 
     QString teksti() const;
     int etsi(const QStringList& tekstit, int maxRivi = 0);
@@ -36,7 +34,6 @@ private:
 protected:
     QList<PdfRivi*> rivit_;
     QSize sivunKoko_;
-
 };
 
 } // namespace Tuonti

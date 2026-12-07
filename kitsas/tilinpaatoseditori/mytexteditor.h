@@ -8,11 +8,10 @@ class QActionGroup;
 class QComboBox;
 class QToolBar;
 
-class MyTextEditor : public QTextEdit
-{
+class MyTextEditor : public QTextEdit {
     Q_OBJECT
 public:
-    MyTextEditor(QWidget *parent = nullptr);
+    MyTextEditor(QWidget* parent = nullptr);
 
     QToolBar* toolbar();
     void setContent(const QString& html);
@@ -20,14 +19,17 @@ public:
     void setPeriods(const QString& current, const QString& previous);
 
 protected:
-    enum { BodyText, Header, SubHeader, Monospace };
+    enum { BodyText,
+        Header,
+        SubHeader,
+        Monospace };
 
     void initStyleSheets();
     void createActions();
-    void createAlignAction(const QString &text, const QString &icon, Qt::Alignment align);
+    void createAlignAction(const QString& text, const QString& icon, Qt::Alignment align);
     void createToolbar();
 
-    void updateCharFormat(const QTextCharFormat &format);
+    void updateCharFormat(const QTextCharFormat& format);
     void updateParagraphFormat();
     void updatePasteEnabled();
 
@@ -40,25 +42,25 @@ protected:
 
     void addMinus();
 
-    void keyPressEvent(QKeyEvent *event) override;        
+    void keyPressEvent(QKeyEvent* event) override;
 
 private:
-    QAction *undoAction_;
-    QAction *redoAction_;
-    QAction *cutAction_;
-    QAction *copyAction_;
-    QAction *pasteAction_;
-    QAction *boldAction_;
-    QAction *italicAction_;
+    QAction* undoAction_;
+    QAction* redoAction_;
+    QAction* cutAction_;
+    QAction* copyAction_;
+    QAction* pasteAction_;
+    QAction* boldAction_;
+    QAction* italicAction_;
 
-    QAction *listAction_;
-    QAction *tableAction_;
+    QAction* listAction_;
+    QAction* tableAction_;
     QActionGroup* addTableActions_;
-    QAction *addRowAction_;
+    QAction* addRowAction_;
     QActionGroup* alignActions_;
 
-    QToolBar *toolbar_;
-    QComboBox *tekstiTyyppiCombo_;
+    QToolBar* toolbar_;
+    QComboBox* tekstiTyyppiCombo_;
 
     QString currentPeriodText_;
     QString previousPeriodText_;

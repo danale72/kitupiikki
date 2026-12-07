@@ -1,7 +1,6 @@
 #ifndef LISAOSASIVU_H
 #define LISAOSASIVU_H
 
-
 #include <kitupiikkisivu.h>
 #include <QObject>
 #include <QWebEngineNewWindowRequest>
@@ -19,15 +18,15 @@ class QAction;
 class QWebEngineDownloadRequest;
 class QSlider;
 class QSplitter;
-class LisaosaSivu : public KitupiikkiSivu
-{
+class LisaosaSivu : public KitupiikkiSivu {
 public:
     LisaosaSivu(QWidget* parent = nullptr);
 
     void siirrySivulle() override;
 
 protected:
-    enum Toiminto { NAYTA, AKTIVOI };
+    enum Toiminto { NAYTA,
+        AKTIVOI };
 
     void initSlider();
     void initUi();
@@ -48,8 +47,8 @@ protected:
 
     void listReseted();
 
-    void openLinkInNewWindow(QWebEngineNewWindowRequest &request);
-    void downloadRequested(QWebEngineDownloadRequest *download);
+    void openLinkInNewWindow(QWebEngineNewWindowRequest& request);
+    void downloadRequested(QWebEngineDownloadRequest* download);
     void downloadFinished();
     void zoomChanged(int value);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
@@ -73,11 +72,7 @@ protected:
 
     QPushButton* kotiNappi_;
 
-
-
     QString currentId_;
-
-
 };
 
 #endif // LISAOSASIVU_H

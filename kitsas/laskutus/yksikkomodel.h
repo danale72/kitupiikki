@@ -20,12 +20,11 @@
 #include <QAbstractListModel>
 #include <QList>
 
-class YksikkoModel : public QAbstractListModel
-{
+class YksikkoModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
-    explicit YksikkoModel(QObject *parent = nullptr);
+    explicit YksikkoModel(QObject* parent = nullptr);
 
     enum {
         NimiRooli = Qt::DisplayRole,
@@ -33,9 +32,9 @@ public:
     };
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;    
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     QString nimi(const QString& unKoodi) const;
     QString koodi(const QString& nimi) const;
 
@@ -48,7 +47,7 @@ private:
         Yksikko();
         Yksikko(const QString& UNkoodi, const QString& nimi);
         QString unKoodi() const { return UNkoodi_; }
-        QString nimi() const { return nimi_;}
+        QString nimi() const { return nimi_; }
 
     private:
         QString UNkoodi_;

@@ -22,12 +22,10 @@
 class QPagedPaintDevice;
 class NaytinIkkuna;
 
-
 /**
  * @brief Esikatseluikkunassa esitettävää ainesta
  */
-class Esikatseltava
-{
+class Esikatseltava {
 public:
     Esikatseltava();
     virtual ~Esikatseltava();
@@ -35,10 +33,8 @@ public:
     void esikatsele();
     QByteArray pdf() const;
 
-    virtual void tulosta(QPagedPaintDevice * printer) const = 0 ;
+    virtual void tulosta(QPagedPaintDevice* printer) const = 0;
     virtual QString otsikko() const { return QString(); }
-
-
 };
 
 #endif // ESIKATSELTAVA_H

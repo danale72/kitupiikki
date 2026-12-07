@@ -21,12 +21,11 @@
 
 #include "tilinavausmodel.h"
 
-class AvausEraKantaModel : public QAbstractTableModel
-{
+class AvausEraKantaModel : public QAbstractTableModel {
     Q_OBJECT
 
-public:    
-    AvausEraKantaModel(QObject *parent = nullptr);
+public:
+    AvausEraKantaModel(QObject* parent = nullptr);
 
     virtual QList<AvausEra> erat() const;
     virtual Euro summa() const;
@@ -34,7 +33,6 @@ public:
 
 protected:
     QList<AvausEra> erat_;
-
 };
 
 #endif // AVAUSERAKANTAMODEL_H

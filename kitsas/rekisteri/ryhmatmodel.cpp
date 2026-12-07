@@ -17,43 +17,43 @@
 #include "ryhmatmodel.h"
 #include "db/kirjanpito.h"
 
-RyhmatModel::RyhmatModel(QObject *parent)
+RyhmatModel::RyhmatModel(QObject* parent)
     : QAbstractListModel(parent)
 {
 }
 
 QVariant RyhmatModel::headerData(int /*section*/, Qt::Orientation orientation, int role) const
 {
-    if( orientation == Qt::Horizontal && role == Qt::DisplayRole)
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole)
         return tr("Ryhmät");
     return QVariant();
 }
 
-int RyhmatModel::rowCount(const QModelIndex &parent) const
+int RyhmatModel::rowCount(const QModelIndex& parent) const
 {
 
     if (parent.isValid())
         return 0;
 
-    return ryhmat_.count()+1;
+    return ryhmat_.count() + 1;
 }
 
-QVariant RyhmatModel::data(const QModelIndex &index, int role) const
+QVariant RyhmatModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    if( index.row() == 0) {
+    if (index.row() == 0) {
         if (role == Qt::DisplayRole || role == Qt::EditRole)
             return tr("Kaikki ryhmät");
-        else if( role == IdRooli)
+        else if (role == IdRooli)
             return 0;
     }
 
     if (role == Qt::DisplayRole || role == Qt::EditRole)
-        return ryhmat_.value(index.row()-1).toMap().value("nimi");
-    else if( role == IdRooli)
-        return ryhmat_.value(index.row()-1).toMap().value("id");
+        return ryhmat_.value(index.row() - 1).toMap().value("nimi");
+    else if (role == IdRooli)
+        return ryhmat_.value(index.row() - 1).toMap().value("id");
 
     return QVariant();
 }
@@ -68,14 +68,14 @@ void RyhmatModel::nollaa()
 
 void RyhmatModel::varmistaLadattu()
 {
-    if( !ladattu_ )
+    if (!ladattu_)
         paivita();
 }
 
 void RyhmatModel::paivita()
 {
-    KpKysely *kysely = kpk("/ryhmat");
-    if( kysely ) {
+    KpKysely* kysely = kpk("/ryhmat");
+    if (kysely) {
         ladattu_ = true;
         connect(kysely, &KpKysely::vastaus, this, &RyhmatModel::tietoSaapuu);
         kysely->kysy();

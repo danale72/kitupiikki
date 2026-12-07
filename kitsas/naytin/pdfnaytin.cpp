@@ -14,13 +14,13 @@
 
 namespace Naytin {
 
-PdfNaytin::PdfNaytin(const QByteArray &ba, QObject *parent)
-    : Naytin::AbstraktiNaytin{parent},
-      doc_{new QPdfDocument(this)},
-      buff_{new QBuffer(&data_, this)},
-      view_{new QPdfView()}
+PdfNaytin::PdfNaytin(const QByteArray& ba, QObject* parent)
+    : Naytin::AbstraktiNaytin { parent }
+    , doc_ { new QPdfDocument(this) }
+    , buff_ { new QBuffer(&data_, this) }
+    , view_ { new QPdfView() }
 {
-    connect( doc_, &QPdfDocument::statusChanged, this, &PdfNaytin::testaaTekstit);
+    connect(doc_, &QPdfDocument::statusChanged, this, &PdfNaytin::testaaTekstit);
 
     data_ = ba;
     buff_->open(QIODevice::ReadOnly);
@@ -35,7 +35,7 @@ PdfNaytin::PdfNaytin(const QByteArray &ba, QObject *parent)
     qDebug() << QImageReader::supportedImageFormats();
 }
 
-QWidget *PdfNaytin::widget()
+QWidget* PdfNaytin::widget()
 {
     return view_;
 }
@@ -47,55 +47,53 @@ QByteArray PdfNaytin::data() const
 
 void PdfNaytin::paivita() const
 {
-
 }
 
-void PdfNaytin::tulosta(QPrinter *printer) const
+void PdfNaytin::tulosta(QPrinter* printer) const
 {
-/*    QPainter painter(printer);
+    /*    QPainter painter(printer);
 
-    QByteArray ba(data_);
-    QBuffer buffer(&ba);
-    buffer.open(QIODevice::ReadOnly);
+        QByteArray ba(data_);
+        QBuffer buffer(&ba);
+        buffer.open(QIODevice::ReadOnly);
 
-    QImageReader reader(&buffer);
+        QImageReader reader(&buffer);
 
-    qDebug() << " Quality option " << reader.supportsOption(QImageIOHandler::Quality);
+        qDebug() << " Quality option " << reader.supportsOption(QImageIOHandler::Quality);
 
 
-    const int pageCount = reader.imageCount();
+        const int pageCount = reader.imageCount();
 
-    for(int i=0; i < pageCount; i++) {
-        reader.jumpToImage(i);
-        QImage image = reader.read();        
-        painter.drawImage(painter.window(), image);
+        for(int i=0; i < pageCount; i++) {
+            reader.jumpToImage(i);
+            QImage image = reader.read();
+            painter.drawImage(painter.window(), image);
 
-        if( i < pageCount - 1)
-            printer->newPage();
-    }
+            if( i < pageCount - 1)
+                printer->newPage();
+        }
 
-*/
+    */
     QPainter painter(printer);
 
     const int pageCount = doc_->pageCount();
 
-    for(int i=0; i < pageCount; i++) {
+    for (int i = 0; i < pageCount; i++) {
         QSizeF pdfSize = doc_->pagePointSize(i);
         qreal suhde = pdfSize.height() / pdfSize.width();
         QSize uusiKoko(painter.window().width(), suhde * painter.window().width());
         QImage kuva = doc_->render(i, uusiKoko);
         painter.drawImage(painter.window(), kuva);
 
-        if( i < pageCount - 1)
+        if (i < pageCount - 1)
             printer->newPage();
-
     }
 }
 
 void PdfNaytin::zoomIn()
 {
     view_->setZoomMode(QPdfView::ZoomMode::Custom);
-    if( skaala_ < 0.5)
+    if (skaala_ < 0.5)
         skaala_ += 0.1;
     else
         skaala_ += 0.2;
@@ -105,12 +103,11 @@ void PdfNaytin::zoomIn()
 void PdfNaytin::zoomOut()
 {
     view_->setZoomMode(QPdfView::ZoomMode::Custom);
-    if( skaala_ > 0.5)
+    if (skaala_ > 0.5)
         skaala_ -= 0.2;
-    else if( skaala_ > 0.15)
+    else if (skaala_ > 0.15)
         skaala_ -= 0.1;
     view_->setZoomFactor(skaala_);
-
 }
 
 void PdfNaytin::zoomFit()
@@ -121,13 +118,11 @@ void PdfNaytin::zoomFit()
 
 void PdfNaytin::testaaTekstit(QPdfDocument::Status status)
 {
-    if( status == QPdfDocument::Status::Ready) {
+    if (status == QPdfDocument::Status::Ready) {
 
         QPdfSelection sel = doc_->getAllText(0);
         sel.copyToClipboard();
     }
 }
-
-
 
 } // namespace Naytin

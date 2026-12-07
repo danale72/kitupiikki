@@ -28,8 +28,7 @@
 
 #include "model/euro.h"
 
-class KpEuroEdit : public QLineEdit
-{
+class KpEuroEdit : public QLineEdit {
     Q_OBJECT
 
 public:
@@ -37,9 +36,9 @@ public:
 
     qlonglong asCents() const { return miinus_ ? 0 - cents_ : cents_; }
     double value() const { return asCents() / 100.0; }
-    Euro euro() const { return Euro( asCents() );}
+    Euro euro() const { return Euro(asCents()); }
 
-    bool miinus() { return miinus_;}
+    bool miinus() { return miinus_; }
 
 public slots:
     void setEuro(const Euro& euro);
@@ -65,7 +64,6 @@ protected:
     bool unsigned_ = false;
 
     static QRegularExpression pasteRe__;
-
 };
 
 #endif // KPEUROEDIT_H

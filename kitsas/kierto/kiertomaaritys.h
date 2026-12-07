@@ -21,18 +21,17 @@
 
 // Käytetään samaa käyttöliittymäpohjaa kuin kohdennusmäärityksissä
 namespace Ui {
-    class KiertoMaaritys;
+class KiertoMaaritys;
 }
 
-class KiertoMaaritys : public MaaritysWidget
-{
+class KiertoMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
-    KiertoMaaritys(QWidget *parent = nullptr);
+    KiertoMaaritys(QWidget* parent = nullptr);
     ~KiertoMaaritys() override;
 
     bool nollaa() override;
-    bool naytetaankoTallennus() override { return false;}
+    bool naytetaankoTallennus() override { return false; }
 
 private:
     void uusi();
@@ -40,9 +39,9 @@ private:
     void poista();
 
     void ohjeMuokattu();
-    void paivitaNapit(const QModelIndex& index);    
+    void paivitaNapit(const QModelIndex& index);
 
-    Ui::KiertoMaaritys *ui;
+    Ui::KiertoMaaritys* ui;
 };
 
 #endif // KOHDENNUSMAARITYS_H

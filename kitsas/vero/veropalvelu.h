@@ -37,8 +37,8 @@ namespace Vero {
 /// Alv-ilmoituksen tila Verohallintoon nähden, tositteiden perusteella
 enum class LahetysTila {
     EILAHETETTY,
-    KASITTELYSSA,   ///< Verohallinto on vastaanottanut, mutta ei vielä käsitellyt (HTTP 200)
-    KASITELTY,      ///< Verohallinto on käsitellyt ilmoituksen
+    KASITTELYSSA, ///< Verohallinto on vastaanottanut, mutta ei vielä käsitellyt (HTTP 200)
+    KASITELTY, ///< Verohallinto on käsitellyt ilmoituksen
     /// Lähetys tallennettiin, mutta vastausta ei saatu (yhteys katkesi tai ohjelma
     /// sulkeutui kesken). Ilmoitus on voitu vastaanottaa: uutta alkuperäistä
     /// ilmoitusta ei saa lähettää ennen kuin käyttäjä on tarkistanut tilanteen.
@@ -48,16 +48,16 @@ enum class LahetysTila {
 /// Kauden alv-ilmoituksen tila kirjanpidon tositteiden mukaan
 struct LahetysTietoa {
     LahetysTila tila = LahetysTila::EILAHETETTY;
-    int lahetettyId = 0;    ///< Tällä ohjelmalla lähetetyn ilmoituksen tosite (0 = ei ole)
-    int saapunutId = 0;     ///< Verohallinnolta haetun käsitellyn ilmoituksen tosite (0 = ei ole)
-    QVariantMap vero;       ///< Lähetetyn, tai jos sitä ei ole, saapuneen tositteen vero-tiedot
+    int lahetettyId = 0; ///< Tällä ohjelmalla lähetetyn ilmoituksen tosite (0 = ei ole)
+    int saapunutId = 0; ///< Verohallinnolta haetun käsitellyn ilmoituksen tosite (0 = ei ole)
+    QVariantMap vero; ///< Lähetetyn, tai jos sitä ei ole, saapuneen tositteen vero-tiedot
     /// Lähetetyn tositteen tilannekuva. Sama tila eri yrityksellä antaa eri arvon.
     QString vahvistus;
     /// Tilaa ei voitu selvittää (tietokantahaku epäonnistui). Muut kentät eivät ole luotettavia.
     bool virhe = false;
 };
 
-}   // namespace Vero
+} // namespace Vero
 
 /**
  * @brief Verohallinnon rajapintojen käyttö avoinna olevan kirjanpidon puolesta
@@ -68,11 +68,10 @@ struct LahetysTietoa {
  *
  * Operaatiot ajetaan yksi kerrallaan; valmis() lähetetään, kun operaatio on päättynyt.
  */
-class VeroPalvelu : public QObject
-{
+class VeroPalvelu : public QObject {
     Q_OBJECT
 public:
-    explicit VeroPalvelu(QObject *parent = nullptr);
+    explicit VeroPalvelu(QObject* parent = nullptr);
 
     VeroClient* asiakas() const { return asiakas_; }
 
@@ -114,7 +113,7 @@ public:
      *        Sama tilakoodi uudella yrityksellä ei riitä lähetykseen.
      */
     void lahetaAlv(int alvTositeId, const QDate& loppuu, bool korvaava, const QString& korvauksenSyy,
-                   Vero::LahetysTila vahvistettuTila, const QString& vahvistus);
+        Vero::LahetysTila vahvistettuTila, const QString& vahvistus);
 
     /**
      * @brief Kauden alv-ilmoituksen tila tositteiden perusteella
@@ -125,7 +124,7 @@ public:
      * tiedoista, joten tuoreinta tilaa varten kannattaa ensin hakea Verohallinnolta.
      */
     static void lahetyksenTila(QObject* konteksti, Vero::Ymparisto ymparisto, const QDate& loppuu,
-                               const std::function<void(const Vero::LahetysTietoa&)>& valmis);
+        const std::function<void(const Vero::LahetysTietoa&)>& valmis);
 
 public slots:
     /// Keskeyttää käynnissä olevan toiminnon, esim. kun kirjanpito vaihtuu
@@ -154,19 +153,19 @@ private:
 
     void haeToken(const TokenValmis& valmis);
     void kutsu(Vero::Rajapinta rajapinta, const QVariantMap& sanoma, bool pdf,
-               const std::function<void(const Vero::Vastaus&)>& valmis, bool vartioi = true);
+        const std::function<void(const Vero::Vastaus&)>& valmis, bool vartioi = true);
     void etsi(const QString& viite, const std::function<void(const Vero::LoydettyTosite&)>& valmis);
 
     /// Varaa kauden lähetyksen tälle yhteydelle. Tyhjä tunnus: varaus on toisella yhteydessä.
     /// korvaa=false ei ota vanhentunuttakaan varausta, joten käynnissä olevaa lähetystä ei ohiteta.
     void varaaLahetys(const QString& viite, const std::function<void(const QString& tunnus)>& valmis,
-                      bool korvaa = true);
+        bool korvaa = true);
 
     /// Uuden Vero-tositteen luonti niin, että toinen yhteys ei tee samaa viitettä
     struct UudenTositteenVaraus {
         Vero::LoydettyTosite loydetty;
-        QString tunnus;     ///< Varaus, joka pitää vapauttaa tallennuksen jälkeen. Tyhjä, jos ei ole meillä.
-        bool estetty = false;  ///< Toinen yhteys luo tositetta, eikä sitä vielä näy
+        QString tunnus; ///< Varaus, joka pitää vapauttaa tallennuksen jälkeen. Tyhjä, jos ei ole meillä.
+        bool estetty = false; ///< Toinen yhteys luo tositetta, eikä sitä vielä näy
     };
     void varaaUusi(const QString& viite, const std::function<void(const UudenTositteenVaraus&)>& valmis);
     void vahvistaVaraus(const QString& viite, const QString& tunnus, const std::function<void(bool oma)>& valmis);
@@ -181,8 +180,9 @@ private:
      * Palautettu funktio ei tee mitään, jos toiminto on sillä välin peruttu (kirjanpito
      * vaihtui), jotta yhden asiakkaan vastaus ei koskaan tallennu toisen asiakkaan kirjanpitoon.
      */
-    template<typename F>
-    auto vartioitu(F toiminto) {
+    template <typename F>
+    auto vartioitu(F toiminto)
+    {
         const quint64 sukupolvi = sukupolvi_;
         return [this, sukupolvi, toiminto](auto&&... argumentit) {
             if (sukupolvi == sukupolvi_)
@@ -198,11 +198,11 @@ private:
     void kasitteleKausi(const QString& ytunnus, const Vero::Verokausi& kausi, const Seuraava& seuraava);
 
     void tallennaLahetetty(int alvTositeId, const QVariantMap& alv, const QDate& loppuu,
-                           bool korvaava, const QString& korvauksenSyy,
-                           const QVariantMap& sanoma, const Vero::Vastaus& vastaus,
-                           const Vero::LoydettyTosite& aiempi, const Seuraava& seuraava);
+        bool korvaava, const QString& korvauksenSyy,
+        const QVariantMap& sanoma, const Vero::Vastaus& vastaus,
+        const Vero::LoydettyTosite& aiempi, const Seuraava& seuraava);
     void tallennaTosite(int tositeId, const Vero::TositeTiedot& tiedot,
-                        const std::function<void(bool ok)>& valmis);
+        const std::function<void(bool ok)>& valmis);
 
     Vero::Asetukset asetukset_;
     VeroClient* asiakas_;
@@ -210,7 +210,7 @@ private:
 
     QString delegaatti_;
     QString token_;
-    quint64 sukupolvi_ = 0;     ///< Kasvaa, kun käynnissä oleva toiminto perutaan
+    quint64 sukupolvi_ = 0; ///< Kasvaa, kun käynnissä oleva toiminto perutaan
     QQueue<Tehtava> jono_;
     bool kaynnissa_ = false;
     bool kaikkiOk_ = true;

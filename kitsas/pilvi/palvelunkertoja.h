@@ -3,10 +3,9 @@
 
 #include <QVariantMap>
 
-class PalvelunKertoja
-{
+class PalvelunKertoja {
 public:
-    PalvelunKertoja();    
+    PalvelunKertoja();
 
     void setService(const QString& serviceName, const QString& url);
     void setServices(const QVariantMap& services);

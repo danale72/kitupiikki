@@ -30,28 +30,28 @@
 #include <QDialog>
 #include "ui_paivitetaandlg.h"
 
-TilikarttaPaivitys::TilikarttaPaivitys(QWidget *parent)
-    : MaaritysWidget(parent),
-      ui( new Ui::TilikarttaPaivitys)
+TilikarttaPaivitys::TilikarttaPaivitys(QWidget* parent)
+    : MaaritysWidget(parent)
+    , ui(new Ui::TilikarttaPaivitys)
 {
     ui->setupUi(this);
 
-    connect( ui->paivitaNappi, &QPushButton::clicked, this, &TilikarttaPaivitys::paivita);
+    connect(ui->paivitaNappi, &QPushButton::clicked, this, &TilikarttaPaivitys::paivita);
 }
 
 bool TilikarttaPaivitys::nollaa()
 {
-    ui->karttaNimi->setText( kp()->asetukset()->asetus(AsetusModel::Tilikartta) );
+    ui->karttaNimi->setText(kp()->asetukset()->asetus(AsetusModel::Tilikartta));
 
     QDate nykypvm = kp()->asetukset()->pvm(AsetusModel::TilikarttaPvm);
     QDate uusipvm = paivitysPvm();
 
-    ui->nykyPvm->setText( nykypvm.toString("dd.MM.yyyy"));
-    ui->uusiPvm->setText( uusipvm.toString("dd.MM.yyyy"));
+    ui->nykyPvm->setText(nykypvm.toString("dd.MM.yyyy"));
+    ui->uusiPvm->setText(uusipvm.toString("dd.MM.yyyy"));
 
-    ui->varmuusLabel->setVisible( !qobject_cast<PilviModel*>( kp()->yhteysModel() ) );
+    ui->varmuusLabel->setVisible(!qobject_cast<PilviModel*>(kp()->yhteysModel()));
 
-    ui->paivitaNappi->setEnabled( uusipvm > nykypvm );
+    ui->paivitaNappi->setEnabled(uusipvm > nykypvm);
     return true;
 }
 
@@ -59,8 +59,8 @@ QDate TilikarttaPaivitys::paivitysPvm()
 {
     QString polku = ":/tilikartat/" + kp()->asetukset()->asetus(AsetusModel::VakioTilikartta) + ".kitsaskartta";
     QFile kartta(polku);
-    if( kartta.open(QIODevice::ReadOnly))
-        return  QJsonDocument::fromJson( kartta.readAll() ).toVariant().toMap().value("asetukset").toMap().value("TilikarttaPvm").toDate();
+    if (kartta.open(QIODevice::ReadOnly))
+        return QJsonDocument::fromJson(kartta.readAll()).toVariant().toMap().value("asetukset").toMap().value("TilikarttaPvm").toDate();
     return QDate();
 }
 
@@ -80,17 +80,16 @@ void TilikarttaPaivitys::paivita()
     odotaDlg->show();
     qApp->processEvents();
 
+    KpKysely* kysely = kpk("/init", KpKysely::PATCH);
 
-    KpKysely *kysely = kpk("/init", KpKysely::PATCH);
-
-    connect( kysely, &KpKysely::vastaus, this, &TilikarttaPaivitys::paivitetty);
+    connect(kysely, &KpKysely::vastaus, this, &TilikarttaPaivitys::paivitetty);
     QString polku = ":/tilikartat/" + kp()->asetukset()->asetus(AsetusModel::VakioTilikartta) + ".kitsaskartta";
-    kysely->kysy( UusiVelho::kartta(polku) );
+    kysely->kysy(UusiVelho::kartta(polku));
 }
 
 void TilikarttaPaivitys::paivitetty()
 {
-    if( odotaDlg ) {
+    if (odotaDlg) {
         odotaDlg->close();
         delete odotaUi;
         delete odotaDlg;
@@ -99,20 +98,19 @@ void TilikarttaPaivitys::paivitetty()
     QMessageBox::information(this, tr("Tilikartta päivitetty"), tr("Tilikartta päivitetty uuteen versioon"));
 
     kp()->yhteysModel()->alusta();
-    emit kp()->perusAsetusMuuttui();
+    emit kp() -> perusAsetusMuuttui();
 }
 
-QVariantMap TilikarttaPaivitys::lataaPaivitys(const QString &polku)
+QVariantMap TilikarttaPaivitys::lataaPaivitys(const QString& polku)
 {
     QVariantMap map;
 
-    map.insert("asetukset", UusiVelho::asetukset(polku) );
+    map.insert("asetukset", UusiVelho::asetukset(polku));
     {
         QFile tilit(polku + "/tilit.json");
-        if( tilit.open(QIODevice::ReadOnly) )
-            map.insert("tilit", QJsonDocument::fromJson( tilit.readAll() ).toVariant() );
+        if (tilit.open(QIODevice::ReadOnly))
+            map.insert("tilit", QJsonDocument::fromJson(tilit.readAll()).toVariant());
     }
 
     return map;
 }
-

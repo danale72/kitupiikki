@@ -24,12 +24,12 @@ bool MaksuViestiValidator::sallittuMerkki(QChar ch)
     return ch.isLetter() || ch.isDigit();
 }
 
-MaksuViestiValidator::MaksuViestiValidator(QObject *parent)
+MaksuViestiValidator::MaksuViestiValidator(QObject* parent)
     : QValidator(parent)
 {
 }
 
-void MaksuViestiValidator::fixup(QString &input) const
+void MaksuViestiValidator::fixup(QString& input) const
 {
     QString out;
     const int maxLen = maxPituus();
@@ -45,7 +45,7 @@ void MaksuViestiValidator::fixup(QString &input) const
     input = out;
 }
 
-QValidator::State MaksuViestiValidator::validate(QString &input, int &pos) const
+QValidator::State MaksuViestiValidator::validate(QString& input, int& pos) const
 {
     Q_UNUSED(pos);
     if (input.isEmpty())

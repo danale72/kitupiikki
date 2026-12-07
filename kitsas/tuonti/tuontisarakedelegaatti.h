@@ -28,23 +28,22 @@
 
 namespace Tuonti {
 
-
-class TuontiSarakeDelegaatti : public QItemDelegate
-{
+class TuontiSarakeDelegaatti : public QItemDelegate {
     Q_OBJECT
 public:
     TuontiSarakeDelegaatti(QObject* parent = nullptr);
 
     void paint(QPainter* painter, const QStyleOptionViewItem& option,
-               const QModelIndex& index) const;
+        const QModelIndex& index) const;
 
-    QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const;
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const;
 
-    void setEditorData(QWidget *editor, const QModelIndex &index) const;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const;
 
 public slots:
     void asetaTyyppi(bool kirjauksia);
+
 protected:
     static void comboon(QComboBox* combo, int tyyppi);
 

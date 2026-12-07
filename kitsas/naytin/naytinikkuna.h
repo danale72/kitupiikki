@@ -17,7 +17,6 @@
 #ifndef NAYTINIKKUNA_H
 #define NAYTINIKKUNA_H
 
-
 #include "raportti/raportinkirjoittaja.h"
 #include "raportti/raporttivalinnat.h"
 #include <QMainWindow>
@@ -26,31 +25,28 @@
 class NaytinView;
 class QAction;
 
-
-
 /**
  * @brief Ikkuna kaikenlaiseen näyttämiseen
  */
-class NaytinIkkuna : public QMainWindow
-{
+class NaytinIkkuna : public QMainWindow {
     Q_OBJECT
 public:
     NaytinIkkuna();
     ~NaytinIkkuna() override;
 
-    NaytinView* view() { return view_;}
+    NaytinView* view() { return view_; }
 
     static void naytaRaportti(RaportinKirjoittaja raportti);
     static void naytaRaportti(const RaporttiValinnat& valinnat);
-    static void nayta(const QByteArray &data);
+    static void nayta(const QByteArray& data);
     static void nayta(const QString& teksti);
     static void naytaTiedosto(const QString& tiedostonnimi);
     static void naytaLiite(const int liiteId);
     static void naytaLiite(const int tositeId, const QString& rooli);
     static void naytaLasku(const int tositeId);
 
-protected:        
-    static void naytaLiite(const QString& hakulauseke);        
+protected:
+    static void naytaLiite(const QString& hakulauseke);
 
     void closeEvent(QCloseEvent* event) override;
 
@@ -64,22 +60,19 @@ private:
     void teeToolbar();
 
 private:
-    NaytinView *view_;
+    NaytinView* view_;
 
-    QAction *paivitaAktio_;
-    QAction *avaaAktio_;
-    QAction *raitaAktio_;
-    QAction *sivunAsetusAktio_;
+    QAction* paivitaAktio_;
+    QAction* avaaAktio_;
+    QAction* raitaAktio_;
+    QAction* sivunAsetusAktio_;
 
-    QAction *csvAktio_;
-    QAction *htmlAktio_;
+    QAction* csvAktio_;
+    QAction* htmlAktio_;
 
     QAction* zoomAktio_;
     QAction* zoomInAktio_;
     QAction* zoomOutAktio_;
-
-
-
 };
 
 #endif // NAYTINIKKUNA_H

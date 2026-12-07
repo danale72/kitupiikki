@@ -25,26 +25,24 @@
 #include "abstraktitoimittaja.h"
 
 namespace Ui {
-    class LaskunToimittaja;
+class LaskunToimittaja;
 }
 
 class LaskunTulostaja;
 class QPainter;
 
-class LaskunToimittaja : public QWidget
-{
+class LaskunToimittaja : public QWidget {
     Q_OBJECT
 private:
-    explicit LaskunToimittaja(QWidget *parent = nullptr);
+    explicit LaskunToimittaja(QWidget* parent = nullptr);
 
 public:
-    static LaskunToimittaja* luoInstanssi(QWidget *parent = nullptr);
+    static LaskunToimittaja* luoInstanssi(QWidget* parent = nullptr);
     static void toimita(const QList<int> laskuTositeIdt);
 
 signals:
 
 protected:
-
     void toimitaLasku(const QList<int> laskuTositeIdt);
     void laskuKasitelty();
 
@@ -64,7 +62,7 @@ protected:
     void tyhjennaJono();
 
 protected:
-    Ui::LaskunToimittaja *ui;
+    Ui::LaskunToimittaja* ui;
     static LaskunToimittaja* instanssi__;
 
     QQueue<int> toimitettavaIdt_;
@@ -78,7 +76,6 @@ protected:
     QPageLayout vanhaleiska_;
 
     QMap<int, AbstraktiToimittaja*> toimittajat_;
-
 };
 
 #endif // LASKUNTOIMITTAJA_H

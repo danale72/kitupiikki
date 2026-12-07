@@ -21,10 +21,14 @@
 #include <QDate>
 #include "euro.h"
 
-class EraMap : public QVariantMap
-{
+class EraMap : public QVariantMap {
 public:
-    enum EraTyyppi { Valitse = -2, Uusi = -1, EiEraa = 0, Asiakas = -3, Huoneisto = -4, Lasku = 2};
+    enum EraTyyppi { Valitse = -2,
+        Uusi = -1,
+        EiEraa = 0,
+        Asiakas = -3,
+        Huoneisto = -4,
+        Lasku = 2 };
 
     EraMap();
     EraMap(int id);
@@ -38,9 +42,9 @@ public:
     int kumppaniId() const { return value("kumppani").toMap().value("id").toInt(); }
     int tositetyyppi() const { return value("tositetyyppi").toInt(); }
     Euro saldo() const;
-    QString asiakasNimi() const { return value("asiakas").toMap().value("nimi").toString();}
-    QString huoneistoNimi() const { return value("huoneisto").toMap().value("nimi").toString();}
-    int huoneistoId() const { return eratyyppi() == Huoneisto ?  id() / -10 : 0; }
+    QString asiakasNimi() const { return value("asiakas").toMap().value("nimi").toString(); }
+    QString huoneistoNimi() const { return value("huoneisto").toMap().value("nimi").toString(); }
+    int huoneistoId() const { return eratyyppi() == Huoneisto ? id() / -10 : 0; }
     int asiakasId() const { return eratyyppi() == Asiakas ? id() / -10 : 0; }
 
     int tunniste() const { return value("tunniste").toInt(); }

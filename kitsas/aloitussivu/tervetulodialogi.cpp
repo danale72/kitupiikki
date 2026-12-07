@@ -24,8 +24,8 @@
 #include <QDir>
 #include <QTextStream>
 
-TervetuloDialogi::TervetuloDialogi() :
-    ui(new Ui::TervetuloDlg)
+TervetuloDialogi::TervetuloDialogi()
+    : ui(new Ui::TervetuloDlg)
 {
     ui->setupUi(this);
 
@@ -33,24 +33,24 @@ TervetuloDialogi::TervetuloDialogi() :
     ui->valikkoonCheck->setVisible(false);
 #endif
 
-    if( Kielet::instanssi()->uiKieli() == "sv")
+    if (Kielet::instanssi()->uiKieli() == "sv")
         ui->svKieli->setChecked(true);
-    else if( Kielet::instanssi()->uiKieli() == "en")
+    else if (Kielet::instanssi()->uiKieli() == "en")
         ui->enKieli->setChecked(true);
     else
         ui->fiKieli->setChecked(true);
 
     paivitaVersio();
-    connect(ui->fiKieli, &QRadioButton::toggled, this, &TervetuloDialogi::kieliVaihtui );
-    connect(ui->svKieli, &QRadioButton::toggled, this, &TervetuloDialogi::kieliVaihtui );
-    connect(ui->enKieli, &QRadioButton::toggled, this, &TervetuloDialogi::kieliVaihtui );
+    connect(ui->fiKieli, &QRadioButton::toggled, this, &TervetuloDialogi::kieliVaihtui);
+    connect(ui->svKieli, &QRadioButton::toggled, this, &TervetuloDialogi::kieliVaihtui);
+    connect(ui->enKieli, &QRadioButton::toggled, this, &TervetuloDialogi::kieliVaihtui);
 }
 
 void TervetuloDialogi::accept()
 {
 #ifdef Q_OS_LINUX
     // Ohjelman lisääminen käynnistysvalikkoon Linuxilla
-    if( ui->valikkoonCheck->isChecked())
+    if (ui->valikkoonCheck->isChecked())
         linuxKaynnistysValikkoon();
 #endif
     QDialog::accept();
@@ -58,22 +58,21 @@ void TervetuloDialogi::accept()
 
 void TervetuloDialogi::kieliVaihtui()
 {
-    Kielet::instanssi()->valitseUiKieli( valittuKieli() );
+    Kielet::instanssi()->valitseUiKieli(valittuKieli());
     ui->retranslateUi(this);
     paivitaVersio();
 }
 
-
 void TervetuloDialogi::paivitaVersio()
 {
-    ui->versioLabel->setText(tr("Versio %1").arg( qApp->applicationVersion() ));
+    ui->versioLabel->setText(tr("Versio %1").arg(qApp->applicationVersion()));
 }
 
 QString TervetuloDialogi::valittuKieli() const
 {
-    if( ui->svKieli->isChecked())
+    if (ui->svKieli->isChecked())
         return "sv";
-    else if( ui->enKieli->isChecked())
+    else if (ui->enKieli->isChecked())
         return "en";
     else
         return "fi";
@@ -86,18 +85,18 @@ void TervetuloDialogi::linuxKaynnistysValikkoon()
     const QString kuvakePolku = QDir::home().absoluteFilePath(".local/share/icons/" + nimi + ".png");
 
     // Poistetaan vanha, jotta päivittyisi
-    QFile::remove( QDir::home().absoluteFilePath(".local/share/applications/Kitsas.desktop") );
-    QFile::remove( QDir::home().absoluteFilePath(".local/share/applications/Kiswas.desktop") );
-    QFile::remove( desktopPolku );
+    QFile::remove(QDir::home().absoluteFilePath(".local/share/applications/Kitsas.desktop"));
+    QFile::remove(QDir::home().absoluteFilePath(".local/share/applications/Kiswas.desktop"));
+    QFile::remove(desktopPolku);
     // Kopioidaan kuvake
-    QDir::home().mkpath( ".local/share/icons" );
-    QFile::remove( kuvakePolku );
+    QDir::home().mkpath(".local/share/icons");
+    QFile::remove(kuvakePolku);
     QFile::copy(":/pic/Possu64.png", kuvakePolku);
 
     // Lisätään mimetyyppi
-    QFile mime( QDir::home().absoluteFilePath(".local/share/mime/application/kitsas.xml"));
+    QFile mime(QDir::home().absoluteFilePath(".local/share/mime/application/kitsas.xml"));
     mime.open(QIODevice::WriteOnly | QIODevice::Truncate);
-    QTextStream mout(&mime);    
+    QTextStream mout(&mime);
     mout << "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
     mout << "<mime-type xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\" type=\"application/kitsas\">\n";
     mout << "<comment xml:lang=\"en\">Kitsas accounting database</comment>\n";
@@ -107,11 +106,10 @@ void TervetuloDialogi::linuxKaynnistysValikkoon()
     mout.flush();
     mime.close();
 
-
     // Lisätään työpöytätiedosto
-    QFile desktop( desktopPolku );
+    QFile desktop(desktopPolku);
     desktop.open(QIODevice::WriteOnly | QIODevice::Truncate);
-    QTextStream out(&desktop);    
+    QTextStream out(&desktop);
 
     out << "[Desktop Entry]\nVersion=1.0\nType=Application\nName=" << nimi << " " << qApp->applicationVersion() << "\n";
     out << "Icon=" << kuvakePolku << "\n";

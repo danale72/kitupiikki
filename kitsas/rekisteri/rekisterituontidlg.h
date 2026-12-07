@@ -26,12 +26,11 @@ namespace Ui {
 class RekisteriTuontiDlg;
 }
 
-class RekisteriTuontiDlg : public QDialog
-{
+class RekisteriTuontiDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit RekisteriTuontiDlg(const QString& tiedosto, QWidget *parent = nullptr);
+    explicit RekisteriTuontiDlg(const QString& tiedosto, QWidget* parent = nullptr);
     ~RekisteriTuontiDlg() override;
 
     void accept() override;
@@ -42,7 +41,7 @@ protected:
     int maksutapa(const QVariantMap& map);
 
 private:
-    Ui::RekisteriTuontiDlg *ui;
+    Ui::RekisteriTuontiDlg* ui;
     RekisteriTuontiModel* model_;
     QVariantList tallennusLista_;
 };

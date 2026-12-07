@@ -20,8 +20,7 @@
 #include <QString>
 #include <QHash>
 
-class Postinumerot
-{
+class Postinumerot {
 public:
     Postinumerot();
 
@@ -31,8 +30,7 @@ protected:
     void alusta();
 
     static Postinumerot numerot__;
-    QHash<QString,QString> toimipaikat_;
-
+    QHash<QString, QString> toimipaikat_;
 };
 
 #endif // POSTINUMEROT_H

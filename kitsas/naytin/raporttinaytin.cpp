@@ -20,10 +20,10 @@
 #include <QPrinter>
 #include <QDebug>
 
-Naytin::RaporttiNaytin::RaporttiNaytin(RaportinKirjoittaja raportti, QWidget *parent)
-    : PrintPreviewNaytin (parent),
-      raportti_(raportti)
-{    
+Naytin::RaporttiNaytin::RaporttiNaytin(RaportinKirjoittaja raportti, QWidget* parent)
+    : PrintPreviewNaytin(parent)
+    , raportti_(raportti)
+{
 }
 
 Naytin::RaporttiNaytin::~RaporttiNaytin()
@@ -47,8 +47,8 @@ QByteArray Naytin::RaporttiNaytin::csv() const
 
 QByteArray Naytin::RaporttiNaytin::data() const
 {
-    QPageLayout leiska( printer_->pageLayout() );
-    return raportti_.pdf( onkoRaidat(), false, &leiska);
+    QPageLayout leiska(printer_->pageLayout());
+    return raportti_.pdf(onkoRaidat(), false, &leiska);
 }
 
 QString Naytin::RaporttiNaytin::html() const
@@ -56,11 +56,10 @@ QString Naytin::RaporttiNaytin::html() const
     return raportti_.html();
 }
 
-
-void Naytin::RaporttiNaytin::tulosta(QPrinter *printer) const
+void Naytin::RaporttiNaytin::tulosta(QPrinter* printer) const
 {
 
-    if( raportti_.riveja()) {
+    if (raportti_.riveja()) {
         QPainter painter(printer);
         raportti_.tulosta(printer, &painter, onkoRaidat());
     }

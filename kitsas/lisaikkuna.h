@@ -26,14 +26,13 @@
 /**
  * @brief Toinen ikkuna selaamista tai kirjaamista varten
  */
-class LisaIkkuna : public QMainWindow
-{
+class LisaIkkuna : public QMainWindow {
     Q_OBJECT
 public:
-    LisaIkkuna(QWidget *parent = nullptr);
+    LisaIkkuna(QWidget* parent = nullptr);
     ~LisaIkkuna();
 
-    KirjausSivu *kirjaa(int tositeId = -1, int tyyppi = TositeTyyppi::TULO, QList<int> selauslista = QList<int>(), KirjausSivu::Takaisinpaluu paluu = KirjausSivu::PALATAAN_HYLATYSTA);
+    KirjausSivu* kirjaa(int tositeId = -1, int tyyppi = TositeTyyppi::TULO, QList<int> selauslista = QList<int>(), KirjausSivu::Takaisinpaluu paluu = KirjausSivu::PALATAAN_HYLATYSTA);
     void selaa();
 
 signals:
@@ -43,13 +42,12 @@ public slots:
      * @brief Näyttää tositteen uudessa ikkunassa
      * @param tositeId
      */
-    KirjausSivu *naytaTosite(int tositeId, QList<int> selausLista = QList<int>(), KirjausSivu::Takaisinpaluu paluu = KirjausSivu::Takaisinpaluu::PALATAAN_AINA);
+    KirjausSivu* naytaTosite(int tositeId, QList<int> selausLista = QList<int>(), KirjausSivu::Takaisinpaluu paluu = KirjausSivu::Takaisinpaluu::PALATAAN_AINA);
 
     /**
      * @brief Näyttää ohjeen
      */
     void ohje();
-
 
 private:
     QString ohjesivu;

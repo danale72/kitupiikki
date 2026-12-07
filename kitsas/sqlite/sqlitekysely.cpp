@@ -26,63 +26,61 @@
 #include <QJsonDocument>
 #include <QDebug>
 
-SQLiteKysely::SQLiteKysely(SqlModel *parent, KpKysely::Metodi metodi, QString polku)
-    : KpKysely (parent, metodi, polku)
+SQLiteKysely::SQLiteKysely(SqlModel* parent, KpKysely::Metodi metodi, QString polku)
+    : KpKysely(parent, metodi, polku)
 {
-
 }
 
-void SQLiteKysely::kysy(const QVariant &data)
+void SQLiteKysely::kysy(const QVariant& data)
 {
     try {
-        SqlModel* model = qobject_cast<SqlModel*>( parent() );
+        SqlModel* model = qobject_cast<SqlModel*>(parent());
         model->reitita(this, data);
-    } catch ( SQLiteVirhe &e ) {
-        emit virhe( e.koodi(), e.selitys() );
+    } catch (SQLiteVirhe& e) {
+        emit virhe(e.koodi(), e.selitys());
         qWarning() << "[" << e.koodi() << " " << polku() << "] " << e.selitys();
     }
     deleteLater();
 }
 
-void SQLiteKysely::lahetaTiedosto(const QByteArray &ba, const QMap<QString, QString> &meta)
+void SQLiteKysely::lahetaTiedosto(const QByteArray& ba, const QMap<QString, QString>& meta)
 {
     try {
-        SqlModel* model = qobject_cast<SqlModel*>( parent() );
-        QMap<QString,QString> omameta(meta);
-        if( !omameta.contains("Content-type")) {
+        SqlModel* model = qobject_cast<SqlModel*>(parent());
+        QMap<QString, QString> omameta(meta);
+        if (!omameta.contains("Content-type")) {
             QString arvattu = tiedostotyyppi(ba);
-            if( !arvattu.isNull())
+            if (!arvattu.isNull())
                 omameta.insert("Content-type", arvattu);
         }
         model->reitita(this, ba, omameta);
-    } catch ( SQLiteVirhe &e ) {
-        emit virhe( e.koodi(), e.selitys() );
+    } catch (SQLiteVirhe& e) {
+        emit virhe(e.koodi(), e.selitys());
         qWarning() << "[" << e.koodi() << " " << polku() << "] " << e.selitys();
     }
 }
 
-
-void SQLiteKysely::vastaa(const QVariant &tulos)
+void SQLiteKysely::vastaa(const QVariant& tulos)
 {
     vastaus_ = tulos;
     emit vastaus(&vastaus_);
 }
 
-void SQLiteKysely::vastaaLisayksesta(const QPair<const QVariant, int> &tulos)
+void SQLiteKysely::vastaaLisayksesta(const QPair<const QVariant, int>& tulos)
 {
     vastaus_ = tulos.first;
     emit vastaus(&vastaus_);
-    if( tulos.second)
+    if (tulos.second)
         emit lisaysVastaus(vastaus_, tulos.second);
 }
 
-SQLiteVirhe::SQLiteVirhe(const QString &selitys, int virhekoodi) :
-    selitys_(selitys), koodi_(virhekoodi)
+SQLiteVirhe::SQLiteVirhe(const QString& selitys, int virhekoodi)
+    : selitys_(selitys)
+    , koodi_(virhekoodi)
 {
-
 }
 
-SQLiteVirhe::SQLiteVirhe(const QSqlQuery &kysely)
+SQLiteVirhe::SQLiteVirhe(const QSqlQuery& kysely)
 {
     selitys_ = kysely.lastError().text() + " : " + kysely.lastQuery();
     koodi_ = 500;
@@ -97,5 +95,3 @@ int SQLiteVirhe::koodi() const
 {
     return koodi_;
 }
-
-

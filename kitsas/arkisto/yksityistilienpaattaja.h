@@ -9,12 +9,11 @@ namespace Ui {
 class YksityistilienPaattaja;
 }
 
-class YksityistilienPaattaja : public QDialog
-{
+class YksityistilienPaattaja : public QDialog {
     Q_OBJECT
 
 public:
-    explicit YksityistilienPaattaja(QWidget *parent = nullptr);
+    explicit YksityistilienPaattaja(QWidget* parent = nullptr);
     ~YksityistilienPaattaja();
 
     void alusta(const Tilikausi& kausi, const QVariantMap& data);
@@ -28,12 +27,10 @@ protected:
     RaportinKirjoittaja selvitys();
     void kirjattu();
 
-
 private:
-    Ui::YksityistilienPaattaja *ui;
+    Ui::YksityistilienPaattaja* ui;
     QVariantMap data_;
     Tilikausi kausi_;
-
 };
 
 #endif // YKSITYISTILIENPAATTAJA_H

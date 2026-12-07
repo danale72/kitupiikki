@@ -26,26 +26,22 @@
 /**
  * @brief Yhden tilikauden tiedot
  */
-class Tilikausi : public KantaVariantti
-{
+class Tilikausi : public KantaVariantti {
 public:
-
-    enum TilinpaatosTila
-    {
+    enum TilinpaatosTila {
         ALOITTAMATTA,
         KESKEN,
         VAHVISTETTU,
         EILAADITATILINAVAUKSELLE
     };
 
-    enum Saannosto
-    {
+    enum Saannosto {
         MIKROYRITYS,
         PIENYRITYS,
         YRITYS
     };
 
-    Tilikausi();    
+    Tilikausi();
 
     Tilikausi(QVariantMap data);
     Tilikausi(const QDate& alkaa, const QDate& paattyy);
@@ -85,26 +81,25 @@ public:
      */
     TilinpaatosTila tilinpaatoksenTila();
 
-
     /**
      * @brief Tilikauden yli/alijäämä
      * @return Tulos sentteinä
      */
-    qlonglong tulos() const { return qRound64( dbl("tulos") * 100); }
+    qlonglong tulos() const { return qRound64(dbl("tulos") * 100); }
 
     /**
      * @brief Tilikauden liikevaihto (CL-kirjaukset)
      * @return Liikevaihto sentteinä
      */
-    qlonglong liikevaihto() const { return qRound64( dbl("liikevaihto") * 100); }
+    qlonglong liikevaihto() const { return qRound64(dbl("liikevaihto") * 100); }
 
     /**
      * @brief Tilikauden päättävä tase
      * @return Tase sentteinä
      */
-    qlonglong tase() const { return qRound64( dbl("tase") * 100); }
+    qlonglong tase() const { return qRound64(dbl("tase") * 100); }
 
-    bool virhe() const { return arvo("virhe").toBool();}
+    bool virhe() const { return arvo("virhe").toBool(); }
 
     qlonglong koko() const { return arvo("liitekoko").toLongLong(); }
 
@@ -116,11 +111,11 @@ public:
 
     /**
      * @brief Arkistohakemistossa käytettävä nimi
-     * 
-     * Nimi saadaan tilikauden alkupäivästä, niin että se on 
+     *
+     * Nimi saadaan tilikauden alkupäivästä, niin että se on
      * 2017 (vuosi), 2017-06 (kuukausi, jos ei 1), 2017-06-15 (jos päivä ei 1)
-     * 
-     * @return 
+     *
+     * @return
      */
     QString arkistoHakemistoNimi() const;
 
@@ -136,12 +131,11 @@ public:
      */
     int pieniElinkeinonharjoittaja();
 
-
     /**
      * @brief Tilikauden lyhyt tunnus esim. 17, 17B
      * @return
      */
-    QString kausitunnus() const { return kausitunnus_.mid(2);}
+    QString kausitunnus() const { return kausitunnus_.mid(2); }
     QString pitkakausitunnus() const { return kausitunnus_; }
 
     void asetaKausitunnus(const QString& kausitunnus);

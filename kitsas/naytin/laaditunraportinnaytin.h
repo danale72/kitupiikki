@@ -7,19 +7,17 @@
 
 namespace Naytin {
 
-
-class LaaditunRaportinNaytin : public RaporttiNaytin
-{
+class LaaditunRaportinNaytin : public RaporttiNaytin {
     Q_OBJECT
 public:
-    LaaditunRaportinNaytin(QWidget *parent, RaporttiValinnat valinnat = RaporttiValinnat());
+    LaaditunRaportinNaytin(QWidget* parent, RaporttiValinnat valinnat = RaporttiValinnat());
     void paivitaRaportti();
     void paivitaRaportti(const RaporttiValinnat& valinnat);
 
     void virkista() override;
     bool voikoVirkistaa() const override { return true; }
 
-    QString otsikko() const override { return otsikko_;}
+    QString otsikko() const override { return otsikko_; }
 
 public slots:
     void raporttiSaapuu(const RaportinKirjoittaja& kirjoittaja, const RaporttiValinnat& valinnat);
@@ -30,7 +28,6 @@ protected:
     RaportinLaatija laatija_;
     QString otsikko_;
 };
-
 
 }
 #endif // LAADITUNRAPORTINNAYTIN_H

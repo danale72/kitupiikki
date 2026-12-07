@@ -17,15 +17,12 @@
 #ifndef TUOTETUONTIMODEL_H
 #define TUOTETUONTIMODEL_H
 
-
 #include "rekisteri/rekisterituontimodel.h"
 
-class TuoteTuontiModel : public RekisteriTuontiModel
-{
+class TuoteTuontiModel : public RekisteriTuontiModel {
     Q_OBJECT
 
 public:
-    
     enum Sarakkeet {
         EITUODA,
         NIMIKE,
@@ -38,22 +35,21 @@ public:
         ALVPROSENTTI,
         KOODI
     };
-    
+
     enum {
         MALLI,
         MUOTO
     };
-    
-    explicit TuoteTuontiModel(QObject *parent = nullptr);
-    
+
+    explicit TuoteTuontiModel(QObject* parent = nullptr);
+
     static QString otsikkoTeksti(int sarake);
-    
+
     QVariantList lista() const override;
 
 protected:
-    QString otsikkoTekstini(int sarake) const override;  
+    QString otsikkoTekstini(int sarake) const override;
     void arvaaSarakkeet() override;
-    
 };
 
 #endif // TUOTETUONTIMODEL_H

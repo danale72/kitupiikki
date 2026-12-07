@@ -28,49 +28,48 @@
 
 #include <QApplication>
 
-YhteysModel::YhteysModel(QObject *parent) :
-    QAbstractListModel(parent)
+YhteysModel::YhteysModel(QObject* parent)
+    : QAbstractListModel(parent)
 {
-
 }
 
 void YhteysModel::alusta()
 {
-    KpKysely *initkysely = kysely("/init");
-    connect( initkysely, &KpKysely::vastaus, this, &YhteysModel::initSaapuu );    
+    KpKysely* initkysely = kysely("/init");
+    connect(initkysely, &KpKysely::vastaus, this, &YhteysModel::initSaapuu);
     initkysely->kysy();
 }
 
-void YhteysModel::lataaInit(QVariant *reply)
-{    
+void YhteysModel::lataaInit(QVariant* reply)
+{
 
     QVariantMap map = reply->toMap();
-    QMapIterator<QString, QVariant> iter( map );
+    QMapIterator<QString, QVariant> iter(map);
     while (iter.hasNext()) {
         iter.next();
         QString avain = iter.key();
 
-        if( avain == "asetukset")
-            kp()->asetukset()->lataa( iter.value().toMap() );
-        else if( avain == "tilit")
-            kp()->tilit()->lataa( iter.value().toList() );
-        else if( avain == "kohdennukset")
-            kp()->kohdennukset()->lataa( iter.value().toList() );
-        else if( avain == "tilikaudet")
-            kp()->tilikaudet()->lataa( iter.value().toList() );
-        else if( avain == "kierrot")
-            kp()->kierrot()->lataa( iter.value().toList() );
-        else if( avain == "logo" || avain == "vakioviitteet")
-            kp()->asetaInitLisa( avain, iter.value() );
-        else if( avain == "tositesarjat") {
+        if (avain == "asetukset")
+            kp()->asetukset()->lataa(iter.value().toMap());
+        else if (avain == "tilit")
+            kp()->tilit()->lataa(iter.value().toList());
+        else if (avain == "kohdennukset")
+            kp()->kohdennukset()->lataa(iter.value().toList());
+        else if (avain == "tilikaudet")
+            kp()->tilikaudet()->lataa(iter.value().toList());
+        else if (avain == "kierrot")
+            kp()->kierrot()->lataa(iter.value().toList());
+        else if (avain == "logo" || avain == "vakioviitteet")
+            kp()->asetaInitLisa(avain, iter.value());
+        else if (avain == "tositesarjat") {
             QStringList lista;
-            for(auto& item : iter.value().toList())
-                lista.append(item.toString());            
-            QVariantMap map = QJsonDocument::fromJson( kp()->asetukset()->asetus(AsetusModel::Tositesarjat).toUtf8() ).toVariant().toMap();
+            for (auto& item : iter.value().toList())
+                lista.append(item.toString());
+            QVariantMap map = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::Tositesarjat).toUtf8()).toVariant().toMap();
             QVariantList values = map.values();
-            for(auto& value : values){
+            for (auto& value : values) {
                 QString laji = value.toString();
-                if( !lista.contains(laji))
+                if (!lista.contains(laji))
                     lista.append(laji);
             }
 
@@ -78,8 +77,7 @@ void YhteysModel::lataaInit(QVariant *reply)
         }
     }
 
-    Kielet::instanssi()->valitseKieli( kp()->settings()->value( kp()->asetukset()->uid() + "/kieli" ).toString() );
-
+    Kielet::instanssi()->valitseKieli(kp()->settings()->value(kp()->asetukset()->uid() + "/kieli").toString());
 }
 
 bool YhteysModel::onkoOikeutta(qlonglong oikeus)
@@ -87,10 +85,9 @@ bool YhteysModel::onkoOikeutta(qlonglong oikeus)
     return oikeudet() & oikeus;
 }
 
-
-void YhteysModel::initSaapuu(QVariant *reply)
+void YhteysModel::initSaapuu(QVariant* reply)
 {
-    lataaInit( reply );
+    lataaInit(reply);
     kp()->yhteysAvattu(this);
     kp()->odotusKursori(false);
 }

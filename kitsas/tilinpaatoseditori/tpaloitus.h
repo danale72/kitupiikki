@@ -40,18 +40,17 @@ class TpAloitus;
  * sulkumääreillä '-M' '-I'
  *
  */
-class TpAloitus : public QDialog
-{
+class TpAloitus : public QDialog {
     Q_OBJECT
 
 public:
-    explicit TpAloitus(Tilikausi kausi, QWidget *parent = nullptr);
+    explicit TpAloitus(Tilikausi kausi, QWidget* parent = nullptr);
     ~TpAloitus();
 
     bool kaytetaankoTiedostoa() const { return kaytaTiedostoa_; }
 
 private slots:
-    void valintaMuuttui(QStandardItem *item);
+    void valintaMuuttui(QStandardItem* item);
     void accept();
     void lataaTiedosto();
     void tiedostoLadattu();
@@ -68,12 +67,11 @@ private:
 
     void talleta();
 
-    Ui::TpAloitus *ui;
+    Ui::TpAloitus* ui;
     Tilikausi tilikausi;
-    QStandardItemModel *model;
+    QStandardItemModel* model;
 
     bool kaytaTiedostoa_ = false;
-
 };
 
 #endif // TPALOITUS_H

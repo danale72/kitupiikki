@@ -26,14 +26,14 @@
 #include <QDebug>
 #include <QPushButton>
 
-RekisteriTuontiDlg::RekisteriTuontiDlg(const QString &tiedosto, QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::RekisteriTuontiDlg),
-    model_(new RekisteriTuontiModel(this))
+RekisteriTuontiDlg::RekisteriTuontiDlg(const QString& tiedosto, QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::RekisteriTuontiDlg)
+    , model_(new RekisteriTuontiModel(this))
 {
     ui->setupUi(this);
-    connect( model_, &RekisteriTuontiModel::otsikkorivit, ui->otsikotCheck, &QCheckBox::setChecked);
-    connect( ui->otsikotCheck, &QCheckBox::clicked, model_, &RekisteriTuontiModel::asetaOtsikkorivi);
+    connect(model_, &RekisteriTuontiModel::otsikkorivit, ui->otsikotCheck, &QCheckBox::setChecked);
+    connect(ui->otsikotCheck, &QCheckBox::clicked, model_, &RekisteriTuontiModel::asetaOtsikkorivi);
 
     model_->lataaCsv(tiedosto);
 
@@ -43,12 +43,12 @@ RekisteriTuontiDlg::RekisteriTuontiDlg(const QString &tiedosto, QWidget *parent)
     ui->ryhmaWidget->valitseRyhmat(QVariantList());
 
     KieliDelegaatti::alustaKieliCombo(ui->kieliCombo);
-    alustaMaksutavat( ui->laskutusCombo );
-    alustaMaksutavat( ui->varaLaskuCombo );
-    ui->maaCombo->setModel( new MaaModel(this));
-    ui->maaCombo->setCurrentIndex( ui->maaCombo->findData("fi", MaaModel::KoodiRooli));
+    alustaMaksutavat(ui->laskutusCombo);
+    alustaMaksutavat(ui->varaLaskuCombo);
+    ui->maaCombo->setModel(new MaaModel(this));
+    ui->maaCombo->setCurrentIndex(ui->maaCombo->findData("fi", MaaModel::KoodiRooli));
 
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("/laskutus/rekisteri"); });
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("/laskutus/rekisteri"); });
 }
 
 RekisteriTuontiDlg::~RekisteriTuontiDlg()
@@ -63,50 +63,50 @@ void RekisteriTuontiDlg::accept()
     tallennaSeuraava();
 }
 
-void RekisteriTuontiDlg::alustaMaksutavat(QComboBox *combo)
+void RekisteriTuontiDlg::alustaMaksutavat(QComboBox* combo)
 {
     combo->addItem(QIcon(":/pic/tulosta.png"), tr("Tulostus"), Lasku::TULOSTETTAVA);
-    combo->addItem(QIcon(":/pic/kirje.png"),tr("Postitus"), Lasku::POSTITUS);
+    combo->addItem(QIcon(":/pic/kirje.png"), tr("Postitus"), Lasku::POSTITUS);
     combo->addItem(QIcon(":/pic/email.png"), tr("Sähköposti"), Lasku::SAHKOPOSTI);
     combo->addItem(QIcon(":/pic/verkkolasku.png"), tr("Verkkolasku"), Lasku::VERKKOLASKU);
 }
 
 void RekisteriTuontiDlg::tallennaSeuraava()
 {
-    if( tallennusLista_.isEmpty()) {
+    if (tallennusLista_.isEmpty()) {
         QDialog::accept();
         kp()->muokattu();
         return;
     }
     QVariantMap map = tallennusLista_.takeFirst().toMap();
-    if( !map.contains("maa"))
+    if (!map.contains("maa"))
         map.insert("maa", ui->maaCombo->currentData(MaaModel::KoodiRooli).toString());
-    if( !map.contains("kieli"))
+    if (!map.contains("kieli"))
         map.insert("kieli", ui->kieliCombo->currentData().toString());
     QVariantList ryhmat = ui->ryhmaWidget->valitutRyhmat();
-    if( !ryhmat.isEmpty())
+    if (!ryhmat.isEmpty())
         map.insert("ryhmat", ryhmat);
     map.insert("laskutapa", maksutapa(map));
 
-    KpKysely *kysely = kpk( "/kumppanit", KpKysely::POST);
+    KpKysely* kysely = kpk("/kumppanit", KpKysely::POST);
     connect(kysely, &KpKysely::vastaus, this, &RekisteriTuontiDlg::tallennaSeuraava);
     kysely->kysy(map);
 }
 
-int RekisteriTuontiDlg::maksutapa(const QVariantMap &map)
+int RekisteriTuontiDlg::maksutapa(const QVariantMap& map)
 {
-    if( ui->laskutusCombo->currentData().toInt() == Lasku::SAHKOPOSTI && map.contains("email"))
+    if (ui->laskutusCombo->currentData().toInt() == Lasku::SAHKOPOSTI && map.contains("email"))
         return Lasku::SAHKOPOSTI;
-    else if( ui->laskutusCombo->currentData().toInt() == Lasku::VERKKOLASKU && map.contains("ovt"))
+    else if (ui->laskutusCombo->currentData().toInt() == Lasku::VERKKOLASKU && map.contains("ovt"))
         return Lasku::VERKKOLASKU;
-    else if( ui->laskutusCombo->currentData().toInt() == Lasku::POSTITUS && map.contains("osoite"))
+    else if (ui->laskutusCombo->currentData().toInt() == Lasku::POSTITUS && map.contains("osoite"))
         return Lasku::POSTITUS;
 
-    if( ui->varaLaskuCombo->currentData().toInt() == Lasku::SAHKOPOSTI && map.contains("email"))
+    if (ui->varaLaskuCombo->currentData().toInt() == Lasku::SAHKOPOSTI && map.contains("email"))
         return Lasku::SAHKOPOSTI;
-    else if( ui->varaLaskuCombo->currentData().toInt() == Lasku::VERKKOLASKU && map.contains("ovt"))
+    else if (ui->varaLaskuCombo->currentData().toInt() == Lasku::VERKKOLASKU && map.contains("ovt"))
         return Lasku::VERKKOLASKU;
-    else if( ui->varaLaskuCombo->currentData().toInt() == Lasku::POSTITUS && map.contains("osoite"))
+    else if (ui->varaLaskuCombo->currentData().toInt() == Lasku::POSTITUS && map.contains("osoite"))
         return Lasku::POSTITUS;
 
     return Lasku::TULOSTETTAVA;

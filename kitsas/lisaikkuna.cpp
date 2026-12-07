@@ -26,14 +26,15 @@
 #include <QShortcut>
 #include <QSettings>
 
-LisaIkkuna::LisaIkkuna(QWidget *parent) : QMainWindow(parent)
+LisaIkkuna::LisaIkkuna(QWidget* parent)
+    : QMainWindow(parent)
 {
     setAttribute(Qt::WA_DeleteOnClose);
-    connect( kp(), SIGNAL(tietokantaVaihtui()), this, SLOT(close()));
+    connect(kp(), SIGNAL(tietokantaVaihtui()), this, SLOT(close()));
 
-    restoreGeometry(  kp()->settings()->value("LisaIkkuna").toByteArray() );
+    restoreGeometry(kp()->settings()->value("LisaIkkuna").toByteArray());
 
-    new QShortcut( QKeySequence(Qt::Key_F1), this, SLOT(ohje()));
+    new QShortcut(QKeySequence(Qt::Key_F1), this, SLOT(ohje()));
 }
 
 LisaIkkuna::~LisaIkkuna()
@@ -43,14 +44,14 @@ LisaIkkuna::~LisaIkkuna()
 
 KirjausSivu* LisaIkkuna::kirjaa(int tositeId, int tyyppi, QList<int> selauslista, KirjausSivu::Takaisinpaluu paluu)
 {
-    KirjausSivu *sivu = new KirjausSivu(nullptr);
-    setCentralWidget( sivu );
+    KirjausSivu* sivu = new KirjausSivu(nullptr);
+    setCentralWidget(sivu);
     show();
     sivu->kirjausWg()->nollaaTietokannanvaihtuessa();
-    sivu->siirrySivulle();    
+    sivu->siirrySivulle();
     sivu->naytaTosite(tositeId, tyyppi, selauslista, paluu);
 
-    connect( sivu, &KirjausSivu::palaaEdelliselleSivulle, this, &KirjausSivu::close);
+    connect(sivu, &KirjausSivu::palaaEdelliselleSivulle, this, &KirjausSivu::close);
 
     ohjesivu = sivu->ohjeSivunNimi();
 
@@ -61,26 +62,26 @@ KirjausSivu* LisaIkkuna::kirjaa(int tositeId, int tyyppi, QList<int> selauslista
 
 void LisaIkkuna::selaa()
 {
-    SelausWg *sivu = new SelausWg();
+    SelausWg* sivu = new SelausWg();
     sivu->alusta();
     setCentralWidget(sivu);
     sivu->siirrySivulle();
     show();
 
     ohjesivu = sivu->ohjeSivunNimi();
-    connect( sivu, &SelausWg::tositeValittu, this, &LisaIkkuna::naytaTosite);
+    connect(sivu, &SelausWg::tositeValittu, this, &LisaIkkuna::naytaTosite);
 
     setWindowTitle(tr("%1 - Selaus").arg(kp()->asetukset()->nimi()));
-    new QShortcut( QKeySequence(Qt::Key_Escape), this, SLOT(close()));
+    new QShortcut(QKeySequence(Qt::Key_Escape), this, SLOT(close()));
 }
 
 KirjausSivu* LisaIkkuna::naytaTosite(int tositeId, QList<int> selausLista, KirjausSivu::Takaisinpaluu paluu)
 {
-    LisaIkkuna *uusi = new LisaIkkuna;
+    LisaIkkuna* uusi = new LisaIkkuna;
     return uusi->kirjaa(tositeId, -1, selausLista, paluu);
 }
 
 void LisaIkkuna::ohje()
 {
-    kp()->ohje( ohjesivu );
+    kp()->ohje(ohjesivu);
 }

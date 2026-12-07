@@ -34,25 +34,24 @@ class TiliMuuntoModel;
  */
 class AvausEra {
 public:
-    AvausEra(Euro saldo = Euro::Zero, const QDate& pvm = QDate(), const QString& eranimi=QString(), int kohdennus=0, int vienti=0,
-             int kumppaniId=0, QString kumppaniNimi=QString(), int tasapoisto = 0);
+    AvausEra(Euro saldo = Euro::Zero, const QDate& pvm = QDate(), const QString& eranimi = QString(), int kohdennus = 0, int vienti = 0,
+        int kumppaniId = 0, QString kumppaniNimi = QString(), int tasapoisto = 0);
 
     QString eranimi() const { return eranimi_; }
-    int kohdennus() const { return kohdennus_;}
+    int kohdennus() const { return kohdennus_; }
     Euro saldo() const { return saldo_; }
-    int vienti() const { return vienti_;}
-    int kumppaniId() const { return kumppaniId_;}
-    QString kumppaniNimi() const { return  kumppaniNimi_;}
-    int tasapoisto() const { return tasapoisto_;}
-    QDate pvm() const { return pvm_;}
+    int vienti() const { return vienti_; }
+    int kumppaniId() const { return kumppaniId_; }
+    QString kumppaniNimi() const { return kumppaniNimi_; }
+    int tasapoisto() const { return tasapoisto_; }
+    QDate pvm() const { return pvm_; }
 
-    void asetaNimi(const QString& nimi) { eranimi_ = nimi;}
+    void asetaNimi(const QString& nimi) { eranimi_ = nimi; }
     void asetaKohdennus(int kohdennus) { kohdennus_ = kohdennus; }
-    void asetaSaldo(Euro saldo) { saldo_= saldo;}
+    void asetaSaldo(Euro saldo) { saldo_ = saldo; }
     void asetaKumppani(const QVariantMap& map);
-    void asetaTasapoisto(const int kuukautta) { tasapoisto_ = kuukautta;}
-    void asetaPvm(const QDate& pvm) { pvm_ = pvm;}
-
+    void asetaTasapoisto(const int kuukautta) { tasapoisto_ = kuukautta; }
+    void asetaPvm(const QDate& pvm) { pvm_ = pvm; }
 
 protected:
     QString eranimi_;
@@ -71,19 +70,18 @@ protected:
  * Tätä modelia käytetään tilinavausten syöttämiseen määrittelynäkymässä
  *
  */
-class TilinavausModel : public QAbstractTableModel
-{
+class TilinavausModel : public QAbstractTableModel {
     Q_OBJECT
 
-
 public:
-    enum Sarake
-    {
-        NRO, NIMI, SALDO, ERITTELY
+    enum Sarake {
+        NRO,
+        NIMI,
+        SALDO,
+        ERITTELY
     };
 
-    enum
-    {
+    enum {
         KaytossaRooli = Qt::UserRole + 1,
         NumeroRooli = Qt::UserRole + 2,
         NimiRooli = Qt::UserRole + 3,
@@ -100,21 +98,21 @@ public:
 
     TilinavausModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
 
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
-    bool setData(const QModelIndex &index, const QVariant &value, int role) override;
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
+    bool setData(const QModelIndex& index, const QVariant& value, int role) override;
 
     bool onkoMuokattu() const { return muokattu_; }
 
     void asetaErat(int tili, QList<AvausEra> erat);
     QList<AvausEra> erat(int tili) const;
 
-    bool kuukausittain() const { return avausKuukausittain_;}
+    bool kuukausittain() const { return avausKuukausittain_; }
     void setKuukausittain(bool onko);
 
 signals:
@@ -128,21 +126,20 @@ public slots:
 
     void ladattu();
 
-//    void tuo(TiliMuuntoModel* model);
+    //    void tuo(TiliMuuntoModel* model);
 
 protected:
     void idTietoSaapuu(QVariant* data);
     void luonnosIdSaapuu(QVariant* data);
 
-    static Euro erasumma(const QList<AvausEra>& erat) ;
-
+    static Euro erasumma(const QList<AvausEra>& erat);
 
 signals:
     void tilasto(const Euro& vastaava, const Euro& vastattava, const Euro& tulos);
 
 protected:
     QMap<int, QList<AvausEra>> erat_;
-    Tosite *tosite_;
+    Tosite* tosite_;
 
     bool muokattu_;
     int kaudenTulosIndeksi_ = 0;

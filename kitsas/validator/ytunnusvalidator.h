@@ -23,16 +23,16 @@
 /**
  * @brief Y-tunnuksen muodon tarkastus
  */
-class YTunnusValidator : public QValidator
-{
+class YTunnusValidator : public QValidator {
     Q_OBJECT
 public:
-    YTunnusValidator(bool alvtunnuksia = false, QObject* parent = nullptr );
+    YTunnusValidator(bool alvtunnuksia = false, QObject* parent = nullptr);
 
-    State validate(QString &input, int &pos) const;
+    State validate(QString& input, int& pos) const;
 
-    static QValidator::State kelpo(const QString &input, bool alvkelpaa = false);
+    static QValidator::State kelpo(const QString& input, bool alvkelpaa = false);
     static bool kelpaako(const QString& input, bool alvtunnuksia = false);
+
 private:
     bool alvtunnuskelpaa = false;
 };

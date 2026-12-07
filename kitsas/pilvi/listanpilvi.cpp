@@ -6,10 +6,9 @@
 
 ListanPilvi::ListanPilvi()
 {
-
 }
 
-ListanPilvi::ListanPilvi(const QVariant &variant)
+ListanPilvi::ListanPilvi(const QVariant& variant)
 {
     const QVariantMap map = variant.toMap();
 
@@ -20,13 +19,10 @@ ListanPilvi::ListanPilvi(const QVariant &variant)
 
     badges_ = map.value("badges").toStringList();
 
-
     logo_ = QByteArray::fromBase64(map.value("logo").toByteArray());
 }
 
-void ListanPilvi::asetaBadget(const QStringList &lista)
+void ListanPilvi::asetaBadget(const QStringList& lista)
 {
     badges_ = lista;
 }
-
-

@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir tilinpaatoseditori
-  * @brief Tilinpäätöksen laatiminen
-  */
+ * @dir tilinpaatoseditori
+ * @brief Tilinpäätöksen laatiminen
+ */
 
 #ifndef TILINPAATOSEDITORI_H
 #define TILINPAATOSEDITORI_H
@@ -31,7 +31,6 @@
 
 #include "db/tilikausi.h"
 
-
 class MyTextEditor;
 class TilinpaatosGeneraattori;
 
@@ -42,11 +41,10 @@ class TilinpaatosGeneraattori;
  * sitten TilinpaatosEditori:lla muokataan tekstiosa
  *
  */
-class TilinpaatosEditori : public QMainWindow
-{
+class TilinpaatosEditori : public QMainWindow {
     Q_OBJECT
 public:
-    explicit TilinpaatosEditori(const Tilikausi &tilikausi, QWidget *parent=nullptr);
+    explicit TilinpaatosEditori(const Tilikausi& tilikausi, QWidget* parent = nullptr);
     ~TilinpaatosEditori();
 
 signals:
@@ -69,12 +67,11 @@ protected:
     void tekstiSaapuu(QVariant* data);
     void eitekstia(int virhe);
 
-
 signals:
     void tallennettu();
 
 protected:
-    void closeEvent(QCloseEvent *event) override;
+    void closeEvent(QCloseEvent* event) override;
 
     /**
      * @brief Taulukko, jossa tämän ja edellisen tilikauden henkilöstömäärä
@@ -82,18 +79,17 @@ protected:
      */
     QString henkilostotaulukko(const QString& teksti);
 
-
 protected:
-    MyTextEditor *editori_;
+    MyTextEditor* editori_;
     Tilikausi tilikausi_;
 
-    QToolBar *tilinpaatosTb_;
-    QAction *esikatseleAction_;
-    QAction *tallennaAktio_;
-    QAction *aloitaUudelleenAktio_;
-    QAction *ohjeAktio_;
-    QAction *valmisAktio_;
-    QAction *pvmAktio_;
+    QToolBar* tilinpaatosTb_;
+    QAction* esikatseleAction_;
+    QAction* tallennaAktio_;
+    QAction* aloitaUudelleenAktio_;
+    QAction* ohjeAktio_;
+    QAction* valmisAktio_;
+    QAction* pvmAktio_;
 
     QStringList raportit_;
     QString tallennettu_;

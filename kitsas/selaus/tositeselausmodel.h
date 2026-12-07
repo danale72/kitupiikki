@@ -33,21 +33,19 @@ class SQLiteModel;
 /**
  * @brief Yhden tositteen tiedot tositteiden selauksessa
  */
-class TositeSelausRivi
-{
+class TositeSelausRivi {
 public:
     TositeSelausRivi(const QVariantMap& data, bool samakausi = false);
-    TositeSelausRivi(QSqlQuery& data, bool samakausi=false);
-    QVariant data(int sarake, int role, int selaustila, bool alternateColor=false) const;
+    TositeSelausRivi(QSqlQuery& data, bool samakausi = false);
+    QVariant data(int sarake, int role, int selaustila, bool alternateColor = false) const;
 
     QString getSarja() const { return sarja; }
     int getTyyppi() const { return tositeTyyppi; }
-    QString getEtsi() const { return etsiTeksti;}
-    bool getHuomio() const { return huomio;}
-    int getTilioimatta() const { return tilioimatta;}
+    QString getEtsi() const { return etsiTeksti; }
+    bool getHuomio() const { return huomio; }
+    int getTilioimatta() const { return tilioimatta; }
 
 protected:
-
     int tositeId;
     int tila;
     QDate pvm;
@@ -70,17 +68,19 @@ protected:
 /**
  * @brief Tositteiden selauksen model
  */
-class TositeSelausModel : public QAbstractTableModel
-{
+class TositeSelausModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    enum Sarake
-    {
-        TUNNISTE, PVM, TOSITETYYPPI, SUMMA, ASIAKASTOIMITTAJA, OTSIKKO
+    enum Sarake {
+        TUNNISTE,
+        PVM,
+        TOSITETYYPPI,
+        SUMMA,
+        ASIAKASTOIMITTAJA,
+        OTSIKKO
     };
 
-    enum
-    {
+    enum {
         TositeIdRooli = Qt::UserRole,
         TositeTyyppiRooli = Qt::UserRole + 1,
         TositeSarjaRooli = Qt::UserRole + 6,
@@ -97,23 +97,23 @@ public:
 
     TositeSelausModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent) const;
-    int columnCount(const QModelIndex &parent) const;
+    int rowCount(const QModelIndex& parent) const;
+    int columnCount(const QModelIndex& parent) const;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
+    QVariant data(const QModelIndex& index, int role) const;
 
     QList<int> tyyppiLista() const;
     QStringList sarjaLista() const;
 
-    int tyyppi(int rivi) const { return rivit_.at(rivi).getTyyppi();}
-    QString sarja(int rivi) const { return rivit_.at(rivi).getSarja();}
-    QString etsiTeksti(int rivi) const { return rivit_.at(rivi).getEtsi();}
-    bool huomio(int rivi) const { return rivit_.at(rivi).getHuomio() || rivit_.at(rivi).getTilioimatta();}
+    int tyyppi(int rivi) const { return rivit_.at(rivi).getTyyppi(); }
+    QString sarja(int rivi) const { return rivit_.at(rivi).getSarja(); }
+    QString etsiTeksti(int rivi) const { return rivit_.at(rivi).getEtsi(); }
+    bool huomio(int rivi) const { return rivit_.at(rivi).getHuomio() || rivit_.at(rivi).getTilioimatta(); }
 
 public slots:
     void lataa(const QDate& alkaa, const QDate& loppuu, int tila = KIRJANPIDOSSA);
-    void tietoSaapuu(QVariant *var);
+    void tietoSaapuu(QVariant* var);
     void latausVirhe();
 
 protected:
@@ -127,7 +127,6 @@ protected:
     int tila_ = KIRJANPIDOSSA;
     bool samakausi_ = false;
     bool ladataan_ = false;
-
 };
 
 #endif // TOSITESELAUSMODEL_H

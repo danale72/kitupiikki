@@ -24,8 +24,8 @@
 #include "smtpmime_global.h"
 
 namespace QuotedPrintable {
-    SMTP_MIME_EXPORT QString encode(const QByteArray &input);
-    SMTP_MIME_EXPORT QByteArray decode(const QString &input);
+SMTP_MIME_EXPORT QString encode(const QByteArray& input);
+SMTP_MIME_EXPORT QByteArray decode(const QString& input);
 }
 
 #endif // QUOTEDPRINTABLE_H

@@ -7,8 +7,7 @@
 #include "model/euro.h"
 #include "palvelunkertoja.h"
 
-class PilviKayttaja : public PalvelunKertoja
-{
+class PilviKayttaja : public PalvelunKertoja {
 public:
     enum KayttajaMoodi {
         NORMAALI,
@@ -23,16 +22,16 @@ public:
         MUU_SYY = 99
     };
 
-    PilviKayttaja();    
+    PilviKayttaja();
     PilviKayttaja(const QVariant& data);
 
     operator bool() const;
 
     int id() const { return id_; }
-    QString uuid() const { return uuid_;}
-    QString nimi() const { return nimi_;}
+    QString uuid() const { return uuid_; }
+    QString nimi() const { return nimi_; }
     QString email() const { return email_; }
-    QString phone() const { return phone_;}
+    QString phone() const { return phone_; }
 
     int planId() const { return plan_id_; }
     QString planName() const { return plan_name_; }
@@ -40,14 +39,14 @@ public:
     QDate trialPeriod() const { return trial_; }
     bool trialActive() const;
 
-    KayttajaMoodi moodi() const { return moodi_;}
-    Suljettu suljettu() const { return blocked_;}
+    KayttajaMoodi moodi() const { return moodi_; }
+    Suljettu suljettu() const { return blocked_; }
 
-    int cloudCount() const { return cloudCount_;}
+    int cloudCount() const { return cloudCount_; }
     Euro extraMonthly() const { return extraMonthly_; }
-    int capacity() const { return capacity_; }    
+    int capacity() const { return capacity_; }
 
-    bool with2FA() const { return with2FA_;}
+    bool with2FA() const { return with2FA_; }
 
     static void asetaVersioMoodi(const KayttajaMoodi versio);
 
@@ -61,10 +60,10 @@ private:
     int plan_id_ = 0;
     QString plan_name_;
 
-    QDate trial_;    
+    QDate trial_;
 
     KayttajaMoodi moodi_ = NORMAALI;
-    Suljettu blocked_ = KAYTOSSA;    
+    Suljettu blocked_ = KAYTOSSA;
 
     int cloudCount_ = 0;
     int capacity_ = 0;

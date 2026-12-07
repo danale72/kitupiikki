@@ -6,8 +6,7 @@
 #include "model/euro.h"
 #include "qdatetime.h"
 
-class EranSelvitysTiliModel : public QAbstractTableModel
-{
+class EranSelvitysTiliModel : public QAbstractTableModel {
     Q_OBJECT
 
 protected:
@@ -16,10 +15,11 @@ protected:
         EranSelvitysTili();
         EranSelvitysTili(const QVariantMap& map);
 
-        int tili() const { return tili_;}
-        Euro saldo() const { return saldo_;}
-        Euro kausi() const { return kausi_;}
-        int erittelemattomia() const { return erittelemattomia_;}
+        int tili() const { return tili_; }
+        Euro saldo() const { return saldo_; }
+        Euro kausi() const { return kausi_; }
+        int erittelemattomia() const { return erittelemattomia_; }
+
     protected:
         int tili_ = 0;
         Euro saldo_ = Euro::Zero;
@@ -28,25 +28,26 @@ protected:
     };
 
 public:
-    explicit EranSelvitysTiliModel(QDate startDate, QDate date, QObject *parent = nullptr);
+    explicit EranSelvitysTiliModel(QDate startDate, QDate date, QObject* parent = nullptr);
 
-    enum { TILI, KAUSI, SALDO };
-    enum { TiliNumeroRooli = Qt::UserRole } ;
+    enum { TILI,
+        KAUSI,
+        SALDO };
+    enum { TiliNumeroRooli = Qt::UserRole };
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void refresh();
 
 private:
     void saldotSaapuu(QVariant* data);
-
 
     QList<EranSelvitysTili> data_;
     QDate startDate_;

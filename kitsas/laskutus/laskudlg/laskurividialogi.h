@@ -28,21 +28,20 @@ class LaskuRiviDialogi;
 
 class KitsasInterface;
 
-class LaskuRiviDialogi : public QDialog
-{
+class LaskuRiviDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit LaskuRiviDialogi(QWidget *parent);
+    explicit LaskuRiviDialogi(QWidget* parent);
     ~LaskuRiviDialogi();
 
     void lataa(const TositeRivi& rivi, const QDate& pvm,
-               LaskuAlvCombo::AsiakasVeroLaji asiakasVerolaji, bool ennakkolasku,
-               KitsasInterface *interface);
+        LaskuAlvCombo::AsiakasVeroLaji asiakasVerolaji, bool ennakkolasku,
+        KitsasInterface* interface);
 
     TositeRivi rivi();
 
-protected:    
+protected:
     void paivita();
     void maaraMuutos();
     void veroMuutos();
@@ -50,7 +49,7 @@ protected:
     void salliAlv(bool alv);
 
 private:
-    Ui::LaskuRiviDialogi *ui;
+    Ui::LaskuRiviDialogi* ui;
 
     TositeRivi rivi_;
 

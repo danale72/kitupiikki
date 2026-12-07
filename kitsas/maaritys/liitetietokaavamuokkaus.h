@@ -27,8 +27,7 @@
  * Historiallisista syistä luokan nimi viittaa pelkästään liitetietojen kaavaan
  *
  */
-class LiitetietokaavaMuokkaus : public MaaritysWidget
-{
+class LiitetietokaavaMuokkaus : public MaaritysWidget {
     Q_OBJECT
 public:
     LiitetietokaavaMuokkaus();
@@ -39,7 +38,7 @@ public:
     bool onkoMuokattu() override;
     void lataa();
 
-    QString ohjesivu() override { return "asetukset/tilinpaatos";}
+    QString ohjesivu() override { return "asetukset/tilinpaatos"; }
 
 protected slots:
     void ilmoitaOnkoMuokattu();

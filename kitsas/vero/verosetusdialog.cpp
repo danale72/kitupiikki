@@ -31,8 +31,8 @@
 #include <QSettings>
 #include <QVBoxLayout>
 
-VeroSetusDialog::VeroSetusDialog(QWidget *parent) :
-    QDialog(parent)
+VeroSetusDialog::VeroSetusDialog(QWidget* parent)
+    : QDialog(parent)
 {
     setWindowTitle(tr("Verohallinnon yhteyden asetukset"));
     setMinimumWidth(560);
@@ -90,7 +90,7 @@ VeroSetusDialog::VeroSetusDialog(QWidget *parent) :
     connect(varmenneEdit_, &QLineEdit::editingFinished, this, &VeroSetusDialog::paivitaVarmenteenTiedot);
     connect(avainEdit_, &QLineEdit::editingFinished, this, &VeroSetusDialog::paivitaVarmenteenTiedot);
 
-    for (const Vero::Ymparisto ymparisto : {Vero::TESTI, Vero::TUOTANTO})
+    for (const Vero::Ymparisto ymparisto : { Vero::TESTI, Vero::TUOTANTO })
         luonnokset_.insert(ymparisto, Vero::Asetukset::lataa(kp()->settings(), ymparisto));
 
     naytettava_ = Vero::Asetukset::valittuYmparisto(kp()->settings());
@@ -140,8 +140,8 @@ void VeroSetusDialog::ymparistoVaihtui()
 void VeroSetusDialog::valitseVarmenne()
 {
     const QString polku = QFileDialog::getOpenFileName(this, tr("Valitse asiakasvarmenne"),
-                                                       varmenneEdit_->text(),
-                                                       tr("PEM-tiedostot (*.pem *.crt *.cer);;Kaikki tiedostot (*)"));
+        varmenneEdit_->text(),
+        tr("PEM-tiedostot (*.pem *.crt *.cer);;Kaikki tiedostot (*)"));
     if (!polku.isEmpty()) {
         varmenneEdit_->setText(polku);
         paivitaVarmenteenTiedot();
@@ -151,8 +151,8 @@ void VeroSetusDialog::valitseVarmenne()
 void VeroSetusDialog::valitseAvain()
 {
     const QString polku = QFileDialog::getOpenFileName(this, tr("Valitse yksityinen avain"),
-                                                       avainEdit_->text(),
-                                                       tr("PEM-tiedostot (*.pem *.key);;Kaikki tiedostot (*)"));
+        avainEdit_->text(),
+        tr("PEM-tiedostot (*.pem *.key);;Kaikki tiedostot (*)"));
     if (!polku.isEmpty()) {
         avainEdit_->setText(polku);
         paivitaVarmenteenTiedot();
@@ -176,9 +176,9 @@ void VeroSetusDialog::paivitaVarmenteenTiedot()
     const QDateTime vanhenee = asiakas.varmenne().expiryDate();
     const bool vanhentunut = vanhenee < QDateTime::currentDateTime();
     QString teksti = tr("Y-tunnus %1, %2, voimassa %3 asti")
-            .arg(asiakas.varmenteenYtunnus().isEmpty() ? tr("(ei Y-tunnus)") : asiakas.varmenteenYtunnus(),
-                 asiakas.onkoTestivarmenne() ? tr("testivarmenne") : tr("tuotantovarmenne"),
-                 vanhenee.date().toString("dd.MM.yyyy"));
+                         .arg(asiakas.varmenteenYtunnus().isEmpty() ? tr("(ei Y-tunnus)") : asiakas.varmenteenYtunnus(),
+                             asiakas.onkoTestivarmenne() ? tr("testivarmenne") : tr("tuotantovarmenne"),
+                             vanhenee.date().toString("dd.MM.yyyy"));
     if (vanhentunut)
         teksti = QString("<span style=\"color: red\">%1 – %2</span>").arg(teksti.toHtmlEscaped(), tr("VANHENTUNUT"));
     else
@@ -191,19 +191,19 @@ void VeroSetusDialog::accept()
     talletaLuonnos();
 
     // Molempien ympäristöjen Y-tunnukset tarkistetaan, koska molemmat tallennetaan
-    for (const Vero::Ymparisto ymparisto : {Vero::TESTI, Vero::TUOTANTO}) {
+    for (const Vero::Ymparisto ymparisto : { Vero::TESTI, Vero::TUOTANTO }) {
         const QString tilitoimisto = luonnokset_.value(ymparisto).tilitoimisto;
         if (!tilitoimisto.isEmpty() && Vero::normalisoiYtunnus(tilitoimisto).isEmpty()) {
             if (ymparisto != valittu())
                 ymparistoCombo_->setCurrentIndex(ymparisto == Vero::TUOTANTO ? 1 : 0);
             QMessageBox::warning(this, tr("Virheellinen Y-tunnus"),
-                                 tr("Tilitoimiston Y-tunnus ei ole kelvollinen (%1).")
-                                 .arg(Vero::ymparistoNimi(ymparisto)));
+                tr("Tilitoimiston Y-tunnus ei ole kelvollinen (%1).")
+                    .arg(Vero::ymparistoNimi(ymparisto)));
             return;
         }
     }
 
-    for (const Vero::Ymparisto ymparisto : {Vero::TESTI, Vero::TUOTANTO}) {
+    for (const Vero::Ymparisto ymparisto : { Vero::TESTI, Vero::TUOTANTO }) {
         Vero::Asetukset asetukset = luonnokset_.value(ymparisto);
         asetukset.ymparisto = ymparisto;
         if (!asetukset.tilitoimisto.isEmpty())

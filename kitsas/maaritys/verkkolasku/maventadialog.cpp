@@ -33,14 +33,15 @@
 #include <QJsonDocument>
 #include <QUuid>
 
-MaventaDialog::MaventaDialog(QWidget *parent) :
-    QDialog(parent), ui( new Ui::MaventaDialog)
+MaventaDialog::MaventaDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::MaventaDialog)
 {
-    ui->setupUi(this);        
+    ui->setupUi(this);
 
-    connect( ui->api, &QLineEdit::textEdited, this, &MaventaDialog::muokattu);
-    connect( ui->uuid, &QLineEdit::textEdited, this, &MaventaDialog::muokattu);
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/verkkolaskut"); });
+    connect(ui->api, &QLineEdit::textEdited, this, &MaventaDialog::muokattu);
+    connect(ui->uuid, &QLineEdit::textEdited, this, &MaventaDialog::muokattu);
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/verkkolaskut"); });
 
     muokattu();
 }
@@ -54,7 +55,7 @@ void MaventaDialog::accept()
     map.insert("clientid", ui->uuid->text().trimmed());
     map.insert("kitsasbilling", ui->kitsasLaskuButton->isChecked() && pilvessa);
     map.insert("active", ui->activeBox->isChecked());
-    if( !pilvessa ) {
+    if (!pilvessa) {
         kp()->asetukset()->aseta("PaikallinenMaventaHaku", ui->activeBox->isChecked());
     }
     map.insert("name", kp()->asetukset()->nimi());
@@ -62,34 +63,34 @@ void MaventaDialog::accept()
     QVariantMap settings = settingsAsetuksista();
     QVariantMap notifications;
     QVariantMap receiving;
-    if( ui->ilmoitusEmail->text().length() > 6 ) {
+    if (ui->ilmoitusEmail->text().length() > 6) {
         receiving.insert("enabled", true);
-        receiving.insert("how_to_send","OTHER_EMAIL");
+        receiving.insert("how_to_send", "OTHER_EMAIL");
         receiving.insert("other_email", ui->ilmoitusEmail->text());
     } else {
         receiving.insert("enabled", false);
     }
     notifications.insert("on_receiving", receiving);
     QVariantMap onErrors;
-    onErrors.insert("to_user", ui->emailKayttajalleBox->isChecked() ? true : false );
+    onErrors.insert("to_user", ui->emailKayttajalleBox->isChecked() ? true : false);
     QStringList emails = ui->virheEmail->text().trimmed().split(QRegularExpression("(;|,|\\s)"));
     QVariantList errorEmails;
     QRegularExpression emailRe(R"(^.*@.*\.\w+$)");
 
-    for(auto email: emails) {
-        if( emailRe.match(email).hasMatch() ) {
+    for (auto email : emails) {
+        if (emailRe.match(email).hasMatch()) {
             errorEmails.append(email);
         }
     }
 
-    onErrors.insert("to_emails", errorEmails.isEmpty() ? QVariant() : errorEmails );
+    onErrors.insert("to_emails", errorEmails.isEmpty() ? QVariant() : errorEmails);
     notifications.insert("on_send_errors", onErrors);
     settings.insert("invoice_notifications", notifications);
 
     bool tulostuspalvelu = ui->tulostusCheck->isChecked();
     QVariantMap print;
     print.insert("enabled", tulostuspalvelu);
-    if(tulostuspalvelu) {
+    if (tulostuspalvelu) {
         print.insert("letter_class", ui->priorityRadio->isChecked() ? "PRIORITY" : "ECONOMY");
         print.insert("color_scheme", ui->variRadio->isChecked() ? "COLORED" : "BLACK_AND_WHITE");
         print.insert("attachment_print", false);
@@ -102,58 +103,58 @@ void MaventaDialog::accept()
 
     qDebug() << QJsonDocument::fromVariant(settings).toJson(QJsonDocument::Compact);
 
-    const QString osoite = QString("%1/maventa/%2").arg(kp()->pilvi()->finvoiceOsoite(),kp()->asetukset()->ytunnus());
-    PilviKysely *pk= new PilviKysely( kp()->pilvi(), KpKysely::POST, osoite);
-    connect( pk, &PilviKysely::vastaus, this, &MaventaDialog::vastaus);
+    const QString osoite = QString("%1/maventa/%2").arg(kp()->pilvi()->finvoiceOsoite(), kp()->asetukset()->ytunnus());
+    PilviKysely* pk = new PilviKysely(kp()->pilvi(), KpKysely::POST, osoite);
+    connect(pk, &PilviKysely::vastaus, this, &MaventaDialog::vastaus);
     pk->kysy(map);
 
     kp()->asetukset()->aseta("MaventaPostitus", tulostuspalvelu && ui->kaytaPostitustaCheck->isChecked());
 }
 
-void MaventaDialog::lataa(const QVariantMap &data)
+void MaventaDialog::lataa(const QVariantMap& data)
 {
     QVariantMap book = data.value("book").toMap();
 
-    ui->api->setText( book.value("apikey").toString() );
-    ui->api->setReadOnly( book.value("kitsasuser").toBool() );
+    ui->api->setText(book.value("apikey").toString());
+    ui->api->setReadOnly(book.value("kitsasuser").toBool());
 
-    ui->uuid->setText( book.value("company").toString());
-    ui->uuid->setReadOnly( book.value("companybykitsas").toBool() );
+    ui->uuid->setText(book.value("company").toString());
+    ui->uuid->setReadOnly(book.value("companybykitsas").toBool());
 
     bool pilvessa = qobject_cast<PilviModel*>(kp()->yhteysModel());
     bool kitsaslasku = book.value("kitsasbilling").toBool() && pilvessa;
 
-    ui->kitsasLaskuButton->setEnabled( pilvessa && kp()->pilvi()->pilvi().planId());
-    ui->kitsasLaskuButton->setChecked( kitsaslasku );
-    ui->maventaLaskuButton->setChecked( !kitsaslasku );
-    ui->maventaLaskuButton->setVisible( !kitsaslasku || !book.value("companybykitsas").toBool() );
+    ui->kitsasLaskuButton->setEnabled(pilvessa && kp()->pilvi()->pilvi().planId());
+    ui->kitsasLaskuButton->setChecked(kitsaslasku);
+    ui->maventaLaskuButton->setChecked(!kitsaslasku);
+    ui->maventaLaskuButton->setVisible(!kitsaslasku || !book.value("companybykitsas").toBool());
 
-    ui->activeBox->setChecked( book.value("active").toBool() );    
+    ui->activeBox->setChecked(book.value("active").toBool());
 
     QVariantMap notifications = data.value("invoice_notifications").toMap();
     QVariantMap receiving = notifications.value("on_receiving").toMap();
-    ui->ilmoitusEmail->setText( receiving.value("other_email").toString());
+    ui->ilmoitusEmail->setText(receiving.value("other_email").toString());
     QVariantMap errorEmail = notifications.value("on_send_errors").toMap();
-    ui->virheEmail->setText( errorEmail.value("to_emails").toStringList().join(',') );
-    ui->emailKayttajalleBox->setChecked( errorEmail.value("to_user").toBool() );
-    ui->emailKayttajalleBox->setVisible( !book.value("kitsasuser").toBool() );
+    ui->virheEmail->setText(errorEmail.value("to_emails").toStringList().join(','));
+    ui->emailKayttajalleBox->setChecked(errorEmail.value("to_user").toBool());
+    ui->emailKayttajalleBox->setVisible(!book.value("kitsasuser").toBool());
 
     QVariantMap print = data.value("send_invoice_print").toMap();
 
     bool tulostusPalveluKaytossa = print.value("enabled").toBool();
 
-    ui->tulostusCheck->setChecked( tulostusPalveluKaytossa );
-    ui->kaytaPostitustaCheck->setEnabled( tulostusPalveluKaytossa );
-    ui->kaytaPostitustaCheck->setChecked( tulostusPalveluKaytossa && kp()->asetukset()->onko("MaventaPostitus") );
+    ui->tulostusCheck->setChecked(tulostusPalveluKaytossa);
+    ui->kaytaPostitustaCheck->setEnabled(tulostusPalveluKaytossa);
+    ui->kaytaPostitustaCheck->setChecked(tulostusPalveluKaytossa && kp()->asetukset()->onko("MaventaPostitus"));
 
     bool saastoluokka = print.value("letter_class").toString() == "ECONOMY";
     bool mustavalko = print.value("color_scheme").toString() == "BLACK_AND_WHITE";
 
-    ui->priorityRadio->setChecked( !saastoluokka );
-    ui->economyRadio->setChecked( saastoluokka );
-    ui->mvRadio->setChecked( mustavalko );
-    ui->variRadio->setChecked( !mustavalko );
-    ui->omaCheck->setChecked( print.value("use_own_pdf").toBool() );
+    ui->priorityRadio->setChecked(!saastoluokka);
+    ui->economyRadio->setChecked(saastoluokka);
+    ui->mvRadio->setChecked(mustavalko);
+    ui->variRadio->setChecked(!mustavalko);
+    ui->omaCheck->setChecked(print.value("use_own_pdf").toBool());
 
     muokattu();
 }
@@ -178,22 +179,22 @@ QVariantMap MaventaDialog::settingsAsetuksista()
     settings.insert("address", address);
 
     QImage logo = tnimi->logo();
-    if( !logo.isNull()) {
+    if (!logo.isNull()) {
         QByteArray ba;
-        QBuffer buffer(&ba);        
-        if( logo.size().width() > 280 || logo.size().height() > 280) {
+        QBuffer buffer(&ba);
+        if (logo.size().width() > 280 || logo.size().height() > 280) {
             // #1227 Pienennetään isoa logoa ennen Maventalle lähettämistä
-            logo = logo.scaled(280,280,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+            logo = logo.scaled(280, 280, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         }
-        logo.save(&buffer,"JPEG",40);
+        logo.save(&buffer, "JPEG", 40);
         buffer.close();
 
         QByteArray jpg; // JPG:n tunnistemerkit
         jpg.resize(3);
-        jpg[0] =  static_cast<char>( 0xff );
-        jpg[1] = static_cast<char>( 0xd8 );
-        jpg[2] = static_cast<char>( 0xff );
-        if( ba.startsWith(jpg)) {
+        jpg[0] = static_cast<char>(0xff);
+        jpg[1] = static_cast<char>(0xd8);
+        jpg[2] = static_cast<char>(0xff);
+        if (ba.startsWith(jpg)) {
             // Varmistetaan, että on jpeg ennen hyväksymistä
             QByteArray base64 = ba.toBase64();
             QVariantMap pdf;
@@ -207,12 +208,12 @@ QVariantMap MaventaDialog::settingsAsetuksista()
     return settings;
 }
 
-void MaventaDialog::vastaus(QVariant *data)
+void MaventaDialog::vastaus(QVariant* data)
 {
     QVariantMap map = data->toMap();
-    if( map.isEmpty()) {
-         QMessageBox::critical(this, tr("Maventa asetukset"), tr("Maventan asetusten muuttaminen epäonnistui.\n\n"
-                                                                       "Tarkasta kirjoittamasi avaimet."));
+    if (map.isEmpty()) {
+        QMessageBox::critical(this, tr("Maventa asetukset"), tr("Maventan asetusten muuttaminen epäonnistui.\n\n"
+                                                                "Tarkasta kirjoittamasi avaimet."));
     } else {
         emit liitetty(data);
         QDialog::accept();
@@ -221,12 +222,8 @@ void MaventaDialog::vastaus(QVariant *data)
 
 void MaventaDialog::muokattu()
 {
-    QUuid apiUuid(  ui->api->text().trimmed());
-    QUuid companyUuid( ui->uuid->text().trimmed());
+    QUuid apiUuid(ui->api->text().trimmed());
+    QUuid companyUuid(ui->uuid->text().trimmed());
 
-
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(
-                !apiUuid.isNull() &&
-                !companyUuid.isNull());
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!apiUuid.isNull() && !companyUuid.isNull());
 }
-

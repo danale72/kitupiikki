@@ -23,8 +23,7 @@
 
 class AbstraktiKielet;
 
-class KieliListWidget : public QListWidget
-{
+class KieliListWidget : public QListWidget {
     Q_OBJECT
 public:
     KieliListWidget(QWidget* parent = nullptr);

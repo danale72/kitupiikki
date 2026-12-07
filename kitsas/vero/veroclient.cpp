@@ -45,7 +45,7 @@ bool onVerkkotasonVirhe(QNetworkReply::NetworkError virhe, int http)
     if (virhe == QNetworkReply::ProtocolFailure)
         return true;
     if (virhe == QNetworkReply::ProtocolUnknownError
-            || virhe == QNetworkReply::ProtocolInvalidOperationError)
+        || virhe == QNetworkReply::ProtocolInvalidOperationError)
         return http == 0 || http == 200;
     return virhe < QNetworkReply::ContentAccessDenied;
 }
@@ -73,16 +73,16 @@ bool avainVastaaVarmennetta(const QSslCertificate& varmenne, const QSslKey& avai
     return true;
 }
 
-}   // namespace Vero
+} // namespace Vero
 
-VeroClient::VeroClient(QObject *parent) :
-    QObject(parent),
-    verkko_(new QNetworkAccessManager(this)),
-    userAgent_(QStringLiteral("kitsas-vero/1.0"))
+VeroClient::VeroClient(QObject* parent)
+    : QObject(parent)
+    , verkko_(new QNetworkAccessManager(this))
+    , userAgent_(QStringLiteral("kitsas-vero/1.0"))
 {
 }
 
-bool VeroClient::asetaVarmenne(const QString &varmennePolku, const QString &avainPolku, QString *virhe)
+bool VeroClient::asetaVarmenne(const QString& varmennePolku, const QString& avainPolku, QString* virhe)
 {
     const auto epaonnistui = [virhe](const QString& selitys) {
         if (virhe)
@@ -116,13 +116,13 @@ bool VeroClient::asetaVarmenne(const QString &varmennePolku, const QString &avai
     return true;
 }
 
-void VeroClient::asetaOhjelma(const QString &id, const QString &avain)
+void VeroClient::asetaOhjelma(const QString& id, const QString& avain)
 {
     ohjelmaId_ = id;
     ohjelmaAvain_ = avain;
 }
 
-void VeroClient::asetaUserAgent(const QString &userAgent)
+void VeroClient::asetaUserAgent(const QString& userAgent)
 {
     userAgent_ = userAgent;
 }
@@ -143,8 +143,8 @@ bool VeroClient::onkoTestivarmenne() const
     return !cn.isEmpty() && cn.first().contains(QLatin1String("Test"), Qt::CaseInsensitive);
 }
 
-void VeroClient::kutsu(const QUrl &osoite, const QVariantMap &sanoma, const QString &valtuutusToken, bool pdf,
-                       const std::function<void (const Vero::Vastaus &)> &valmis)
+void VeroClient::kutsu(const QUrl& osoite, const QVariantMap& sanoma, const QString& valtuutusToken, bool pdf,
+    const std::function<void(const Vero::Vastaus&)>& valmis)
 {
     QUrl url = osoite;
     if (testipalvelin_.isValid() && !testipalvelin_.isEmpty()) {

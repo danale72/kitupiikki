@@ -22,51 +22,50 @@
 #include <QRegularExpression>
 #include "laskutus/iban.h"
 
-
 #include "kirjanpito.h"
 
-Tili::Tili() : numero_(0), tila_(1)
+Tili::Tili()
+    : numero_(0)
+    , tila_(1)
 {
-
 }
 
-
-Tili::Tili(const QVariantMap &data) :
-    KantaVariantti (data), tila_(1)
+Tili::Tili(const QVariantMap& data)
+    : KantaVariantti(data)
+    , tila_(1)
 {
 
-    nimi_.aseta( data_.take("nimi") );
-    ohje_.aseta( data_.take("ohje") );
+    nimi_.aseta(data_.take("nimi"));
+    ohje_.aseta(data_.take("ohje"));
 
     numero_ = data_.value("numero").toInt();
-    tyyppi_ = kp()->tiliTyypit()->tyyppiKoodilla( data_.take("tyyppi").toString() );
+    tyyppi_ = kp()->tiliTyypit()->tyyppiKoodilla(data_.take("tyyppi").toString());
 
     laajuus_ = data_.take("laajuus").toInt();
-
 }
 
-QString Tili::nimi(const QString &kieli) const
+QString Tili::nimi(const QString& kieli) const
 {
     return nimi_.teksti(kieli);
 }
 
-QString Tili::nimiNumero(const QString &kieli) const
+QString Tili::nimiNumero(const QString& kieli) const
 {
-    if( onkoValidi())
+    if (onkoValidi())
         return QString("%1 %2").arg(numero()).arg(nimi(kieli));
     else
         return QString();
 }
 
-QString Tili::nimiNumeroIban(const QString &kieli) const
+QString Tili::nimiNumeroIban(const QString& kieli) const
 {
-    if( !onkoValidi())
+    if (!onkoValidi())
         return QString();
 
     const QString tiliNimi = nimi(kieli);
     const QString iban = str("iban");
     const QString nimiValeitta = QString(tiliNimi).remove(QRegularExpression("\\s"));
-    if( iban.isEmpty() || nimiValeitta.contains(iban, Qt::CaseInsensitive) ) {
+    if (iban.isEmpty() || nimiValeitta.contains(iban, Qt::CaseInsensitive)) {
         return nimiNumero(kieli);
     } else {
         const Iban ibaniban(iban);
@@ -74,7 +73,7 @@ QString Tili::nimiNumeroIban(const QString &kieli) const
     }
 }
 
-QString Tili::ohje(const QString &kieli) const
+QString Tili::ohje(const QString& kieli) const
 {
     return ohje_.teksti(kieli);
 }
@@ -84,30 +83,30 @@ void Tili::asetaNumero(int numero)
     numero_ = numero;
 }
 
-void Tili::asetaTyyppi(const QString &tyyppikoodi)
+void Tili::asetaTyyppi(const QString& tyyppikoodi)
 {
     tyyppi_ = kp()->tiliTyypit()->tyyppiKoodilla(tyyppikoodi);
 }
 
-void Tili::asetaOtsikko(Tili *otsikko)
+void Tili::asetaOtsikko(Tili* otsikko)
 {
     tamanOtsikko_ = otsikko;
 }
 
 bool Tili::onkoValidi() const
 {
-    return numero() > 0 ;
+    return numero() > 0;
 }
 
 Iban Tili::iban() const
 {
-    return Iban( str("iban") );
+    return Iban(str("iban"));
 }
 
 QString Tili::bic() const
 {
     const QString myBic = str("bic");
-    if( !myBic.isEmpty() )
+    if (!myBic.isEmpty())
         return myBic;
     return iban().bic();
 }
@@ -115,11 +114,10 @@ QString Tili::bic() const
 QString Tili::pankki() const
 {
     const QString pankkini = str("pankki");
-    if( !pankkini.isEmpty() )
+    if (!pankkini.isEmpty())
         return pankkini;
     return iban().pankki();
 }
-
 
 bool Tili::onko(TiliLaji::TiliLuonne luonne) const
 {
@@ -134,14 +132,12 @@ int Tili::taseErittelyTapa() const
 
 QVariantMap Tili::data() const
 {
-    QVariantMap map( KantaVariantti::data() );
+    QVariantMap map(KantaVariantti::data());
     map.insert("nimi", nimi_.map());
     map.insert("numero", numero());
     map.insert("tyyppi", tyyppiKoodi());
     map.insert("laajuus", laajuus());
-    if( !ohje_.map().isEmpty())
+    if (!ohje_.map().isEmpty())
         map.insert("ohje", ohje_.map());
     return map;
 }
-
-

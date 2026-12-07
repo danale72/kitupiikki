@@ -19,14 +19,15 @@
 #include <QDebug>
 #include "model/tositeviennit.h"
 
-ApuriWidget::ApuriWidget(QWidget *parent, Tosite *pTosite) : QWidget(parent), pTosite_(pTosite)
+ApuriWidget::ApuriWidget(QWidget* parent, Tosite* pTosite)
+    : QWidget(parent)
+    , pTosite_(pTosite)
 {
-
 }
 
 void ApuriWidget::reset()
 {
-    if(!resetointiKaynnissa_) {
+    if (!resetointiKaynnissa_) {
         resetointiKaynnissa_ = true;
         teeReset();
         resetointiKaynnissa_ = false;
@@ -35,32 +36,30 @@ void ApuriWidget::reset()
 
 bool ApuriWidget::tositteelle()
 {
-    if( resetointiKaynnissa_ || tosite()->resetoidaanko())
+    if (resetointiKaynnissa_ || tosite()->resetoidaanko())
         return false;
     return teeTositteelle();
 }
 
 void ApuriWidget::salliMuokkaus(bool sallitaanko)
 {
-    for( QObject* object : children()) {
+    for (QObject* object : children()) {
         QWidget* widget = qobject_cast<QWidget*>(object);
-        if(widget)
+        if (widget)
             widget->setEnabled(sallitaanko);
     }
 }
 
 void ApuriWidget::tuo(QVariantMap /*map*/)
 {
-
 }
 
 bool ApuriWidget::resetoidaanko() const
 {
-    return resetointiKaynnissa_ ||
-            pTosite_->resetoidaanko();
+    return resetointiKaynnissa_ || pTosite_->resetoidaanko();
 }
 
-void ApuriWidget::asetaViennit(const QVariantList &viennit)
+void ApuriWidget::asetaViennit(const QVariantList& viennit)
 {
     resetointiKaynnissa_ = true;
     tosite()->viennit()->asetaViennit(viennit);
@@ -78,5 +77,3 @@ void ApuriWidget::lopetaResetointi()
     resetointiKaynnissa_ = false;
     tositteelle();
 }
-
-

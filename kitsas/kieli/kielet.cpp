@@ -24,7 +24,7 @@
 #include <QSettings>
 #include <QLocale>
 
-Kielet::Kielet(const QString &tiedostonnimi)
+Kielet::Kielet(const QString& tiedostonnimi)
 {
     QFile file(tiedostonnimi);
     file.open(QIODevice::ReadOnly);
@@ -32,12 +32,12 @@ Kielet::Kielet(const QString &tiedostonnimi)
     QVariant var = doc.toVariant();
     QVariantMap map = var.toMap();
 
-    QMapIterator<QString,QVariant> iter(map);
-    while( iter.hasNext() ) {
+    QMapIterator<QString, QVariant> iter(map);
+    while (iter.hasNext()) {
         iter.next();
-        kaannokset_.insert(iter.key(), QMap<QString,QString>());
-        QMapIterator<QString,QVariant> kiter(iter.value().toMap());
-        while( kiter.hasNext()) {
+        kaannokset_.insert(iter.key(), QMap<QString, QString>());
+        QMapIterator<QString, QVariant> kiter(iter.value().toMap());
+        while (kiter.hasNext()) {
             kiter.next();
             kaannokset_[iter.key()].insert(kiter.key(), kiter.value().toString());
         }
@@ -47,43 +47,42 @@ Kielet::Kielet(const QString &tiedostonnimi)
     QSettings settings;
     QString valintaKieli = settings.value("uiKieli").toString();
 
-    valitseUiKieli(valintaKieli.isEmpty() ? systeemiKieli : valintaKieli );
+    valitseUiKieli(valintaKieli.isEmpty() ? systeemiKieli : valintaKieli);
 
-    qApp->installTranslator(&appTranslator_);    
+    qApp->installTranslator(&appTranslator_);
     qApp->installTranslator(&qtBaseTranslator_);
 }
 
-void Kielet::alustaKielet(const QString &kaannostiedostonnimi)
+void Kielet::alustaKielet(const QString& kaannostiedostonnimi)
 {
-    instanssi__ = new Kielet(kaannostiedostonnimi);    
+    instanssi__ = new Kielet(kaannostiedostonnimi);
 }
 
-Kielet *Kielet::instanssi()
+Kielet* Kielet::instanssi()
 {
     return instanssi__;
 }
 
 Kielet::~Kielet()
 {
-
 }
 
-void Kielet::asetaKielet(const QString &json)
+void Kielet::asetaKielet(const QString& json)
 {
     kielet_.clear();
     QVariantMap map = QJsonDocument::fromJson(json.toUtf8()).toVariant().toMap();
-    QMapIterator<QString,QVariant> iter(map);
-    while(iter.hasNext()) {
+    QMapIterator<QString, QVariant> iter(map);
+    while (iter.hasNext()) {
         iter.next();
         kielet_.append(qMakePair(iter.key(), Monikielinen(iter.value())));
-    }    
+    }
 }
 
-void Kielet::valitseKieli(const QString &kieli)
+void Kielet::valitseKieli(const QString& kieli)
 {
-    if( kieli.isEmpty() && kieliKoodit().contains(uiKieli())) {
-            nykykieli_ = uiKieli_;
-    } else if ( kieliKoodit().contains(kieli)) {
+    if (kieli.isEmpty() && kieliKoodit().contains(uiKieli())) {
+        nykykieli_ = uiKieli_;
+    } else if (kieliKoodit().contains(kieli)) {
         nykykieli_ = kieli;
     } else {
         nykykieli_ = kieliKoodit().value(0);
@@ -92,27 +91,27 @@ void Kielet::valitseKieli(const QString &kieli)
     emit kieliVaihtui(nykykieli_);
 }
 
-void Kielet::valitseUiKieli(const QString &kieli)
+void Kielet::valitseUiKieli(const QString& kieli)
 {
     uiKieli_ = kieli;
-    appTranslator_.load("kitsas_" + kieli + ".qm", ":/tr/");    
+    appTranslator_.load("kitsas_" + kieli + ".qm", ":/tr/");
     qtBaseTranslator_.load("qtbase_" + kieli + ".qm", ":/tr/");
 
     QSettings settings;
     settings.setValue("uiKieli", kieli);
 
-    QLocale::setDefault(QLocale(kieli=="sv" ? QLocale::Swedish : QLocale::Finnish,
-                                QLocale::Finland));
+    QLocale::setDefault(QLocale(kieli == "sv" ? QLocale::Swedish : QLocale::Finnish,
+        QLocale::Finland));
 }
 
-QString Kielet::kaanna(const QString &avain, const QString &kieli) const
+QString Kielet::kaanna(const QString& avain, const QString& kieli) const
 {
-    const QMap<QString,QString> map  = kaannokset_.value(avain);
-    if( map.contains(kieli))
+    const QMap<QString, QString> map = kaannokset_.value(avain);
+    if (map.contains(kieli))
         return map.value(kieli);
-    if( kieli == "fi")
+    if (kieli == "fi")
         return avain;
-    if( map.contains(nykykieli_))
+    if (map.contains(nykykieli_))
         return map.value(nykykieli_);
     return avain;
 }
@@ -120,8 +119,8 @@ QString Kielet::kaanna(const QString &avain, const QString &kieli) const
 QList<Kieli> Kielet::kielet() const
 {
     QList<Kieli> palautettava;
-    for(auto const & kieli : kielet_) {
-        palautettava.append(Kieli(kieli.first, kieli.second.teksti()) );
+    for (auto const& kieli : kielet_) {
+        palautettava.append(Kieli(kieli.first, kieli.second.teksti()));
     }
     return palautettava;
 }
@@ -129,7 +128,7 @@ QList<Kieli> Kielet::kielet() const
 QStringList Kielet::kieliKoodit() const
 {
     QStringList koodit;
-    for(auto const & kieli : kielet_) {
+    for (auto const& kieli : kielet_) {
         koodit.append(kieli.first);
     }
     return koodit;
@@ -146,4 +145,3 @@ QString Kielet::uiKieli() const
 }
 
 Kielet* Kielet::instanssi__ = nullptr;
-

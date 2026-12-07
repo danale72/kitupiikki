@@ -20,13 +20,14 @@
 #include <QAbstractTableModel>
 #include <functional>
 
-class TositeLoki : public QAbstractTableModel
-{
+class TositeLoki : public QAbstractTableModel {
     Q_OBJECT
 
 public:
     enum TositeSarake {
-        AIKA, KAYTTAJA, TILA
+        AIKA,
+        KAYTTAJA,
+        TILA
     };
 
     enum {
@@ -36,7 +37,7 @@ public:
         IdRooli = Qt::UserRole + 3
     };
 
-    explicit TositeLoki(QObject *parent = nullptr);
+    explicit TositeLoki(QObject* parent = nullptr);
 
     void lataa(const QVariant& data);
     void clear();
@@ -45,12 +46,12 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    QString virheViesti() const;    // Uusimman lokimerkinnän virheviesti (verkkolaskut)
+    QString virheViesti() const; // Uusimman lokimerkinnän virheviesti (verkkolaskut)
 
     /**
      * @brief Lokirivin tilannekuva

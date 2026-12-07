@@ -21,20 +21,20 @@
 #include "db/kirjanpito.h"
 #include "db/yhteysmodel.h"
 
-KiertoSivu::KiertoSivu(QWidget *parent) :
-    KitupiikkiSivu(parent),
-    ui(new Ui::KiertoSivu),
-    model(new KiertoSelausModel(this))
+KiertoSivu::KiertoSivu(QWidget* parent)
+    : KitupiikkiSivu(parent)
+    , ui(new Ui::KiertoSivu)
+    , model(new KiertoSelausModel(this))
 {
     ui->setupUi(this);
     ui->view->setModel(model);
     ui->view->horizontalHeader()->setSectionResizeMode(KiertoSelausModel::OTSIKKO, QHeaderView::Stretch);
 
-    ui->tab->addTab(QIcon(":/pic/inbox.png"),tr("Työlista"));
-    ui->tab->addTab(QIcon(":/pic/kierto-harmaa.svg"),tr("Kaikki"));
+    ui->tab->addTab(QIcon(":/pic/inbox.png"), tr("Työlista"));
+    ui->tab->addTab(QIcon(":/pic/kierto-harmaa.svg"), tr("Kaikki"));
 
-    connect( ui->view, &QTableView::clicked, this, &KiertoSivu::naytaTosite);
-    connect( ui->tab, &QTabBar::currentChanged, this, &KiertoSivu::vaihdaTab);
+    connect(ui->view, &QTableView::clicked, this, &KiertoSivu::naytaTosite);
+    connect(ui->tab, &QTabBar::currentChanged, this, &KiertoSivu::vaihdaTab);
 }
 
 KiertoSivu::~KiertoSivu()
@@ -44,27 +44,27 @@ KiertoSivu::~KiertoSivu()
 
 void KiertoSivu::siirrySivulle()
 {
-    if( !kp()->yhteysModel())
+    if (!kp()->yhteysModel())
         return;
-    if( !kp()->yhteysModel()->onkoOikeutta(YhteysModel::KIERTO_SELAAMINEN)) {
+    if (!kp()->yhteysModel()->onkoOikeutta(YhteysModel::KIERTO_SELAAMINEN)) {
         ui->tab->setCurrentIndex(TYOLISTA);
         ui->tab->setTabEnabled(KAIKKI, false);
         model->naytaKaikki(false);
     } else {
-        ui->tab->setTabEnabled(KAIKKI, true);       
+        ui->tab->setTabEnabled(KAIKKI, true);
     }
     model->lataa();
 }
 
-void KiertoSivu::naytaTosite(const QModelIndex &index)
+void KiertoSivu::naytaTosite(const QModelIndex& index)
 {
-    if( index.isValid()) {
+    if (index.isValid()) {
         QList<int> lista;
-        for(int i=0; i < index.model()->rowCount(); i++) {
-            lista.append( index.sibling(i,0).data(KiertoSelausModel::IdRooli).toInt() );
+        for (int i = 0; i < index.model()->rowCount(); i++) {
+            lista.append(index.sibling(i, 0).data(KiertoSelausModel::IdRooli).toInt());
         }
 
-        emit tositeValittu( index.data(KiertoSelausModel::IdRooli).toInt(), lista, KirjausSivu::PALATAAN_AINA);
+        emit tositeValittu(index.data(KiertoSelausModel::IdRooli).toInt(), lista, KirjausSivu::PALATAAN_AINA);
     }
 }
 

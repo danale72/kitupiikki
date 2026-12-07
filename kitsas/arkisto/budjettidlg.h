@@ -33,12 +33,11 @@ class BudjettiKohdennusProxy;
  *
  * @since 1.1
  */
-class BudjettiDlg : public QDialog
-{
+class BudjettiDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit BudjettiDlg(QWidget *parent = nullptr);
+    explicit BudjettiDlg(QWidget* parent = nullptr);
     ~BudjettiDlg() override;
 
 public slots:
@@ -50,10 +49,10 @@ public slots:
     void kysyTallennus();
 
 protected:
-    void closeEvent(QCloseEvent *event) override;
+    void closeEvent(QCloseEvent* event) override;
 
 private:
-    Ui::BudjettiDlg *ui;
+    Ui::BudjettiDlg* ui;
 
     BudjettiModel* model_;
     BudjettiKohdennusProxy* kohdennukset_;

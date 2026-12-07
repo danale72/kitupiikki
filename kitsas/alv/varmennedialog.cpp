@@ -6,17 +6,17 @@
 
 #include "db/kirjanpito.h"
 
-VarmenneDialog::VarmenneDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::VarmenneDialog)
+VarmenneDialog::VarmenneDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::VarmenneDialog)
 {
     ui->setupUi(this);
 
     ui->tunnusEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("\\d+")));
     ui->salaEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("\\w+")));
 
-    connect( ui->tunnusEdit, &QLineEdit::textChanged, this, &VarmenneDialog::check);
-    connect( ui->salaEdit, &QLineEdit::textChanged, this, &VarmenneDialog::check);
+    connect(ui->tunnusEdit, &QLineEdit::textChanged, this, &VarmenneDialog::check);
+    connect(ui->salaEdit, &QLineEdit::textChanged, this, &VarmenneDialog::check);
     ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
 }
 
@@ -25,10 +25,9 @@ VarmenneDialog::~VarmenneDialog()
     delete ui;
 }
 
-
 int VarmenneDialog::pilviVarmenne()
 {
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("alv/varmenne/"); });
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("alv/varmenne/"); });
     return exec();
 }
 
@@ -44,9 +43,7 @@ QString VarmenneDialog::salasana() const
 
 void VarmenneDialog::check()
 {
-    bool kelpo =
-            ui->tunnusEdit->text().length() > 8 &&
-            ui->salaEdit->text().length() > 8;
+    bool kelpo = ui->tunnusEdit->text().length() > 8 && ui->salaEdit->text().length() > 8;
 
     ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(kelpo);
 }

@@ -19,18 +19,17 @@
 
 #include "../sqliteroute.h"
 
-class KumppanitRoute : public SQLiteRoute
-{
+class KumppanitRoute : public SQLiteRoute {
 public:
     KumppanitRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
-    QVariant post(const QString &polku, const QVariant &data) override;
-    QVariant put(const QString &polku, const QVariant &data) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
+    QVariant post(const QString& polku, const QVariant& data) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
 
-    QVariant doDelete(const QString &polku) override;
+    QVariant doDelete(const QString& polku) override;
 
-    static int kumppaninLisays(QVariantMap &map, QSqlQuery& kysely);
+    static int kumppaninLisays(QVariantMap& map, QSqlQuery& kysely);
 
 protected:
     QVariant yhdista(const QVariantMap& data);

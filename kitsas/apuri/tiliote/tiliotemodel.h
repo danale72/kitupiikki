@@ -22,47 +22,44 @@
 #include "tiliotekirjausrivi.h"
 #include "tilioteharmaarivi.h"
 
-
-
 class KitsasInterface;
 class QSortFilterProxyModel;
 
-class TilioteModel : public QAbstractTableModel
-{
+class TilioteModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit TilioteModel(QObject *parent, KitsasInterface* kitsasInterface);
+    explicit TilioteModel(QObject* parent, KitsasInterface* kitsasInterface);
 
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     bool insertRows(int row, int count, const QModelIndex& parent) override;
-    int lisaaRivi(const QDate &pvm);
+    int lisaaRivi(const QDate& pvm);
     int lisaaRivi(TilioteKirjausRivi rivi);
     void poistaRivi(const int indeksi);
-    void asetaRivi(int indeksi, const TilioteKirjausRivi &rivi);
+    void asetaRivi(int indeksi, const TilioteKirjausRivi& rivi);
     TilioteKirjausRivi rivi(const int indeksi) const;
 
-    void lataa(const QVariantList &lista);
+    void lataa(const QVariantList& lista);
     void tuo(const QVariantList tuotavat);
     void lataaHarmaat(const QDate& mista, const QDate& mihin);
 
-    int tilinumero() const { return tili_;}
+    int tilinumero() const { return tili_; }
     void asetaTilinumero(int tilinumero);
 
     QVariantList viennit() const;
 
-    QPair<qlonglong,qlonglong> summat() const;
+    QPair<qlonglong, qlonglong> summat() const;
 
     void salliMuokkaus(bool sallittu);
 
-    KitsasInterface* kitsas() const { return kitsasInterface_;}
+    KitsasInterface* kitsas() const { return kitsasInterface_; }
     int lisaysIndeksi();
 
     void tilaaAlkuperaisTosite(int lisaysIndeksi, int eraId);
@@ -70,7 +67,7 @@ public:
     void asetaTositeId(int id);
     int tositeId() const;
 
-    QSortFilterProxyModel *initProxy();
+    QSortFilterProxyModel* initProxy();
 
 protected:
     void harmaatSaapuu(QVariant* data);

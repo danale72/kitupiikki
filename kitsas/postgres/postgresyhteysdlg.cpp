@@ -9,9 +9,9 @@
 #include "postgresyhteysdlg.h"
 #include "ui_postgresyhteysdlg.h"
 
-PostgresYhteysDlg::PostgresYhteysDlg(QWidget *parent)
-    : QDialog(parent),
-      ui(new Ui::PostgresYhteysDlg)
+PostgresYhteysDlg::PostgresYhteysDlg(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::PostgresYhteysDlg)
 {
     ui->setupUi(this);
 }
@@ -21,7 +21,7 @@ PostgresYhteysDlg::~PostgresYhteysDlg()
     delete ui;
 }
 
-void PostgresYhteysDlg::asetaYhteys(const PostgresYhteys &yhteys)
+void PostgresYhteysDlg::asetaYhteys(const PostgresYhteys& yhteys)
 {
     ui->hostEdit->setText(yhteys.host);
     ui->portSpin->setValue(yhteys.port);

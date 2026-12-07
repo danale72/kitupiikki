@@ -22,27 +22,24 @@
 
 namespace Naytin {
 
-class KuvaView : public AbstraktiView
-{
+class KuvaView : public AbstraktiView {
     Q_OBJECT
 public:
     KuvaView(const QImage& kuva);
 
-    virtual QString tiedostonMuoto() const override { return tr("jpg-kuva (*.jpg)");}
+    virtual QString tiedostonMuoto() const override { return tr("jpg-kuva (*.jpg)"); }
     virtual QString tiedostonPaate() const override { return "jpg"; }
 
     virtual QByteArray data() const override;
 
 public slots:
     void paivita() const override;
-    void tulosta(QPrinter *printer) const override;
+    void tulosta(QPrinter* printer) const override;
 
 protected:
     QImage kuva_;
 };
 
-
 }
-
 
 #endif // KUVAVIEW_H

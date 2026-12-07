@@ -9,10 +9,9 @@
 #include "pilviextra.h"
 #include "aloitussivu/aloitusinfot.h"
 
-class AvattuPilvi : public PalvelunKertoja, public AloitusInfot
-{
+class AvattuPilvi : public PalvelunKertoja, public AloitusInfot {
 public:
-    enum { PROPILVI = 200};
+    enum { PROPILVI = 200 };
 
     AvattuPilvi();
     AvattuPilvi(const QVariant& data);
@@ -20,23 +19,23 @@ public:
     operator bool() const;
 
     int id() const { return id_; }
-    QString bookId() const { return bookId_;}
-    QString nimi() const { return name_;}
-    QString ytunnus() const { return businessid_;}
-    bool kokeilu() const { return trial_;}
-    bool aktiivinen() const { return active_;}
-    int planId() const { return plan_id_;}
-    bool vat() const { return vat_;}
+    QString bookId() const { return bookId_; }
+    QString nimi() const { return name_; }
+    QString ytunnus() const { return businessid_; }
+    bool kokeilu() const { return trial_; }
+    bool aktiivinen() const { return active_; }
+    int planId() const { return plan_id_; }
+    bool vat() const { return vat_; }
     bool trial_period() const { return trial_period_; }
 
     QString url() const { return url_; }
-    QString token() const { return token_;}
-    QString alias() const { return alias_;}
+    QString token() const { return token_; }
+    QString alias() const { return alias_; }
 
     qlonglong oikeudet() const { return oikeudet_; }
 
-    bool alustettu() const { return alustettu_;}
-    bool maksatusKaytossa() const { return maksatus_;}
+    bool alustettu() const { return alustettu_; }
+    bool maksatusKaytossa() const { return maksatus_; }
 
     void asetaNimi(const QString& nimi);
     void asetaYTunnus(const QString& ytunnus);
@@ -56,7 +55,6 @@ public:
 
     static qlonglong tehokkaatOikeudetListasta(const QVariantList& lista);
 
-
 private:
     int id_ = 0;
     QString bookId_;
@@ -74,11 +72,11 @@ private:
     bool alustettu_ = false;
     QString name_;
     QString businessid_;
-    QString alias_;    
+    QString alias_;
 
-    QMap<int,PilviExtra> extrat_;
+    QMap<int, PilviExtra> extrat_;
 
-    static std::map<QString,qlonglong> oikeustunnukset__;
+    static std::map<QString, qlonglong> oikeustunnukset__;
 };
 
 #endif // AVATTUPILVI_H

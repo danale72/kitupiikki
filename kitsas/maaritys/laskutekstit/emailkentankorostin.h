@@ -3,11 +3,10 @@
 
 #include <QSyntaxHighlighter>
 
-class EmailKentanKorostin : public QSyntaxHighlighter
-{
+class EmailKentanKorostin : public QSyntaxHighlighter {
     Q_OBJECT
 public:
-    EmailKentanKorostin(QTextDocument *parent = nullptr);
+    EmailKentanKorostin(QTextDocument* parent = nullptr);
 
 protected:
     void highlightBlock(const QString& text) override;

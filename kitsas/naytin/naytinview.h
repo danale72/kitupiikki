@@ -27,19 +27,17 @@ class QVBoxLayout;
 class Esikatseltava;
 
 namespace Naytin {
-    class AbstraktiNaytin;
-    class EsikatseluNaytin;
+class AbstraktiNaytin;
+class EsikatseluNaytin;
 }
-
 
 /**
  * @brief Widgetti liitteiden, raporttien jne esittämiseen
  */
-class NaytinView : public QWidget
-{
+class NaytinView : public QWidget {
     Q_OBJECT
 public:
-    NaytinView(QWidget *parent = nullptr);
+    NaytinView(QWidget* parent = nullptr);
     ~NaytinView() override;
 
     QString otsikko() const;
@@ -61,7 +59,7 @@ public slots:
     void nayta(const RaporttiValinnat& valinnat);
     void nayta(const QString& teksti);
 
-    Naytin::EsikatseluNaytin *esikatsele(Esikatseltava* katseltava);
+    Naytin::EsikatseluNaytin* esikatsele(Esikatseltava* katseltava);
 
     void virkista();
     void paivita();
@@ -81,12 +79,12 @@ public slots:
 
     void zoomFit();
     void zoomIn();
-    void zoomOut();    
+    void zoomOut();
 
 signals:
     void sisaltoVaihtunut();
     void otsikkoVaihtunut(const QString& otsikko);
-    void tiedostoPudotettu(const QString& polku);    
+    void tiedostoPudotettu(const QString& polku);
     void eiSisaltoa();
 
 protected:
@@ -95,8 +93,8 @@ protected:
 
     void vaihdaNaytin(Naytin::AbstraktiNaytin* naytin);
 
-    void contextMenuEvent(QContextMenuEvent *event) override;
-    QPrinter *printer();
+    void contextMenuEvent(QContextMenuEvent* event) override;
+    QPrinter* printer();
 
     QAction* zoomAktio_;
     QAction* zoomInAktio_;
@@ -105,10 +103,8 @@ protected:
     QAction* tallennaAktio_;
     QAction* avaaAktio_;
 
-    QVBoxLayout *leiska_;
-    Naytin::AbstraktiNaytin *naytin_ = nullptr;
-
-
+    QVBoxLayout* leiska_;
+    Naytin::AbstraktiNaytin* naytin_ = nullptr;
 };
 
 #endif // NAYTINVIEW_H

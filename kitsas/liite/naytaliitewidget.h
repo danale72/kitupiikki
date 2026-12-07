@@ -1,7 +1,6 @@
 #ifndef NAYTALIITEWIDGET_H
 #define NAYTALIITEWIDGET_H
 
-
 #include <QWidget>
 #include <QByteArray>
 #include <QBuffer>
@@ -19,12 +18,16 @@ class PdfRenderView;
 
 class KuvaLiiteWidget;
 
-class NaytaLiiteWidget : public QWidget
-{
+class NaytaLiiteWidget : public QWidget {
     Q_OBJECT
 public:
-    enum { UUSI, LATAA, TYHJA, PDF, KUVA, TEKSTI };
-    explicit NaytaLiiteWidget(QWidget *parent = nullptr);
+    enum { UUSI,
+        LATAA,
+        TYHJA,
+        PDF,
+        KUVA,
+        TEKSTI };
+    explicit NaytaLiiteWidget(QWidget* parent = nullptr);
 
     void setModel(LiitteetModel* model);
 
@@ -47,16 +50,15 @@ protected:
     void naytaSisalto();
     void paivitaTabit();
 
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dragMoveEvent(QDragMoveEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dragMoveEvent(QDragMoveEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
 
     void scaleZoom(qreal scale);
     void fitZoom(QPdfView::ZoomMode mode);
 
     void refreshZoom();
-    void contextMenuEvent(QContextMenuEvent *event) override;
-
+    void contextMenuEvent(QContextMenuEvent* event) override;
 
     UusiLiiteWidget* uusiLiiteWidget_;
     QTabBar* tabBar_;
@@ -72,7 +74,6 @@ protected:
     QPdfView::ZoomMode zoomMode_ = QPdfView::ZoomMode::FitToWidth;
     qreal zoomFactor_ = 1.00;
 
-
     QAction* zoomAktio_;
     QAction* zoomFitAktio_;
     QAction* zoomInAktio_;
@@ -80,8 +81,6 @@ protected:
     QAction* tulostaAktio_;
     QAction* tallennaAktio_;
     QAction* avaaAktio_;
-
-
 };
 
 #endif // NAYTALIITEWIDGET_H

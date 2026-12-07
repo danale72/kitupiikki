@@ -22,32 +22,27 @@
 #include "smtpmime_global.h"
 #include "mimetext.h"
 
-class SMTP_MIME_EXPORT MimeHtml : public MimeText
-{
+class SMTP_MIME_EXPORT MimeHtml : public MimeText {
 public:
-
     /* [1] Constructors and Destructors */
 
-    MimeHtml(const QString &html = "");
+    MimeHtml(const QString& html = "");
     ~MimeHtml();
 
     /* [1] --- */
 
-
     /* [2] Getters and Setters */
 
-    void setHtml(const QString & html);
+    void setHtml(const QString& html);
 
     QString getHtml() const;
 
     /* [2] --- */
 
 protected:
-
     /* [3] Protected members */
 
     /* [3] --- */
-
 
     /* [4] Protected methods */
 

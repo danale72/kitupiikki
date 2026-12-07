@@ -21,35 +21,34 @@
 #include <QPainter>
 #include <QPagedPaintDevice>
 
-TulostusRuudukko::TulostusRuudukko() :
-    variVarjo_(QColor(230,230,230))
+TulostusRuudukko::TulostusRuudukko()
+    : variVarjo_(QColor(230, 230, 230))
 {
-
 }
 
-void TulostusRuudukko::asetaVarjo(const QColor &vari)
+void TulostusRuudukko::asetaVarjo(const QColor& vari)
 {
     variVarjo_ = vari;
 }
 
-void TulostusRuudukko::lisaaSarake(const QString &otsikko, Qt::AlignmentFlag tasaus, qreal vahimmaisleveys)
+void TulostusRuudukko::lisaaSarake(const QString& otsikko, Qt::AlignmentFlag tasaus, qreal vahimmaisleveys)
 {
-    sarakkeet_.append( Sarake(otsikko, tasaus, vahimmaisleveys));
+    sarakkeet_.append(Sarake(otsikko, tasaus, vahimmaisleveys));
 }
 
-void TulostusRuudukko::lisaaRivi(const QStringList &tekstit, bool lihava)
+void TulostusRuudukko::lisaaRivi(const QStringList& tekstit, bool lihava)
 {
-    rivit_.append( Rivi(tekstit, lihava));
+    rivit_.append(Rivi(tekstit, lihava));
 }
 
-void TulostusRuudukko::lisaaSummaRivi(const QString &otsikko, const QString &summa)
+void TulostusRuudukko::lisaaSummaRivi(const QString& otsikko, const QString& summa)
 {
     summarivit_.append(qMakePair(otsikko, summa));
 }
 
-void TulostusRuudukko::laske(QPainter *painter)
+void TulostusRuudukko::laske(QPainter* painter)
 {
-    if( rivit_.isEmpty())
+    if (rivit_.isEmpty())
         return;
 
     painter->save();
@@ -57,20 +56,20 @@ void TulostusRuudukko::laske(QPainter *painter)
     // Aloitetaan otsikoista
     painter->setFont(QFont("FreeSans", pistekoko_ - 1, QFont::Normal));
 
-    for(int c=0; c < sarakkeet_.count(); c++) {
-        qreal leveys = painter->fontMetrics().horizontalAdvance( sarakkeet_.at(c).otsikko() );
-        if( leveys > sarakkeet_[c].leveys()) {
+    for (int c = 0; c < sarakkeet_.count(); c++) {
+        qreal leveys = painter->fontMetrics().horizontalAdvance(sarakkeet_.at(c).otsikko());
+        if (leveys > sarakkeet_[c].leveys()) {
             sarakkeet_[c].asetaLeveys(leveys);
         }
     }
     sarakevali_ = painter->fontMetrics().horizontalAdvance("MM");
     ivali_ = painter->fontMetrics().horizontalAdvance("i");
 
-    for(const auto& rivi : qAsConst( rivit_ )) {
-        for(int c=0; c < sarakkeet_.count(); c++) {
+    for (const auto& rivi : qAsConst(rivit_)) {
+        for (int c = 0; c < sarakkeet_.count(); c++) {
             painter->setFont(QFont("FreeSans", pistekoko_, rivi.lihava() ? QFont::Bold : QFont::Normal));
-            qreal leveys = painter->fontMetrics().horizontalAdvance( rivi.teksti(c) );
-            if( leveys > sarakkeet_[c].leveys()) {
+            qreal leveys = painter->fontMetrics().horizontalAdvance(rivi.teksti(c));
+            if (leveys > sarakkeet_[c].leveys()) {
                 sarakkeet_[c].asetaLeveys(leveys);
             }
         }
@@ -79,30 +78,28 @@ void TulostusRuudukko::laske(QPainter *painter)
     qreal summaleveys = 0.0;
     int viimeSarakeIndeksi = sarakkeet_.count() - 1;
 
-    for(const auto& summarivi : qAsConst( summarivit_ )) {
+    for (const auto& summarivi : qAsConst(summarivit_)) {
         painter->setFont(QFont("FreeSans", pistekoko_, QFont::Bold));
-        qreal soleveys = painter->fontMetrics().horizontalAdvance( summarivi.first);
-        if( soleveys > summaleveys )
+        qreal soleveys = painter->fontMetrics().horizontalAdvance(summarivi.first);
+        if (soleveys > summaleveys)
             summaleveys = soleveys;
-        qreal ssleveys = painter->fontMetrics().horizontalAdvance( summarivi.second );
-        if( ssleveys > sarakkeet_.value( viimeSarakeIndeksi ).leveys()) {
-            sarakkeet_[ viimeSarakeIndeksi ].asetaLeveys(ssleveys);
+        qreal ssleveys = painter->fontMetrics().horizontalAdvance(summarivi.second);
+        if (ssleveys > sarakkeet_.value(viimeSarakeIndeksi).leveys()) {
+            sarakkeet_[viimeSarakeIndeksi].asetaLeveys(ssleveys);
         }
     }
 
-    qreal loppusarakeleveys = (sarakkeet_.count() - 1) * sarakevali_ +
-        2 * ivali_;
-    for(int c=0; c < sarakkeet_.count(); c++) {
-        if( c != venyvaSarake_)
+    qreal loppusarakeleveys = (sarakkeet_.count() - 1) * sarakevali_ + 2 * ivali_;
+    for (int c = 0; c < sarakkeet_.count(); c++) {
+        if (c != venyvaSarake_)
             loppusarakeleveys += sarakkeet_.at(c).leveys();
     }
 
-    if( vahimmaisLeveys_ > sarakkeet_.at(venyvaSarake_).leveys() + loppusarakeleveys) {
-        sarakkeet_[venyvaSarake_].asetaLeveys( vahimmaisLeveys_ - loppusarakeleveys );
+    if (vahimmaisLeveys_ > sarakkeet_.at(venyvaSarake_).leveys() + loppusarakeleveys) {
+        sarakkeet_[venyvaSarake_].asetaLeveys(vahimmaisLeveys_ - loppusarakeleveys);
     }
-    if( enimmaisLeveys_ > 0 &&
-        enimmaisLeveys_ < sarakkeet_.at(venyvaSarake_).leveys() + loppusarakeleveys ) {
-        sarakkeet_[venyvaSarake_].asetaLeveys( enimmaisLeveys_ - loppusarakeleveys );
+    if (enimmaisLeveys_ > 0 && enimmaisLeveys_ < sarakkeet_.at(venyvaSarake_).leveys() + loppusarakeleveys) {
+        sarakkeet_[venyvaSarake_].asetaLeveys(enimmaisLeveys_ - loppusarakeleveys);
     }
     qreal kokonaisleveys = loppusarakeleveys + sarakkeet_.at(venyvaSarake_).leveys();
 
@@ -112,46 +109,44 @@ void TulostusRuudukko::laske(QPainter *painter)
 
     qreal kokonaiskorkeus = rivinkorkeus + 2 * ivali_;
 
-    for(int r = 0; r < rivit_.count(); r++) {
+    for (int r = 0; r < rivit_.count(); r++) {
         painter->setFont(QFont("FreeSans", pistekoko_, rivit_.at(r).lihava() ? QFont::Bold : QFont::Normal));
         QRectF rect = painter->boundingRect(mittaRect, Qt::TextWordWrap, rivit_.at(r).teksti(venyvaSarake_));
         qreal korkeus = rect.height() > rivinkorkeus ? rect.height() : rivinkorkeus;
         korkeus = korkeus + 2 * ivali_;
-        rivit_[r].asetaKorkeus(korkeus );
+        rivit_[r].asetaKorkeus(korkeus);
         kokonaiskorkeus += korkeus;
     }
     painter->setFont(QFont("FreeSans", pistekoko_, QFont::Normal));
 
-    qreal summarivienleveys = summaleveys + sarakkeet_.value( viimeSarakeIndeksi ).leveys() + sarakevali_ + 2 * ivali_;
-    qreal summarivienkorkeus =  ( painter->fontMetrics().height() + ivali_ * 2 ) * summarivit_.count();
+    qreal summarivienleveys = summaleveys + sarakkeet_.value(viimeSarakeIndeksi).leveys() + sarakevali_ + 2 * ivali_;
+    qreal summarivienkorkeus = (painter->fontMetrics().height() + ivali_ * 2) * summarivit_.count();
 
     kokonaiskorkeus += summarivienkorkeus;
 
-    koko_ = QSizeF( kokonaisleveys, kokonaiskorkeus);
-    summakoko_ = QSizeF( summarivienleveys, summarivienkorkeus );
+    koko_ = QSizeF(kokonaisleveys, kokonaiskorkeus);
+    summakoko_ = QSizeF(summarivienleveys, summarivienkorkeus);
 
     painter->restore();
 }
 
-qreal TulostusRuudukko::piirra(QPainter *painter, QPagedPaintDevice *device, qreal alaMarginaali, SivunVaihtaja *vaihtaja)
+qreal TulostusRuudukko::piirra(QPainter* painter, QPagedPaintDevice* device, qreal alaMarginaali, SivunVaihtaja* vaihtaja)
 {
     qreal marginaali = alaMarginaali > 0 ? alaMarginaali : painter->window().height();
-    if( rivit_.isEmpty())
+    if (rivit_.isEmpty())
         return marginaali;
 
-    if( !koko_.isValid())
+    if (!koko_.isValid())
         laske(painter);
 
     piirraOtsikko(painter);
-    for(int r=0; r < rivit_.count(); r++ ) {
+    for (int r = 0; r < rivit_.count(); r++) {
         const Rivi& rivi = rivit_.at(r);
-        if( (painter->transform().dy() + rivi.korkeus() >= marginaali) ||
-             (r == rivit_.count() - 1
-                && painter->transform().dy() + rivi.korkeus() + summakoko_.height() >= marginaali) ) {
+        if ((painter->transform().dy() + rivi.korkeus() >= marginaali) || (r == rivit_.count() - 1 && painter->transform().dy() + rivi.korkeus() + summakoko_.height() >= marginaali)) {
             // Pitää vaihtaa sivua!
             // Varmistetaan, että summarivien ylle tulee ainakin yksi laskurivi, jotta
             // lasku näyttää selkeämmältä
-            if( vaihtaja ) {
+            if (vaihtaja) {
                 marginaali = vaihtaja->vaihdaSivua(painter, device);
             } else {
                 device->newPage();
@@ -166,41 +161,41 @@ qreal TulostusRuudukko::piirra(QPainter *painter, QPagedPaintDevice *device, qre
     return marginaali;
 }
 
-void TulostusRuudukko::piirraOtsikko(QPainter *painter)
+void TulostusRuudukko::piirraOtsikko(QPainter* painter)
 {
     painter->save();
     painter->setFont(QFont("FreeSans", pistekoko_ - 1, QFont::Normal));
     const double rivinkorkeus = painter->fontMetrics().height();
     const double mm = painter->device()->width() * 1.00 / painter->device()->widthMM();
-    painter->setPen( QPen(QBrush( variVarjo_)  , 0.15 * mm  ) );
-    painter->setBrush( QBrush( variVarjo_) );
-    painter->drawRect( QRect(0, 0, koko_.width(), rivinkorkeus + 2 * ivali_ ));
-    painter->setBrush( Qt::NoBrush );
-    painter->setPen( QPen(Qt::black) );
+    painter->setPen(QPen(QBrush(variVarjo_), 0.15 * mm));
+    painter->setBrush(QBrush(variVarjo_));
+    painter->drawRect(QRect(0, 0, koko_.width(), rivinkorkeus + 2 * ivali_));
+    painter->setBrush(Qt::NoBrush);
+    painter->setPen(QPen(Qt::black));
 
     qreal x = ivali_;
-    for(const auto &sarake : qAsConst( sarakkeet_ )) {
-        painter->drawText( QRectF(x, ivali_, sarake.leveys(), rivinkorkeus),
-                           sarake.otsikko());
-        x+= sarake.leveys() + sarakevali_;
+    for (const auto& sarake : qAsConst(sarakkeet_)) {
+        painter->drawText(QRectF(x, ivali_, sarake.leveys(), rivinkorkeus),
+            sarake.otsikko());
+        x += sarake.leveys() + sarakevali_;
     }
     painter->restore();
     painter->translate(0, rivinkorkeus + ivali_ * 2);
 }
 
-void TulostusRuudukko::piirraRivi(const Rivi &rivi, QPainter *painter)
+void TulostusRuudukko::piirraRivi(const Rivi& rivi, QPainter* painter)
 {
     painter->save();
     painter->setFont(QFont("FreeSans", pistekoko_, rivi.lihava() ? QFont::Bold : QFont::Normal));
     qreal x = ivali_;
-    for(int c = 0; c < sarakkeet_.count(); c++) {
+    for (int c = 0; c < sarakkeet_.count(); c++) {
         QRect alue(x, ivali_, sarakkeet_.at(c).leveys(), rivi.korkeus());
-        painter->drawText(alue, ( c ? 0 : Qt::TextWordWrap ) | sarakkeet_.at(c).tasaus(), rivi.teksti(c));
+        painter->drawText(alue, (c ? 0 : Qt::TextWordWrap) | sarakkeet_.at(c).tasaus(), rivi.teksti(c));
         x += sarakkeet_.at(c).leveys() + sarakevali_;
     }
 
     const double mm = painter->device()->width() * 1.00 / painter->device()->widthMM();
-    painter->setPen( QPen( QBrush( variVarjo_) , 0.15 * mm  ) );
+    painter->setPen(QPen(QBrush(variVarjo_), 0.15 * mm));
     const qreal viivay = rivi.korkeus();
     painter->drawLine(0, viivay, koko_.width(), viivay);
     painter->drawLine(0, 0 - ivali_ * 2, 0, viivay);
@@ -210,52 +205,50 @@ void TulostusRuudukko::piirraRivi(const Rivi &rivi, QPainter *painter)
     painter->translate(0, rivi.korkeus());
 }
 
-void TulostusRuudukko::piiraSummaRivit(QPainter *painter)
+void TulostusRuudukko::piiraSummaRivit(QPainter* painter)
 {
     painter->setFont(QFont("FreeSans", pistekoko_, QFont::Normal));
-    qreal viimeSarakeLeveys = sarakkeet_.value( sarakkeet_.count() - 1 ).leveys();
+    qreal viimeSarakeLeveys = sarakkeet_.value(sarakkeet_.count() - 1).leveys();
 
-    QRectF otsikkoRect( koko_.width() - summaKoko().width() + ivali_,
-                        ivali_,
-                        summakoko_.width() - viimeSarakeLeveys - 2 * ivali_ - sarakevali_,
-                        painter->fontMetrics().height());
+    QRectF otsikkoRect(koko_.width() - summaKoko().width() + ivali_,
+        ivali_,
+        summakoko_.width() - viimeSarakeLeveys - 2 * ivali_ - sarakevali_,
+        painter->fontMetrics().height());
 
-    QRectF summaRect( koko_.width() - ivali_ - viimeSarakeLeveys,
-                      ivali_,
-                      viimeSarakeLeveys,
-                      painter->fontMetrics().height() );
+    QRectF summaRect(koko_.width() - ivali_ - viimeSarakeLeveys,
+        ivali_,
+        viimeSarakeLeveys,
+        painter->fontMetrics().height());
 
-    for(int r=0; r < summarivit_.count(); r++) {
+    for (int r = 0; r < summarivit_.count(); r++) {
         const auto& summarivi = summarivit_.at(r);
         // Alin summarivi eli kokonaissumma on lihavoitu
-        if( r == summarivit_.count() - 1)
+        if (r == summarivit_.count() - 1)
             painter->setFont(QFont("FreeSans", pistekoko_, QFont::Bold));
 
-        painter->drawText( otsikkoRect, summarivi.first );
-        painter->drawText( summaRect, Qt::AlignRight, summarivi.second);
+        painter->drawText(otsikkoRect, summarivi.first);
+        painter->drawText(summaRect, Qt::AlignRight, summarivi.second);
         painter->translate(0, otsikkoRect.height() + ivali_ * 2);
     }
-
 }
 
 TulostusRuudukko::Sarake::Sarake()
 {
-
 }
 
-TulostusRuudukko::Sarake::Sarake(const QString &otsikko, Qt::AlignmentFlag tasaus, qreal vahimmaisleveys) :
-    otsikko_(otsikko), leveys_(vahimmaisleveys), tasaus_(tasaus)
+TulostusRuudukko::Sarake::Sarake(const QString& otsikko, Qt::AlignmentFlag tasaus, qreal vahimmaisleveys)
+    : otsikko_(otsikko)
+    , leveys_(vahimmaisleveys)
+    , tasaus_(tasaus)
 {
-
 }
 
 TulostusRuudukko::Rivi::Rivi()
 {
-
 }
 
-TulostusRuudukko::Rivi::Rivi(const QStringList &tekstit, bool lihava) :
-    tekstit_(tekstit), lihava_(lihava)
+TulostusRuudukko::Rivi::Rivi(const QStringList& tekstit, bool lihava)
+    : tekstit_(tekstit)
+    , lihava_(lihava)
 {
-
 }

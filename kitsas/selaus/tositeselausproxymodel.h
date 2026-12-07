@@ -21,8 +21,7 @@
 
 #include "tositeselausmodel.h"
 
-class TositeSelausProxyModel : public QSortFilterProxyModel
-{
+class TositeSelausProxyModel : public QSortFilterProxyModel {
 public:
     TositeSelausProxyModel(TositeSelausModel* model, QObject* parent);
 
@@ -41,8 +40,6 @@ protected:
     QString sarjaSuodatus_;
     QString etsiSuodatus_;
     bool huomioSuodatus_ = false;
-
-
 };
 
 #endif // TOSITESELAUSPROXYMODEL_H

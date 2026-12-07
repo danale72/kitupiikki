@@ -19,12 +19,11 @@
 
 #include "rekisteri/rekisterituontidelegaatti.h"
 
-class TuoteTuontiDelegaatti : public RekisteriTuontiDelegaatti
-{
+class TuoteTuontiDelegaatti : public RekisteriTuontiDelegaatti {
 public:
-    TuoteTuontiDelegaatti(QObject *parent);
+    TuoteTuontiDelegaatti(QObject* parent);
 
-    QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 };
 
 #endif // TUOTETUONTIDELEGAATTI_H

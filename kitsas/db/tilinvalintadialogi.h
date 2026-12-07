@@ -36,26 +36,25 @@ class TilinValintaDialogi;
  * jossa tiliä pääsee etsimään ja selaamaan
  *
  */
-class TilinValintaDialogi : public QDialog
-{
+class TilinValintaDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit TilinValintaDialogi(QWidget *parent = nullptr);
+    explicit TilinValintaDialogi(QWidget* parent = nullptr);
     ~TilinValintaDialogi();
 
     Tili valittu() const;
 
     void accept() override;
 
-//    void nayta(const QString& alku, const QString& suodatus = QString("[ABCDH]"));
+    //    void nayta(const QString& alku, const QString& suodatus = QString("[ABCDH]"));
 public slots:
     void suodata(const QString& alku);
     void suodataTyyppi(const QString& regexp);
     void suodataSuosikit(bool suodatetaanko);
     void naytaKaikki(bool naytetaanko);
-    void asetaModel(TiliModel *model);
-    void valitse(int tilinumero);    
+    void asetaModel(TiliModel* model);
+    void valitse(int tilinumero);
 
 signals:
     void tiliValittu(int tili);
@@ -78,24 +77,23 @@ protected slots:
     void alaValitseOtsikoita(int suunta = 1);
 
 protected:
-    bool eventFilter(QObject *object, QEvent *event) override;
+    bool eventFilter(QObject* object, QEvent* event) override;
 
 private:
-    Ui::TilinValintaDialogi *ui;    
+    Ui::TilinValintaDialogi* ui;
 
     QSortFilterProxyModel* lajitteluProxy_;
     TilivalintaDialogiFiltteri* filtteri_;
 
     QString alkuperainenTyyppiSuodatin;
-    QString tyyppiSuodatin;    
+    QString tyyppiSuodatin;
     TiliModel* tiliModel;
 
 public:
     /**
      * @brief Näyttää dialogin, josta voi valita tilin
      */
-    static Tili valitseTili(const QString& alku, const QString& tyyppiSuodatin = QString("[ABCDH]"), TiliModel *model = nullptr);
-
+    static Tili valitseTili(const QString& alku, const QString& tyyppiSuodatin = QString("[ABCDH]"), TiliModel* model = nullptr);
 };
 
 #endif // TILINVALINTADIALOGI_H

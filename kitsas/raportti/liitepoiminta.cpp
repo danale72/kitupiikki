@@ -22,7 +22,8 @@
 
 #include "db/kohdennusmodel.h"
 
-LiitePoiminta::LiitePoiminta() : PvmRaporttiWidget("liitepoiminta")
+LiitePoiminta::LiitePoiminta()
+    : PvmRaporttiWidget("liitepoiminta")
 {
     ui->kumppaniCheck->hide();
     ui->tulostakohdennuksetCheck->hide();
@@ -32,30 +33,30 @@ LiitePoiminta::LiitePoiminta() : PvmRaporttiWidget("liitepoiminta")
     ui->laatuSlider->show();
     ui->poimiGroup->show();
 
-    if( kp()->kohdennukset()->kohdennuksia() ) {
+    if (kp()->kohdennukset()->kohdennuksia()) {
         ui->kohdennusCheck->show();
         ui->kohdennusCombo->show();
     }
 
     ui->tiliBox->show();
     ui->tiliCombo->show();
-
 }
 
 void LiitePoiminta::esikatsele()
 {
 
     int kohdennuksella = -1;
-    if( ui->kohdennusCheck->isChecked())
+    if (ui->kohdennusCheck->isChecked())
         kohdennuksella = ui->kohdennusCombo->kohdennus();
     int tililta = -1;
-    if( ui->tiliBox->isChecked())
+    if (ui->tiliBox->isChecked())
         tililta = ui->tiliCombo->currentData().toInt();
     LiitePoimija::PoimintaRajaus rajaus = LiitePoimija::PoimintaRajaus::Kaikki;
-    if( ui->menotRadio->isChecked()) rajaus = LiitePoimija::PoimintaRajaus::Menot;
-    else if(ui->tulotRadio->isChecked()) rajaus = LiitePoimija::PoimintaRajaus::Tulot;
+    if (ui->menotRadio->isChecked())
+        rajaus = LiitePoimija::PoimintaRajaus::Menot;
+    else if (ui->tulotRadio->isChecked())
+        rajaus = LiitePoimija::PoimintaRajaus::Tulot;
 
-    LiitePoimija *poimija = new LiitePoimija(ui->kieliCombo->currentData().toString(), ui->laatuSlider->value());
+    LiitePoimija* poimija = new LiitePoimija(ui->kieliCombo->currentData().toString(), ui->laatuSlider->value());
     poimija->poimi(ui->alkupvm->date(), ui->loppupvm->date(), tililta, kohdennuksella, rajaus);
-
 }

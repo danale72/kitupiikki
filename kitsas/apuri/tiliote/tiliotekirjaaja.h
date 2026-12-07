@@ -36,19 +36,23 @@ namespace Ui {
 class TilioteKirjaaja;
 }
 
-class TilioteKirjaaja : public QDialog
-{
-    Q_OBJECT    
+class TilioteKirjaaja : public QDialog {
+    Q_OBJECT
 public:
-    enum YlaTab { TILILLE, TILILTA};
-    enum AlaTab { MAKSU, TULOMENO, SIIRTO, VAKIOVIITE, PIILOSSA };
+    enum YlaTab { TILILLE,
+        TILILTA };
+    enum AlaTab { MAKSU,
+        TULOMENO,
+        SIIRTO,
+        VAKIOVIITE,
+        PIILOSSA };
 
-    TilioteKirjaaja( TilioteApuri* apuri );
-    TilioteKirjaaja( SiirtoApuri* apuri);
+    TilioteKirjaaja(TilioteApuri* apuri);
+    TilioteKirjaaja(SiirtoApuri* apuri);
 
     ~TilioteKirjaaja() override;
 
-    void asetaPvm(const QDate& pvm);    
+    void asetaPvm(const QDate& pvm);
     QList<TositeVienti> viennit() const;
 
 public slots:
@@ -56,20 +60,18 @@ public slots:
     void kirjaaUusia(const QDate& pvm = QDate());
     void muokkaaRivia(int riviNro);
 
-
 private:
     void alaTabMuuttui(int tab);
 
     void euroMuuttuu();
     void verotonMuuttuu();
 
-
     void alvMuuttuu();
     void alvProssaMuttuu();
     void alvVahennettavaMuuttuu();
 
     void ylaTabMuuttui(int tab);
-    void tiliMuuttuu();    
+    void tiliMuuttuu();
     void eraValittu(EraMap era);
     void jaksomuuttuu(const QDate& pvm);
 
@@ -79,14 +81,13 @@ private:
     void tyhjenna();
     void tarkastaTallennus();
 
-    void kumppaniTiedot(const QVariantMap &data);
+    void kumppaniTiedot(const QVariantMap& data);
 
     void haeAlkuperaisTosite(int eraId);
-    void tositeSaapuu(QVariant *data);
+    void tositeSaapuu(QVariant* data);
 
     void lisaaVienti();
     void poistaVienti();
-
 
 private:
     void alusta();
@@ -96,7 +97,7 @@ private:
     TilioteApuri* apuri() const;
     void lataa(const TilioteKirjausRivi& rivi);
 
-    void riviVaihtuu(const QModelIndex &current, const QModelIndex &previous);
+    void riviVaihtuu(const QModelIndex& current, const QModelIndex& previous);
     void naytaRivi();
     void tallennaRivi();
 
@@ -106,29 +107,27 @@ private:
     void paivitaVeroFiltteri(const int verokoodi);
 
     void aliRiviaMuokattu();
-    int rivilla() const { return nykyAliRiviIndeksi_;}
+    int rivilla() const { return nykyAliRiviIndeksi_; }
     ApuriRivi* rivi() const;
     int oletustili() const;
 
-private:    
-    std::shared_ptr <Ui::TilioteKirjaaja> ui;
+private:
+    std::shared_ptr<Ui::TilioteKirjaaja> ui;
 
     int riviIndeksi_ = -1;
     bool menoa_ = false;
     int nykyAliRiviIndeksi_ = 0;
 
-    QSortFilterProxyModel* maksuProxy_;    
+    QSortFilterProxyModel* maksuProxy_;
     QSortFilterProxyModel* avoinProxy_;
     QSortFilterProxyModel* veroFiltteri_;
 
-    LaskuTauluModel *laskut_;
+    LaskuTauluModel* laskut_;
     QVariantList alkuperaisRivit_;
 
     ApuriRivit* rivit_;
 
-
     bool ladataan_ = false;
-
 };
 
 #endif // TILIOTEKIRJAAJA_H

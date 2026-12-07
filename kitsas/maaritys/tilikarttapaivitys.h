@@ -24,18 +24,17 @@
 class QMessageBox;
 class QDialog;
 namespace Ui {
-    class PaivitetaanDlg;
+class PaivitetaanDlg;
 }
 
-class TilikarttaPaivitys : public MaaritysWidget
-{
+class TilikarttaPaivitys : public MaaritysWidget {
     Q_OBJECT
 public:
-    TilikarttaPaivitys(QWidget *parent = nullptr);
+    TilikarttaPaivitys(QWidget* parent = nullptr);
 
     bool nollaa() override;
 
-    bool naytetaankoTallennus() override { return false;}
+    bool naytetaankoTallennus() override { return false; }
 
     static QDate paivitysPvm();
     static bool onkoPaivitettavaa();
@@ -47,12 +46,11 @@ private slots:
     void paivitetty();
 
 protected:
-    Ui::TilikarttaPaivitys *ui;
+    Ui::TilikarttaPaivitys* ui;
 
     static QVariantMap lataaPaivitys(const QString& polku);
-    QDialog *odotaDlg = nullptr;
-    Ui::PaivitetaanDlg *odotaUi = nullptr;
-
+    QDialog* odotaDlg = nullptr;
+    Ui::PaivitetaanDlg* odotaUi = nullptr;
 };
 
 #endif // TILIKARTTAPAIVITYS_H

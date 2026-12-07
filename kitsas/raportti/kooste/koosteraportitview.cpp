@@ -8,20 +8,20 @@
 KoosteRaportitView::KoosteRaportitView()
 {
     KoosteRaporttiListaModel* model = new KoosteRaporttiListaModel(this);
-    setModel( model );
+    setModel(model);
 
-    setSelectionBehavior( SelectionBehavior::SelectRows);
-    setSelectionMode( SelectionMode::SingleSelection);
+    setSelectionBehavior(SelectionBehavior::SelectRows);
+    setSelectionMode(SelectionMode::SingleSelection);
 
     horizontalHeader()->setSectionResizeMode(KoosteRaporttiListaModel::LAATINUT, QHeaderView::Stretch);
-    connect( this, &KoosteRaportitView::clicked, this, &KoosteRaportitView::naytaRaportti);
-    connect( model, &KoosteRaporttiListaModel::modelReset, this, &KoosteRaportitView::resizeColumnsToContents);
+    connect(this, &KoosteRaportitView::clicked, this, &KoosteRaportitView::naytaRaportti);
+    connect(model, &KoosteRaporttiListaModel::modelReset, this, &KoosteRaportitView::resizeColumnsToContents);
 }
 
-void KoosteRaportitView::naytaRaportti(const QModelIndex &index)
+void KoosteRaportitView::naytaRaportti(const QModelIndex& index)
 {
     const int id = index.data(Qt::UserRole).toInt();
-    if(id) {
+    if (id) {
         NaytinIkkuna::naytaLiite(id);
     }
 }

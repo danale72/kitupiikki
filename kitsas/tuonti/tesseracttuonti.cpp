@@ -35,34 +35,30 @@
 
 #include <QDebug>
 
-Tuonti::TesserActTuonti::TesserActTuonti(QObject *parent)
+Tuonti::TesserActTuonti::TesserActTuonti(QObject* parent)
     : QObject(parent)
 {
-
 }
 
-
-void Tuonti::TesserActTuonti::tuo(const QByteArray &data)
+void Tuonti::TesserActTuonti::tuo(const QByteArray& data)
 {
-    if( kp()->pilvi() &&
-        !kp()->pilvi()->service("ocr").isEmpty())
-    {
+    if (kp()->pilvi() && !kp()->pilvi()->service("ocr").isEmpty()) {
         QString osoite = kp()->pilvi()->service("ocr");
 
-        PilviKysely *ocr = new PilviKysely( kp()->pilvi(), KpKysely::POST, osoite);
-        connect( ocr, &KpKysely::vastaus, this, &TesserActTuonti::kasittele);
+        PilviKysely* ocr = new PilviKysely(kp()->pilvi(), KpKysely::POST, osoite);
+        connect(ocr, &KpKysely::vastaus, this, &TesserActTuonti::kasittele);
         ocr->lahetaTiedosto(data);
     }
 }
 
-void Tuonti::TesserActTuonti::kasittele(QVariant *data)
+void Tuonti::TesserActTuonti::kasittele(QVariant* data)
 {
     QString teksti = QString::fromUtf8(data->toByteArray());
-    emit tuotu( analysoi(teksti));
+    emit tuotu(analysoi(teksti));
     this->deleteLater();
 }
 
-QVariantMap Tuonti::TesserActTuonti::analysoi(const QString &teksti)
+QVariantMap Tuonti::TesserActTuonti::analysoi(const QString& teksti)
 {
     // Hyvin Alkeellinen Analysaattori
     // Pitäisi tutkia: Toimitus- ja eräpäivä, maksutapa jne.
@@ -74,100 +70,99 @@ QVariantMap Tuonti::TesserActTuonti::analysoi(const QString &teksti)
     QVariantMap tulos;
     qlonglong senttia = 0;
 
-    QRegularExpression ytunnusre( R"(\b\d{7}-\d\b)");
-    QRegularExpression pvmre( R"(\b([0123]?\d)[.-]([01]?\d)[.-](20[012]\d)\b)");
+    QRegularExpression ytunnusre(R"(\b\d{7}-\d\b)");
+    QRegularExpression pvmre(R"(\b([0123]?\d)[.-]([01]?\d)[.-](20[012]\d)\b)");
     QRegularExpression varmaeurore(R"((yht|total|sum).*?[^.](\d{1,5}[.,]\d{2})\D*?$)",
-                                   QRegularExpression::CaseInsensitiveOption | QRegularExpression::MultilineOption
-                                   | QRegularExpression::UseUnicodePropertiesOption);
+        QRegularExpression::CaseInsensitiveOption | QRegularExpression::MultilineOption
+            | QRegularExpression::UseUnicodePropertiesOption);
     QRegularExpression eurore(R"(\b(\d{1,5}[.,]\d{2})\W)");
 
     QRegularExpression viitere(R"((viite|ref).*?\b((RF\d\d)?(\d|\s)*\d\b))",
-                               QRegularExpression::CaseInsensitiveOption);
+        QRegularExpression::CaseInsensitiveOption);
     QRegularExpression ibanre(R"(FI\d{2}\s\d{4}\s\d{4}\s\d{4}\s\d{2})");
 
-
     QRegularExpressionMatchIterator ytunnusiter = ytunnusre.globalMatch(teksti);
-    while( ytunnusiter.hasNext()) {
+    while (ytunnusiter.hasNext()) {
         QRegularExpressionMatch match = ytunnusiter.next();
         QString ytunnari = match.captured();
 
-        if( ytunnari != kp()->asetukset()->ytunnus() &&
-            YTunnusValidator::kelpaako(ytunnari))
-        {
+        if (ytunnari != kp()->asetukset()->ytunnus() && YTunnusValidator::kelpaako(ytunnari)) {
             tulos.insert("kumppaniytunnus", ytunnari);
         }
     }
 
     // Tässä pitäisi hakea erilaisia päivämääriä
     QRegularExpressionMatchIterator pvmiter = pvmre.globalMatch(teksti);
-    while( pvmiter.hasNext()) {
+    while (pvmiter.hasNext()) {
         QRegularExpressionMatch match = pvmiter.next();
-        QDate pvm( match.captured(3).toInt(),
-                   match.captured(2).toInt(),
-                   match.captured(1).toInt());
+        QDate pvm(match.captured(3).toInt(),
+            match.captured(2).toInt(),
+            match.captured(1).toInt());
 
-        if( pvm.isValid() ) {
-            if( !laskupvm.isValid()) laskupvm = pvm;
-            else if( pvm > erapvm ) erapvm = pvm;
-            else if( pvm < laskupvm) {
-                if( !erapvm.isValid() && pvm.daysTo(erapvm) > 7 ) erapvm = laskupvm;
+        if (pvm.isValid()) {
+            if (!laskupvm.isValid())
+                laskupvm = pvm;
+            else if (pvm > erapvm)
+                erapvm = pvm;
+            else if (pvm < laskupvm) {
+                if (!erapvm.isValid() && pvm.daysTo(erapvm) > 7)
+                    erapvm = laskupvm;
                 laskupvm = pvm;
             }
         }
     }
 
     QRegularExpressionMatchIterator varmaeuroiter = varmaeurore.globalMatch(teksti);
-    while( varmaeuroiter.hasNext()) {
+    while (varmaeuroiter.hasNext()) {
         QRegularExpressionMatch match = varmaeuroiter.next();
-        qlonglong snt = TuontiApu::sentteina( match.captured(2) );
-        if( snt > senttia)
+        qlonglong snt = TuontiApu::sentteina(match.captured(2));
+        if (snt > senttia)
             senttia = snt;
     }
 
     QRegularExpressionMatchIterator euroiter = eurore.globalMatch(teksti);
-    if(!senttia) {
-        while( euroiter.hasNext()) {
+    if (!senttia) {
+        while (euroiter.hasNext()) {
             QRegularExpressionMatch match = euroiter.next();
-            qlonglong snt = TuontiApu::sentteina( match.captured(1) );
-            if(snt && snt > senttia)
+            qlonglong snt = TuontiApu::sentteina(match.captured(1));
+            if (snt && snt > senttia)
                 senttia = snt;
         }
     }
 
     QRegularExpressionMatchIterator ibaniter = ibanre.globalMatch(teksti);
-    while( ibaniter.hasNext()) {
+    while (ibaniter.hasNext()) {
         QRegularExpressionMatch match = ibaniter.next();
         QString iban = match.captured().remove(QRegularExpression("\\s"));
 
-        if( IbanValidator::kelpaako(iban))
+        if (IbanValidator::kelpaako(iban))
             ibanit.append(iban);
     }
 
     QRegularExpressionMatchIterator viiteiter = viitere.globalMatch(teksti);
-    while( viiteiter.hasNext()) {
+    while (viiteiter.hasNext()) {
         QRegularExpressionMatch match = viiteiter.next();
         QString viite = match.captured(2).remove(QRegularExpression("\\s"));
 
-        if( ViiteValidator::kelpaako(viite))
+        if (ViiteValidator::kelpaako(viite))
             tulos.insert("viite", viite);
     }
 
-    if( laskupvm.isValid())
+    if (laskupvm.isValid())
         tulos.insert("tositepvm", laskupvm);
-    if( erapvm.isValid())
+    if (erapvm.isValid())
         tulos.insert("erapvm", erapvm);
-    if( ibanit.count())
+    if (ibanit.count())
         tulos.insert("iban", ibanit);
 
-    if( senttia )
+    if (senttia)
         tulos.insert("summa", senttia / 100.0);
 
-    if( teksti.contains("käteinen", Qt::CaseInsensitive))
-        tulos.insert("maksutapa","kateinen");
+    if (teksti.contains("käteinen", Qt::CaseInsensitive))
+        tulos.insert("maksutapa", "kateinen");
 
-    if( !tulos.isEmpty())
+    if (!tulos.isEmpty())
         tulos.insert("tyyppi", TositeTyyppi::MENO);
 
     return tulos;
-
 }

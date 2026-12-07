@@ -22,8 +22,7 @@
 /**
  * @brief ListWidget ryhmien valintaan kumppanidialogissa
  */
-class RyhmaValintaListWidget : public QListWidget
-{
+class RyhmaValintaListWidget : public QListWidget {
     Q_OBJECT
 public:
     RyhmaValintaListWidget(QWidget* parent = nullptr);

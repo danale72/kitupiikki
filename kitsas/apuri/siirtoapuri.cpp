@@ -26,39 +26,37 @@
 
 #include <QDebug>
 
-SiirtoApuri::SiirtoApuri(QWidget *parent, Tosite *tosite) :
-    ApuriWidget (parent, tosite),
-    ui(new Ui::SiirtoApuri)
+SiirtoApuri::SiirtoApuri(QWidget* parent, Tosite* tosite)
+    : ApuriWidget(parent, tosite)
+    , ui(new Ui::SiirtoApuri)
 {
     ui->setupUi(this);
 
-    connect( ui->tililtaEdit, &TilinvalintaLine::textChanged, this, &SiirtoApuri::tililtaMuuttui);
-    connect( ui->tililleEdit, &TilinvalintaLine::textChanged, this, &SiirtoApuri::tililleMuuttui);
-    connect( ui->euroEdit, &KpEuroEdit::sntMuuttui, this, &SiirtoApuri::tositteelle);
+    connect(ui->tililtaEdit, &TilinvalintaLine::textChanged, this, &SiirtoApuri::tililtaMuuttui);
+    connect(ui->tililleEdit, &TilinvalintaLine::textChanged, this, &SiirtoApuri::tililleMuuttui);
+    connect(ui->euroEdit, &KpEuroEdit::sntMuuttui, this, &SiirtoApuri::tositteelle);
 
-    connect( ui->tililtaEraCombo, &EraCombo::valittu, this,  [this] (EraMap era)
-        {this->eraValittu(false, era);});
-    connect( ui->tililleEraCombo, &EraCombo::valittu, this, [this] (EraMap era)
-        {this->eraValittu(true, era);});
+    connect(ui->tililtaEraCombo, &EraCombo::valittu, this, [this](EraMap era) { this->eraValittu(false, era); });
+    connect(ui->tililleEraCombo, &EraCombo::valittu, this, [this](EraMap era) { this->eraValittu(true, era); });
 
-    ui->tililtaMerkkausCC->haeMerkkaukset( tosite->pvm() );
-    ui->tililleMerkkausCC->haeMerkkaukset( tosite->pvm() );
-    ui->tililtaKohdennusCombo->suodataPaivalla( tosite->pvm());
-    ui->tililleKohdennusCombo->suodataPaivalla( tosite->pvm());
+    ui->tililtaMerkkausCC->haeMerkkaukset(tosite->pvm());
+    ui->tililleMerkkausCC->haeMerkkaukset(tosite->pvm());
+    ui->tililtaKohdennusCombo->suodataPaivalla(tosite->pvm());
+    ui->tililleKohdennusCombo->suodataPaivalla(tosite->pvm());
 
-    connect( tosite, &Tosite::pvmMuuttui, ui->tililtaMerkkausCC, &CheckCombo::haeMerkkaukset );
-    connect( tosite, &Tosite::pvmMuuttui, ui->tililleMerkkausCC, &CheckCombo::haeMerkkaukset );
-    connect( tosite, &Tosite::pvmMuuttui, ui->tililtaKohdennusCombo, &KohdennusCombo::suodataPaivalla);
-    connect( tosite, &Tosite::pvmMuuttui, ui->tililleKohdennusCombo, &KohdennusCombo::suodataPaivalla);    
+    connect(tosite, &Tosite::pvmMuuttui, ui->tililtaMerkkausCC, &CheckCombo::haeMerkkaukset);
+    connect(tosite, &Tosite::pvmMuuttui, ui->tililleMerkkausCC, &CheckCombo::haeMerkkaukset);
+    connect(tosite, &Tosite::pvmMuuttui, ui->tililtaKohdennusCombo, &KohdennusCombo::suodataPaivalla);
+    connect(tosite, &Tosite::pvmMuuttui, ui->tililleKohdennusCombo, &KohdennusCombo::suodataPaivalla);
 
-    connect( tosite, &Tosite::pvmMuuttui, this, &SiirtoApuri::tositteelle);
-    connect( tosite, &Tosite::otsikkoMuuttui, this, &SiirtoApuri::tositteelle);
+    connect(tosite, &Tosite::pvmMuuttui, this, &SiirtoApuri::tositteelle);
+    connect(tosite, &Tosite::otsikkoMuuttui, this, &SiirtoApuri::tositteelle);
 
-    connect( ui->tililtaKohdennusCombo, &KohdennusCombo::kohdennusVaihtui, this, &SiirtoApuri::tositteelle);
-    connect( ui->tililleKohdennusCombo, &KohdennusCombo::kohdennusVaihtui, this, &SiirtoApuri::tositteelle);
+    connect(ui->tililtaKohdennusCombo, &KohdennusCombo::kohdennusVaihtui, this, &SiirtoApuri::tositteelle);
+    connect(ui->tililleKohdennusCombo, &KohdennusCombo::kohdennusVaihtui, this, &SiirtoApuri::tositteelle);
 
-    connect( ui->laskuNappi, &QPushButton::clicked, this, &SiirtoApuri::laskunmaksu);
-    connect( ui->asiakas, &AsiakasToimittajaValinta::muuttui, [this] {
+    connect(ui->laskuNappi, &QPushButton::clicked, this, &SiirtoApuri::laskunmaksu);
+    connect(ui->asiakas, &AsiakasToimittajaValinta::muuttui, [this] {
         this->tililleMuuttui();
         this->tililtaMuuttui();
         this->tositteelle();
@@ -75,16 +73,15 @@ bool SiirtoApuri::teeTositteelle()
 
     qlonglong senttia = ui->euroEdit->asCents();
 
-    QDate pvm = tosite()->data(Tosite::PVM).toDate();    
+    QDate pvm = tosite()->data(Tosite::PVM).toDate();
     QString otsikko = tosite()->otsikko();
 
     QVariantMap kumppani;
-    if( !ui->asiakas->nimi().isEmpty()) {
+    if (!ui->asiakas->nimi().isEmpty()) {
         kumppani = ui->asiakas->map();
     } else {
         QVariantMap kumppani = debetKumppani_.isEmpty() ? kreditKumppani_ : debetKumppani_;
-        if( !debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() &&
-                debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
+        if (!debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() && debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
             kumppani.clear();
         ui->asiakas->valitse(kumppani);
     }
@@ -92,60 +89,59 @@ bool SiirtoApuri::teeTositteelle()
     QVariantList viennit;
 
     TositeVienti debet;
-    if( debetId_  ) debet.setId(debetId_);
-    debet.setPvm( pvm);
-    debet.setTili( ui->tililleEdit->valittuTilinumero());
-    debet.setDebet( senttia );
-    debet.setSelite(otsikko);    
-    debet.setEra( ui->tililleEdit->valittuTili().eritellaankoTase() ?  ui->tililleEraCombo->eraMap() : EraMap::EiEraa);
-    debet.setKohdennus( ui->tililleKohdennusCombo->kohdennus());
-    debet.setMerkkaukset( ui->tililleMerkkausCC->selectedDatas() );
-    debet.setTyyppi( TositeVienti::SIIRTO);
+    if (debetId_)
+        debet.setId(debetId_);
+    debet.setPvm(pvm);
+    debet.setTili(ui->tililleEdit->valittuTilinumero());
+    debet.setDebet(senttia);
+    debet.setSelite(otsikko);
+    debet.setEra(ui->tililleEdit->valittuTili().eritellaankoTase() ? ui->tililleEraCombo->eraMap() : EraMap::EiEraa);
+    debet.setKohdennus(ui->tililleKohdennusCombo->kohdennus());
+    debet.setMerkkaukset(ui->tililleMerkkausCC->selectedDatas());
+    debet.setTyyppi(TositeVienti::SIIRTO);
     debet.setKumppani(kumppani);
     debet.setArkistotunnus(debetArkistoTunnus_);
 
     viennit.append(debet);
 
     TositeVienti kredit;
-    if( kreditId_) kredit.setId(kreditId_);
-    kredit.setPvm( pvm );
-    kredit.setTili( ui->tililtaEdit->valittuTilinumero());
-    kredit.setKredit( senttia );
+    if (kreditId_)
+        kredit.setId(kreditId_);
+    kredit.setPvm(pvm);
+    kredit.setTili(ui->tililtaEdit->valittuTilinumero());
+    kredit.setKredit(senttia);
     kredit.setSelite(otsikko);
-    kredit.setKohdennus( ui->tililtaKohdennusCombo->kohdennus());
-    kredit.setMerkkaukset( ui->tililtaMerkkausCC->selectedDatas());
-    kredit.setEra( ui->tililtaEdit->valittuTili().eritellaankoTase() ? ui->tililtaEraCombo->eraMap() : EraMap::EiEraa);
-    kredit.setTyyppi( TositeVienti::SIIRTO );
+    kredit.setKohdennus(ui->tililtaKohdennusCombo->kohdennus());
+    kredit.setMerkkaukset(ui->tililtaMerkkausCC->selectedDatas());
+    kredit.setEra(ui->tililtaEdit->valittuTili().eritellaankoTase() ? ui->tililtaEraCombo->eraMap() : EraMap::EiEraa);
+    kredit.setTyyppi(TositeVienti::SIIRTO);
     kredit.setKumppani(kumppani);
     kredit.setArkistotunnus(kreditArkistoTunnus_);
 
     viennit.append(kredit);
 
-    if( !kreditAlkuperaiset_.isEmpty())
-        erikoisviennit(kreditAlkuperaiset_, senttia / 100.0, viennit );
-    if( !debetAlkuperaiset_.isEmpty())
+    if (!kreditAlkuperaiset_.isEmpty())
+        erikoisviennit(kreditAlkuperaiset_, senttia / 100.0, viennit);
+    if (!debetAlkuperaiset_.isEmpty())
         erikoisviennit(debetAlkuperaiset_, senttia / 100.0, viennit);
 
     tosite()->viennit()->asetaViennit(viennit);
     tosite()->asetaKumppani(kumppani);
 
-
     return true;
-
 }
 
 void SiirtoApuri::teeReset()
 {
     auto viennit = tosite()->viennit()->viennit();
 
-    if( viennit.count() >= 2 )
-    {
+    if (viennit.count() >= 2) {
         TositeVienti debetMap = viennit.at(0).debetEuro() ? viennit.at(0) : viennit.at(1);
-        TositeVienti kreditMap =  viennit.at(1).kreditEuro() ? viennit.at(1) : viennit.at(0);
+        TositeVienti kreditMap = viennit.at(1).kreditEuro() ? viennit.at(1) : viennit.at(0);
 
-        ui->tililleEdit->valitseTiliNumerolla( debetMap.value("tili").toInt() );
-        ui->euroEdit->setValue( debetMap.value("debet").toDouble() );
-        ui->tililtaEdit->valitseTiliNumerolla( kreditMap.value("tili").toInt() );
+        ui->tililleEdit->valitseTiliNumerolla(debetMap.value("tili").toInt());
+        ui->euroEdit->setValue(debetMap.value("debet").toDouble());
+        ui->tililtaEdit->valitseTiliNumerolla(kreditMap.value("tili").toInt());
 
         QVariantMap tililleEra = debetMap.value("era").toMap();
         tililleEra.insert("selite", debetMap.selite());
@@ -157,12 +153,11 @@ void SiirtoApuri::teeReset()
         tililtaEra.insert("kumppani", kreditMap.kumppaniMap());
         ui->tililtaEraCombo->valitse(tililtaEra);
 
-        debetKumppani_ =  debetMap.kumppaniMap();
-        kreditKumppani_ =  kreditMap.kumppaniMap();
+        debetKumppani_ = debetMap.kumppaniMap();
+        kreditKumppani_ = kreditMap.kumppaniMap();
 
         QVariantMap kumppani = debetKumppani_.isEmpty() ? kreditKumppani_ : debetKumppani_;
-        if( !debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() &&
-                debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
+        if (!debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() && debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
             kumppani.clear();
         ui->asiakas->valitse(kumppani);
 
@@ -171,14 +166,14 @@ void SiirtoApuri::teeReset()
         debetId_ = debetMap.id();
         kreditId_ = kreditMap.id();
 
-        ui->tililleKohdennusCombo->valitseKohdennus(  debetMap.kohdennus());
-        ui->tililtaKohdennusCombo->valitseKohdennus( kreditMap.kohdennus() );
-        ui->tililleMerkkausCC->setSelectedItems( debetMap.merkkaukset() );
-        ui->tililtaMerkkausCC->setSelectedItems( kreditMap.merkkaukset() );
+        ui->tililleKohdennusCombo->valitseKohdennus(debetMap.kohdennus());
+        ui->tililtaKohdennusCombo->valitseKohdennus(kreditMap.kohdennus());
+        ui->tililleMerkkausCC->setSelectedItems(debetMap.merkkaukset());
+        ui->tililtaMerkkausCC->setSelectedItems(kreditMap.merkkaukset());
 
-        if( ui->tililleEraCombo->eraMap().id())
+        if (ui->tililleEraCombo->eraMap().id())
             haeAlkuperaistosite(true, ui->tililleEraCombo->eraMap().id());
-        else if(ui->tililtaEraCombo->eraMap().id())
+        else if (ui->tililtaEraCombo->eraMap().id())
             haeAlkuperaistosite(false, ui->tililtaEraCombo->eraMap().id());
 
     } else {
@@ -195,8 +190,6 @@ void SiirtoApuri::teeReset()
         tililtaMuuttui();
         tililleMuuttui();
     }
-
-
 }
 
 void SiirtoApuri::paivitaKateislaji()
@@ -204,9 +197,7 @@ void SiirtoApuri::paivitaKateislaji()
     Tili tililta = ui->tililtaEdit->valittuTili();
     Tili tilille = ui->tililleEdit->valittuTili();
 
-    emit tosite()->tarkastaSarja( tililta.onko(TiliLaji::KATEINEN) ||
-                                tilille.onko(TiliLaji::KATEINEN));
-
+    emit tosite() -> tarkastaSarja(tililta.onko(TiliLaji::KATEINEN) || tilille.onko(TiliLaji::KATEINEN));
 }
 
 void SiirtoApuri::haeAlkuperaistosite(bool debet, int eraId)
@@ -214,24 +205,23 @@ void SiirtoApuri::haeAlkuperaistosite(bool debet, int eraId)
     debetAlkuperaiset_.clear();
     kreditAlkuperaiset_.clear();
 
-    if( eraId) {
-        KpKysely *kysely = kpk("/tositteet");
+    if (eraId) {
+        KpKysely* kysely = kpk("/tositteet");
         kysely->lisaaAttribuutti("vienti", eraId);
         // Paikallinen kirjanpito voi jättää liitteet, rivit ja lokin pois
         kysely->lisaaAttribuutti("vainviennit");
-        connect(kysely, &KpKysely::vastaus, this,  [debet, this] (QVariant* data)
-            { this->tositeSaapuu(debet, data); });
+        connect(kysely, &KpKysely::vastaus, this, [debet, this](QVariant* data) { this->tositeSaapuu(debet, data); });
         kysely->kysy();
     }
 }
 
-void SiirtoApuri::tositeSaapuu(bool debet, QVariant *data)
+void SiirtoApuri::tositeSaapuu(bool debet, QVariant* data)
 {
     QVariantList lista = data->toMap().value("viennit").toList();
-    for(const auto& item : qAsConst( lista )) {
+    for (const auto& item : qAsConst(lista)) {
         // Tarvitaan vain, jos maksuperusteisia alveja
-        if( item.toMap().value("alvkoodi").toInt() / 100 == 4) {
-            if( debet)
+        if (item.toMap().value("alvkoodi").toInt() / 100 == 4) {
+            if (debet)
                 debetAlkuperaiset_ = lista;
             else
                 kreditAlkuperaiset_ = lista;
@@ -241,28 +231,28 @@ void SiirtoApuri::tositeSaapuu(bool debet, QVariant *data)
     }
 }
 
-void SiirtoApuri::erikoisviennit(const QVariantList& alkupviennit, double eurot, QVariantList &viennit)
+void SiirtoApuri::erikoisviennit(const QVariantList& alkupviennit, double eurot, QVariantList& viennit)
 {
     double osuusErasta = 0.0;
-    for(auto &item: alkupviennit) {
+    for (auto& item : alkupviennit) {
         TositeVienti evienti(item.toMap());
-        if( evienti.tyyppi() % 100 == TositeVienti::VASTAKIRJAUS && qAbs(eurot) > 1e-5) {
-            osuusErasta = qAbs( eurot / (evienti.debet() - evienti.kredit()) );
+        if (evienti.tyyppi() % 100 == TositeVienti::VASTAKIRJAUS && qAbs(eurot) > 1e-5) {
+            osuusErasta = qAbs(eurot / (evienti.debet() - evienti.kredit()));
         }
     }
-    for(const auto& item : alkupviennit) {
+    for (const auto& item : alkupviennit) {
         TositeVienti evienti(item.toMap());
-        if( evienti.tyyppi() % 100 != TositeVienti::VASTAKIRJAUS
-                &&  evienti.alvKoodi() / 100 == 4) {
+        if (evienti.tyyppi() % 100 != TositeVienti::VASTAKIRJAUS
+            && evienti.alvKoodi() / 100 == 4) {
             // Maksuperusteinen kohdentamaton
-            qlonglong sentit = qRound64( osuusErasta * (evienti.kredit() - evienti.debet()) * 100.0);
+            qlonglong sentit = qRound64(osuusErasta * (evienti.kredit() - evienti.debet()) * 100.0);
             TositeVienti mpDebet;
-            mpDebet.setPvm( tosite()->pvm() );
+            mpDebet.setPvm(tosite()->pvm());
             mpDebet.setTili(evienti.tili());
-            if( sentit > 0)
+            if (sentit > 0)
                 mpDebet.setDebet(sentit);
             else
-                mpDebet.setKredit(0-sentit);
+                mpDebet.setKredit(0 - sentit);
             mpDebet.setSelite(tosite()->otsikko());
             mpDebet.setEra(evienti.era());
             mpDebet.setAlvKoodi(AlvKoodi::TILITYS);
@@ -270,19 +260,18 @@ void SiirtoApuri::erikoisviennit(const QVariantList& alkupviennit, double eurot,
 
             TositeVienti mpKredit;
             mpKredit.setPvm(tosite()->pvm());
-            if( evienti.tili() == kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVVELKA).numero() ||
-                evienti.alvKoodi() == AlvKoodi::ENNAKKOLASKU_MYYNTI + AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON) {
+            if (evienti.tili() == kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVVELKA).numero() || evienti.alvKoodi() == AlvKoodi::ENNAKKOLASKU_MYYNTI + AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON) {
                 mpKredit.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::ALVVELKA).numero());
                 mpKredit.setAlvKoodi(evienti.alvKoodi() % 100 + AlvKoodi::ALVKIRJAUS);
-            } else if( evienti.tili() == kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVSAATAVA).numero()) {
+            } else if (evienti.tili() == kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVSAATAVA).numero()) {
                 mpKredit.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::ALVSAATAVA).numero());
                 mpKredit.setAlvKoodi(evienti.alvKoodi() % 100 + AlvKoodi::ALVVAHENNYS);
             }
             mpKredit.setAlvProsentti(evienti.alvProsentti());
-            if( sentit > 0)
+            if (sentit > 0)
                 mpKredit.setKredit(sentit);
             else
-                mpKredit.setDebet(0-sentit);
+                mpKredit.setDebet(0 - sentit);
             mpKredit.setSelite(tosite()->otsikko());
             viennit.append(mpKredit);
         }
@@ -294,14 +283,11 @@ void SiirtoApuri::otaFokus()
     ui->tililtaEdit->setFocus(Qt::TabFocusReason);
 }
 
-
 void SiirtoApuri::tililtaMuuttui()
 {
     Tili tili = ui->tililtaEdit->valittuTili();
-    bool kohdennukset = kp()->kohdennukset()->kohdennuksia() &&
-            tili.onko(TiliLaji::TULOS);
-    bool merkkaukset = kp()->kohdennukset()->merkkauksia() &&
-            tili.onko( TiliLaji::TULOS);
+    bool kohdennukset = kp()->kohdennukset()->kohdennuksia() && tili.onko(TiliLaji::TULOS);
+    bool merkkaukset = kp()->kohdennukset()->merkkauksia() && tili.onko(TiliLaji::TULOS);
     bool erat = tili.eritellaankoTase();
 
     ui->tililtaKohdennusLabel->setVisible(kohdennukset);
@@ -311,20 +297,18 @@ void SiirtoApuri::tililtaMuuttui()
 
     ui->tililtaEraLabel->setVisible(erat);
     ui->tililtaEraCombo->setVisible(erat);
-    if( erat )
-        ui->tililtaEraCombo->asetaTili( tili.numero(), ui->asiakas->id() );
+    if (erat)
+        ui->tililtaEraCombo->asetaTili(tili.numero(), ui->asiakas->id());
 
     tositteelle();
     paivitaKateislaji();
 }
 
 void SiirtoApuri::tililleMuuttui()
-{    
+{
     Tili tili = ui->tililleEdit->valittuTili();
-    bool kohdennukset = kp()->kohdennukset()->kohdennuksia() &&
-            tili.onko(TiliLaji::TULOS);
-    bool merkkaukset = kp()->kohdennukset()->merkkauksia() &&
-            tili.onko( TiliLaji::TULOS);
+    bool kohdennukset = kp()->kohdennukset()->kohdennuksia() && tili.onko(TiliLaji::TULOS);
+    bool merkkaukset = kp()->kohdennukset()->merkkauksia() && tili.onko(TiliLaji::TULOS);
     bool erat = tili.eritellaankoTase();
 
     ui->tililleKohdennusLabel->setVisible(kohdennukset);
@@ -334,7 +318,7 @@ void SiirtoApuri::tililleMuuttui()
 
     ui->tililleEraLabel->setVisible(erat);
     ui->tililleEraCombo->setVisible(erat);
-    if( erat )
+    if (erat)
         ui->tililleEraCombo->asetaTili(tili.numero(), ui->asiakas->id());
 
     tositteelle();
@@ -343,22 +327,21 @@ void SiirtoApuri::tililleMuuttui()
 
 void SiirtoApuri::eraValittu(bool debet, EraMap era)
 {
-    if( !ui->euroEdit->asCents() && era.saldo())
-        ui->euroEdit->setEuro( era.saldo() );
-    if( tosite()->otsikko().isEmpty())
-        tosite()->asetaOtsikko( era.nimi() );
+    if (!ui->euroEdit->asCents() && era.saldo())
+        ui->euroEdit->setEuro(era.saldo());
+    if (tosite()->otsikko().isEmpty())
+        tosite()->asetaOtsikko(era.nimi());
 
-    if(debet)
+    if (debet)
         debetKumppani_ = era.kumppani();
     else
         kreditKumppani_ = era.kumppani();
 
     QVariantMap kumppani = debetKumppani_.isEmpty() ? kreditKumppani_ : debetKumppani_;
-    if( !debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() &&
-            debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
+    if (!debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() && debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
         kumppani.clear();
 
-    if( !kumppani.isEmpty()) {
+    if (!kumppani.isEmpty()) {
         ui->asiakas->valitse(kumppani);
     }
 
@@ -372,41 +355,40 @@ void SiirtoApuri::laskunmaksu()
     kirjaaja->setAttribute(Qt::WA_DeleteOnClose);
 
     kirjaaja->show();
-
 }
 
 void SiirtoApuri::laskuMaksettu(QList<TositeVienti> viennit)
 {
     TositeVienti eka = viennit.at(0);
-    tosite()->asetaPvm( eka.pvm() );
-    tosite()->asetaOtsikko( eka.selite());
-    if( eka.kreditEuro() ) {
-        viennit.swapItemsAt(0,1);
+    tosite()->asetaPvm(eka.pvm());
+    tosite()->asetaOtsikko(eka.selite());
+    if (eka.kreditEuro()) {
+        viennit.swapItemsAt(0, 1);
     }
     tosite()->viennit()->asetaViennit(viennit);
     reset();
 
-    if( ui->tililleEraCombo->eraMap().id()) {
+    if (ui->tililleEraCombo->eraMap().id()) {
         haeAlkuperaistosite(true, ui->tililleEraCombo->eraMap().id());
-    } else if( ui->tililtaEraCombo->eraMap().id()) {
+    } else if (ui->tililtaEraCombo->eraMap().id()) {
         haeAlkuperaistosite(false, ui->tililtaEraCombo->eraMap().id());
     }
 }
 
-void SiirtoApuri::laskuMaksettu(const QDate &pvm,
-                                const QString &otsikko,
-                                const int tili,
-                                const EraMap &era,
-                                const QVariantMap& kumppani,
-                                const Euro &euro,
-                                bool debet,
-                                const int vastatili)
+void SiirtoApuri::laskuMaksettu(const QDate& pvm,
+    const QString& otsikko,
+    const int tili,
+    const EraMap& era,
+    const QVariantMap& kumppani,
+    const Euro& euro,
+    bool debet,
+    const int vastatili)
 {
     tosite()->asetaPvm(pvm);
     tosite()->asetaOtsikko(otsikko);
     ui->asiakas->valitse(kumppani);
     ui->euroEdit->setEuro(euro);
-    if( debet ) {
+    if (debet) {
         ui->tililleEdit->valitseTiliNumerolla(tili);
         ui->tililtaEdit->valitseTiliNumerolla(vastatili);
         ui->tililtaEraCombo->valitseEiEraa();
@@ -420,4 +402,3 @@ void SiirtoApuri::laskuMaksettu(const QDate &pvm,
         haeAlkuperaistosite(false, era.id());
     }
 }
-

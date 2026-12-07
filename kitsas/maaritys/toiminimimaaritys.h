@@ -4,13 +4,12 @@
 #include "maarityswidget.h"
 
 namespace Ui {
-    class ToiminimiMaaritys;
+class ToiminimiMaaritys;
 }
 
 class QSortFilterProxyModel;
 
-class ToiminimiMaaritys : public MaaritysWidget
-{
+class ToiminimiMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     ToiminimiMaaritys();
@@ -30,8 +29,8 @@ protected:
     void poistaLogo();
 
 private:
-    Ui::ToiminimiMaaritys *ui;
-    QSortFilterProxyModel *proxy;
+    Ui::ToiminimiMaaritys* ui;
+    QSortFilterProxyModel* proxy;
 };
 
 #endif // TOIMINIMIMAARITYS_H

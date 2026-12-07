@@ -30,24 +30,23 @@
 InboxLista::InboxLista()
 {
     vahti_ = new QFileSystemWatcher(this);
-    connect( kp(), &Kirjanpito::inboxMuuttui, this, &InboxLista::alusta);
-    connect( kp(), &Kirjanpito::tietokantaVaihtui, this, &InboxLista::alusta);
-    connect( vahti_, &QFileSystemWatcher::directoryChanged, this, &InboxLista::paivita);
+    connect(kp(), &Kirjanpito::inboxMuuttui, this, &InboxLista::alusta);
+    connect(kp(), &Kirjanpito::tietokantaVaihtui, this, &InboxLista::alusta);
+    connect(vahti_, &QFileSystemWatcher::directoryChanged, this, &InboxLista::paivita);
 
     setViewMode(QListWidget::IconMode);
-    setIconSize(QSize( 125 , 150));
+    setIconSize(QSize(125, 150));
     setWordWrap(true);
-    setGridSize(QSize( 150, 200 ));
+    setGridSize(QSize(150, 200));
     resize(160, height());
-
 }
 
 void InboxLista::alusta()
 {
-    if( !polku_.isEmpty())
+    if (!polku_.isEmpty())
         vahti_->removePath(polku_);
-    polku_ = kp()->settings()->value( kp()->asetukset()->uid() + "/KirjattavienKansio" ).toString();
-    if( !polku_.isEmpty())
+    polku_ = kp()->settings()->value(kp()->asetukset()->uid() + "/KirjattavienKansio").toString();
+    if (!polku_.isEmpty())
         vahti_->addPath(polku_);
 
     paivita();
@@ -57,52 +56,43 @@ void InboxLista::paivita()
 {
     clear();
 
-    if( polku_.isEmpty())
-    {
+    if (polku_.isEmpty()) {
         emit nayta(false);
         return;
     }
 
-    QDir dir( polku_ );
+    QDir dir(polku_);
     dir.setFilter(QDir::Files);
     dir.setSorting(QDir::Name);
     QFileInfoList list = dir.entryInfoList();
-    for( const QFileInfo& info : qAsConst( list ))
-    {
+    for (const QFileInfo& info : qAsConst(list)) {
         QString tiedostonimi = info.fileName().toLower();
-        if( tiedostonimi.endsWith(".pdf")  || tiedostonimi.endsWith(".jpg") ||
-            tiedostonimi.endsWith(".jpeg") || tiedostonimi.endsWith(".png"))
-        {
-            QListWidgetItem *item = new QListWidgetItem( info.fileName(), this );
-            QImage kuva( info.absoluteFilePath() );
-            if( kuva.isNull())
-            {
-                item->setIcon( tiedostonimi.endsWith(".pdf") ? QIcon(":/pic/pdf.png") : QIcon(":/pic/kuva.png"));
-            }
-            else
-            {
-                item->setIcon( QIcon( QPixmap::fromImage(kuva) ) );
+        if (tiedostonimi.endsWith(".pdf") || tiedostonimi.endsWith(".jpg") || tiedostonimi.endsWith(".jpeg") || tiedostonimi.endsWith(".png")) {
+            QListWidgetItem* item = new QListWidgetItem(info.fileName(), this);
+            QImage kuva(info.absoluteFilePath());
+            if (kuva.isNull()) {
+                item->setIcon(tiedostonimi.endsWith(".pdf") ? QIcon(":/pic/pdf.png") : QIcon(":/pic/kuva.png"));
+            } else {
+                item->setIcon(QIcon(QPixmap::fromImage(kuva)));
             }
             item->setData(Qt::UserRole, info.absoluteFilePath());
         }
     }
 
-    emit nayta( count() > 0 );
-
+    emit nayta(count() > 0);
 }
 
-void InboxLista::mousePressEvent(QMouseEvent *event)
+void InboxLista::mousePressEvent(QMouseEvent* event)
 {
-    if( event->button() == Qt::LeftButton)
+    if (event->button() == Qt::LeftButton)
         alkuPos_ = event->pos();
     QListWidget::mousePressEvent(event);
 }
 
-void InboxLista::mouseMoveEvent(QMouseEvent *event)
+void InboxLista::mouseMoveEvent(QMouseEvent* event)
 {
-    if( event->buttons() & Qt::LeftButton)
-    {
-        if(  ( event->pos() - alkuPos_).manhattanLength() >= QApplication::startDragDistance() )
+    if (event->buttons() & Qt::LeftButton) {
+        if ((event->pos() - alkuPos_).manhattanLength() >= QApplication::startDragDistance())
             aloitaRaahaus();
     }
     QListWidget::mouseMoveEvent(event);
@@ -110,17 +100,16 @@ void InboxLista::mouseMoveEvent(QMouseEvent *event)
 
 void InboxLista::aloitaRaahaus()
 {
-    QListWidgetItem *item = currentItem();
-    if( item )
-    {
-        QMimeData *mimeData = new QMimeData;
+    QListWidgetItem* item = currentItem();
+    if (item) {
+        QMimeData* mimeData = new QMimeData;
         QList<QUrl> urlista;
-        urlista.append( QUrl::fromLocalFile( item->data(Qt::UserRole).toString() ) );
-        mimeData->setUrls( urlista );
+        urlista.append(QUrl::fromLocalFile(item->data(Qt::UserRole).toString()));
+        mimeData->setUrls(urlista);
 
-        QDrag *drag = new QDrag(this);
-        drag->setMimeData( mimeData );
-        drag->setPixmap( item->icon().pixmap(32,32) );
+        QDrag* drag = new QDrag(this);
+        drag->setMimeData(mimeData);
+        drag->setPixmap(item->icon().pixmap(32, 32));
         drag->exec(Qt::CopyAction);
     }
 }

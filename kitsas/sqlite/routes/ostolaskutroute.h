@@ -19,14 +19,13 @@
 
 #include "../sqliteroute.h"
 
-class OstolaskutRoute : public SQLiteRoute
-{
+class OstolaskutRoute : public SQLiteRoute {
 public:
-    OstolaskutRoute(SqlModel *model);
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    OstolaskutRoute(SqlModel* model);
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 
 private:
-    QString sqlKysymys(const QUrlQuery &urlquery, bool hyvitys = false, QVariantList *arvot = nullptr) const;
+    QString sqlKysymys(const QUrlQuery& urlquery, bool hyvitys = false, QVariantList* arvot = nullptr) const;
 };
 
 #endif // OSTOLASKUTROUTE_H

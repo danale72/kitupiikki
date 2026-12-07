@@ -12,11 +12,10 @@
  *
  */
 
-class OikeusWidget : public QWidget
-{
+class OikeusWidget : public QWidget {
     Q_OBJECT
 public:
-    explicit OikeusWidget(QWidget *parent = nullptr);
+    explicit OikeusWidget(QWidget* parent = nullptr);
 
     void alusta();
 
@@ -39,7 +38,6 @@ private:
     void asetaKaytossaOlevatJaKasitteleAlioikeudet();
 
     QSet<QString> alussa_;
-
 };
 
 #endif // OIKEUSWIDGET_H

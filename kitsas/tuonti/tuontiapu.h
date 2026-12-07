@@ -24,8 +24,7 @@
  *
  * Muodostettu omaksi luokakseen, jotta yksikkötestaus toimisi paremmin
  */
-class TuontiApu
-{
+class TuontiApu {
 public:
     TuontiApu();
 

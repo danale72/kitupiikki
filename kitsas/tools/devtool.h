@@ -18,7 +18,6 @@
 #ifndef DEVTOOL_H
 #define DEVTOOL_H
 
-
 #include <QDialog>
 #include <QMap>
 
@@ -29,12 +28,11 @@ class DevTool;
 /**
  * @brief Kehittäjän työkaluja
  */
-class DevTool : public QDialog
-{
+class DevTool : public QDialog {
     Q_OBJECT
 
 public:
-    explicit DevTool(QWidget *parent = nullptr);
+    explicit DevTool(QWidget* parent = nullptr);
     ~DevTool();
 
 protected slots:
@@ -44,7 +42,7 @@ protected slots:
     void tabMuuttui(int tab);
 
     void kysely();
-    void vastausSaapui(QVariant *vastaus);
+    void vastausSaapui(QVariant* vastaus);
     void virhe(int numero, const QString& viesti, const QVariant& vastaus);
 
     void uusiPeli();
@@ -63,20 +61,19 @@ protected:
      * @brief Tekee voiton tarkastuksen
      * @return Voittaja
      */
-    int voitonTarkastaja(const QVector<int> &taulu);
-    int voittajaRivilla(const QVector<int> &taulu, int a, int b, int c) const;
+    int voitonTarkastaja(const QVector<int>& taulu);
+    int voittajaRivilla(const QVector<int>& taulu, int a, int b, int c) const;
 
     void vieKartta(QVariant* init, const QString& tiedosto);
 
 protected:
     void alustaRistinolla();
-    QMap<int,QPushButton*> pelinapit_;
+    QMap<int, QPushButton*> pelinapit_;
     QVector<int> peliRuudut_;
     bool pelissa_ = true;
 
-
 private:
-    Ui::DevTool *ui;
+    Ui::DevTool* ui;
 };
 
 #endif // DEVTOOL_H

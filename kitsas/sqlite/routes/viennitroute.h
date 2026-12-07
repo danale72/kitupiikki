@@ -19,12 +19,11 @@
 
 #include "../sqliteroute.h"
 
-class ViennitRoute : public SQLiteRoute
-{
+class ViennitRoute : public SQLiteRoute {
 public:
     ViennitRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
     QVariant vienti(int id);
 
 protected:

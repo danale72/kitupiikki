@@ -25,31 +25,31 @@ class Kirjanpito;
 
 class Tosite;
 
-class FinvoiceHaku : public QObject
-{
+class FinvoiceHaku : public QObject {
     Q_OBJECT
 public:
-    static FinvoiceHaku *init(Kirjanpito* kp);
+    static FinvoiceHaku* init(Kirjanpito* kp);
     void haeUudet();
     void haeUudetKayttajanPyynnosta();
-    static FinvoiceHaku *instanssi();
+    static FinvoiceHaku* instanssi();
 
-    enum Status { SEND_OK = 1, SEND_FAILED = 2 } ;
+    enum Status { SEND_OK = 1,
+        SEND_FAILED = 2 };
 
 protected:
-    explicit FinvoiceHaku(QObject *parent = nullptr);
+    explicit FinvoiceHaku(QObject* parent = nullptr);
 
 protected:
     void kpVaihtui();
-    void listaSaapuu(QVariant *data);
+    void listaSaapuu(QVariant* data);
     void haeSeuraava();
-    void jsonSaapuu(QVariant *data);
-    void kumppaniSaapuu(QVariant *data, const QVariantMap json);
-    void kuvaSaapuu(QVariant *data);
-    void xmlSaapuu(QVariant *data);
+    void jsonSaapuu(QVariant* data);
+    void kumppaniSaapuu(QVariant* data, const QVariantMap json);
+    void kuvaSaapuu(QVariant* data);
+    void xmlSaapuu(QVariant* data);
     void tallennettu();
 
-    void statusListaSaapuu(QVariant *data);
+    void statusListaSaapuu(QVariant* data);
     void seuraavaStatus();
 
     Tosite* nykyTosite_;
@@ -65,8 +65,6 @@ protected:
 
     static FinvoiceHaku* instanssi__;
 signals:
-
-
 };
 
 #endif // FINVOICEHAKU_H

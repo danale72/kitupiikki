@@ -27,31 +27,29 @@
 class KitsasInterface;
 class QPainter;
 
-
-
-class LaskunAlaosa
-{
+class LaskunAlaosa {
 public:
     LaskunAlaosa(KitsasInterface* interface);
 
     void lataa(const Lasku& lasku, const QString& vastaanottaja, bool naytaSuomi);
 
     qreal laske(QPainter* painter);
-    void piirra(QPainter* painter, const Lasku &lasku);
+    void piirra(QPainter* painter, const Lasku& lasku);
 
     qreal alatunniste(QPainter* painter);
 
     static QString code128(const QString& koodattava);
+
 private:
     void lataaIbanit();
     QString kaanna(const QString& avain) const;
     void lataaYhteystiedot(bool naytaSuomi);
     void lataaMaksutiedot(const Lasku& lasku);
 
-    void lisaaYhteys(const int &asetusavain, const QString& kaannosavain);
+    void lisaaYhteys(const int& asetusavain, const QString& kaannosavain);
     QString toimiNimiTieto(ToiminimiModel::ToiminimiRoolit rooli) const;
     void toiminimiYhteys(ToiminimiModel::ToiminimiRoolit rooli, const QString& kaannosavain);
-    void lisaaTunnukseen(const QString &avain, const QString& teksti);
+    void lisaaTunnukseen(const QString& avain, const QString& teksti);
     void piirraTilisiirto(QPainter* painter, const Lasku& lasku);
     void piirraViivakoodi(QPainter* painter, const QRectF& rect, const Lasku& lasku);
 
@@ -62,7 +60,7 @@ private:
     LaskuInfoLaatikko yhteyslaatikko_;
     LaskuInfoLaatikko tunnuslaatikko_;
 
-    KitsasInterface *interface_;
+    KitsasInterface* interface_;
     QString kieli_;
 
     QStringList pankit_;

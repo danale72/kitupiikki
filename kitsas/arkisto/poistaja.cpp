@@ -35,12 +35,12 @@
 #include <QPainter>
 #include <QSqlError>
 
-Poistaja::Poistaja(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::Poistaja)
+Poistaja::Poistaja(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::Poistaja)
 {
     ui->setupUi(this);
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("tilikaudet/tilinpaatos/poistot/");});
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("tilikaudet/tilinpaatos/poistot/"); });
 }
 
 Poistaja::~Poistaja()
@@ -48,72 +48,70 @@ Poistaja::~Poistaja()
     delete ui;
 }
 
-bool Poistaja::teepoistot(const Tilikausi &kausi, const QVariantList &poistot)
+bool Poistaja::teepoistot(const Tilikausi& kausi, const QVariantList& poistot)
 {
     RaportinKirjoittaja ehdotus = poistoehdotus(kausi, poistot);
-    ui->browser->setHtml( ehdotus.html() );
-    if( exec() ) {
+    ui->browser->setHtml(ehdotus.html());
+    if (exec()) {
         // Kirjaillaan poistoja tekemällä uusi tosite ja tallentamalla se
 
-        Tosite *poistotosite = new Tosite(this);
-        poistotosite->asetaPvm( kausi.paattyy() );
-        poistotosite->asetaTyyppi( TositeTyyppi::POISTOLASKELMA );
-        poistotosite->asetaOtsikko( tulkkaa("Suunnitelman mukaiset poistot %1").arg(kausi.kausivaliTekstina()));
-        poistotosite->asetaSarja( kp()->tositeTyypit()->sarja( TositeTyyppi::POISTOLASKELMA ) ) ;
+        Tosite* poistotosite = new Tosite(this);
+        poistotosite->asetaPvm(kausi.paattyy());
+        poistotosite->asetaTyyppi(TositeTyyppi::POISTOLASKELMA);
+        poistotosite->asetaOtsikko(tulkkaa("Suunnitelman mukaiset poistot %1").arg(kausi.kausivaliTekstina()));
+        poistotosite->asetaSarja(kp()->tositeTyypit()->sarja(TositeTyyppi::POISTOLASKELMA));
 
-        poistotosite->liitteet()->lisaa( ehdotus.pdf(), "poistolaskelma.pdf", "poistolaskelma");
+        poistotosite->liitteet()->lisaa(ehdotus.pdf(), "poistolaskelma.pdf", "poistolaskelma");
 
-        for( const auto& rivi : poistot) {
+        for (const auto& rivi : poistot) {
             QVariantMap map = rivi.toMap();
             TositeVienti tasevienti;
             TositeVienti tulosvienti;
 
             Tili* tili = kp()->tilit()->tili(map.value("tili").toInt());
-            if( !tili ) {
+            if (!tili) {
                 QMessageBox::critical(this, tr("Tilikarttavirhe"), tr("Tili %1 puuttuu").arg(map.value("tili").toInt()));
                 return false;
             }
-            Tili* tulostili = kp()->tilit()->tili( tili->luku("poistotili") );
-            if( !tulostili) {
+            Tili* tulostili = kp()->tilit()->tili(tili->luku("poistotili"));
+            if (!tulostili) {
                 QMessageBox::critical(this, tr("Tilikarttavirhe"),
-                                      tr("Tilille %1 ei ole määritelty kelvollista poistotiliä. Poistojen automaattikirjaamista ei voi tehdä.")
-                                      .arg(tili->nimiNumero()));
+                    tr("Tilille %1 ei ole määritelty kelvollista poistotiliä. Poistojen automaattikirjaamista ei voi tehdä.")
+                        .arg(tili->nimiNumero()));
                 return false;
             }
 
-            tasevienti.setPvm( kausi.paattyy() );
-            tasevienti.setTyyppi( TositeVienti::POISTO + TositeVienti::VASTAKIRJAUS);
-            tasevienti.setTili( tili->numero());
+            tasevienti.setPvm(kausi.paattyy());
+            tasevienti.setTyyppi(TositeVienti::POISTO + TositeVienti::VASTAKIRJAUS);
+            tasevienti.setTili(tili->numero());
 
-            tulosvienti.setPvm( kausi.paattyy() );
-            tulosvienti.setTyyppi( TositeVienti::POISTO);
-            tulosvienti.setTili( tulostili->numero());
+            tulosvienti.setPvm(kausi.paattyy());
+            tulosvienti.setTyyppi(TositeVienti::POISTO);
+            tulosvienti.setTili(tulostili->numero());
 
-            tasevienti.setKredit( map.value("poisto").toDouble());
-            tulosvienti.setDebet( map.value("poisto").toDouble());
+            tasevienti.setKredit(map.value("poisto").toDouble());
+            tulosvienti.setDebet(map.value("poisto").toDouble());
 
-            tasevienti.setKohdennus( map.value("kohdennus").toInt());
-            tulosvienti.setKohdennus( map.value("kohdennus").toInt());
+            tasevienti.setKohdennus(map.value("kohdennus").toInt());
+            tulosvienti.setKohdennus(map.value("kohdennus").toInt());
 
-            tulosvienti.setJaksoalkaa( map.contains("jaksoalkaa") ? map.value("jaksoalkaa").toDate() : kausi.alkaa() );
-            tulosvienti.setJaksoloppuu( map.contains("jaksoloppuu") ? map.value("jaksoloppuu").toDate() : kausi.paattyy() );
-            tulosvienti.setJaksotustili( tili->numero() );      // Jaksotukset tasetilille
+            tulosvienti.setJaksoalkaa(map.contains("jaksoalkaa") ? map.value("jaksoalkaa").toDate() : kausi.alkaa());
+            tulosvienti.setJaksoloppuu(map.contains("jaksoloppuu") ? map.value("jaksoloppuu").toDate() : kausi.paattyy());
+            tulosvienti.setJaksotustili(tili->numero()); // Jaksotukset tasetilille
 
-            QString selite = map.contains("eraid") ?
-                        tulkkaa("Tasaeräpoisto %1 ").arg( map.value("nimike").toString())
-                      : tulkkaa("Menojäännöspoisto %1").arg(tili->nimiNumero());
+            QString selite = map.contains("eraid") ? tulkkaa("Tasaeräpoisto %1 ").arg(map.value("nimike").toString())
+                                                   : tulkkaa("Menojäännöspoisto %1").arg(tili->nimiNumero());
 
-            if( map.contains("eraid"))
+            if (map.contains("eraid"))
                 tasevienti.setEra(map.value("eraid").toInt());
 
-            tasevienti.setSelite( selite );
-            tulosvienti.setSelite( selite );
+            tasevienti.setSelite(selite);
+            tulosvienti.setSelite(selite);
 
             poistotosite->viennit()->lisaa(tasevienti);
             poistotosite->viennit()->lisaa(tulosvienti);
-
         }
-        connect( poistotosite, &Tosite::talletettu, this, &Poistaja::poistettu);
+        connect(poistotosite, &Tosite::talletettu, this, &Poistaja::poistettu);
         poistotosite->tallenna();
 
         return true;
@@ -121,14 +119,12 @@ bool Poistaja::teepoistot(const Tilikausi &kausi, const QVariantList &poistot)
     return false;
 }
 
-
-
-RaportinKirjoittaja Poistaja::poistoehdotus(const Tilikausi &kausi, const QVariantList &poistot)
+RaportinKirjoittaja Poistaja::poistoehdotus(const Tilikausi& kausi, const QVariantList& poistot)
 {
     RaportinKirjoittaja kirjoittaja;
 
     kirjoittaja.asetaOtsikko("POISTOLASKELMA");
-    kirjoittaja.asetaKausiteksti( kausi.paattyy().toString("dd.MM.yyyy"));
+    kirjoittaja.asetaKausiteksti(kausi.paattyy().toString("dd.MM.yyyy"));
 
     kirjoittaja.lisaaSarake("TUN123456/31.12.9999");
     kirjoittaja.lisaaVenyvaSarake();
@@ -140,53 +136,51 @@ RaportinKirjoittaja Poistaja::poistoehdotus(const Tilikausi &kausi, const QVaria
     RaporttiRivi otsikko;
     otsikko.lisaa(tulkkaa("Tili/Pvm"));
     otsikko.lisaa(tulkkaa("Nimike/Kohdennus"));
-    otsikko.lisaa(tulkkaa("Saldo ennen"),1, true);
+    otsikko.lisaa(tulkkaa("Saldo ennen"), 1, true);
     otsikko.lisaa(tulkkaa("Sääntö"), 1, true);
-    otsikko.lisaa(tulkkaa("Poisto"),1,true);
-    otsikko.lisaa(tulkkaa("Saldo jälkeen"),1,true);
+    otsikko.lisaa(tulkkaa("Poisto"), 1, true);
+    otsikko.lisaa(tulkkaa("Saldo jälkeen"), 1, true);
     kirjoittaja.lisaaOtsake(otsikko);
 
     int edellinentili = 0;
 
-    for(const auto& rivi : poistot) {
+    for (const auto& rivi : poistot) {
         QVariantMap map = rivi.toMap();
-        Tili* tili = kp()->tilit()->tili( map.value("tili").toInt() );
-        if( !tili)
+        Tili* tili = kp()->tilit()->tili(map.value("tili").toInt());
+        if (!tili)
             continue;
 
-        if( tili->numero() != edellinentili) {
+        if (tili->numero() != edellinentili) {
             kirjoittaja.lisaaRivi();
             RaporttiRivi tilirivi;
-            tilirivi.lisaa( QString::number( tili->numero() ) );
-            tilirivi.lisaa( tili->nimi(),5);
+            tilirivi.lisaa(QString::number(tili->numero()));
+            tilirivi.lisaa(tili->nimi(), 5);
             tilirivi.lihavoi();
             kirjoittaja.lisaaRivi(tilirivi);
             edellinentili = tili->numero();
         }
 
-
-        if( map.contains("eraid")) {
+        if (map.contains("eraid")) {
             // Tasaeräpoisto
             RaporttiRivi rr;
-            rr.lisaa( map.value("pvm").toDate());
-            rr.lisaa( map.value("nimike").toString() );
-            rr.lisaa( map.value("ennen").toDouble() );
-            rr.lisaa( tulkkaa("%1 v").arg(map.value("poistoaika").toInt() / 12));
-            rr.lisaa( map.value("poisto").toDouble());
-            rr.lisaa( map.value("ennen").toDouble() - map.value("poisto").toDouble());
+            rr.lisaa(map.value("pvm").toDate());
+            rr.lisaa(map.value("nimike").toString());
+            rr.lisaa(map.value("ennen").toDouble());
+            rr.lisaa(tulkkaa("%1 v").arg(map.value("poistoaika").toInt() / 12));
+            rr.lisaa(map.value("poisto").toDouble());
+            rr.lisaa(map.value("ennen").toDouble() - map.value("poisto").toDouble());
             kirjoittaja.lisaaRivi(rr);
 
         } else {
             RaporttiRivi rr;
             rr.lisaa("");
-            rr.lisaa( kp()->kohdennukset()->kohdennus( map.value("kohdennus").toInt() ).nimi() );
-            rr.lisaa( map.value("ennen").toDouble() );
-            rr.lisaa( QString("%1 %").arg(tili->luku("menojaannospoisto")));
-            rr.lisaa( map.value("poisto").toDouble());
-            rr.lisaa( map.value("ennen").toDouble() - map.value("poisto").toDouble());
+            rr.lisaa(kp()->kohdennukset()->kohdennus(map.value("kohdennus").toInt()).nimi());
+            rr.lisaa(map.value("ennen").toDouble());
+            rr.lisaa(QString("%1 %").arg(tili->luku("menojaannospoisto")));
+            rr.lisaa(map.value("poisto").toDouble());
+            rr.lisaa(map.value("ennen").toDouble() - map.value("poisto").toDouble());
             kirjoittaja.lisaaRivi(rr);
         }
     }
     return kirjoittaja;
 }
-

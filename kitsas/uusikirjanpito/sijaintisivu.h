@@ -25,16 +25,16 @@
 /**
  * @brief Uuden kirjanpidon velhon sivu, jossa kysytään tiedoston sijainti
  */
-class SijaintiSivu : public QWizardPage
-{
+class SijaintiSivu : public QWizardPage {
     Q_OBJECT
 
 protected:
-    Ui::UusiSijainti *ui;
+    Ui::UusiSijainti* ui;
+
 public:
     SijaintiSivu();
     ~SijaintiSivu() override;
-    void cleanupPage() override {;}
+    void cleanupPage() override { ; }
 
 protected slots:
     void vaihdaSijainti();

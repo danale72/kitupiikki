@@ -22,16 +22,13 @@
 #include "smtpmime_global.h"
 #include <QString>
 
-class SMTP_MIME_EXPORT EmailAddress
-{
+class SMTP_MIME_EXPORT EmailAddress {
 public:
-
     /* [1] Constructors and Destructors */
 
-    EmailAddress(const QString & address = "", const QString & name = "");
+    EmailAddress(const QString& address = "", const QString& name = "");
 
     /* [1] --- */
-
 
     /* [2] Getters and Setters */
 
@@ -40,9 +37,7 @@ public:
 
     /* [2] --- */
 
-
 private:
-
     /* [3] Private members */
 
     QString address;

@@ -18,35 +18,36 @@
 #include "db/kirjanpito.h"
 #include "huoneistomodel.h"
 
-Huoneisto::Huoneisto(QObject *parent) : QObject(parent), laskutus_( kp(), this )
+Huoneisto::Huoneisto(QObject* parent)
+    : QObject(parent)
+    , laskutus_(kp(), this)
 {
-
 }
 
 void Huoneisto::lataa(int id)
 {
-    KpKysely *kysely = kpk(QString("/huoneistot/%1").arg(id));
+    KpKysely* kysely = kpk(QString("/huoneistot/%1").arg(id));
     connect(kysely, &KpKysely::vastaus, this, &Huoneisto::lataaData);
     kysely->kysy();
 }
 
 void Huoneisto::tallenna()
 {
-    KpKysely *kysely;
-    if( id())
+    KpKysely* kysely;
+    if (id())
         kysely = kpk(QString("/huoneistot/%1").arg(id()), KpKysely::PUT);
     else
         kysely = kpk("/huoneistot", KpKysely::POST);
-    connect( kysely, &KpKysely::vastaus, this, &Huoneisto::tallennusValmis);
+    connect(kysely, &KpKysely::vastaus, this, &Huoneisto::tallennusValmis);
     kysely->kysy(toMap());
 }
 
-HuoneistoLaskutusModel *Huoneisto::laskutus()
+HuoneistoLaskutusModel* Huoneisto::laskutus()
 {
     return &laskutus_;
 }
 
-void Huoneisto::lataaData(QVariant *data)
+void Huoneisto::lataaData(QVariant* data)
 {
     QVariantMap map = data->toMap();
     id_ = map.value("id").toInt();
@@ -62,9 +63,9 @@ QVariantMap Huoneisto::toMap() const
     QVariantMap map;
     map.insert("id", id());
     map.insert("nimi", nimi());
-    if(asiakas())
+    if (asiakas())
         map.insert("asiakas", asiakas());
-    if(!muistiinpanot().isEmpty())
+    if (!muistiinpanot().isEmpty())
         map.insert("muistiinpanot", muistiinpanot());
     map.insert("laskutus", laskutus_.list());
     return map;
@@ -81,7 +82,7 @@ QString Huoneisto::muistiinpanot() const
     return muistiinpanot_;
 }
 
-void Huoneisto::setMuistiinpanot(const QString &muistiinpanot)
+void Huoneisto::setMuistiinpanot(const QString& muistiinpanot)
 {
     muistiinpanot_ = muistiinpanot;
 }
@@ -91,7 +92,7 @@ QString Huoneisto::nimi() const
     return nimi_;
 }
 
-void Huoneisto::setNimi(const QString &nimi)
+void Huoneisto::setNimi(const QString& nimi)
 {
     nimi_ = nimi;
 }
@@ -110,4 +111,3 @@ int Huoneisto::id() const
 {
     return id_;
 }
-

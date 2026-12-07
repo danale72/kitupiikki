@@ -22,26 +22,26 @@
 #include <QSettings>
 #include "eranvalintamodel.h"
 
-EranValintaDialog::EranValintaDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::EranValintaDialog),
-    proxy_(new EraProxyModel(this))
-{        
+EranValintaDialog::EranValintaDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::EranValintaDialog)
+    , proxy_(new EraProxyModel(this))
+{
     ui->setupUi(this);
     ui->alkuDate->setDate(kp()->tilikaudet()->kirjanpitoAlkaa());
     ui->loppuDate->setDate(kp()->tilikaudet()->kirjanpitoLoppuu());
     paivitaSuodatus();
 
-    connect( ui->alkuDate, &KpDateEdit::dateChanged,
-             this, &EranValintaDialog::paivitaSuodatus);
-    connect( ui->loppuDate, &KpDateEdit::dateChanged,
-             this, &EranValintaDialog::paivitaSuodatus);
-    connect( ui->suodatusEdit, &QLineEdit::textChanged,
-             this, &EranValintaDialog::paivitaSuodatus);
+    connect(ui->alkuDate, &KpDateEdit::dateChanged,
+        this, &EranValintaDialog::paivitaSuodatus);
+    connect(ui->loppuDate, &KpDateEdit::dateChanged,
+        this, &EranValintaDialog::paivitaSuodatus);
+    connect(ui->suodatusEdit, &QLineEdit::textChanged,
+        this, &EranValintaDialog::paivitaSuodatus);
 
     paivitaOk();
 
-    restoreGeometry( kp()->settings()->value("EranValintaDlg").toByteArray());
+    restoreGeometry(kp()->settings()->value("EranValintaDlg").toByteArray());
 }
 
 EranValintaDialog::~EranValintaDialog()
@@ -57,16 +57,14 @@ QVariantMap EranValintaDialog::valittu() const
 
 void EranValintaDialog::paivitaSuodatus()
 {
-    proxy_->suodata( ui->alkuDate->date(),
-                     ui->loppuDate->date(),
-                     ui->suodatusEdit->text());
+    proxy_->suodata(ui->alkuDate->date(),
+        ui->loppuDate->date(),
+        ui->suodatusEdit->text());
 }
 
 void EranValintaDialog::paivitaOk()
 {
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(
-                ui->view->selectionModel() &&
-                                                            ui->view->selectionModel()->selectedRows().count());
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(ui->view->selectionModel() && ui->view->selectionModel()->selectedRows().count());
 }
 
 void EranValintaDialog::asetaNykyinen(int eraId)
@@ -75,19 +73,19 @@ void EranValintaDialog::asetaNykyinen(int eraId)
     paivitaNykyinen();
 }
 
-void EranValintaDialog::asetaModel(QAbstractItemModel *model)
+void EranValintaDialog::asetaModel(QAbstractItemModel* model)
 {
     proxy_->setSourceModel(model);
     proxy_->setDynamicSortFilter(true);
     ui->view->setModel(proxy_);
-    connect( proxy_, &QAbstractItemModel::modelReset,
-             this, &EranValintaDialog::paivitaNykyinen);
+    connect(proxy_, &QAbstractItemModel::modelReset,
+        this, &EranValintaDialog::paivitaNykyinen);
     proxy_->sort(0);
 
-    connect( ui->view->selectionModel(), &QItemSelectionModel::selectionChanged,
-             this, &EranValintaDialog::paivitaOk);
-    connect( proxy_, &QSortFilterProxyModel::modelReset,
-             this, &EranValintaDialog::paivitaNykyinen);
+    connect(ui->view->selectionModel(), &QItemSelectionModel::selectionChanged,
+        this, &EranValintaDialog::paivitaOk);
+    connect(proxy_, &QSortFilterProxyModel::modelReset,
+        this, &EranValintaDialog::paivitaNykyinen);
 
     paivitaNykyinen();
     ui->view->setFocus();
@@ -95,8 +93,8 @@ void EranValintaDialog::asetaModel(QAbstractItemModel *model)
 
 void EranValintaDialog::paivitaNykyinen()
 {
-    for(int i=0; i < ui->view->model()->rowCount(); i++) {
-        if( ui->view->model()->index(i,0).data(EranValintaModel::IdRooli).toInt() == nykyinen_) {
+    for (int i = 0; i < ui->view->model()->rowCount(); i++) {
+        if (ui->view->model()->index(i, 0).data(EranValintaModel::IdRooli).toInt() == nykyinen_) {
             ui->view->selectRow(i);
             break;
         }

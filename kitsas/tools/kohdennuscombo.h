@@ -21,8 +21,7 @@
 
 #include "kirjaus/kohdennusproxymodel.h"
 
-class KohdennusCombo : public QComboBox
-{
+class KohdennusCombo : public QComboBox {
     Q_OBJECT
 public:
     KohdennusCombo(QWidget* parent = nullptr);
@@ -41,7 +40,7 @@ signals:
     void kohdennusVaihtui(int kohdennus);
 
 protected:
-    KohdennusProxyModel *proxy_;
+    KohdennusProxyModel* proxy_;
 };
 
 #endif // KOHDENNUSCOMBO_H

@@ -25,21 +25,20 @@ namespace Ui {
 class Uudelleennumerointi;
 }
 
-class Uudelleennumerointi : public QDialog
-{
+class Uudelleennumerointi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit Uudelleennumerointi(QWidget *parent = nullptr);
+    explicit Uudelleennumerointi(QWidget* parent = nullptr);
     ~Uudelleennumerointi() override;
 
-    static void numeroiUudelleen(const Tilikausi& kausi );
+    static void numeroiUudelleen(const Tilikausi& kausi);
 
     void accept() override;
     void valmis();
 
 private:
-    Ui::Uudelleennumerointi *ui;
+    Ui::Uudelleennumerointi* ui;
 };
 
 #endif // UUDELLEENNUMEROINTI_H

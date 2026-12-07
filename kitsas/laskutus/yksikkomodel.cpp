@@ -18,11 +18,11 @@
 
 //
 
-YksikkoModel::YksikkoModel(QObject *parent)
+YksikkoModel::YksikkoModel(QObject* parent)
     : QAbstractListModel(parent)
 {
     // Muut yksiköt saavat UN-koodin ZZ Mutually defined
-    lisaa("C62",tr("Kappale"));
+    lisaa("C62", tr("Kappale"));
     lisaa("NMP", tr("Pakkaus"));
     lisaa("IE", tr("Henkilö"));
     lisaa("KGM", tr("Kilogramma"));
@@ -47,7 +47,7 @@ YksikkoModel::YksikkoModel(QObject *parent)
     lisaa("ZP", tr("Sivu"));
 }
 
-int YksikkoModel::rowCount(const QModelIndex &parent) const
+int YksikkoModel::rowCount(const QModelIndex& parent) const
 {
     // For list models only the root node (an invalid parent) should return the list's size. For all
     // other (valid) parents, rowCount() should return 0 so that it does not become a tree model.
@@ -57,7 +57,7 @@ int YksikkoModel::rowCount(const QModelIndex &parent) const
     return yksikot_.count();
 }
 
-QVariant YksikkoModel::data(const QModelIndex &index, int role) const
+QVariant YksikkoModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -74,39 +74,38 @@ QVariant YksikkoModel::data(const QModelIndex &index, int role) const
     }
 }
 
-QString YksikkoModel::nimi(const QString &unKoodi) const
+QString YksikkoModel::nimi(const QString& unKoodi) const
 {
-    for( const auto& yksikko: yksikot_) {
-        if( yksikko.unKoodi() == unKoodi) {
+    for (const auto& yksikko : yksikot_) {
+        if (yksikko.unKoodi() == unKoodi) {
             return yksikko.nimi();
         }
     }
     return QString();
 }
 
-QString YksikkoModel::koodi(const QString &nimi) const
+QString YksikkoModel::koodi(const QString& nimi) const
 {
     const QString isona = nimi.toUpper();
-    for( const auto& yksikko : yksikot_) {
-        if( yksikko.nimi().toUpper() == isona ) {
+    for (const auto& yksikko : yksikot_) {
+        if (yksikko.nimi().toUpper() == isona) {
             return yksikko.unKoodi();
         }
     }
     return QString();
 }
 
-void YksikkoModel::lisaa(const QString &UNkoodi, const QString &nimi)
+void YksikkoModel::lisaa(const QString& UNkoodi, const QString& nimi)
 {
     yksikot_.append(Yksikko(UNkoodi, nimi));
 }
 
 YksikkoModel::Yksikko::Yksikko()
 {
-
 }
 
-YksikkoModel::Yksikko::Yksikko(const QString &UNkoodi, const QString &nimi)
-    : UNkoodi_(UNkoodi), nimi_(nimi)
+YksikkoModel::Yksikko::Yksikko(const QString& UNkoodi, const QString& nimi)
+    : UNkoodi_(UNkoodi)
+    , nimi_(nimi)
 {
-
 }

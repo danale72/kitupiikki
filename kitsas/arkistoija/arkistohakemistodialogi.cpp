@@ -28,41 +28,41 @@
 #include <QPushButton>
 #include <QMessageBox>
 
-ArkistohakemistoDialogi::ArkistohakemistoDialogi(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::ArkistohakemistoDialogi)
+ArkistohakemistoDialogi::ArkistohakemistoDialogi(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::ArkistohakemistoDialogi)
 {
-    ui->setupUi(this);    
+    ui->setupUi(this);
 
-    SQLiteModel *sqlite = qobject_cast<SQLiteModel*>( kp()->yhteysModel() );
-    if( sqlite ) {
+    SQLiteModel* sqlite = qobject_cast<SQLiteModel*>(kp()->yhteysModel());
+    if (sqlite) {
         QFileInfo info(sqlite->tiedostopolku());
         QString nimi = info.fileName();
-        if( nimi.endsWith(".kitsas")) {
-            nimi.replace(".kitsas","-arkisto");
-            ui->sijaintiEdit->setText( info.dir().absolutePath());
+        if (nimi.endsWith(".kitsas")) {
+            nimi.replace(".kitsas", "-arkisto");
+            ui->sijaintiEdit->setText(info.dir().absolutePath());
             ui->nimiEdit->setText(nimi);
         }
     } else {
         QString nimi = kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi);
-        nimi.replace(QRegularExpression("\\W",QRegularExpression::UseUnicodePropertiesOption),"");
-        ui->sijaintiEdit->setText( Kirjanpito::oletusTallennuskansio() );
+        nimi.replace(QRegularExpression("\\W", QRegularExpression::UseUnicodePropertiesOption), "");
+        ui->sijaintiEdit->setText(Kirjanpito::oletusTallennuskansio());
         ui->nimiEdit->setText(nimi);
     }
 
     QString polku = kp()->settings()->value("arkistopolku/" + kp()->asetukset()->asetus(AsetusModel::UID)).toString();
-    if( !polku.isEmpty()) {
+    if (!polku.isEmpty()) {
         QFileInfo info(polku);
-        if( info.isDir()) {
-            ui->sijaintiEdit->setText( info.dir().absolutePath() );
-            ui->nimiEdit->setText( info.fileName());
+        if (info.isDir()) {
+            ui->sijaintiEdit->setText(info.dir().absolutePath());
+            ui->nimiEdit->setText(info.fileName());
         }
     }
     ui->nimiEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("([A-Za-z0-9]|-){1,64}"), this));
-    connect( ui->sijaintiEdit, &QLineEdit::textChanged, this, &ArkistohakemistoDialogi::tarkistaKelpo );
-    connect( ui->nimiEdit, &QLineEdit::textChanged, this, &ArkistohakemistoDialogi::tarkistaKelpo);
-    connect( ui->vaihdaNappi, &QPushButton::clicked, this, &ArkistohakemistoDialogi::valitseHakemisto);
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("tilikaudet/arkisto/"); });
+    connect(ui->sijaintiEdit, &QLineEdit::textChanged, this, &ArkistohakemistoDialogi::tarkistaKelpo);
+    connect(ui->nimiEdit, &QLineEdit::textChanged, this, &ArkistohakemistoDialogi::tarkistaKelpo);
+    connect(ui->vaihdaNappi, &QPushButton::clicked, this, &ArkistohakemistoDialogi::valitseHakemisto);
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("tilikaudet/arkisto/"); });
 }
 
 ArkistohakemistoDialogi::~ArkistohakemistoDialogi()
@@ -70,10 +70,10 @@ ArkistohakemistoDialogi::~ArkistohakemistoDialogi()
     delete ui;
 }
 
-QString ArkistohakemistoDialogi::valitseArkistoHakemisto(QWidget *parent)
+QString ArkistohakemistoDialogi::valitseArkistoHakemisto(QWidget* parent)
 {
     ArkistohakemistoDialogi dlg(parent);
-    if( dlg.exec() == Accepted)
+    if (dlg.exec() == Accepted)
         return dlg.polku();
     else
         return kp()->settings()->value("arkistopolku/" + kp()->asetukset()->asetus(AsetusModel::UID)).toString();
@@ -83,28 +83,24 @@ void ArkistohakemistoDialogi::accept()
 {
     QDir dir(ui->sijaintiEdit->text());
     dir.mkdir(ui->nimiEdit->text());
-    if( dir.cd(ui->nimiEdit->text())) {
+    if (dir.cd(ui->nimiEdit->text())) {
         polku_ = dir.absolutePath();
         kp()->settings()->setValue("arkistopolku/" + kp()->asetukset()->asetus(AsetusModel::UID), polku_);
         QDialog::accept();
     } else {
-        QMessageBox::critical(this, tr("Virhe"),tr("Arkistohakemiston luominen epäonnistui."));
+        QMessageBox::critical(this, tr("Virhe"), tr("Arkistohakemiston luominen epäonnistui."));
     }
-
 }
 
 void ArkistohakemistoDialogi::valitseHakemisto()
 {
     QString hakemisto = QFileDialog::getExistingDirectory(nullptr, tr("Valitse hakemisto"),
-                                                          ui->sijaintiEdit->text());
-    if( !hakemisto.isEmpty())
-        ui->sijaintiEdit->setText( hakemisto );
+        ui->sijaintiEdit->text());
+    if (!hakemisto.isEmpty())
+        ui->sijaintiEdit->setText(hakemisto);
 }
 
 void ArkistohakemistoDialogi::tarkistaKelpo()
 {
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(
-                !ui->sijaintiEdit->text().isEmpty() &&
-                !ui->nimiEdit->text().isEmpty()
-         );
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!ui->sijaintiEdit->text().isEmpty() && !ui->nimiEdit->text().isEmpty());
 }

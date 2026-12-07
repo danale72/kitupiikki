@@ -3,8 +3,7 @@
 
 #include "laatijanraportti.h"
 
-class LaatijanKuukausiRaportti : public LaatijanRaportti
-{
+class LaatijanKuukausiRaportti : public LaatijanRaportti {
     Q_OBJECT
 public:
     LaatijanKuukausiRaportti(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
@@ -15,7 +14,7 @@ public:
 private:
     void dataSaapuu(QVariant* variant);
     bool yhteensaSarake_ = false;
-    QString kieli_;    
+    QString kieli_;
 };
 
 #endif // LAATIJANKUUKAUSIRAPORTTI_H

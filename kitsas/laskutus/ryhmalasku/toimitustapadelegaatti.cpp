@@ -20,32 +20,29 @@
 #include "laskutettavatmodel.h"
 #include "model/lasku.h"
 
-ToimitustapaDelegaatti::ToimitustapaDelegaatti(QObject *parent) :
-    QItemDelegate(parent)
+ToimitustapaDelegaatti::ToimitustapaDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *ToimitustapaDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/, const QModelIndex &/*index*/) const
+QWidget* ToimitustapaDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 {
-    QComboBox *cbox = new QComboBox(parent);
+    QComboBox* cbox = new QComboBox(parent);
     return cbox;
 }
 
-void ToimitustapaDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void ToimitustapaDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    QComboBox *cbox = qobject_cast<QComboBox*>(editor);
+    QComboBox* cbox = qobject_cast<QComboBox*>(editor);
     alustaCombobox(cbox, index.data(LaskutettavatModel::LahetysTavatRooli).toList());
-    cbox->setCurrentIndex( cbox->findData(index.data(Qt::EditRole)) );
+    cbox->setCurrentIndex(cbox->findData(index.data(Qt::EditRole)));
 }
 
-void ToimitustapaDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void ToimitustapaDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    QComboBox *cbox = qobject_cast<QComboBox*>(editor);
+    QComboBox* cbox = qobject_cast<QComboBox*>(editor);
     model->setData(index, cbox->currentData());
 }
-
-
 
 QString ToimitustapaDelegaatti::toimitustapa(int koodi)
 {
@@ -68,7 +65,6 @@ QString ToimitustapaDelegaatti::toimitustapa(int koodi)
     default:
         return QString();
     }
-
 }
 
 QIcon ToimitustapaDelegaatti::icon(int koodi)
@@ -93,10 +89,10 @@ QIcon ToimitustapaDelegaatti::icon(int koodi)
     }
 }
 
-void ToimitustapaDelegaatti::alustaCombobox(QComboBox *combo, const QVariantList &tavat)
+void ToimitustapaDelegaatti::alustaCombobox(QComboBox* combo, const QVariantList& tavat)
 {
-    for(const auto& item : tavat) {
+    for (const auto& item : tavat) {
         int koodi = item.toInt();
-        combo->addItem( icon(koodi), toimitustapa(koodi), koodi);
+        combo->addItem(icon(koodi), toimitustapa(koodi), koodi);
     }
 }

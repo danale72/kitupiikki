@@ -2,10 +2,9 @@
 
 PilviExtra::PilviExtra()
 {
-
 }
 
-PilviExtra::PilviExtra(const QVariantMap &map)
+PilviExtra::PilviExtra(const QVariantMap& map)
 {
     id_ = map.value("extraid").toInt();
     active_ = map.value("active").toBool();

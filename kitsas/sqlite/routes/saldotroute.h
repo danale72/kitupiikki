@@ -19,11 +19,10 @@
 
 #include "../sqliteroute.h"
 
-class SaldotRoute : public SQLiteRoute
-{
+class SaldotRoute : public SQLiteRoute {
 public:
     SaldotRoute(SqlModel* model);
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 
 protected:
     QVariant kustannuspaikat(const QDate& mista, const QDate& mihin, bool projektit = false, int kuuluu = -1);

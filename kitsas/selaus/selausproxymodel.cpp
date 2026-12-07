@@ -16,9 +16,9 @@
 */
 #include "selausproxymodel.h"
 
-
-SelausProxyModel::SelausProxyModel(SelausModel *model, QObject *parent)
-    : QSortFilterProxyModel(parent), model_(model)
+SelausProxyModel::SelausProxyModel(SelausModel* model, QObject* parent)
+    : QSortFilterProxyModel(parent)
+    , model_(model)
 {
     setSourceModel(model);
     setSortCaseSensitivity(Qt::CaseInsensitive);
@@ -27,15 +27,15 @@ SelausProxyModel::SelausProxyModel(SelausModel *model, QObject *parent)
 
 void SelausProxyModel::suodataTililla(int tilinumero)
 {
-    if( tilinumero != tiliSuodatus_) {
+    if (tilinumero != tiliSuodatus_) {
         tiliSuodatus_ = tilinumero;
         invalidateFilter();
     }
 }
 
-void SelausProxyModel::etsi(const QString &teksti)
+void SelausProxyModel::etsi(const QString& teksti)
 {
-    if( teksti != etsiSuodatus_) {
+    if (teksti != etsiSuodatus_) {
 
         etsiSuodatus_ = teksti;
         etsiSuodatusKaytossa_ = !teksti.isEmpty();
@@ -43,14 +43,14 @@ void SelausProxyModel::etsi(const QString &teksti)
     }
 }
 
-bool SelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex & /*source_parent */) const
+bool SelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex& /*source_parent */) const
 {
-    if( tiliSuodatus_ > -1) {
-        if( model_->tili(source_row) != tiliSuodatus_)
+    if (tiliSuodatus_ > -1) {
+        if (model_->tili(source_row) != tiliSuodatus_)
             return false;
     }
-    if( etsiSuodatusKaytossa_) {
-        if( !model_->etsiTeksti(source_row).contains(etsiSuodatus_, Qt::CaseInsensitive))
+    if (etsiSuodatusKaytossa_) {
+        if (!model_->etsiTeksti(source_row).contains(etsiSuodatus_, Qt::CaseInsensitive))
             return false;
     }
     return true;

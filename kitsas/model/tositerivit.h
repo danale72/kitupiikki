@@ -27,65 +27,65 @@
 #include "laskutus/tuote.h"
 #include "lasku.h"
 
-
-class TositeRivit : public QAbstractTableModel
-{
+class TositeRivit : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum LaskuSarake
-    {
-        NIMIKE, MAARA, YKSIKKO, AHINTA, ALE, TILI, ALV, KOHDENNUS, YHTEENSA
+    enum LaskuSarake {
+        NIMIKE,
+        MAARA,
+        YKSIKKO,
+        AHINTA,
+        ALE,
+        TILI,
+        ALV,
+        KOHDENNUS,
+        YHTEENSA
     };
 
-    enum
-    {
+    enum {
         TiliNumeroRooli = Qt::UserRole + 3,
         AlvKoodiRooli = Qt::UserRole + 5,
         AlvProsenttiRooli = Qt::UserRole + 6,
         UNkoodiRooli = Qt::UserRole + 256
     };
 
-
-    TositeRivit(QObject *parent = nullptr, const QVariantList& data = QVariantList());
+    TositeRivit(QObject* parent = nullptr, const QVariantList& data = QVariantList());
     void lataa(const QVariantList& data);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
-
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     // Editable:
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     QVariantList rivit() const;
 
-    Euro yhteensa() const;    
+    Euro yhteensa() const;
 
     bool onkoTyhja() const;
 
     TositeRivi rivi(int indeksi) const;
     void asetaRivi(int indeksi, const TositeRivi& rivi);
 
-
 public slots:
-    void lisaaRivi(const QDate &pvm);
+    void lisaaRivi(const QDate& pvm);
     void lisaaRivi(TositeRivi rivi);
-    void lisaaTuote(const Tuote& tuote, const QString &lkm = "1", const QString kieli=QString(), const QDate &pvm=QDate());
+    void lisaaTuote(const Tuote& tuote, const QString& lkm = "1", const QString kieli = QString(), const QDate& pvm = QDate());
     void poistaRivi(int rivi);
     void asetaEnnakkolasku(bool ennakkoa);
     void asetaRivityyppi(Lasku::Rivityyppi rivityyppi);
     void clear();
     void siirraRivi(int lahto, int kohde);
-
 
 private:
     QList<TositeRivi> rivit_;

@@ -6,11 +6,10 @@
 class LisaosaLokiModel;
 class QTableView;
 
-class LisaosaLokiIkkuna : public QMainWindow
-{
+class LisaosaLokiIkkuna : public QMainWindow {
     Q_OBJECT
 public:
-    explicit LisaosaLokiIkkuna(QWidget *parent = nullptr);
+    explicit LisaosaLokiIkkuna(QWidget* parent = nullptr);
     ~LisaosaLokiIkkuna();
 
     void lataaLoki(const QString& lisaosaId, const QString& lisaosanimi);
@@ -23,7 +22,6 @@ private:
     QTableView* view_;
 
 signals:
-
 };
 
 #endif // LISAOSALOKIIKKUNA_H

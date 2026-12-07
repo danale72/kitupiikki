@@ -20,16 +20,14 @@
 #include <QSortFilterProxyModel>
 #include <QDate>
 
-
-class EraProxyModel : public QSortFilterProxyModel
-{
+class EraProxyModel : public QSortFilterProxyModel {
 public:
-    EraProxyModel(QObject *parent = nullptr);
+    EraProxyModel(QObject* parent = nullptr);
 
     void suodata(const QDate& min, const QDate& max, const QString& teksti);
 
 protected:
-    virtual bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
+    virtual bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override;
 
     QDate minDate_;
     QDate maxDate_;

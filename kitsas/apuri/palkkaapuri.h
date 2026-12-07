@@ -25,12 +25,11 @@ namespace Ui {
 class PalkkaApuri;
 }
 
-class PalkkaApuri : public ApuriWidget
-{
+class PalkkaApuri : public ApuriWidget {
     Q_OBJECT
 
 public:
-    explicit PalkkaApuri(QWidget *parent = nullptr, Tosite* tosite = nullptr);
+    explicit PalkkaApuri(QWidget* parent = nullptr, Tosite* tosite = nullptr);
     virtual ~PalkkaApuri() override;
 
     void otaFokus() override;
@@ -39,12 +38,11 @@ protected:
     void teeReset() override;
     bool teeTositteelle() override;
 
-
     void kirjaa(QVariantList& lista, const QString& palkkakoodi,
-                const Euro& debet, const Euro& kredit=0.0, const QString& selite = QString(), const QString& tallennuskoodi = QString());
+        const Euro& debet, const Euro& kredit = 0.0, const QString& selite = QString(), const QString& tallennuskoodi = QString());
 
 private:
-    Ui::PalkkaApuri *ui;
+    Ui::PalkkaApuri* ui;
     QVariantMap palkkatilit_;
 };
 

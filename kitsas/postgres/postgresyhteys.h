@@ -12,35 +12,39 @@
 #include <QString>
 #include <QVariantMap>
 
-struct PostgresYhteys
-{
+struct PostgresYhteys {
     QString host = QStringLiteral("localhost");
     int port = 5432;
     QString database;
     QString username;
     QString password;
 
-    QString avain() const {
+    QString avain() const
+    {
         return QStringLiteral("%1:%2/%3").arg(host).arg(port).arg(database);
     }
 
-    QString palvelinAvain() const {
+    QString palvelinAvain() const
+    {
         return QStringLiteral("%1:%2").arg(host).arg(port);
     }
 
-    PostgresYhteys hallintaYhteys() const {
+    PostgresYhteys hallintaYhteys() const
+    {
         PostgresYhteys tulos = *this;
         tulos.database = QStringLiteral("postgres");
         return tulos;
     }
 
-    PostgresYhteys asiakasYhteys(const QString& tietokanta) const {
+    PostgresYhteys asiakasYhteys(const QString& tietokanta) const
+    {
         PostgresYhteys tulos = *this;
         tulos.database = tietokanta;
         return tulos;
     }
 
-    QVariantMap toMap(bool sisallytaSalasana = false) const {
+    QVariantMap toMap(bool sisallytaSalasana = false) const
+    {
         QVariantMap map;
         map.insert(QStringLiteral("host"), host);
         map.insert(QStringLiteral("port"), port);
@@ -51,7 +55,8 @@ struct PostgresYhteys
         return map;
     }
 
-    static PostgresYhteys fromMap(const QVariantMap& map) {
+    static PostgresYhteys fromMap(const QVariantMap& map)
+    {
         PostgresYhteys yhteys;
         yhteys.host = map.value(QStringLiteral("host"), QStringLiteral("localhost")).toString();
         yhteys.port = map.value(QStringLiteral("port"), 5432).toInt();

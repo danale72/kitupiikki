@@ -9,8 +9,6 @@ namespace Tuonti {
 
 TuontiInfo::TuontiInfo()
 {
-
-
 }
 
 void TuontiInfo::paivita()
@@ -20,10 +18,10 @@ void TuontiInfo::paivita()
     omatNimet_.clear();
 
     ToiminimiModel* nimet = kp()->toiminimet();
-    for(int i=0; i < nimet->rowCount(); i++) {
+    for (int i = 0; i < nimet->rowCount(); i++) {
         QString nimi = nimet->tieto(ToiminimiModel::Nimi, i);
-        if( nimi.length() > 5)
-            nimi = nimi.left(nimi.length()-3);
+        if (nimi.length() > 5)
+            nimi = nimi.left(nimi.length() - 3);
         omatNimet_.append(nimi);
     }
 
@@ -33,9 +31,9 @@ void TuontiInfo::paivita()
 
     omatIbanit_.clear();
 
-    for(int i=0; i < tilit->rowCount(); i++) {
+    for (int i = 0; i < tilit->rowCount(); i++) {
         Tili* tili = tilit->tiliPIndeksilla(i);
-        if( tili->iban().isValid() )
+        if (tili->iban().isValid())
             omatIbanit_.append(tili->iban().valeitta());
     }
 }

@@ -40,8 +40,7 @@
 #include <QtTest>
 #include <functional>
 
-class DbParityTest : public QObject
-{
+class DbParityTest : public QObject {
     Q_OBJECT
 
 private slots:
@@ -145,7 +144,7 @@ private:
     QVariant suoritaMolemmissa(const std::function<QVariant()>& toiminto);
 
     int lisaaTosite(const QString& otsikko, int tyyppi = TositeTyyppi::TULO,
-                    const QVariantList& viennit = {}, int kumppani = 0);
+        const QVariantList& viennit = {}, int kumppani = 0);
     QByteArray sha256(const QByteArray& data) const;
 
     TestDb db_;
@@ -154,16 +153,16 @@ private:
 void DbParityTest::initTestCase()
 {
     static char appName[] = "dbparity";
-    static char *argv[] = {appName, nullptr};
+    static char* argv[] = { appName, nullptr };
     static int argc = 1;
     new QApplication(argc, argv);
 
     QVERIFY2(QFile::exists(TestDb::sqliteLuoSqlPolku()),
-             qPrintable(TestDb::sqliteLuoSqlPolku()));
+        qPrintable(TestDb::sqliteLuoSqlPolku()));
     QVERIFY2(QFile::exists(TestDb::postgresLuoSqlPolku()),
-             qPrintable(TestDb::postgresLuoSqlPolku()));
+        qPrintable(TestDb::postgresLuoSqlPolku()));
     QVERIFY2(QSqlDatabase::isDriverAvailable(QStringLiteral("QSQLITE")),
-             "QSQLITE driver is not available");
+        "QSQLITE driver is not available");
 
     Kielet::alustaKielet(QStringLiteral(":/tr/tulkki.json"));
     Kirjanpito::asetaInstanssi(new Kirjanpito(db_.portablePolku()));
@@ -191,8 +190,8 @@ void DbParityTest::vertaa(const QVariant& sqlite, const QVariant& postgres, cons
     if (a != b) {
         const QString viesti = QStringLiteral("%1\nSQLite: %2\nPostgres: %3")
                                    .arg(konteksti,
-                                        QString::fromUtf8(QJsonDocument::fromVariant(a).toJson()),
-                                        QString::fromUtf8(QJsonDocument::fromVariant(b).toJson()));
+                                       QString::fromUtf8(QJsonDocument::fromVariant(a).toJson()),
+                                       QString::fromUtf8(QJsonDocument::fromVariant(b).toJson()));
         QFAIL(qPrintable(viesti));
     }
 }
@@ -201,7 +200,7 @@ QVariant DbParityTest::suoritaMolemmissa(const std::function<QVariant()>& toimin
 {
     if (!db_.postgresKaytossa()) {
         QTest::qSkip("PostgreSQL is not available (start docker compose or set KITSAS_PG_* )",
-                     __FILE__, __LINE__);
+            __FILE__, __LINE__);
         return {};
     }
     if (!QTest::qVerify(db_.avaaSqlite(), "db_.avaaSqlite()", "", __FILE__, __LINE__))
@@ -293,11 +292,11 @@ void DbParityTest::liveSchema_sameSeedRows()
     const auto toiminto = [this]() -> QVariant {
         QVariantMap map;
         map.insert(QStringLiteral("kohdennus"),
-                   TestDb::dump(db_.sql(), QStringLiteral("SELECT id, tyyppi, json FROM Kohdennus ORDER BY id")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT id, tyyppi, json FROM Kohdennus ORDER BY id")));
         map.insert(QStringLiteral("kumppani"),
-                   TestDb::dump(db_.sql(), QStringLiteral("SELECT nimi, alvtunnus, json FROM Kumppani ORDER BY id")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT nimi, alvtunnus, json FROM Kumppani ORDER BY id")));
         map.insert(QStringLiteral("iban"),
-                   TestDb::dump(db_.sql(), QStringLiteral("SELECT iban FROM KumppaniIban ORDER BY iban")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT iban FROM KumppaniIban ORDER BY iban")));
         return map;
     };
     suoritaMolemmissa(toiminto);
@@ -351,7 +350,7 @@ void DbParityTest::indeksit_luodaanJaPoistetaanAvattaessa()
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
     if (tulos.isEmpty())
         return;
-    for (const QString& vaihe : {QStringLiteral("uusi"), QStringLiteral("avattu")}) {
+    for (const QString& vaihe : { QStringLiteral("uusi"), QStringLiteral("avattu") }) {
         const QVariantMap map = tulos.value(vaihe).toMap();
         for (const auto& indeksi : SqlModel::lisaIndeksit())
             QVERIFY2(map.value(indeksi.first).toBool(), qPrintable(vaihe + ": " + indeksi.first));
@@ -374,8 +373,8 @@ void DbParityTest::sqlite_pragmatAsetetaanAvattaessa()
         return q.next() ? q.value(0).toString().toLower() : QString();
     };
     QCOMPARE(pragma(QStringLiteral("journal_mode")), QStringLiteral("wal"));
-    QCOMPARE(pragma(QStringLiteral("synchronous")), QStringLiteral("1"));    // NORMAL
-    QCOMPARE(pragma(QStringLiteral("temp_store")), QStringLiteral("2"));     // MEMORY
+    QCOMPARE(pragma(QStringLiteral("synchronous")), QStringLiteral("1")); // NORMAL
+    QCOMPARE(pragma(QStringLiteral("temp_store")), QStringLiteral("2")); // MEMORY
     QCOMPARE(pragma(QStringLiteral("cache_size")), QStringLiteral("-16000"));
     QCOMPARE(pragma(QStringLiteral("foreign_keys")), QStringLiteral("1"));
     db_.sulje();
@@ -384,11 +383,10 @@ void DbParityTest::sqlite_pragmatAsetetaanAvattaessa()
 void DbParityTest::binding_jsonAsStringRoundtripsOnBoth()
 {
     const auto toiminto = [this]() -> QVariant {
-        QVariantMap kumppani{{QStringLiteral("nimi"), QStringLiteral("Json Oy")},
-                             {QStringLiteral("osoite"), QStringLiteral("äöå")}};
+        QVariantMap kumppani { { QStringLiteral("nimi"), QStringLiteral("Json Oy") },
+            { QStringLiteral("osoite"), QStringLiteral("äöå") } };
         db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, kumppani);
-        return TestDb::dump(db_.sql(), QStringLiteral(
-                                           "SELECT nimi, json FROM Kumppani WHERE nimi='Json Oy'"));
+        return TestDb::dump(db_.sql(), QStringLiteral("SELECT nimi, json FROM Kumppani WHERE nimi='Json Oy'"));
     };
     suoritaMolemmissa(toiminto);
 }
@@ -397,7 +395,7 @@ void DbParityTest::binding_jsonAsByteArrayRejectedOnPostgresJsonb()
 {
     if (!db_.postgresKaytossa())
         QSKIP("PostgreSQL is not available (start docker compose or set KITSAS_PG_* )");
-    const QByteArray json = QJsonDocument::fromVariant(QVariantMap{{QStringLiteral("x"), 1}})
+    const QByteArray json = QJsonDocument::fromVariant(QVariantMap { { QStringLiteral("x"), 1 } })
                                 .toJson(QJsonDocument::Compact);
     auto insertByteArray = [&json](QSqlDatabase sql) {
         QSqlQuery q(sql);
@@ -412,7 +410,7 @@ void DbParityTest::binding_jsonAsByteArrayRejectedOnPostgresJsonb()
 
     QVERIFY(db_.avaaPostgres());
     QVERIFY2(!insertByteArray(db_.sql()),
-             "Postgres jsonb must reject a QByteArray/bytea bind");
+        "Postgres jsonb must reject a QByteArray/bytea bind");
     db_.sulje();
 }
 
@@ -435,7 +433,7 @@ void DbParityTest::binding_liiteByteArrayRoundtrips()
 void DbParityTest::binding_lastInsertId()
 {
     const auto toiminto = [this]() -> QVariant {
-        QVariantMap ryhma{{QStringLiteral("nimi"), QStringLiteral("Hallitus")}};
+        QVariantMap ryhma { { QStringLiteral("nimi"), QStringLiteral("Hallitus") } };
         return db_.kysy(QStringLiteral("/ryhmat"), KpKysely::POST, ryhma);
     };
     const QVariant tulos = suoritaMolemmissa(toiminto);
@@ -486,15 +484,15 @@ void DbParityTest::constraints_cascadeDeleteTosite()
 {
     const auto toiminto = [this]() -> QVariant {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 10.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 10.0 },
         });
         const int tosite = lisaaTosite(QStringLiteral("x"), TositeTyyppi::TULO, viennit);
         QSqlQuery q(db_.sql());
@@ -512,15 +510,15 @@ void DbParityTest::constraints_restrictDeleteTiliInUse()
 {
     auto yritaPoistaa = [this]() {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 10.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 10.0 },
         });
         lisaaTosite(QStringLiteral("x"), TositeTyyppi::TULO, viennit);
         QSqlQuery q(db_.sql());
@@ -568,9 +566,9 @@ void DbParityTest::constraints_onConflictUpsert()
 {
     const auto toiminto = [this]() -> QVariant {
         db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH,
-                 QVariantMap{{QStringLiteral("Nimi"), QStringLiteral("Yksi")}});
+            QVariantMap { { QStringLiteral("Nimi"), QStringLiteral("Yksi") } });
         db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH,
-                 QVariantMap{{QStringLiteral("Nimi"), QStringLiteral("Kaksi")}});
+            QVariantMap { { QStringLiteral("Nimi"), QStringLiteral("Kaksi") } });
         return db_.kysy(QStringLiteral("/asetukset")).toMap().value(QStringLiteral("Nimi"));
     };
     QCOMPARE(suoritaMolemmissa(toiminto).toString(), QStringLiteral("Kaksi"));
@@ -580,7 +578,7 @@ void DbParityTest::route_asetukset()
 {
     const auto toiminto = [this]() -> QVariant {
         db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH,
-                 QVariantMap{{QStringLiteral("Kotipaikka"), QStringLiteral("Testilä")}});
+            QVariantMap { { QStringLiteral("Kotipaikka"), QStringLiteral("Testilä") } });
         QVariantMap asetukset = db_.kysy(QStringLiteral("/asetukset")).toMap();
         asetukset.remove(QStringLiteral("Avattu"));
         asetukset.remove(QStringLiteral("UID"));
@@ -594,26 +592,26 @@ void DbParityTest::route_asetuksetPoistoNullArvolla()
     // PATCH null-arvolla poistaa avaimen. Kahden poiston + yhden upsertin sama
     // PATCH ei saa jättää toista avainta jäljelle (prepare+addBindValue-kertymä).
     const auto toiminto = [this]() -> QVariant {
-        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap{
-            {QStringLiteral("PoistoTesti"), QStringLiteral("arvo")},
-            {QStringLiteral("PoistoTesti2"), QStringLiteral("arvo2")},
-            {QStringLiteral("SailyTesti"), QStringLiteral("jaa")},
-        });
+        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap {
+                                                                    { QStringLiteral("PoistoTesti"), QStringLiteral("arvo") },
+                                                                    { QStringLiteral("PoistoTesti2"), QStringLiteral("arvo2") },
+                                                                    { QStringLiteral("SailyTesti"), QStringLiteral("jaa") },
+                                                                });
         QVariantMap ennen = db_.kysy(QStringLiteral("/asetukset")).toMap();
-        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap{
-            {QStringLiteral("PoistoTesti"), QVariant()},
-            {QStringLiteral("PoistoTesti2"), QVariant()},
-            {QStringLiteral("SailyTesti"), QStringLiteral("paivitetty")},
-        });
+        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap {
+                                                                    { QStringLiteral("PoistoTesti"), QVariant() },
+                                                                    { QStringLiteral("PoistoTesti2"), QVariant() },
+                                                                    { QStringLiteral("SailyTesti"), QStringLiteral("paivitetty") },
+                                                                });
         QVariantMap jalkeen = db_.kysy(QStringLiteral("/asetukset")).toMap();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("ennenOli"),
-                     ennen.contains(QStringLiteral("PoistoTesti"))
-                     && ennen.contains(QStringLiteral("PoistoTesti2")));
+            ennen.contains(QStringLiteral("PoistoTesti"))
+                && ennen.contains(QStringLiteral("PoistoTesti2")));
         tulos.insert(QStringLiteral("jalkeenPoissa"),
-                     !jalkeen.contains(QStringLiteral("PoistoTesti"))
-                     && !jalkeen.contains(QStringLiteral("PoistoTesti2")));
+            !jalkeen.contains(QStringLiteral("PoistoTesti"))
+                && !jalkeen.contains(QStringLiteral("PoistoTesti2")));
         tulos.insert(QStringLiteral("sailyi"), jalkeen.value(QStringLiteral("SailyTesti")).toString());
         return tulos;
     };
@@ -631,13 +629,13 @@ void DbParityTest::route_asetuksetPoistoAvaimellaJossaLainausmerkki()
     // täsmälleen, eikä injektio ei-null-arvoisena saa pyyhkiä muita avaimia.
     const auto toiminto = [this]() -> QVariant {
         const QString erikois = QStringLiteral("O'BrienAvain");
-        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap{
-            {erikois, QStringLiteral("erikoisarvo")},
-            {QStringLiteral("SailyTesti"), QStringLiteral("jaa")},
-        });
+        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap {
+                                                                    { erikois, QStringLiteral("erikoisarvo") },
+                                                                    { QStringLiteral("SailyTesti"), QStringLiteral("jaa") },
+                                                                });
         QVariantMap ennen = db_.kysy(QStringLiteral("/asetukset")).toMap();
         db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH,
-                 QVariantMap{{erikois, QVariant()}});
+            QVariantMap { { erikois, QVariant() } });
         QVariantMap jalkeen = db_.kysy(QStringLiteral("/asetukset")).toMap();
 
         QVariantMap tulos;
@@ -695,35 +693,36 @@ void DbParityTest::uusiKirjanpito_velhonMuotoisillaTiedoillaTilikaudetOvatEhjat(
     velho.asetukset_.insert(QStringLiteral("TilinavausPvm"), QDate(2025, 12, 31));
     velho.asetukset_.insert(QStringLiteral("TilitPaatetty"), QStringLiteral("2025-12-31"));
     velho.asetukset_.insert(QStringLiteral("AlvAlkaa"), QDate(2026, 1, 1));
-    velho.tilikaudet_ = QVariantList{
-        QVariantMap{{QStringLiteral("alkaa"), QStringLiteral("2025-01-01")},
-                    {QStringLiteral("loppuu"), QStringLiteral("2025-12-31")}},
-        QVariantMap{{QStringLiteral("alkaa"), QStringLiteral("2026-01-01")},
-                    {QStringLiteral("loppuu"), QStringLiteral("2026-12-31")}}};
+    velho.tilikaudet_ = QVariantList {
+        QVariantMap { { QStringLiteral("alkaa"), QStringLiteral("2025-01-01") },
+            { QStringLiteral("loppuu"), QStringLiteral("2025-12-31") } },
+        QVariantMap { { QStringLiteral("alkaa"), QStringLiteral("2026-01-01") },
+            { QStringLiteral("loppuu"), QStringLiteral("2026-12-31") } }
+    };
     const QVariantMap alustus = velho.data();
 
     const auto luku = [this]() {
         QVariantMap tulos;
         tulos.insert(QStringLiteral("tilikaudet"),
-                     TestDb::dump(db_.sql(), QStringLiteral("SELECT alkaa, loppuu, json FROM Tilikausi ORDER BY alkaa")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT alkaa, loppuu, json FROM Tilikausi ORDER BY alkaa")));
         tulos.insert(QStringLiteral("avaustosite"),
-                     TestDb::dump(db_.sql(), QStringLiteral("SELECT pvm, tyyppi, tila, tunniste, otsikko FROM Tosite ORDER BY id")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT pvm, tyyppi, tila, tunniste, otsikko FROM Tosite ORDER BY id")));
         tulos.insert(QStringLiteral("tilikausiAsetukset"),
-                     TestDb::dump(db_.sql(), QStringLiteral("SELECT avain, arvo FROM Asetus WHERE avain IN "
-                                                            "('Tilinavaus','TilinavausPvm','TilitPaatetty','AlvAlkaa') ORDER BY avain")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT avain, arvo FROM Asetus WHERE avain IN "
+                                                   "('Tilinavaus','TilinavausPvm','TilitPaatetty','AlvAlkaa') ORDER BY avain")));
         tulos.insert(QStringLiteral("tilit"),
-                     TestDb::dump(db_.sql(), QStringLiteral("SELECT COUNT(*) AS lkm FROM Tili")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT COUNT(*) AS lkm FROM Tili")));
         tulos.insert(QStringLiteral("otsikot"),
-                     TestDb::dump(db_.sql(), QStringLiteral("SELECT COUNT(*) AS lkm FROM Otsikko")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT COUNT(*) AS lkm FROM Otsikko")));
         tulos.insert(QStringLiteral("laskuSeuraavaId"),
-                     TestDb::dump(db_.sql(), QStringLiteral("SELECT arvo FROM Asetus WHERE avain='LaskuSeuraavaId'")));
+            TestDb::dump(db_.sql(), QStringLiteral("SELECT arvo FROM Asetus WHERE avain='LaskuSeuraavaId'")));
         return tulos;
     };
 
     // Tilikartan yksilölliset tilit ja otsikot (yritys.kitsaskartta sisältää
     // otsikon 262/H4 kahdesti - ensimmäinen voittaa).
     QSet<int> karttaTilit;
-    QSet<QPair<int,QString>> karttaOtsikot;
+    QSet<QPair<int, QString>> karttaOtsikot;
     for (const QVariant& var : velho.tilit_) {
         const QVariantMap tili = var.toMap();
         const QString tyyppi = tili.value(QStringLiteral("tyyppi")).toString();
@@ -791,13 +790,14 @@ void DbParityTest::postgresUusiKirjanpito_yhteyttaEiVaihdetaKeskenLuonnin()
     const auto nykyinenKanta = [malli]() {
         QSqlQuery q(malli->tietokanta());
         return q.exec(QStringLiteral("SELECT current_database()")) && q.next()
-                ? q.value(0).toString() : QString();
+            ? q.value(0).toString()
+            : QString();
     };
     QCOMPARE(nykyinenKanta(), kanta);
     {
         PostgresModel::KirjoitusVaraus varaus(malli);
         QVERIFY2(!malli->avaa(TestDb::postgresYhteys().asiakasYhteys(QStringLiteral("postgres")), false),
-                 "avaa() vaihtoi yhteyden kesken kirjanpidon luonnin");
+            "avaa() vaihtoi yhteyden kesken kirjanpidon luonnin");
         QCOMPARE(nykyinenKanta(), kanta);
         malli->sulje();
         QVERIFY2(malli->tietokanta().isOpen(), "sulje() sulki yhteyden kesken kirjanpidon luonnin");
@@ -817,11 +817,7 @@ void DbParityTest::postgresUusiKirjanpito_epaonnistuminenEiJataMitaan()
     // nyt luonnin pitää epäonnistua ja koko tapahtuman perua.
     QVariantMap alustus = TestDb::initials();
     QVariantMap init = alustus.value(QStringLiteral("init")).toMap();
-    init.insert(QStringLiteral("tilikaudet"), QVariantList{
-        QVariantMap{{QStringLiteral("alkaa"), QStringLiteral("2026-01-01")},
-                    {QStringLiteral("loppuu"), QStringLiteral("2026-12-31")}},
-        QVariantMap{{QStringLiteral("alkaa"), QStringLiteral("2026-06-01")},
-                    {QStringLiteral("loppuu"), QStringLiteral("2026-12-31")}}});
+    init.insert(QStringLiteral("tilikaudet"), QVariantList { QVariantMap { { QStringLiteral("alkaa"), QStringLiteral("2026-01-01") }, { QStringLiteral("loppuu"), QStringLiteral("2026-12-31") } }, QVariantMap { { QStringLiteral("alkaa"), QStringLiteral("2026-06-01") }, { QStringLiteral("loppuu"), QStringLiteral("2026-12-31") } } });
     alustus.insert(QStringLiteral("init"), init);
 
     QVERIFY2(!db_.avaaPostgres(alustus), "Rikkinäisellä init-datalla luonnin pitäisi epäonnistua");
@@ -895,14 +891,14 @@ void DbParityTest::route_kohdennukset()
 void DbParityTest::route_ryhmat()
 {
     const auto toiminto = [this]() -> QVariant {
-        QVariantMap ryhma{{QStringLiteral("nimi"), QStringLiteral("VIP")}};
+        QVariantMap ryhma { { QStringLiteral("nimi"), QStringLiteral("VIP") } };
         const QVariantMap luotu = db_.kysy(QStringLiteral("/ryhmat"), KpKysely::POST, ryhma).toMap();
         ryhma.insert(QStringLiteral("nimi"), QStringLiteral("VVIP"));
         db_.kysy(QStringLiteral("/ryhmat/%1").arg(luotu.value(QStringLiteral("id")).toInt()),
-                 KpKysely::PUT, ryhma);
+            KpKysely::PUT, ryhma);
         const QVariant lista = db_.kysy(QStringLiteral("/ryhmat"));
         db_.kysy(QStringLiteral("/ryhmat/%1").arg(luotu.value(QStringLiteral("id")).toInt()),
-                 KpKysely::DELETE);
+            KpKysely::DELETE);
         QVariantMap map;
         map.insert(QStringLiteral("ennen"), lista);
         map.insert(QStringLiteral("jalkeen"), db_.kysy(QStringLiteral("/ryhmat")));
@@ -914,14 +910,16 @@ void DbParityTest::route_ryhmat()
 void DbParityTest::route_kumppanit()
 {
     const auto toiminto = [this]() -> QVariant {
-        QVariantMap ryhma{{QStringLiteral("nimi"), QStringLiteral("Asiakkaat")}};
+        QVariantMap ryhma { { QStringLiteral("nimi"), QStringLiteral("Asiakkaat") } };
         const int ryhmaId = db_.kysy(QStringLiteral("/ryhmat"), KpKysely::POST, ryhma)
-                                .toMap().value(QStringLiteral("id")).toInt();
+                                .toMap()
+                                .value(QStringLiteral("id"))
+                                .toInt();
         QVariantMap asiakas;
         asiakas.insert(QStringLiteral("nimi"), QStringLiteral("Testi Oy"));
         asiakas.insert(QStringLiteral("alvtunnus"), QStringLiteral("FI12345671"));
-        asiakas.insert(QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")});
-        asiakas.insert(QStringLiteral("ryhmat"), QVariantList{ryhmaId});
+        asiakas.insert(QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") });
+        asiakas.insert(QStringLiteral("ryhmat"), QVariantList { ryhmaId });
         asiakas.insert(QStringLiteral("osoite"), QStringLiteral("Katu 1"));
         const QVariantMap luotu = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, asiakas).toMap();
         return db_.kysy(QStringLiteral("/kumppanit/%1").arg(luotu.value(QStringLiteral("id")).toInt()));
@@ -935,16 +933,18 @@ void DbParityTest::route_kumppanitHakuIbanillaJaAlvtunnuksella()
     // GET /kumppanit?iban= ja ?alv= rakentavat merkkijonokyselyn. Kahdesta kumppanista
     // pitää löytyä juuri oikea, ja väärä tunniste ei saa palauttaa toista.
     const auto toiminto = [this]() -> QVariant {
-        const QVariantMap a = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Alpha Oy")},
-            {QStringLiteral("alvtunnus"), QStringLiteral("FI10000001")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")}},
-        }).toMap();
-        const QVariantMap b = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Beta Oy")},
-            {QStringLiteral("alvtunnus"), QStringLiteral("FI20000002")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI5542345670000081")}},
-        }).toMap();
+        const QVariantMap a = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                         { QStringLiteral("nimi"), QStringLiteral("Alpha Oy") },
+                                                                                         { QStringLiteral("alvtunnus"), QStringLiteral("FI10000001") },
+                                                                                         { QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") } },
+                                                                                     })
+                                  .toMap();
+        const QVariantMap b = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                         { QStringLiteral("nimi"), QStringLiteral("Beta Oy") },
+                                                                                         { QStringLiteral("alvtunnus"), QStringLiteral("FI20000002") },
+                                                                                         { QStringLiteral("iban"), QVariantList { QStringLiteral("FI5542345670000081") } },
+                                                                                     })
+                                  .toMap();
         if (!QTest::qVerify(a.value(QStringLiteral("id")).toInt() > 0, "alphaId", "", __FILE__, __LINE__))
             return {};
         if (!QTest::qVerify(b.value(QStringLiteral("id")).toInt() > 0, "betaId", "", __FILE__, __LINE__))
@@ -982,15 +982,15 @@ void DbParityTest::route_kumppanitHakuEiTulkitseLainausmerkkiaSqliksi()
     // Parametrisoidun haun on käsiteltävä lainausmerkkiä arvona: injektioeihto
     // ei saa palauttaa kaikkia kumppaneita eikä kaataa kyselyä.
     const auto toiminto = [this]() -> QVariant {
-        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Alpha Oy")},
-            {QStringLiteral("alvtunnus"), QStringLiteral("FI10000001")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")}},
-        });
-        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Beta Oy")},
-            {QStringLiteral("alvtunnus"), QStringLiteral("FI20000002")},
-        });
+        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                   { QStringLiteral("nimi"), QStringLiteral("Alpha Oy") },
+                                                                   { QStringLiteral("alvtunnus"), QStringLiteral("FI10000001") },
+                                                                   { QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") } },
+                                                               });
+        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                   { QStringLiteral("nimi"), QStringLiteral("Beta Oy") },
+                                                                   { QStringLiteral("alvtunnus"), QStringLiteral("FI20000002") },
+                                                               });
 
         QUrlQuery alvKysely;
         alvKysely.addQueryItem(QStringLiteral("alv"), QStringLiteral("x' OR '1'='1"));
@@ -998,9 +998,11 @@ void DbParityTest::route_kumppanitHakuEiTulkitseLainausmerkkiaSqliksi()
         ibanKysely.addQueryItem(QStringLiteral("iban"), QStringLiteral("FI' OR '1'='1"));
 
         const QVariantMap alvInjektio = db_.kysy(
-            QStringLiteral("/kumppanit?") + alvKysely.query(QUrl::FullyEncoded)).toMap();
+                                               QStringLiteral("/kumppanit?") + alvKysely.query(QUrl::FullyEncoded))
+                                            .toMap();
         const QVariantMap ibanInjektio = db_.kysy(
-            QStringLiteral("/kumppanit?") + ibanKysely.query(QUrl::FullyEncoded)).toMap();
+                                                QStringLiteral("/kumppanit?") + ibanKysely.query(QUrl::FullyEncoded))
+                                             .toMap();
         const int kaikki = db_.kysy(QStringLiteral("/kumppanit")).toList().count();
 
         QVariantMap tulos;
@@ -1033,7 +1035,7 @@ void DbParityTest::route_budjetti()
 {
     const auto toiminto = [this]() -> QVariant {
         QVariantMap data;
-        data.insert(QStringLiteral("0"), QVariantMap{{QStringLiteral("3000"), 1234.56}});
+        data.insert(QStringLiteral("0"), QVariantMap { { QStringLiteral("3000"), 1234.56 } });
         db_.kysy(QStringLiteral("/budjetti/2019-01-01"), KpKysely::PUT, data);
         return db_.kysy(QStringLiteral("/budjetti/2019-01-01"));
     };
@@ -1046,16 +1048,16 @@ void DbParityTest::route_budjettiKohdennuksella()
     // saa palauttaa toisen kohdennuksen summia.
     const auto toiminto = [this]() -> QVariant {
         const QVariantMap kpMap = db_.kysy(QStringLiteral("/kohdennukset"), KpKysely::POST,
-                                           QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Projekti A")},
-                                                       {QStringLiteral("tyyppi"), Kohdennus::KUSTANNUSPAIKKA}})
+                                         QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Projekti A") },
+                                             { QStringLiteral("tyyppi"), Kohdennus::KUSTANNUSPAIKKA } })
                                       .toMap();
         const int kpId = kpMap.value(QStringLiteral("id")).toInt();
         if (!QTest::qVerify(kpId > 0, "kpId", "", __FILE__, __LINE__))
             return {};
 
         QVariantMap data;
-        data.insert(QStringLiteral("0"), QVariantMap{{QStringLiteral("3000"), 100.0}});
-        data.insert(QString::number(kpId), QVariantMap{{QStringLiteral("3000"), 250.0}});
+        data.insert(QStringLiteral("0"), QVariantMap { { QStringLiteral("3000"), 100.0 } });
+        data.insert(QString::number(kpId), QVariantMap { { QStringLiteral("3000"), 250.0 } });
         db_.kysy(QStringLiteral("/budjetti/2019-01-01"), KpKysely::PUT, data);
 
         const QVariantMap yleinen = db_.kysy(QStringLiteral("/budjetti/2019-01-01?kohdennus=0")).toMap();
@@ -1082,7 +1084,7 @@ void DbParityTest::route_budjettiPolkuEiTulkitseLainausmerkkiaSqliksi()
     // polku ei saa palauttaa oikean kauden budjettia eikä tyhjentää sitä PUT:lla.
     const auto toiminto = [this]() -> QVariant {
         QVariantMap data;
-        data.insert(QStringLiteral("0"), QVariantMap{{QStringLiteral("3000"), 77.0}});
+        data.insert(QStringLiteral("0"), QVariantMap { { QStringLiteral("3000"), 77.0 } });
         db_.kysy(QStringLiteral("/budjetti/2019-01-01"), KpKysely::PUT, data);
 
         const QString injektioPolku = QStringLiteral("2019-01-01' OR '1'='1");
@@ -1159,8 +1161,7 @@ void DbParityTest::route_kirjanpidonLiiteTallentuuJaSailyySuljettaessa()
         QVariantMap tulos;
         tulos.insert(QStringLiteral("tp"), tp);
         tulos.insert(QStringLiteral("logo"), logo);
-        tulos.insert(QStringLiteral("rivit"), TestDb::dump(db_.sql(),
-            QStringLiteral("SELECT tosite, roolinimi, nimi, tyyppi, sha FROM Liite ORDER BY id")));
+        tulos.insert(QStringLiteral("rivit"), TestDb::dump(db_.sql(), QStringLiteral("SELECT tosite, roolinimi, nimi, tyyppi, sha FROM Liite ORDER BY id")));
         return tulos;
     };
     const QVariantList rivit = suoritaMolemmissa(toiminto).toMap().value(QStringLiteral("rivit")).toList();
@@ -1201,29 +1202,35 @@ void DbParityTest::route_tositeKumppaniLoytyyAlvtunnuksellaJaIbanilla()
     // TositeRoute::kumppaniMapista hakee olemassa olevan kumppanin alvtunnuksella
     // tai ibanilla ilman id:tä (merkkijonokysely). Uutta kumppania ei saa syntyä.
     const auto toiminto = [this]() -> QVariant {
-        const int alvId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Alv Kumppani")},
-            {QStringLiteral("alvtunnus"), QStringLiteral("FI12345678")},
-        }).toMap().value(QStringLiteral("id")).toInt();
-        const int ibanId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Iban Kumppani")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")}},
-        }).toMap().value(QStringLiteral("id")).toInt();
+        const int alvId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                     { QStringLiteral("nimi"), QStringLiteral("Alv Kumppani") },
+                                                                                     { QStringLiteral("alvtunnus"), QStringLiteral("FI12345678") },
+                                                                                 })
+                              .toMap()
+                              .value(QStringLiteral("id"))
+                              .toInt();
+        const int ibanId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                      { QStringLiteral("nimi"), QStringLiteral("Iban Kumppani") },
+                                                                                      { QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") } },
+                                                                                  })
+                               .toMap()
+                               .value(QStringLiteral("id"))
+                               .toInt();
         if (!QTest::qVerify(alvId > 0 && ibanId > 0 && alvId != ibanId, "kaksiKumppania", "", __FILE__, __LINE__))
             return {};
 
         // alvtunnus/iban luetaan tositteen juuresta (ei kumppani-mapista) kumppaniMapista():ssa
         const auto tallenna = [this](const QVariantMap& kumppani, const QVariantMap& juuri) {
             QVariantList viennit;
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("debet"), 10.0},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("debet"), 10.0 },
             });
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 3000},
-                {QStringLiteral("kredit"), 10.0},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 3000 },
+                { QStringLiteral("kredit"), 10.0 },
             });
             QVariantMap map = juuri;
             map.insert(QStringLiteral("pvm"), QDate(2019, 3, 1));
@@ -1233,18 +1240,19 @@ void DbParityTest::route_tositeKumppaniLoytyyAlvtunnuksellaJaIbanilla()
             map.insert(QStringLiteral("kumppani"), kumppani);
             map.insert(QStringLiteral("viennit"), viennit);
             const int id = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map)
-                               .toMap().value(QStringLiteral("id")).toInt();
-            return db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap()
-                .value(QStringLiteral("kumppani")).toMap().value(QStringLiteral("id")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("id"))
+                               .toInt();
+            return db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap().value(QStringLiteral("kumppani")).toMap().value(QStringLiteral("id")).toInt();
         };
 
         // Eri nimet kuin tallennetuilla, jotta osuma tulee alvtunnus/iban-kyselystä eikä nimellä
         const int alvLoytyi = tallenna(
-            QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Alv Hakunimi")}},
-            QVariantMap{{QStringLiteral("alvtunnus"), QStringLiteral("FI12345678")}});
+            QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Alv Hakunimi") } },
+            QVariantMap { { QStringLiteral("alvtunnus"), QStringLiteral("FI12345678") } });
         const int ibanLoytyi = tallenna(
-            QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Iban Hakunimi")}},
-            QVariantMap{{QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")}}});
+            QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Iban Hakunimi") } },
+            QVariantMap { { QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") } } });
 
         QStringList nimet;
         for (const QVariant& rivi : db_.kysy(QStringLiteral("/kumppanit")).toList())
@@ -1259,8 +1267,8 @@ void DbParityTest::route_tositeKumppaniLoytyyAlvtunnuksellaJaIbanilla()
         tulos.insert(QStringLiteral("loytyyIban"), nimet.contains(QStringLiteral("Iban Kumppani")));
         // Hakunimillä ei saa syntyä uutta kumppania, kun alvtunnus/iban osui
         tulos.insert(QStringLiteral("eiHakunimea"),
-                     !nimet.contains(QStringLiteral("Alv Hakunimi"))
-                     && !nimet.contains(QStringLiteral("Iban Hakunimi")));
+            !nimet.contains(QStringLiteral("Alv Hakunimi"))
+                && !nimet.contains(QStringLiteral("Iban Hakunimi")));
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
@@ -1279,35 +1287,38 @@ void DbParityTest::route_tositeKumppaniLoytyyNimellaJossaLainausmerkki()
     // parametrina ja löytää olemassa olevan kumppanin ilman uutta riviä.
     const auto toiminto = [this]() -> QVariant {
         const QString nimi = QStringLiteral("O'Brien Oy");
-        const int odotettu = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), nimi},
-        }).toMap().value(QStringLiteral("id")).toInt();
+        const int odotettu = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                        { QStringLiteral("nimi"), nimi },
+                                                                                    })
+                                 .toMap()
+                                 .value(QStringLiteral("id"))
+                                 .toInt();
         if (!QTest::qVerify(odotettu > 0, "kumppaniId", "", __FILE__, __LINE__))
             return {};
 
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 10.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 10.0 },
         });
         QVariantMap map;
         map.insert(QStringLiteral("pvm"), QDate(2019, 3, 1));
         map.insert(QStringLiteral("tyyppi"), TositeTyyppi::TULO);
         map.insert(QStringLiteral("tila"), Tosite::KIRJANPIDOSSA);
         map.insert(QStringLiteral("otsikko"), QStringLiteral("Nimihaku"));
-        map.insert(QStringLiteral("kumppani"), QVariantMap{{QStringLiteral("nimi"), nimi}});
+        map.insert(QStringLiteral("kumppani"), QVariantMap { { QStringLiteral("nimi"), nimi } });
         map.insert(QStringLiteral("viennit"), viennit);
         const int tositeId = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map)
-                                 .toMap().value(QStringLiteral("id")).toInt();
-        const int loytyi = db_.kysy(QStringLiteral("/tositteet/%1").arg(tositeId)).toMap()
-                               .value(QStringLiteral("kumppani")).toMap()
-                               .value(QStringLiteral("id")).toInt();
+                                 .toMap()
+                                 .value(QStringLiteral("id"))
+                                 .toInt();
+        const int loytyi = db_.kysy(QStringLiteral("/tositteet/%1").arg(tositeId)).toMap().value(QStringLiteral("kumppani")).toMap().value(QStringLiteral("id")).toInt();
 
         int samannimisia = 0;
         for (const QVariant& rivi : db_.kysy(QStringLiteral("/kumppanit")).toList()) {
@@ -1335,15 +1346,15 @@ void DbParityTest::route_tositeSarjallaOmaTunnistesarja()
     const auto toiminto = [this]() -> QVariant {
         const auto tallenna = [this](const QString& sarja, const QString& otsikko) {
             QVariantList viennit;
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("debet"), 5.0},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("debet"), 5.0 },
             });
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 3000},
-                {QStringLiteral("kredit"), 5.0},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 3000 },
+                { QStringLiteral("kredit"), 5.0 },
             });
             QVariantMap map;
             map.insert(QStringLiteral("pvm"), QDate(2019, 3, 1));
@@ -1353,7 +1364,9 @@ void DbParityTest::route_tositeSarjallaOmaTunnistesarja()
             map.insert(QStringLiteral("sarja"), sarja);
             map.insert(QStringLiteral("viennit"), viennit);
             const int id = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map)
-                               .toMap().value(QStringLiteral("id")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("id"))
+                               .toInt();
             return db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap();
         };
 
@@ -1388,15 +1401,15 @@ void DbParityTest::route_tositeSarjaJossaLainausmerkkiSailyyOmassaSarjassaan()
     const auto toiminto = [this]() -> QVariant {
         const auto tallenna = [this](const QString& sarja) {
             QVariantList viennit;
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("debet"), 5.0},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("debet"), 5.0 },
             });
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 3000},
-                {QStringLiteral("kredit"), 5.0},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 3000 },
+                { QStringLiteral("kredit"), 5.0 },
             });
             QVariantMap map;
             map.insert(QStringLiteral("pvm"), QDate(2019, 3, 1));
@@ -1406,7 +1419,9 @@ void DbParityTest::route_tositeSarjaJossaLainausmerkkiSailyyOmassaSarjassaan()
             map.insert(QStringLiteral("sarja"), sarja);
             map.insert(QStringLiteral("viennit"), viennit);
             const int id = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map)
-                               .toMap().value(QStringLiteral("id")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("id"))
+                               .toInt();
             return db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap();
         };
 
@@ -1437,44 +1452,47 @@ void DbParityTest::route_viennitSuodattaaTilinJaPaivamaaran()
     // Suodatuksen on rajattava sekä päivämäärä että tili.
     const auto toiminto = [this]() -> QVariant {
         QVariantList maaliskuu;
-        maaliskuu.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 15)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 11.0},
+        maaliskuu.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 15) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 11.0 },
         });
-        maaliskuu.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 15)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 11.0},
+        maaliskuu.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 15) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 11.0 },
         });
         lisaaTosite(QStringLiteral("Maalis"), TositeTyyppi::TULO, maaliskuu);
 
         QVariantList huhtikuu;
-        huhtikuu.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 4, 15)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 22.0},
+        huhtikuu.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 4, 15) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 22.0 },
         });
-        huhtikuu.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 4, 15)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 22.0},
+        huhtikuu.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 4, 15) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 22.0 },
         });
         lisaaTosite(QStringLiteral("Huhti"), TositeTyyppi::TULO, huhtikuu);
 
         const QVariantList pankkiMaalis = db_.kysy(
-            QStringLiteral("/viennit?alkupvm=2019-03-01&loppupvm=2019-03-31&tili=1910")).toList();
+                                                 QStringLiteral("/viennit?alkupvm=2019-03-01&loppupvm=2019-03-31&tili=1910"))
+                                              .toList();
         const QVariantList kaikkiHuhti = db_.kysy(
-            QStringLiteral("/viennit?alkupvm=2019-04-01&loppupvm=2019-04-30")).toList();
+                                                QStringLiteral("/viennit?alkupvm=2019-04-01&loppupvm=2019-04-30"))
+                                             .toList();
         const QVariantList tyhja = db_.kysy(
-            QStringLiteral("/viennit?alkupvm=2019-05-01&loppupvm=2019-05-31&tili=1910")).toList();
+                                          QStringLiteral("/viennit?alkupvm=2019-05-01&loppupvm=2019-05-31&tili=1910"))
+                                       .toList();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("pankkiMaalis"), pankkiMaalis.count());
         tulos.insert(QStringLiteral("pankkiMaalisDebet"),
-                     pankkiMaalis.isEmpty()
-                         ? QString()
-                         : pankkiMaalis.first().toMap().value(QStringLiteral("debet")).toString());
+            pankkiMaalis.isEmpty()
+                ? QString()
+                : pankkiMaalis.first().toMap().value(QStringLiteral("debet")).toString());
         tulos.insert(QStringLiteral("kaikkiHuhti"), kaikkiHuhti.count());
         tulos.insert(QStringLiteral("tyhja"), tyhja.count());
         bool vainPankki = true;
@@ -1501,15 +1519,15 @@ void DbParityTest::route_viennitPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
     // kaikkiin vienteihin.
     const auto toiminto = [this]() -> QVariant {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 15)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 11.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 15) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 11.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 15)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 11.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 15) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 11.0 },
         });
         lisaaTosite(QStringLiteral("Maalis"), TositeTyyppi::TULO, viennit);
 
@@ -1517,9 +1535,12 @@ void DbParityTest::route_viennitPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
         q.addQueryItem(QStringLiteral("alkupvm"), QStringLiteral("2019-01-01' OR '1'='1"));
         q.addQueryItem(QStringLiteral("tili"), QStringLiteral("1910"));
         const QVariantList injektio = db_.kysy(
-            QStringLiteral("/viennit?") + q.query(QUrl::FullyEncoded)).toList();
+                                             QStringLiteral("/viennit?") + q.query(QUrl::FullyEncoded))
+                                          .toList();
         const int kaikki = db_.kysy(
-            QStringLiteral("/viennit?alkupvm=2019-01-01&loppupvm=2019-12-31")).toList().count();
+                                  QStringLiteral("/viennit?alkupvm=2019-01-01&loppupvm=2019-12-31"))
+                               .toList()
+                               .count();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("injektio"), injektio.count());
@@ -1539,25 +1560,26 @@ void DbParityTest::route_viennitVastatilitMonelleTositteelle()
     // vastatilien on erotuttava toisistaan.
     const auto toiminto = [this]() -> QVariant {
         QVariantList a;
-        a.append(QVariantMap{{QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                             {QStringLiteral("tili"), 1910},
-                             {QStringLiteral("debet"), 10.0}});
-        a.append(QVariantMap{{QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                             {QStringLiteral("tili"), 3000},
-                             {QStringLiteral("kredit"), 10.0}});
+        a.append(QVariantMap { { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 10.0 } });
+        a.append(QVariantMap { { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 10.0 } });
         lisaaTosite(QStringLiteral("A"), TositeTyyppi::TULO, a);
 
         QVariantList b;
-        b.append(QVariantMap{{QStringLiteral("pvm"), QDate(2019, 3, 2)},
-                             {QStringLiteral("tili"), 1910},
-                             {QStringLiteral("debet"), 20.0}});
-        b.append(QVariantMap{{QStringLiteral("pvm"), QDate(2019, 3, 2)},
-                             {QStringLiteral("tili"), 4000},
-                             {QStringLiteral("kredit"), 20.0}});
+        b.append(QVariantMap { { QStringLiteral("pvm"), QDate(2019, 3, 2) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 20.0 } });
+        b.append(QVariantMap { { QStringLiteral("pvm"), QDate(2019, 3, 2) },
+            { QStringLiteral("tili"), 4000 },
+            { QStringLiteral("kredit"), 20.0 } });
         lisaaTosite(QStringLiteral("B"), TositeTyyppi::TULO, b);
 
         const QVariantList lista = db_.kysy(
-            QStringLiteral("/viennit?alkupvm=2019-03-01&loppupvm=2019-03-31&tili=1910&vastatilit")).toList();
+                                          QStringLiteral("/viennit?alkupvm=2019-03-01&loppupvm=2019-03-31&tili=1910&vastatilit"))
+                                       .toList();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("maara"), lista.count());
@@ -1591,7 +1613,8 @@ void DbParityTest::route_tositteetSuodatusEiTulkitseLainausmerkkiaSqliksi()
         QUrlQuery q;
         q.addQueryItem(QStringLiteral("pvm"), QStringLiteral("2019-03-01' OR '1'='1"));
         const QVariantList injektio = db_.kysy(
-            QStringLiteral("/tositteet?") + q.query(QUrl::FullyEncoded)).toList();
+                                             QStringLiteral("/tositteet?") + q.query(QUrl::FullyEncoded))
+                                          .toList();
         const int kaikki = db_.kysy(QStringLiteral("/tositteet")).toList().count();
 
         QVariantMap tulos;
@@ -1612,29 +1635,31 @@ void DbParityTest::route_tositePoistaaVanhatViennitJaLiittaaLiitteetInListalla()
     // monirivisenä INSERTinä ja kiinnittää odottavat liitteet UPDATE … IN (?…?).
     const auto toiminto = [this]() -> QVariant {
         const int merkkausId = db_.kysy(QStringLiteral("/kohdennukset"), KpKysely::POST,
-                                        QVariantMap{{QStringLiteral("tyyppi"), Kohdennus::MERKKAUS},
-                                                    {QStringLiteral("nimi"), QStringLiteral("Projekti")}})
-                                   .toMap().value(QStringLiteral("id")).toInt();
+                                      QVariantMap { { QStringLiteral("tyyppi"), Kohdennus::MERKKAUS },
+                                          { QStringLiteral("nimi"), QStringLiteral("Projekti") } })
+                                   .toMap()
+                                   .value(QStringLiteral("id"))
+                                   .toInt();
         if (!QTest::qVerify(merkkausId > 0, "merkkausId", "", __FILE__, __LINE__))
             return {};
 
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 30.0},
-            {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), Kitsas::UUSI_ERA}}},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 30.0 },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), Kitsas::UUSI_ERA } } },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 20.0},
-            {QStringLiteral("merkkaukset"), QVariantList{merkkausId}},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 20.0 },
+            { QStringLiteral("merkkaukset"), QVariantList { merkkausId } },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 4000},
-            {QStringLiteral("kredit"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 4000 },
+            { QStringLiteral("kredit"), 10.0 },
         });
         QVariantMap map;
         map.insert(QStringLiteral("pvm"), QDate(2019, 3, 1));
@@ -1643,7 +1668,9 @@ void DbParityTest::route_tositePoistaaVanhatViennitJaLiittaaLiitteetInListalla()
         map.insert(QStringLiteral("otsikko"), QStringLiteral("Kolme rivia"));
         map.insert(QStringLiteral("viennit"), viennit);
         const int tositeId = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map)
-                                 .toMap().value(QStringLiteral("id")).toInt();
+                                 .toMap()
+                                 .value(QStringLiteral("id"))
+                                 .toInt();
         QVariantMap luettu = db_.kysy(QStringLiteral("/tositteet/%1").arg(tositeId)).toMap();
         QVariantList vanhat = luettu.value(QStringLiteral("viennit")).toList();
         if (!QTest::qVerify(vanhat.count() == 3, "kolmeVientia", "", __FILE__, __LINE__))
@@ -1663,10 +1690,14 @@ void DbParityTest::route_tositePoistaaVanhatViennitJaLiittaaLiitteetInListalla()
         meta.insert(QStringLiteral("Filename"), QStringLiteral("a.pdf"));
         meta.insert(QStringLiteral("Content-type"), QStringLiteral("application/pdf"));
         const int liiteA = db_.lahetaTiedosto(QStringLiteral("/liitteet"), QByteArray("%PDF a"), meta)
-                               .toMap().value(QStringLiteral("liite")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("liite"))
+                               .toInt();
         meta.insert(QStringLiteral("Filename"), QStringLiteral("b.pdf"));
         const int liiteB = db_.lahetaTiedosto(QStringLiteral("/liitteet"), QByteArray("%PDF b"), meta)
-                               .toMap().value(QStringLiteral("liite")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("liite"))
+                               .toInt();
         if (!QTest::qVerify(liiteA > 0 && liiteB > 0 && liiteA != liiteB, "kaksiLiitetta", "", __FILE__, __LINE__))
             return {};
 
@@ -1677,11 +1708,11 @@ void DbParityTest::route_tositePoistaaVanhatViennitJaLiittaaLiitteetInListalla()
             if (vm.value(QStringLiteral("tili")).toInt() == 4000)
                 continue;
             if (vm.value(QStringLiteral("tili")).toInt() == 3000)
-                vm.insert(QStringLiteral("merkkaukset"), QVariantList{merkkausId});
+                vm.insert(QStringLiteral("merkkaukset"), QVariantList { merkkausId });
             uudet.append(vm);
         }
         luettu.insert(QStringLiteral("viennit"), uudet);
-        luettu.insert(QStringLiteral("liita"), QVariantList{liiteA, liiteB});
+        luettu.insert(QStringLiteral("liita"), QVariantList { liiteA, liiteB });
         db_.kysy(QStringLiteral("/tositteet/%1").arg(tositeId), KpKysely::PUT, luettu);
 
         const QVariantMap jalkeen = db_.kysy(QStringLiteral("/tositteet/%1").arg(tositeId)).toMap();
@@ -1718,23 +1749,25 @@ void DbParityTest::route_myyntilaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
 {
     const auto toiminto = [this]() -> QVariant {
         const int kumppaniId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST,
-                                        QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Asiakas Oy")}})
-                                   .toMap().value(QStringLiteral("id")).toInt();
+                                      QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Asiakas Oy") } })
+                                   .toMap()
+                                   .value(QStringLiteral("id"))
+                                   .toInt();
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 5, 2)},
-            {QStringLiteral("tili"), 1700},
-            {QStringLiteral("debet"), 124.0},
-            {QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
-            {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), -1}}},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 5, 2) },
+            { QStringLiteral("tili"), 1700 },
+            { QStringLiteral("debet"), 124.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), -1 } } },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 5, 2)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 100.0},
-            {QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::KIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 5, 2) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 100.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::KIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
         });
         QVariantMap tosite;
         tosite.insert(QStringLiteral("pvm"), QDate(2019, 5, 2));
@@ -1749,7 +1782,8 @@ void DbParityTest::route_myyntilaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
         QUrlQuery q;
         q.addQueryItem(QStringLiteral("alkupvm"), QStringLiteral("2019-01-01' OR '1'='1"));
         const QVariantList injektio = db_.kysy(
-            QStringLiteral("/myyntilaskut?") + q.query(QUrl::FullyEncoded)).toList();
+                                             QStringLiteral("/myyntilaskut?") + q.query(QUrl::FullyEncoded))
+                                          .toList();
         const int kaikki = db_.kysy(QStringLiteral("/myyntilaskut")).toList().count();
 
         QVariantMap tulos;
@@ -1768,23 +1802,25 @@ void DbParityTest::route_ostolaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
 {
     const auto toiminto = [this]() -> QVariant {
         const int kumppaniId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST,
-                                        QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Toimittaja Oy")}})
-                                   .toMap().value(QStringLiteral("id")).toInt();
+                                      QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Toimittaja Oy") } })
+                                   .toMap()
+                                   .value(QStringLiteral("id"))
+                                   .toInt();
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 7, 1)},
-            {QStringLiteral("tili"), 2960},
-            {QStringLiteral("kredit"), 124.0},
-            {QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
-            {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), -1}}},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 7, 1) },
+            { QStringLiteral("tili"), 2960 },
+            { QStringLiteral("kredit"), 124.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), -1 } } },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 7, 1)},
-            {QStringLiteral("tili"), 4000},
-            {QStringLiteral("debet"), 124.0},
-            {QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::KIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 7, 1) },
+            { QStringLiteral("tili"), 4000 },
+            { QStringLiteral("debet"), 124.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::KIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
         });
         QVariantMap tosite;
         tosite.insert(QStringLiteral("pvm"), QDate(2019, 7, 1));
@@ -1799,7 +1835,8 @@ void DbParityTest::route_ostolaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
         QUrlQuery q;
         q.addQueryItem(QStringLiteral("alkupvm"), QStringLiteral("2019-01-01' OR '1'='1"));
         const QVariantList injektio = db_.kysy(
-            QStringLiteral("/ostolaskut?") + q.query(QUrl::FullyEncoded)).toList();
+                                             QStringLiteral("/ostolaskut?") + q.query(QUrl::FullyEncoded))
+                                          .toList();
         const int kaikki = db_.kysy(QStringLiteral("/ostolaskut")).toList().count();
 
         QVariantMap tulos;
@@ -1817,25 +1854,27 @@ void DbParityTest::route_ostolaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
 void DbParityTest::route_tositeLogic()
 {
     const auto toiminto = [this]() -> QVariant {
-        QVariantMap asiakas{{QStringLiteral("nimi"), QStringLiteral("Asiakas Ab")}};
+        QVariantMap asiakas { { QStringLiteral("nimi"), QStringLiteral("Asiakas Ab") } };
         const int kumppaniId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, asiakas)
-                                   .toMap().value(QStringLiteral("id")).toInt();
+                                   .toMap()
+                                   .value(QStringLiteral("id"))
+                                   .toInt();
 
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 5, 2)},
-            {QStringLiteral("tili"), 1700},
-            {QStringLiteral("debet"), 124.0},
-            {QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
-            {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), -1}}},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 5, 2) },
+            { QStringLiteral("tili"), 1700 },
+            { QStringLiteral("debet"), 124.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), -1 } } },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 5, 2)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 100.0},
-            {QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::KIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 5, 2) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 100.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::MYYNTI + TositeVienti::KIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
         });
         QVariantMap tosite;
         tosite.insert(QStringLiteral("pvm"), QDate(2019, 5, 2));
@@ -1861,24 +1900,26 @@ void DbParityTest::route_tositeLogic()
 void DbParityTest::route_asiakkaatToimittajatLaskutAlv()
 {
     const auto toiminto = [this]() -> QVariant {
-        QVariantMap toimittaja{{QStringLiteral("nimi"), QStringLiteral("Toimittaja Oy")}};
+        QVariantMap toimittaja { { QStringLiteral("nimi"), QStringLiteral("Toimittaja Oy") } };
         const int kumppaniId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, toimittaja)
-                                   .toMap().value(QStringLiteral("id")).toInt();
+                                   .toMap()
+                                   .value(QStringLiteral("id"))
+                                   .toInt();
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 7, 1)},
-            {QStringLiteral("tili"), 2960},
-            {QStringLiteral("kredit"), 124.0},
-            {QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
-            {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), -1}}},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 7, 1) },
+            { QStringLiteral("tili"), 2960 },
+            { QStringLiteral("kredit"), 124.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), -1 } } },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 7, 1)},
-            {QStringLiteral("tili"), 4000},
-            {QStringLiteral("debet"), 124.0},
-            {QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::KIRJAUS},
-            {QStringLiteral("kumppani"), kumppaniId},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 7, 1) },
+            { QStringLiteral("tili"), 4000 },
+            { QStringLiteral("debet"), 124.0 },
+            { QStringLiteral("tyyppi"), TositeVienti::OSTO + TositeVienti::KIRJAUS },
+            { QStringLiteral("kumppani"), kumppaniId },
         });
         QVariantMap tosite;
         tosite.insert(QStringLiteral("pvm"), QDate(2019, 7, 1));
@@ -1894,7 +1935,7 @@ void DbParityTest::route_asiakkaatToimittajatLaskutAlv()
         map.insert(QStringLiteral("toimittajat"), db_.kysy(QStringLiteral("/toimittajat")));
         map.insert(QStringLiteral("ostolaskut"), db_.kysy(QStringLiteral("/ostolaskut")));
         map.insert(QStringLiteral("kumppani"),
-                   db_.kysy(QStringLiteral("/kumppanit/%1").arg(kumppaniId)));
+            db_.kysy(QStringLiteral("/kumppanit/%1").arg(kumppaniId)));
         return map;
     };
     suoritaMolemmissa(toiminto);
@@ -1918,15 +1959,15 @@ void DbParityTest::route_saldotSisaltaaViisinumeroisenVelkatilin()
         db_.kysy(QStringLiteral("/tilit"), KpKysely::PUT, tili);
 
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 6, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 50.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 6, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 50.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 6, 1)},
-            {QStringLiteral("tili"), 29412},
-            {QStringLiteral("kredit"), 50.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 6, 1) },
+            { QStringLiteral("tili"), 29412 },
+            { QStringLiteral("kredit"), 50.0 },
         });
         lisaaTosite(QStringLiteral("Viisinumeroinen velkatili"), TositeTyyppi::TULO, viennit);
 
@@ -1934,10 +1975,10 @@ void DbParityTest::route_saldotSisaltaaViisinumeroisenVelkatilin()
     };
     const QVariantMap saldot = suoritaMolemmissa(toiminto).toMap();
     QVERIFY2(saldot.contains(QStringLiteral("29412")),
-             "Viisinumeroinen velkatili 29412 puuttuu taseen saldoista molemmilla "
-             "tietokannoilla - SaldotRoute::get() jättää sen ulos numeerisella "
-             "'tili < 3000' -rajauksella, vaikka kyseessä on tavallinen alle 3000-tilin "
-             "sisällä oleva alatili.");
+        "Viisinumeroinen velkatili 29412 puuttuu taseen saldoista molemmilla "
+        "tietokannoilla - SaldotRoute::get() jättää sen ulos numeerisella "
+        "'tili < 3000' -rajauksella, vaikka kyseessä on tavallinen alle 3000-tilin "
+        "sisällä oleva alatili.");
 }
 
 void DbParityTest::route_saldotYhdellaKyselyllaTulostiliJaKustannuspaikat()
@@ -1948,26 +1989,26 @@ void DbParityTest::route_saldotYhdellaKyselyllaTulostiliJaKustannuspaikat()
     const auto toiminto = [this]() -> QVariant {
         // Tulostilit lisätään tähän kirjanpitoon, jotta kauden tuloksen tili on olemassa.
         // Ilman sitä tiliTyypilla palauttaa numeron 0, joka ei ole tili.
-        for (const auto& tili : {qMakePair(2251, QStringLiteral("BE")), qMakePair(2371, QStringLiteral("T"))}) {
-            db_.kysy(QStringLiteral("/tilit"), KpKysely::PUT, QVariantMap{
-                {QStringLiteral("numero"), tili.first},
-                {QStringLiteral("tyyppi"), tili.second},
-                {QStringLiteral("nimi"), QStringLiteral("Tulos")},
-            });
+        for (const auto& tili : { qMakePair(2251, QStringLiteral("BE")), qMakePair(2371, QStringLiteral("T")) }) {
+            db_.kysy(QStringLiteral("/tilit"), KpKysely::PUT, QVariantMap {
+                                                                  { QStringLiteral("numero"), tili.first },
+                                                                  { QStringLiteral("tyyppi"), tili.second },
+                                                                  { QStringLiteral("nimi"), QStringLiteral("Tulos") },
+                                                              });
         }
         kp()->tilit()->lataa(db_.kysy(QStringLiteral("/init")).toMap().value(QStringLiteral("tilit")).toList());
 
-        for (const auto& pari : {qMakePair(QDate(2019, 3, 1), 40.0), qMakePair(QDate(2019, 6, 1), 100.0)}) {
+        for (const auto& pari : { qMakePair(QDate(2019, 3, 1), 40.0), qMakePair(QDate(2019, 6, 1), 100.0) }) {
             QVariantList viennit;
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), pari.first},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("debet"), pari.second},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), pari.first },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("debet"), pari.second },
             });
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), pari.first},
-                {QStringLiteral("tili"), 3000},
-                {QStringLiteral("kredit"), pari.second},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), pari.first },
+                { QStringLiteral("tili"), 3000 },
+                { QStringLiteral("kredit"), pari.second },
             });
             lisaaTosite(QStringLiteral("Saldo"), TositeTyyppi::TULO, viennit);
         }
@@ -2011,15 +2052,15 @@ void DbParityTest::route_tilikaudetLuvutJaNumerointi()
     const auto toiminto = [this]() -> QVariant {
         const auto lisaa = [this](const QDate& pvm, double euro) {
             QVariantList viennit;
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), pvm},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("debet"), euro},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), pvm },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("debet"), euro },
             });
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), pvm},
-                {QStringLiteral("tili"), 3000},
-                {QStringLiteral("kredit"), euro},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), pvm },
+                { QStringLiteral("tili"), 3000 },
+                { QStringLiteral("kredit"), euro },
             });
             QVariantMap map;
             map.insert(QStringLiteral("pvm"), pvm);
@@ -2047,11 +2088,11 @@ void DbParityTest::route_tilikaudetLuvutJaNumerointi()
         }
 
         db_.kysy(QStringLiteral("/tilikaudet/numerointi"), KpKysely::POST,
-                 QVariantMap{{QStringLiteral("alkaa"), QDate(2019, 1, 1)}, {QStringLiteral("loppuu"), QDate(2019, 12, 31)}});
+            QVariantMap { { QStringLiteral("alkaa"), QDate(2019, 1, 1) }, { QStringLiteral("loppuu"), QDate(2019, 12, 31) } });
         tulos.insert(QStringLiteral("maalisTunniste"),
-                     db_.kysy(QStringLiteral("/tositteet/%1").arg(maalis)).toMap().value(QStringLiteral("tunniste")).toInt());
+            db_.kysy(QStringLiteral("/tositteet/%1").arg(maalis)).toMap().value(QStringLiteral("tunniste")).toInt());
         tulos.insert(QStringLiteral("kesaTunniste"),
-                     db_.kysy(QStringLiteral("/tositteet/%1").arg(kesa)).toMap().value(QStringLiteral("tunniste")).toInt());
+            db_.kysy(QStringLiteral("/tositteet/%1").arg(kesa)).toMap().value(QStringLiteral("tunniste")).toInt());
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
@@ -2072,15 +2113,15 @@ void DbParityTest::route_tositeLokiTilannekuvaHaetaanErikseen()
     // riviltä; vanhempien rivien tilannekuva haetaan polulla /tositteet/loki/<id>.
     const auto toiminto = [this]() -> QVariant {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 10.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 10.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 10.0 },
         });
         const int id = lisaaTosite(QStringLiteral("Ensimmäinen"), TositeTyyppi::TULO, viennit);
         if (!QTest::qVerify(id > 0, "id > 0", "", __FILE__, __LINE__))
@@ -2093,7 +2134,9 @@ void DbParityTest::route_tositeLokiTilannekuvaHaetaanErikseen()
         db_.kysy(QStringLiteral("/tositteet/%1").arg(id), KpKysely::PUT, muokattu);
 
         const QVariantList loki = db_.kysy(QStringLiteral("/tositteet/%1").arg(id))
-                                      .toMap().value(QStringLiteral("loki")).toList();
+                                      .toMap()
+                                      .value(QStringLiteral("loki"))
+                                      .toList();
         if (!QTest::qVerify(loki.count() == 2, "loki.count() == 2", "", __FILE__, __LINE__))
             return {};
         const QVariantMap uusin = loki.value(0).toMap();
@@ -2101,12 +2144,13 @@ void DbParityTest::route_tositeLokiTilannekuvaHaetaanErikseen()
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("uusinOtsikko"),
-                     uusin.value(QStringLiteral("data")).toMap().value(QStringLiteral("otsikko")));
+            uusin.value(QStringLiteral("data")).toMap().value(QStringLiteral("otsikko")));
         tulos.insert(QStringLiteral("vanhemmallaData"), vanhempi.contains(QStringLiteral("data")));
         tulos.insert(QStringLiteral("vanhemmallaId"), vanhempi.value(QStringLiteral("id")).toInt() > 0);
         tulos.insert(QStringLiteral("vanhempiHaettuna"),
-                     db_.kysy(QStringLiteral("/tositteet/loki/%1").arg(vanhempi.value(QStringLiteral("id")).toInt()))
-                         .toMap().value(QStringLiteral("otsikko")));
+            db_.kysy(QStringLiteral("/tositteet/loki/%1").arg(vanhempi.value(QStringLiteral("id")).toInt()))
+                .toMap()
+                .value(QStringLiteral("otsikko")));
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
@@ -2122,25 +2166,24 @@ void DbParityTest::route_tositeVainViennit()
 {
     const auto toiminto = [this]() -> QVariant {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 4, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 20.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 4, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 20.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 4, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 20.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 4, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 20.0 },
         });
         const int id = lisaaTosite(QStringLiteral("Viennit"), TositeTyyppi::TULO, viennit);
         const QVariantMap koko = db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap();
-        const int vientiId = koko.value(QStringLiteral("viennit")).toList().value(0).toMap()
-                                 .value(QStringLiteral("id")).toInt();
+        const int vientiId = koko.value(QStringLiteral("viennit")).toList().value(0).toMap().value(QStringLiteral("id")).toInt();
 
         const QVariantMap kevyt = db_.kysy(QStringLiteral("/tositteet?vienti=%1&vainviennit").arg(vientiId)).toMap();
         QVariantMap tulos;
         tulos.insert(QStringLiteral("samatViennit"),
-                     kevyt.value(QStringLiteral("viennit")) == koko.value(QStringLiteral("viennit")));
+            kevyt.value(QStringLiteral("viennit")) == koko.value(QStringLiteral("viennit")));
         tulos.insert(QStringLiteral("id"), kevyt.value(QStringLiteral("id")).toInt() == id);
         tulos.insert(QStringLiteral("liitteet"), kevyt.contains(QStringLiteral("liitteet")));
         tulos.insert(QStringLiteral("loki"), kevyt.contains(QStringLiteral("loki")));
@@ -2161,15 +2204,15 @@ void DbParityTest::route_tositeTallennusPalauttaaTunnisteetTaiKokoTositteen()
     // ?palauta=tosite palauttaa koko tositteen (laskuliitteen tallennus, jaksottaja).
     const auto toiminto = [this]() -> QVariant {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 5, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 30.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 5, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 30.0 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 5, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 30.0},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 5, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 30.0 },
         });
         QVariantMap tosite;
         tosite.insert(QStringLiteral("pvm"), QDate(2019, 5, 1));
@@ -2189,16 +2232,15 @@ void DbParityTest::route_tositeTallennusPalauttaaTunnisteetTaiKokoTositteen()
         tulos.insert(QStringLiteral("kevytPutAvaimet"), QStringList(kevytPut.keys()));
         tulos.insert(QStringLiteral("kokoOtsikko"), koko.value(QStringLiteral("otsikko")));
         tulos.insert(QStringLiteral("kokoVienteja"), koko.value(QStringLiteral("viennit")).toList().count());
-        tulos.insert(QStringLiteral("samaId"), koko.value(QStringLiteral("id")).toInt() == id
-                                                   && kevytPut.value(QStringLiteral("id")).toInt() == id);
+        tulos.insert(QStringLiteral("samaId"), koko.value(QStringLiteral("id")).toInt() == id && kevytPut.value(QStringLiteral("id")).toInt() == id);
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
     if (tulos.isEmpty())
         return;
     for (const QString& avain : tulos.value(QStringLiteral("kevytAvaimet")).toStringList())
-        QVERIFY2(QStringList({QStringLiteral("id"), QStringLiteral("tunniste"), QStringLiteral("sarja")}).contains(avain),
-                 qPrintable(avain));
+        QVERIFY2(QStringList({ QStringLiteral("id"), QStringLiteral("tunniste"), QStringLiteral("sarja") }).contains(avain),
+            qPrintable(avain));
     QVERIFY(tulos.value(QStringLiteral("kevytAvaimet")).toStringList().contains(QStringLiteral("id")));
     QVERIFY(tulos.value(QStringLiteral("kevytTunniste")).toInt() > 0);
     QCOMPARE(tulos.value(QStringLiteral("kevytPutAvaimet")).toStringList(), tulos.value(QStringLiteral("kevytAvaimet")).toStringList());
@@ -2212,15 +2254,15 @@ void DbParityTest::route_tositeListaLiitteetJaSumma()
     // /tositteet-listan liitteitä ja summaa ei lasketa koko taulusta vaan rajauksen tositteille
     const auto toiminto = [this]() -> QVariant {
         QVariantList viennit;
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 12.5},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 12.5 },
         });
-        viennit.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 12.5},
+        viennit.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 12.5 },
         });
         const int summallinen = lisaaTosite(QStringLiteral("Summa"), TositeTyyppi::TULO, viennit);
         lisaaTosite(QStringLiteral("Tyhja"));
@@ -2234,11 +2276,11 @@ void DbParityTest::route_tositeListaLiitteetJaSumma()
         const QVariantList lista = db_.kysy(QStringLiteral("/tositteet?alkupvm=2019-01-01&loppupvm=2019-12-31&jarjestys=tosite")).toList();
         for (const QVariant& v : lista) {
             const QVariantMap m = v.toMap();
-            tulos.append(QVariantMap{
-                {QStringLiteral("otsikko"), m.value(QStringLiteral("otsikko"))},
-                {QStringLiteral("liitteita"), m.value(QStringLiteral("liitteita")).toInt()},
-                {QStringLiteral("summa"), m.value(QStringLiteral("summa")).toDouble()},
-                {QStringLiteral("summaPuuttuu"), !m.contains(QStringLiteral("summa"))},
+            tulos.append(QVariantMap {
+                { QStringLiteral("otsikko"), m.value(QStringLiteral("otsikko")) },
+                { QStringLiteral("liitteita"), m.value(QStringLiteral("liitteita")).toInt() },
+                { QStringLiteral("summa"), m.value(QStringLiteral("summa")).toDouble() },
+                { QStringLiteral("summaPuuttuu"), !m.contains(QStringLiteral("summa")) },
             });
         }
         return tulos;
@@ -2263,37 +2305,36 @@ void DbParityTest::selaus_sqliteRivitVastaavatViennitReittia()
     QVERIFY(db_.avaaSqlite());
 
     QVariantList laskuViennit;
-    laskuViennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-        {QStringLiteral("tili"), 1910},
-        {QStringLiteral("debet"), 50.0},
-        {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), Kitsas::UUSI_ERA}}},
+    laskuViennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+        { QStringLiteral("tili"), 1910 },
+        { QStringLiteral("debet"), 50.0 },
+        { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), Kitsas::UUSI_ERA } } },
     });
-    laskuViennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-        {QStringLiteral("tili"), 3000},
-        {QStringLiteral("kredit"), 50.0},
+    laskuViennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+        { QStringLiteral("tili"), 3000 },
+        { QStringLiteral("kredit"), 50.0 },
     });
     const int lasku = lisaaTosite(QStringLiteral("Lasku"), TositeTyyppi::TULO, laskuViennit);
     int eraId = 0;
-    for (const QVariant& v : db_.kysy(QStringLiteral("/tositteet/%1").arg(lasku)).toMap()
-                                 .value(QStringLiteral("viennit")).toList()) {
+    for (const QVariant& v : db_.kysy(QStringLiteral("/tositteet/%1").arg(lasku)).toMap().value(QStringLiteral("viennit")).toList()) {
         if (v.toMap().value(QStringLiteral("tili")).toInt() == 1910)
             eraId = v.toMap().value(QStringLiteral("id")).toInt();
     }
     QVERIFY(eraId > 0);
 
     QVariantList maksuViennit;
-    maksuViennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-        {QStringLiteral("tili"), 3000},
-        {QStringLiteral("debet"), 20.0},
+    maksuViennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+        { QStringLiteral("tili"), 3000 },
+        { QStringLiteral("debet"), 20.0 },
     });
-    maksuViennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-        {QStringLiteral("tili"), 1910},
-        {QStringLiteral("kredit"), 20.0},
-        {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), eraId}}},
+    maksuViennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+        { QStringLiteral("tili"), 1910 },
+        { QStringLiteral("kredit"), 20.0 },
+        { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), eraId } } },
     });
     lisaaTosite(QStringLiteral("Maksu"), TositeTyyppi::TULO, maksuViennit);
 
@@ -2301,8 +2342,8 @@ void DbParityTest::selaus_sqliteRivitVastaavatViennitReittia()
         QStringList lista;
         for (int i = 0; i < malli.rowCount(QModelIndex()); i++) {
             QStringList sarakkeet;
-            for (int s : {SelausModel::TOSITE, SelausModel::TILI, SelausModel::DEBET,
-                          SelausModel::KREDIT, SelausModel::KOHDENNUS}) {
+            for (int s : { SelausModel::TOSITE, SelausModel::TILI, SelausModel::DEBET,
+                     SelausModel::KREDIT, SelausModel::KOHDENNUS }) {
                 sarakkeet << malli.data(malli.index(i, s), Qt::DisplayRole).toString();
             }
             sarakkeet << malli.data(malli.index(i, SelausModel::PVM), Qt::EditRole).toString();
@@ -2339,15 +2380,15 @@ void DbParityTest::selaus_sqlitePaivamaaraEiTulkitseLainausmerkkiaSqliksi()
     // lataaSqlite sitoo päivämäärät; epäkelpo alku-päivä ei saa palauttaa kaikkia rivejä.
     QVERIFY(db_.avaaSqlite());
     QVariantList viennit;
-    viennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 15)},
-        {QStringLiteral("tili"), 1910},
-        {QStringLiteral("debet"), 11.0},
+    viennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 15) },
+        { QStringLiteral("tili"), 1910 },
+        { QStringLiteral("debet"), 11.0 },
     });
-    viennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 15)},
-        {QStringLiteral("tili"), 3000},
-        {QStringLiteral("kredit"), 11.0},
+    viennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 15) },
+        { QStringLiteral("tili"), 3000 },
+        { QStringLiteral("kredit"), 11.0 },
     });
     lisaaTosite(QStringLiteral("Maalis"), TositeTyyppi::TULO, viennit);
 
@@ -2368,43 +2409,48 @@ void DbParityTest::route_tuontitulkkiLoytaaKumppaninIbanilla()
     // Menorivi hakee kumppanin ensisijaisesti ibanilla (kumppaniIbanilla).
     // Väärällä ibanilla ei saa tarttua toiseen kumppaniin; nimellä löytyy tarvittaessa.
     const auto toiminto = [this]() -> QVariant {
-        const int oikea = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Iban Oikea")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")}},
-        }).toMap().value(QStringLiteral("id")).toInt();
-        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Iban Vaara")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI5542345670000081")}},
-        });
+        const int oikea = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                     { QStringLiteral("nimi"), QStringLiteral("Iban Oikea") },
+                                                                                     { QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") } },
+                                                                                 })
+                              .toMap()
+                              .value(QStringLiteral("id"))
+                              .toInt();
+        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                   { QStringLiteral("nimi"), QStringLiteral("Iban Vaara") },
+                                                                   { QStringLiteral("iban"), QVariantList { QStringLiteral("FI5542345670000081") } },
+                                                               });
 
         QVariantList tapahtumat;
-        tapahtumat.append(QVariantMap{
-            {QStringLiteral("euro"), -15.0},
-            {QStringLiteral("pvm"), QDate(2019, 3, 10)},
-            {QStringLiteral("iban"), QStringLiteral("FI2112345600000785")},
-            {QStringLiteral("saajamaksaja"), QStringLiteral("Iban Vaara")},
+        tapahtumat.append(QVariantMap {
+            { QStringLiteral("euro"), -15.0 },
+            { QStringLiteral("pvm"), QDate(2019, 3, 10) },
+            { QStringLiteral("iban"), QStringLiteral("FI2112345600000785") },
+            { QStringLiteral("saajamaksaja"), QStringLiteral("Iban Vaara") },
         });
-        tapahtumat.append(QVariantMap{
-            {QStringLiteral("euro"), -15.0},
-            {QStringLiteral("pvm"), QDate(2019, 3, 10)},
-            {QStringLiteral("iban"), QStringLiteral("FI0000000000000000")},
-            {QStringLiteral("saajamaksaja"), QStringLiteral("Iban Vaara")},
+        tapahtumat.append(QVariantMap {
+            { QStringLiteral("euro"), -15.0 },
+            { QStringLiteral("pvm"), QDate(2019, 3, 10) },
+            { QStringLiteral("iban"), QStringLiteral("FI0000000000000000") },
+            { QStringLiteral("saajamaksaja"), QStringLiteral("Iban Vaara") },
         });
         const QVariantList tulkitut = db_.kysy(QStringLiteral("/tuontitulkki"), KpKysely::POST,
-                                               QVariantMap{{QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE},
-                                                           {QStringLiteral("tapahtumat"), tapahtumat}})
-                                          .toMap().value(QStringLiteral("tapahtumat")).toList();
+                                             QVariantMap { { QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE },
+                                                 { QStringLiteral("tapahtumat"), tapahtumat } })
+                                          .toMap()
+                                          .value(QStringLiteral("tapahtumat"))
+                                          .toList();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("oikeaId"), oikea);
         tulos.insert(QStringLiteral("ibanillaId"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
+            tulkitut.value(0).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
         tulos.insert(QStringLiteral("ibanillaNimi"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("saajamaksaja")).toString());
+            tulkitut.value(0).toMap().value(QStringLiteral("saajamaksaja")).toString());
         tulos.insert(QStringLiteral("vaaraIbanNimella"),
-                     tulkitut.value(1).toMap().value(QStringLiteral("saajamaksaja")).toString());
+            tulkitut.value(1).toMap().value(QStringLiteral("saajamaksaja")).toString());
         tulos.insert(QStringLiteral("vaaraIbanId"),
-                     tulkitut.value(1).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
+            tulkitut.value(1).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
@@ -2422,28 +2468,30 @@ void DbParityTest::route_tuontitulkkiIbanEiTulkitseLainausmerkkiaSqliksi()
     // kumppaniIbanilla sitoo ibanin. Injektioeihto ei saa osua olemassa olevaan
     // kumppaniin; nimiton saaja jää tunnistamatta.
     const auto toiminto = [this]() -> QVariant {
-        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), QStringLiteral("Iban Oikea")},
-            {QStringLiteral("iban"), QVariantList{QStringLiteral("FI2112345600000785")}},
-        });
+        db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                   { QStringLiteral("nimi"), QStringLiteral("Iban Oikea") },
+                                                                   { QStringLiteral("iban"), QVariantList { QStringLiteral("FI2112345600000785") } },
+                                                               });
 
         QVariantList tapahtumat;
-        tapahtumat.append(QVariantMap{
-            {QStringLiteral("euro"), -15.0},
-            {QStringLiteral("pvm"), QDate(2019, 3, 10)},
-            {QStringLiteral("iban"), QStringLiteral("FI' OR '1'='1")},
-            {QStringLiteral("saajamaksaja"), QStringLiteral("Tuntematon")},
+        tapahtumat.append(QVariantMap {
+            { QStringLiteral("euro"), -15.0 },
+            { QStringLiteral("pvm"), QDate(2019, 3, 10) },
+            { QStringLiteral("iban"), QStringLiteral("FI' OR '1'='1") },
+            { QStringLiteral("saajamaksaja"), QStringLiteral("Tuntematon") },
         });
         const QVariantList tulkitut = db_.kysy(QStringLiteral("/tuontitulkki"), KpKysely::POST,
-                                               QVariantMap{{QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE},
-                                                           {QStringLiteral("tapahtumat"), tapahtumat}})
-                                          .toMap().value(QStringLiteral("tapahtumat")).toList();
+                                             QVariantMap { { QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE },
+                                                 { QStringLiteral("tapahtumat"), tapahtumat } })
+                                          .toMap()
+                                          .value(QStringLiteral("tapahtumat"))
+                                          .toList();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("id"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
+            tulkitut.value(0).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
         tulos.insert(QStringLiteral("nimi"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("saajamaksaja")).toString());
+            tulkitut.value(0).toMap().value(QStringLiteral("saajamaksaja")).toString());
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
@@ -2458,27 +2506,32 @@ void DbParityTest::route_tuontitulkkiNimiJossaLainausmerkkiLoytyy()
     // kumppaniNimella LIKE ? — nimi, jossa on ', löytyy eikä tulkita SQL:ksi.
     const auto toiminto = [this]() -> QVariant {
         const QString nimi = QStringLiteral("O'Brien Oy");
-        const int odotettu = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{
-            {QStringLiteral("nimi"), nimi},
-        }).toMap().value(QStringLiteral("id")).toInt();
+        const int odotettu = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap {
+                                                                                        { QStringLiteral("nimi"), nimi },
+                                                                                    })
+                                 .toMap()
+                                 .value(QStringLiteral("id"))
+                                 .toInt();
 
         QVariantList tapahtumat;
-        tapahtumat.append(QVariantMap{
-            {QStringLiteral("euro"), 20.0},
-            {QStringLiteral("pvm"), QDate(2019, 3, 10)},
-            {QStringLiteral("saajamaksaja"), nimi},
+        tapahtumat.append(QVariantMap {
+            { QStringLiteral("euro"), 20.0 },
+            { QStringLiteral("pvm"), QDate(2019, 3, 10) },
+            { QStringLiteral("saajamaksaja"), nimi },
         });
         const QVariantList tulkitut = db_.kysy(QStringLiteral("/tuontitulkki"), KpKysely::POST,
-                                               QVariantMap{{QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE},
-                                                           {QStringLiteral("tapahtumat"), tapahtumat}})
-                                          .toMap().value(QStringLiteral("tapahtumat")).toList();
+                                             QVariantMap { { QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE },
+                                                 { QStringLiteral("tapahtumat"), tapahtumat } })
+                                          .toMap()
+                                          .value(QStringLiteral("tapahtumat"))
+                                          .toList();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("odotettu"), odotettu);
         tulos.insert(QStringLiteral("loytyi"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
+            tulkitut.value(0).toMap().value(QStringLiteral("saajamaksajaid")).toInt());
         tulos.insert(QStringLiteral("nimi"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("saajamaksaja")).toString());
+            tulkitut.value(0).toMap().value(QStringLiteral("saajamaksaja")).toString());
         return tulos;
     };
     const QVariantMap tulos = suoritaMolemmissa(toiminto).toMap();
@@ -2495,28 +2548,29 @@ void DbParityTest::route_tuontitulkkiLoytaaViitteettomanEran()
     // eivätkä toimineet kummassakaan kannassa.
     const auto toiminto = [this]() -> QVariant {
         const int kumppani = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST,
-                                      QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Tulkki Oy")}})
-                                 .toMap().value(QStringLiteral("id")).toInt();
-        const QVariantMap kumppaniMap{{QStringLiteral("id"), kumppani}};
+                                    QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Tulkki Oy") } })
+                                 .toMap()
+                                 .value(QStringLiteral("id"))
+                                 .toInt();
+        const QVariantMap kumppaniMap { { QStringLiteral("id"), kumppani } };
 
         const auto eranAloitus = [&](int tyyppi, const QString& puoli, double euro) {
             QVariantList viennit;
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("tyyppi"), tyyppi},
-                {puoli, euro},
-                {QStringLiteral("kumppani"), kumppaniMap},
-                {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), Kitsas::UUSI_ERA}}},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("tyyppi"), tyyppi },
+                { puoli, euro },
+                { QStringLiteral("kumppani"), kumppaniMap },
+                { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), Kitsas::UUSI_ERA } } },
             });
-            viennit.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), 3000},
-                {puoli == QLatin1String("debet") ? QStringLiteral("kredit") : QStringLiteral("debet"), euro},
+            viennit.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), 3000 },
+                { puoli == QLatin1String("debet") ? QStringLiteral("kredit") : QStringLiteral("debet"), euro },
             });
             const int id = lisaaTosite(QStringLiteral("Erä"), TositeTyyppi::TULO, viennit);
-            for (const QVariant& v : db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap()
-                                         .value(QStringLiteral("viennit")).toList()) {
+            for (const QVariant& v : db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap().value(QStringLiteral("viennit")).toList()) {
                 if (v.toMap().value(QStringLiteral("tili")).toInt() == 1910)
                     return v.toMap().value(QStringLiteral("id")).toInt();
             }
@@ -2526,26 +2580,28 @@ void DbParityTest::route_tuontitulkkiLoytaaViitteettomanEran()
         const int ostoEra = eranAloitus(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS, QStringLiteral("kredit"), 40.0);
 
         QVariantList tapahtumat;
-        tapahtumat.append(QVariantMap{
-            {QStringLiteral("euro"), 100.0},
-            {QStringLiteral("pvm"), QDate(2019, 3, 10)},
-            {QStringLiteral("saajamaksaja"), QStringLiteral("Tulkki Oy")},
+        tapahtumat.append(QVariantMap {
+            { QStringLiteral("euro"), 100.0 },
+            { QStringLiteral("pvm"), QDate(2019, 3, 10) },
+            { QStringLiteral("saajamaksaja"), QStringLiteral("Tulkki Oy") },
         });
-        tapahtumat.append(QVariantMap{
-            {QStringLiteral("euro"), -40.0},
-            {QStringLiteral("pvm"), QDate(2019, 3, 10)},
-            {QStringLiteral("saajamaksaja"), QStringLiteral("Tulkki Oy")},
+        tapahtumat.append(QVariantMap {
+            { QStringLiteral("euro"), -40.0 },
+            { QStringLiteral("pvm"), QDate(2019, 3, 10) },
+            { QStringLiteral("saajamaksaja"), QStringLiteral("Tulkki Oy") },
         });
         const QVariantList tulkitut = db_.kysy(QStringLiteral("/tuontitulkki"), KpKysely::POST,
-                                               QVariantMap{{QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE},
-                                                           {QStringLiteral("tapahtumat"), tapahtumat}})
-                                          .toMap().value(QStringLiteral("tapahtumat")).toList();
+                                             QVariantMap { { QStringLiteral("tyyppi"), TositeTyyppi::TILIOTE },
+                                                 { QStringLiteral("tapahtumat"), tapahtumat } })
+                                          .toMap()
+                                          .value(QStringLiteral("tapahtumat"))
+                                          .toList();
         QVariantMap tulos;
         tulos.insert(QStringLiteral("tuloEraOikein"),
-                     tulkitut.value(0).toMap().value(QStringLiteral("era")).toMap().value(QStringLiteral("id")).toInt() == myyntiEra);
+            tulkitut.value(0).toMap().value(QStringLiteral("era")).toMap().value(QStringLiteral("id")).toInt() == myyntiEra);
         tulos.insert(QStringLiteral("tuloTili"), tulkitut.value(0).toMap().value(QStringLiteral("tili")).toInt());
         tulos.insert(QStringLiteral("menoEraOikein"),
-                     tulkitut.value(1).toMap().value(QStringLiteral("era")).toMap().value(QStringLiteral("id")).toInt() == ostoEra);
+            tulkitut.value(1).toMap().value(QStringLiteral("era")).toMap().value(QStringLiteral("id")).toInt() == ostoEra);
         tulos.insert(QStringLiteral("menoTili"), tulkitut.value(1).toMap().value(QStringLiteral("tili")).toInt());
         return tulos;
     };
@@ -2563,39 +2619,38 @@ void DbParityTest::route_taseErittelyEratJaMuutokset()
     // EraRoute::taysiErittely hakee erien alkusaldot ja kauden muutokset kaikille tilin erille kerralla
     const auto toiminto = [this]() -> QVariant {
         QVariantList aloitus;
-        aloitus.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 2, 1)},
-            {QStringLiteral("tili"), 1910},
-            {QStringLiteral("debet"), 80.0},
-            {QStringLiteral("selite"), QStringLiteral("Aloitus")},
-            {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), Kitsas::UUSI_ERA}}},
+        aloitus.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 2, 1) },
+            { QStringLiteral("tili"), 1910 },
+            { QStringLiteral("debet"), 80.0 },
+            { QStringLiteral("selite"), QStringLiteral("Aloitus") },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), Kitsas::UUSI_ERA } } },
         });
-        aloitus.append(QVariantMap{
-            {QStringLiteral("pvm"), QDate(2019, 2, 1)},
-            {QStringLiteral("tili"), 3000},
-            {QStringLiteral("kredit"), 80.0},
+        aloitus.append(QVariantMap {
+            { QStringLiteral("pvm"), QDate(2019, 2, 1) },
+            { QStringLiteral("tili"), 3000 },
+            { QStringLiteral("kredit"), 80.0 },
         });
         const int aloitusId = lisaaTosite(QStringLiteral("Aloitus"), TositeTyyppi::TULO, aloitus);
         int eraId = 0;
-        for (const QVariant& v : db_.kysy(QStringLiteral("/tositteet/%1").arg(aloitusId)).toMap()
-                                     .value(QStringLiteral("viennit")).toList()) {
+        for (const QVariant& v : db_.kysy(QStringLiteral("/tositteet/%1").arg(aloitusId)).toMap().value(QStringLiteral("viennit")).toList()) {
             if (v.toMap().value(QStringLiteral("tili")).toInt() == 1910)
                 eraId = v.toMap().value(QStringLiteral("id")).toInt();
         }
 
-        for (double euro : {30.0, 15.0}) {
+        for (double euro : { 30.0, 15.0 }) {
             QVariantList maksu;
-            maksu.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 6, 1)},
-                {QStringLiteral("tili"), 3000},
-                {QStringLiteral("debet"), euro},
+            maksu.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 6, 1) },
+                { QStringLiteral("tili"), 3000 },
+                { QStringLiteral("debet"), euro },
             });
-            maksu.append(QVariantMap{
-                {QStringLiteral("pvm"), QDate(2019, 6, 1)},
-                {QStringLiteral("tili"), 1910},
-                {QStringLiteral("kredit"), euro},
-                {QStringLiteral("selite"), QStringLiteral("Maksu")},
-                {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), eraId}}},
+            maksu.append(QVariantMap {
+                { QStringLiteral("pvm"), QDate(2019, 6, 1) },
+                { QStringLiteral("tili"), 1910 },
+                { QStringLiteral("kredit"), euro },
+                { QStringLiteral("selite"), QStringLiteral("Maksu") },
+                { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), eraId } } },
             });
             lisaaTosite(QStringLiteral("Maksu"), TositeTyyppi::TULO, maksu);
         }
@@ -2614,11 +2669,11 @@ void DbParityTest::route_taseErittelyEratJaMuutokset()
             QVariantList kausi;
             for (const QVariant& m : emap.value(QStringLiteral("kausi")).toList())
                 kausi.append(m.toMap().value(QStringLiteral("eur")).toString());
-            tulos.append(QVariantMap{
-                {QStringLiteral("era"), emap.value(QStringLiteral("era")).toMap().value(QStringLiteral("eur")).toString()},
-                {QStringLiteral("ennen"), emap.value(QStringLiteral("ennen")).toString()},
-                {QStringLiteral("kausi"), kausi},
-                {QStringLiteral("saldo"), emap.value(QStringLiteral("saldo")).toString()},
+            tulos.append(QVariantMap {
+                { QStringLiteral("era"), emap.value(QStringLiteral("era")).toMap().value(QStringLiteral("eur")).toString() },
+                { QStringLiteral("ennen"), emap.value(QStringLiteral("ennen")).toString() },
+                { QStringLiteral("kausi"), kausi },
+                { QStringLiteral("saldo"), emap.value(QStringLiteral("saldo")).toString() },
             });
         }
         return tulos;
@@ -2641,17 +2696,16 @@ void DbParityTest::route_kumppaniValimuistiTyhjeneeKirjanpidonVaihtuessa()
         map.insert(QStringLiteral("tyyppi"), TositeTyyppi::TULO);
         map.insert(QStringLiteral("tila"), Tosite::KIRJANPIDOSSA);
         map.insert(QStringLiteral("otsikko"), nimi);
-        map.insert(QStringLiteral("kumppani"), QVariantMap{{QStringLiteral("nimi"), nimi}});
+        map.insert(QStringLiteral("kumppani"), QVariantMap { { QStringLiteral("nimi"), nimi } });
         const int id = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map).toMap().value(QStringLiteral("id")).toInt();
-        return db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap()
-            .value(QStringLiteral("kumppani")).toMap().value(QStringLiteral("nimi")).toString();
+        return db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap().value(QStringLiteral("kumppani")).toMap().value(QStringLiteral("nimi")).toString();
     };
 
     QVERIFY(db_.avaaSqlite());
     QCOMPARE(lisaaNimella(QStringLiteral("Muistettu Oy")), QStringLiteral("Muistettu Oy"));
 
     QVERIFY(db_.avaaSqlite());
-    db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap{{QStringLiteral("nimi"), QStringLiteral("Toinen Oy")}});
+    db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, QVariantMap { { QStringLiteral("nimi"), QStringLiteral("Toinen Oy") } });
     QCOMPARE(lisaaNimella(QStringLiteral("Muistettu Oy")), QStringLiteral("Muistettu Oy"));
     db_.sulje();
 }
@@ -2665,10 +2719,10 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
     // tarkistetaan kertaalleen PUT /alv/<id> -kutsulla.
     const auto toiminto = [this]() -> QVariant {
         const auto vienti = [](const QDate& pvm, int tili, double debet, double kredit,
-                               int alvkoodi = 0, double alvprosentti = 0.0) {
-            QVariantMap map{
-                {QStringLiteral("pvm"), pvm},
-                {QStringLiteral("tili"), tili},
+                                int alvkoodi = 0, double alvprosentti = 0.0) {
+            QVariantMap map {
+                { QStringLiteral("pvm"), pvm },
+                { QStringLiteral("tili"), tili },
             };
             if (debet)
                 map.insert(QStringLiteral("debet"), debet);
@@ -2691,25 +2745,27 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
         };
         const auto myynti = [&](const QDate& pvm, double netto) {
             return tosite(pvm, TositeTyyppi::TULO, {
-                vienti(pvm, 1910, netto * 1.255, 0),
-                vienti(pvm, 3000, 0, netto, AlvKoodi::MYYNNIT_NETTO, 25.5),
-            });
+                                                       vienti(pvm, 1910, netto * 1.255, 0),
+                                                       vienti(pvm, 3000, 0, netto, AlvKoodi::MYYNNIT_NETTO, 25.5),
+                                                   });
         };
         const auto alvIlmoitus = [&](const QDate& alkaa, const QDate& paattyy) {
             // Ilmoitustositteen omalla alv-koodillisella viennillä ei saa olla vaikutusta
             QVariantMap map = tosite(paattyy, TositeTyyppi::ALVLASKELMA,
-                                     {vienti(paattyy, 1910, 0, 25.5, AlvKoodi::MYYNNIT_NETTO + AlvKoodi::ALVKIRJAUS, 25.5)});
-            map.insert(QStringLiteral("alv"), QVariantMap{
-                {QStringLiteral("kausialkaa"), alkaa},
-                {QStringLiteral("kausipaattyy"), paattyy},
-                {QStringLiteral("maksettava"), QStringLiteral("25.50")},
-                {QStringLiteral("koodit"), QVariantMap{{QStringLiteral("301"), 2550}}},
-            });
+                { vienti(paattyy, 1910, 0, 25.5, AlvKoodi::MYYNNIT_NETTO + AlvKoodi::ALVKIRJAUS, 25.5) });
+            map.insert(QStringLiteral("alv"), QVariantMap {
+                                                  { QStringLiteral("kausialkaa"), alkaa },
+                                                  { QStringLiteral("kausipaattyy"), paattyy },
+                                                  { QStringLiteral("maksettava"), QStringLiteral("25.50") },
+                                                  { QStringLiteral("koodit"), QVariantMap { { QStringLiteral("301"), 2550 } } },
+                                              });
             return map;
         };
         const auto lisaa = [this](const QVariantMap& map) {
             return db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, map)
-                .toMap().value(QStringLiteral("id")).toInt();
+                .toMap()
+                .value(QStringLiteral("id"))
+                .toInt();
         };
         const auto tila = [this](int alvId) -> QString {
             // Sormenjälki vertaillaan vain ?tarkista-kutsulla (alv-sivu). Pelkkä /alv
@@ -2722,7 +2778,7 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
                 if (!map.value(QStringLiteral("tarkistettu")).toBool())
                     return QStringLiteral("tarkistamaton");
                 return map.value(QStringLiteral("muokattu")).toBool() ? QStringLiteral("muokattu")
-                                                                       : QStringLiteral("ok");
+                                                                      : QStringLiteral("ok");
             }
             return QStringLiteral("puuttuu");
         };
@@ -2736,7 +2792,7 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
         tulos.insert(QStringLiteral("1_uusi"), tila(alvId));
 
         lisaa(tosite(QDate(2019, 3, 10), TositeTyyppi::MENO,
-                     {vienti(QDate(2019, 3, 10), 4000, 10.0, 0), vienti(QDate(2019, 3, 10), 1910, 0, 10.0)}));
+            { vienti(QDate(2019, 3, 10), 4000, 10.0, 0), vienti(QDate(2019, 3, 10), 1910, 0, 10.0) }));
         tulos.insert(QStringLiteral("2_alvitonMuutos"), tila(alvId));
 
         lisaa(myynti(QDate(2019, 4, 2), 50.0));
@@ -2774,12 +2830,12 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
                 tulos.insert(QStringLiteral("8_vanhanKoodit"), item.toMap().value(QStringLiteral("koodit")));
         }
         db_.kysy(QStringLiteral("/alv/%1").arg(vanhaId), KpKysely::PUT,
-                 QVariantMap{{QStringLiteral("tarkistus"), QStringLiteral("ok")}});
+            QVariantMap { { QStringLiteral("tarkistus"), QStringLiteral("ok") } });
         tulos.insert(QStringLiteral("9_vanhaTarkistettu"), tila(vanhaId));
         lisaa(myynti(QDate(2019, 5, 15), 10.0));
         tulos.insert(QStringLiteral("10_vanhaMuutettu"), tila(vanhaId));
         db_.kysy(QStringLiteral("/alv/%1").arg(vanhaId), KpKysely::PUT,
-                 QVariantMap{{QStringLiteral("tarkistus"), QStringLiteral("muokattu")}});
+            QVariantMap { { QStringLiteral("tarkistus"), QStringLiteral("muokattu") } });
         tulos.insert(QStringLiteral("11_merkittyMuokatuksi"), tila(vanhaId));
 
         return tulos;
@@ -2787,19 +2843,19 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
     const QVariant tulos = suoritaMolemmissa(toiminto);
     if (!db_.postgresKaytossa())
         return;
-    const QVariantMap odotettu{
-        {QStringLiteral("1_uusi"), QStringLiteral("ok")},
-        {QStringLiteral("2_alvitonMuutos"), QStringLiteral("ok")},
-        {QStringLiteral("3_toinenKausi"), QStringLiteral("ok")},
-        {QStringLiteral("4_lisatty"), QStringLiteral("muokattu")},
-        {QStringLiteral("5_poistettu"), QStringLiteral("ok")},
-        {QStringLiteral("6_summaMuutettu"), QStringLiteral("muokattu")},
-        {QStringLiteral("7_palautettu"), QStringLiteral("ok")},
-        {QStringLiteral("8_vanha"), QStringLiteral("tarkistamaton")},
-        {QStringLiteral("8_vanhanKoodit"), QVariantMap{{QStringLiteral("301"), 2550}}},
-        {QStringLiteral("9_vanhaTarkistettu"), QStringLiteral("ok")},
-        {QStringLiteral("10_vanhaMuutettu"), QStringLiteral("muokattu")},
-        {QStringLiteral("11_merkittyMuokatuksi"), QStringLiteral("muokattu")},
+    const QVariantMap odotettu {
+        { QStringLiteral("1_uusi"), QStringLiteral("ok") },
+        { QStringLiteral("2_alvitonMuutos"), QStringLiteral("ok") },
+        { QStringLiteral("3_toinenKausi"), QStringLiteral("ok") },
+        { QStringLiteral("4_lisatty"), QStringLiteral("muokattu") },
+        { QStringLiteral("5_poistettu"), QStringLiteral("ok") },
+        { QStringLiteral("6_summaMuutettu"), QStringLiteral("muokattu") },
+        { QStringLiteral("7_palautettu"), QStringLiteral("ok") },
+        { QStringLiteral("8_vanha"), QStringLiteral("tarkistamaton") },
+        { QStringLiteral("8_vanhanKoodit"), QVariantMap { { QStringLiteral("301"), 2550 } } },
+        { QStringLiteral("9_vanhaTarkistettu"), QStringLiteral("ok") },
+        { QStringLiteral("10_vanhaMuutettu"), QStringLiteral("muokattu") },
+        { QStringLiteral("11_merkittyMuokatuksi"), QStringLiteral("muokattu") },
     };
     vertaa(tulos, odotettu, QStringLiteral("Alv-ilmoituksen tila"));
 }
@@ -2812,28 +2868,28 @@ void DbParityTest::route_eratListaaAvoimetTaseEratMolemmissa()
     // palautti tyhjän listan. Ks. MIGRATION_NOTES.md.
     const auto toiminto = [this]() -> QVariant {
         const auto rivi = [](const QString& tunniste, int tili, double debet, double kredit, int eraId) {
-            QVariantMap vienti{
-                {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-                {QStringLiteral("tili"), tili},
-                {QStringLiteral("selite"), tunniste},
+            QVariantMap vienti {
+                { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+                { QStringLiteral("tili"), tili },
+                { QStringLiteral("selite"), tunniste },
             };
             if (debet > 0)
                 vienti.insert(QStringLiteral("debet"), debet);
             if (kredit > 0)
                 vienti.insert(QStringLiteral("kredit"), kredit);
             if (eraId)
-                vienti.insert(QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), eraId}});
+                vienti.insert(QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), eraId } });
             return vienti;
         };
 
         // Uusi erä: 100 € myyntisaamista (era.id -1 = UUSI_ERA)
         lisaaTosite(QStringLiteral("Lasku"), TositeTyyppi::TULO,
-                    {rivi(QStringLiteral("Myyntilasku"), 1700, 100.0, 0.0, -1),
-                     rivi(QStringLiteral("Myynti"), 3000, 0.0, 100.0, 0)});
+            { rivi(QStringLiteral("Myyntilasku"), 1700, 100.0, 0.0, -1),
+                rivi(QStringLiteral("Myynti"), 3000, 0.0, 100.0, 0) });
 
         const QVariantList avoimet = db_.kysy(QStringLiteral("/erat?tili=1700")).toList();
         if (!QTest::qVerify(avoimet.count() == 1, "avoimet.count() == 1",
-                            "Avoin tase-erä puuttuu /erat-listalta", __FILE__, __LINE__))
+                "Avoin tase-erä puuttuu /erat-listalta", __FILE__, __LINE__))
             return {};
         const int eraId = avoimet.first().toMap().value(QStringLiteral("id")).toInt();
         if (!QTest::qVerify(eraId > 0, "eraId > 0", "", __FILE__, __LINE__))
@@ -2841,8 +2897,8 @@ void DbParityTest::route_eratListaaAvoimetTaseEratMolemmissa()
 
         // Osasuoritus 40 € samalle erälle
         lisaaTosite(QStringLiteral("Maksu"), TositeTyyppi::TULO,
-                    {rivi(QStringLiteral("Osasuoritus"), 1910, 40.0, 0.0, 0),
-                     rivi(QStringLiteral("Osasuoritus"), 1700, 0.0, 40.0, eraId)});
+            { rivi(QStringLiteral("Osasuoritus"), 1910, 40.0, 0.0, 0),
+                rivi(QStringLiteral("Osasuoritus"), 1700, 0.0, 40.0, eraId) });
 
         QVariantMap ulos;
         ulos.insert(QStringLiteral("avoimet"), db_.kysy(QStringLiteral("/erat?tili=1700")));
@@ -2869,14 +2925,14 @@ bool DbParityTest::avaaKaannetynOstonKirjanpito()
     asetukset.insert(QStringLiteral("AlvVelvollinen"), QStringLiteral("ON"));
     init.insert(QStringLiteral("asetukset"), asetukset);
     QVariantList tilit = init.value(QStringLiteral("tilit")).toList();
-    tilit.append(QVariantMap{{QStringLiteral("numero"), 1763}, {QStringLiteral("tyyppi"), QStringLiteral("AL")},
-                             {QStringLiteral("nimi"), QVariantMap{{QStringLiteral("fi"), QStringLiteral("Alv-saatava")}}}});
-    tilit.append(QVariantMap{{QStringLiteral("numero"), 2939}, {QStringLiteral("tyyppi"), QStringLiteral("BL")},
-                             {QStringLiteral("nimi"), QVariantMap{{QStringLiteral("fi"), QStringLiteral("Alv-velka")}}}});
-    tilit.append(QVariantMap{{QStringLiteral("numero"), 7661}, {QStringLiteral("tyyppi"), QStringLiteral("D")},
-                             {QStringLiteral("alvlaji"), AlvKoodi::YHTEISOHANKINNAT_PALVELUT},
-                             {QStringLiteral("alvprosentti"), 25.5},
-                             {QStringLiteral("nimi"), QVariantMap{{QStringLiteral("fi"), QStringLiteral("Ohjelmistot EU")}}}});
+    tilit.append(QVariantMap { { QStringLiteral("numero"), 1763 }, { QStringLiteral("tyyppi"), QStringLiteral("AL") },
+        { QStringLiteral("nimi"), QVariantMap { { QStringLiteral("fi"), QStringLiteral("Alv-saatava") } } } });
+    tilit.append(QVariantMap { { QStringLiteral("numero"), 2939 }, { QStringLiteral("tyyppi"), QStringLiteral("BL") },
+        { QStringLiteral("nimi"), QVariantMap { { QStringLiteral("fi"), QStringLiteral("Alv-velka") } } } });
+    tilit.append(QVariantMap { { QStringLiteral("numero"), 7661 }, { QStringLiteral("tyyppi"), QStringLiteral("D") },
+        { QStringLiteral("alvlaji"), AlvKoodi::YHTEISOHANKINNAT_PALVELUT },
+        { QStringLiteral("alvprosentti"), 25.5 },
+        { QStringLiteral("nimi"), QVariantMap { { QStringLiteral("fi"), QStringLiteral("Ohjelmistot EU") } } } });
     init.insert(QStringLiteral("tilit"), tilit);
     alustus.insert(QStringLiteral("init"), init);
     return db_.avaaSqlite(alustus) && kp()->onkoAlvVelvollinen(QDate(2019, 3, 1));
@@ -2892,13 +2948,11 @@ void DbParityTest::route_veroTositeViiteJaJsonKulkevatMolemmissa()
         const QString viite = QStringLiteral("FVR20190630");
         const QByteArray pyynto = "{\"BusinessId\":\"1234567-1\"}";
 
-        QVariantMap vero{
-            {QStringLiteral("suunta"), QStringLiteral("lahetetty")},
-            {QStringLiteral("tyyppi"), QStringLiteral("alv")},
-            {QStringLiteral("tila"), QStringLiteral("kasittelyssa")},
-            {QStringLiteral("lahetykset"), QVariantList{QVariantMap{
-                 {QStringLiteral("aika"), QStringLiteral("2019-07-01T10:00:00")},
-                 {QStringLiteral("http"), 200}}}},
+        QVariantMap vero {
+            { QStringLiteral("suunta"), QStringLiteral("lahetetty") },
+            { QStringLiteral("tyyppi"), QStringLiteral("alv") },
+            { QStringLiteral("tila"), QStringLiteral("kasittelyssa") },
+            { QStringLiteral("lahetykset"), QVariantList { QVariantMap { { QStringLiteral("aika"), QStringLiteral("2019-07-01T10:00:00") }, { QStringLiteral("http"), 200 } } } },
         };
 
         QVariantMap tosite;
@@ -2909,13 +2963,15 @@ void DbParityTest::route_veroTositeViiteJaJsonKulkevatMolemmissa()
         tosite.insert(QStringLiteral("viite"), viite);
         tosite.insert(QStringLiteral("vero"), vero);
         const int id = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, tosite)
-                           .toMap().value(QStringLiteral("id")).toInt();
+                           .toMap()
+                           .value(QStringLiteral("id"))
+                           .toInt();
         if (!QTest::qVerify(id > 0, "id > 0", "", __FILE__, __LINE__))
             return {};
 
         db_.lahetaTiedosto(QStringLiteral("/liitteet/%1").arg(id), pyynto,
-                           {{QStringLiteral("Filename"), QStringLiteral("FileVATReturn.json")},
-                            {QStringLiteral("Content-type"), QStringLiteral("text/plain")}});
+            { { QStringLiteral("Filename"), QStringLiteral("FileVATReturn.json") },
+                { QStringLiteral("Content-type"), QStringLiteral("text/plain") } });
 
         // Haku viitteellä löytää tositteen, tuntematon viite ei löydä mitään
         const QVariantList loydetyt = db_.kysy(QStringLiteral("/tositteet?viite=") + viite).toList();
@@ -2944,7 +3000,8 @@ void DbParityTest::route_veroTositeViiteJaJsonKulkevatMolemmissa()
             return {};
         const QVariantMap uusiLuettu = db_.kysy(QStringLiteral("/tositteet/%1").arg(id)).toMap();
         if (!QTest::qVerify(uusiLuettu.value(QStringLiteral("vero")).toMap().value(QStringLiteral("tila")).toString()
-                            == QStringLiteral("kasitelty"), "tila paivittyi", "", __FILE__, __LINE__))
+                    == QStringLiteral("kasitelty"),
+                "tila paivittyi", "", __FILE__, __LINE__))
             return {};
 
         // Tositteen loki (aikaleimat, järjestys samalla sekunnilla) vaihtelee ajosta toiseen,
@@ -2974,9 +3031,10 @@ void DbParityTest::route_veroLahetysvarausEstaaRinnakkaisen()
         const QString viite = QStringLiteral("FVR20190630");
         const auto varaa = [this, viite](const QString& tunnus, bool korvaa) {
             return db_.kysy(QStringLiteral("/asetukset/verovaraus"), KpKysely::POST,
-                            QVariantMap{{QStringLiteral("viite"), viite},
-                                        {QStringLiteral("tunnus"), tunnus},
-                                        {QStringLiteral("korvaa"), korvaa}}).toMap();
+                          QVariantMap { { QStringLiteral("viite"), viite },
+                              { QStringLiteral("tunnus"), tunnus },
+                              { QStringLiteral("korvaa"), korvaa } })
+                .toMap();
         };
 
         const QVariantMap eka = varaa(QStringLiteral("aaa"), false);
@@ -2993,25 +3051,25 @@ void DbParityTest::route_veroLahetysvarausEstaaRinnakkaisen()
         QSqlQuery vanhenna(db_.sql());
         const bool postgres = db_.sql().driverName().contains(QLatin1String("PSQL"), Qt::CaseInsensitive);
         const bool vanheni = postgres
-                ? vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = CURRENT_TIMESTAMP - INTERVAL '1 hour' "
-                                              "WHERE avain='VeroLahetys/FVR20190630'"))
-                : vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = datetime('now', '-1 hour') "
-                                              "WHERE avain='VeroLahetys/FVR20190630'"));
+            ? vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = CURRENT_TIMESTAMP - INTERVAL '1 hour' "
+                                           "WHERE avain='VeroLahetys/FVR20190630'"))
+            : vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = datetime('now', '-1 hour') "
+                                           "WHERE avain='VeroLahetys/FVR20190630'"));
         if (!QTest::qVerify(vanheni, "vanheni", "", __FILE__, __LINE__))
             return {};
 
         // Atominen vanhenemisraja: omistaja uudistaa vanhennetun rivin ennen varastamista
         // (TOCTOU: erillinen ikäluku olisi nähnyt rivin vanhana, UPDATE näkee tuoreen).
         if (!QTest::qVerify(varaa(QStringLiteral("aaa"), true).value(QStringLiteral("varattu")).toBool(),
-                            "uudistaVanhennettu", "", __FILE__, __LINE__))
+                "uudistaVanhennettu", "", __FILE__, __LINE__))
             return {};
         const QVariantMap estetty = varaa(QStringLiteral("bbb"), true);
 
         const bool vanheni2 = postgres
-                ? vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = CURRENT_TIMESTAMP - INTERVAL '1 hour' "
-                                              "WHERE avain='VeroLahetys/FVR20190630'"))
-                : vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = datetime('now', '-1 hour') "
-                                              "WHERE avain='VeroLahetys/FVR20190630'"));
+            ? vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = CURRENT_TIMESTAMP - INTERVAL '1 hour' "
+                                           "WHERE avain='VeroLahetys/FVR20190630'"))
+            : vanhenna.exec(QStringLiteral("UPDATE Asetus SET muokattu = datetime('now', '-1 hour') "
+                                           "WHERE avain='VeroLahetys/FVR20190630'"));
         if (!QTest::qVerify(vanheni2, "vanheni2", "", __FILE__, __LINE__))
             return {};
 
@@ -3062,7 +3120,7 @@ void DbParityTest::tositeViennit_kaannettyOstoKirjaaVeronJaVahennyksenTilinValin
     {
         Tosite tosite;
         tosite.setData(Tosite::PVM, QDate(2019, 3, 1));
-        TositeViennit *viennit = tosite.viennit();
+        TositeViennit* viennit = tosite.viennit();
 
         viennit->lisaaVienti(0);
         viennit->setData(viennit->index(0, TositeViennit::TILI), 1910);
@@ -3110,7 +3168,7 @@ void DbParityTest::tositeViennit_kaannetynOstonPoistettuVeroEiPalaa()
     {
         Tosite tosite;
         tosite.setData(Tosite::PVM, QDate(2019, 3, 1));
-        TositeViennit *viennit = tosite.viennit();
+        TositeViennit* viennit = tosite.viennit();
 
         TositeVienti rivi;
         rivi.setPvm(QDate(2019, 3, 1));
@@ -3171,7 +3229,7 @@ void DbParityTest::perusvalinnat_eiMuokattuHetiAvattaessa()
         QVERIFY2(!sivu.onkoMuokattu(), "Perusvalinnat on muokattu heti avattaessa");
 
         // Todellinen muutos tunnistetaan edelleen
-        KpDateEdit *loppuu = sivu.findChild<KpDateEdit*>(QStringLiteral("alvPaattyyEdit"));
+        KpDateEdit* loppuu = sivu.findChild<KpDateEdit*>(QStringLiteral("alvPaattyyEdit"));
         QVERIFY(loppuu);
         loppuu->setDate(QDate(2030, 12, 31));
         QVERIFY(sivu.onkoMuokattu());
@@ -3190,29 +3248,33 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
     // tilinpäätöstekstin kaltainen "tosite=0" -liite (ks. TilinpaatosEditori).
     QVERIFY(db_.avaaSqlite());
 
-    QVariantMap asiakas{{QStringLiteral("nimi"), QStringLiteral("Tuonti Oy")}};
+    QVariantMap asiakas { { QStringLiteral("nimi"), QStringLiteral("Tuonti Oy") } };
     const int kumppaniId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, asiakas)
-                               .toMap().value(QStringLiteral("id")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("id"))
+                               .toInt();
     QVERIFY(kumppaniId > 0);
 
-    QVariantMap merkkausMap{{QStringLiteral("tyyppi"), Kohdennus::MERKKAUS},
-                            {QStringLiteral("nimi"), QStringLiteral("Auto")}};
+    QVariantMap merkkausMap { { QStringLiteral("tyyppi"), Kohdennus::MERKKAUS },
+        { QStringLiteral("nimi"), QStringLiteral("Auto") } };
     const int merkkausId = db_.kysy(QStringLiteral("/kohdennukset"), KpKysely::POST, merkkausMap)
-                               .toMap().value(QStringLiteral("id")).toInt();
+                               .toMap()
+                               .value(QStringLiteral("id"))
+                               .toInt();
     QVERIFY(merkkausId > 0);
 
     QVariantList viennit;
-    viennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-        {QStringLiteral("tili"), 1910},
-        {QStringLiteral("debet"), 100.0},
+    viennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+        { QStringLiteral("tili"), 1910 },
+        { QStringLiteral("debet"), 100.0 },
     });
-    viennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 3, 1)},
-        {QStringLiteral("tili"), 3000},
-        {QStringLiteral("kredit"), 100.0},
-        {QStringLiteral("kumppani"), kumppaniId},
-        {QStringLiteral("merkkaukset"), QVariantList{merkkausId}},
+    viennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 3, 1) },
+        { QStringLiteral("tili"), 3000 },
+        { QStringLiteral("kredit"), 100.0 },
+        { QStringLiteral("kumppani"), kumppaniId },
+        { QStringLiteral("merkkaukset"), QVariantList { merkkausId } },
     });
     QVariantMap tosite;
     tosite.insert(QStringLiteral("pvm"), QDate(2019, 3, 1));
@@ -3222,7 +3284,9 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
     tosite.insert(QStringLiteral("kumppani"), kumppaniId);
     tosite.insert(QStringLiteral("viennit"), viennit);
     const int tositeId = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, tosite)
-                             .toMap().value(QStringLiteral("id")).toInt();
+                             .toMap()
+                             .value(QStringLiteral("id"))
+                             .toInt();
     QVERIFY(tositeId > 0);
 
     const QByteArray liiteData("%PDF-1.4 tuontitesti sisalto");
@@ -3235,22 +3299,24 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
     // suoraan SQL:llä ennen tuontia - simuloi tuotannossa havaittua tilannetta,
     // jossa SQLite on päästänyt kumppanin poiston läpi vaikka siihen viitattiin
     // vielä tositteelta/vienniltä (SQLite ei valvo FK-rajoitteita oletuksena).
-    QVariantMap poistettavaAsiakas{{QStringLiteral("nimi"), QStringLiteral("Poistettava Oy")}};
+    QVariantMap poistettavaAsiakas { { QStringLiteral("nimi"), QStringLiteral("Poistettava Oy") } };
     const int poistettavaKumppaniId = db_.kysy(QStringLiteral("/kumppanit"), KpKysely::POST, poistettavaAsiakas)
-                               .toMap().value(QStringLiteral("id")).toInt();
+                                          .toMap()
+                                          .value(QStringLiteral("id"))
+                                          .toInt();
     QVERIFY(poistettavaKumppaniId > kumppaniId);
 
     QVariantList roikkuvatViennit;
-    roikkuvatViennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 4, 1)},
-        {QStringLiteral("tili"), 1910},
-        {QStringLiteral("debet"), 50.0},
+    roikkuvatViennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 4, 1) },
+        { QStringLiteral("tili"), 1910 },
+        { QStringLiteral("debet"), 50.0 },
     });
-    roikkuvatViennit.append(QVariantMap{
-        {QStringLiteral("pvm"), QDate(2019, 4, 1)},
-        {QStringLiteral("tili"), 3000},
-        {QStringLiteral("kredit"), 50.0},
-        {QStringLiteral("kumppani"), poistettavaKumppaniId},
+    roikkuvatViennit.append(QVariantMap {
+        { QStringLiteral("pvm"), QDate(2019, 4, 1) },
+        { QStringLiteral("tili"), 3000 },
+        { QStringLiteral("kredit"), 50.0 },
+        { QStringLiteral("kumppani"), poistettavaKumppaniId },
     });
     QVariantMap roikkuvaTosite;
     roikkuvaTosite.insert(QStringLiteral("pvm"), QDate(2019, 4, 1));
@@ -3260,7 +3326,9 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
     roikkuvaTosite.insert(QStringLiteral("kumppani"), poistettavaKumppaniId);
     roikkuvaTosite.insert(QStringLiteral("viennit"), roikkuvatViennit);
     const int roikkuvaTositeId = db_.kysy(QStringLiteral("/tositteet"), KpKysely::POST, roikkuvaTosite)
-                             .toMap().value(QStringLiteral("id")).toInt();
+                                     .toMap()
+                                     .value(QStringLiteral("id"))
+                                     .toInt();
     QVERIFY(roikkuvaTositeId > 0);
 
     const QString sqlitePolku = db_.sqlitePolku();
@@ -3306,8 +3374,7 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
         // koodausbugi: Vienti.arkistotunnus tallentui BLOB-muodossa upotettuine
         // NUL-tavuineen (sama QByteArray-sidonta-vika kuin sha-kentässä yllä).
         // Postgresin text-pohjaiset tyypit eivät voi koskaan sisältää tavua 0x00.
-        const QByteArray viallinenArkistotunnus =
-                QByteArrayLiteral("REF") + QByteArray(3, '\0') + QByteArrayLiteral("TAIL");
+        const QByteArray viallinenArkistotunnus = QByteArrayLiteral("REF") + QByteArray(3, '\0') + QByteArrayLiteral("TAIL");
         q.prepare(QStringLiteral("UPDATE Vienti SET arkistotunnus=? WHERE tosite=? AND tili=3000"));
         q.addBindValue(viallinenArkistotunnus);
         q.addBindValue(roikkuvaTositeId);
@@ -3321,7 +3388,7 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
         const QString takakeno = QStringLiteral("\\");
         const QString unicodeNolla = takakeno + QStringLiteral("u0000");
         const QString vikaData = QStringLiteral("{\"arkistotunnus\":\"REF") + unicodeNolla
-                + unicodeNolla + unicodeNolla + QStringLiteral("TAIL\"}");
+            + unicodeNolla + unicodeNolla + QStringLiteral("TAIL\"}");
         q.prepare(QStringLiteral("INSERT INTO Tositeloki(tosite,aika,data,tila) VALUES (?,?,?,?)"));
         q.addBindValue(roikkuvaTositeId);
         q.addBindValue(QStringLiteral("2019-04-01 12:00:00"));
@@ -3454,7 +3521,7 @@ void DbParityTest::sqliteTuoja_kopioiKaikkiTaulut()
     // hylätty NULL:ksi niin kuin aidosti virheelliselle JSONille tehdään.
     QVERIFY(q.exec(QStringLiteral(
         "SELECT data->>'arkistotunnus' FROM Tositeloki WHERE tosite=%1 AND jsonb_exists(data, 'arkistotunnus')")
-        .arg(roikkuvaTositeId)));
+                       .arg(roikkuvaTositeId)));
     QVERIFY(q.next());
     QCOMPARE(q.value(0).toString(), QStringLiteral("REFTAIL"));
 
@@ -3487,7 +3554,7 @@ void DbParityTest::sqliteTuoja_hylkaaVaarinVersioidunTiedoston()
     QSqlDatabase::removeDatabase(QStringLiteral("TUONTITESTI_VANHA"));
 
     QVERIFY2(!SqliteTuoja::tuo(QSqlDatabase(), sqlitePolku, false),
-             "Vanhaa skeemaversiota olevan tiedoston pitäisi hylätä tuonti ilman Postgres-yhteyttä");
+        "Vanhaa skeemaversiota olevan tiedoston pitäisi hylätä tuonti ilman Postgres-yhteyttä");
 }
 
 void DbParityTest::postgresLuoTietokanta_paallekkainenNimiAntaaTunnistettavanVirhekoodin()
@@ -3551,8 +3618,8 @@ void DbParityTest::postgresLuoTietokanta_paallekkainenNimiAntaaTunnistettavanVir
     QSqlQuery tarkistus(haamu);
     QVERIFY(tarkistus.exec(QStringLiteral("SELECT arvo FROM Asetus WHERE avain='KpVersio'")));
     QVERIFY2(!tarkistus.next(),
-             "Haamukannassa ei pitäisi olla KpVersio-riviä - juuri tämä puuttuminen "
-             "on merkki siitä, ettei tuonti koskaan ehtinyt valmiiksi.");
+        "Haamukannassa ei pitäisi olla KpVersio-riviä - juuri tämä puuttuminen "
+        "on merkki siitä, ettei tuonti koskaan ehtinyt valmiiksi.");
     haamu.close();
     QSqlDatabase::removeDatabase(QStringLiteral("LUOTESTI_HAAMU"));
 
@@ -3621,7 +3688,7 @@ void DbParityTest::postgresTietokantaOlemassa_tunnistaaOlemassaOlevanKannan()
 
     PostgresModel malli;
     QVERIFY2(!malli.tietokantaOlemassa(palvelin, testiKanta, false),
-             "Tietokantaa ei pitäisi vielä olla olemassa");
+        "Tietokantaa ei pitäisi vielä olla olemassa");
 
     {
         QSqlDatabase hallinta = avaaHallinta();
@@ -3633,7 +3700,7 @@ void DbParityTest::postgresTietokantaOlemassa_tunnistaaOlemassaOlevanKannan()
     QSqlDatabase::removeDatabase(QStringLiteral("OLEMASSATESTI_HALLINTA"));
 
     QVERIFY2(malli.tietokantaOlemassa(palvelin, testiKanta, false),
-             "Juuri luotu tietokanta pitäisi löytyä - myös ilman Kitsaan kaaviota");
+        "Juuri luotu tietokanta pitäisi löytyä - myös ilman Kitsaan kaaviota");
 
     poistaTestiKanta();
 }
@@ -3702,12 +3769,12 @@ void DbParityTest::postgresLuoTietokanta_olemassaOlevaaKitsasKantaaEiPoisteta()
 
     PostgresModel malli;
     QVERIFY2(!malli.luoTietokanta(palvelin, testiKanta, false),
-             "Olemassa olevan Kitsas-kannan uudelleenluonti pitäisi hylätä");
+        "Olemassa olevan Kitsas-kannan uudelleenluonti pitäisi hylätä");
 
     // Kanta ja sen KpVersio-rivi pitää löytyä muuttumattomana - luoTietokanta() ei
     // saa pudottaa sitä ilmoitaVirheesta=false -tilassakaan.
     QVERIFY2(malli.tietokantaOlemassa(palvelin, testiKanta, false),
-             "Olemassa olevaa Kitsas-kantaa ei saa poistaa nimikonfliktin yhteydessä");
+        "Olemassa olevaa Kitsas-kantaa ei saa poistaa nimikonfliktin yhteydessä");
 
     QSqlDatabase tarkistus = QSqlDatabase::addDatabase(QStringLiteral("QPSQL"), QStringLiteral("KITSASTESTI_TARKISTUS"));
     tarkistus.setHostName(palvelin.host);
@@ -3799,12 +3866,12 @@ void DbParityTest::postgresTuoSqlitesta_siivoaaEpaonnistuneenTuonninJaljet()
 
     PostgresModel malli;
     QVERIFY2(!malli.tuoSqlitesta(asiakasYhteys, sqlitePolku, false),
-             "Väärän skeemaversion tiedoston tuonnin pitäisi epäonnistua");
+        "Väärän skeemaversion tiedoston tuonnin pitäisi epäonnistua");
 
     QVERIFY2(!onkoOlemassa(),
-             "tuoSqlitesta():n pitäisi pudottaa epäonnistuneen tuonnin luoma tyhjä kanta - "
-             "jos tämä jää olemassa, pudotaTietokanta() yhdisti virheellisesti suoraan "
-             "pudotettavaan kantaan palvelimen hallintakannan sijaan.");
+        "tuoSqlitesta():n pitäisi pudottaa epäonnistuneen tuonnin luoma tyhjä kanta - "
+        "jos tämä jää olemassa, pudotaTietokanta() yhdisti virheellisesti suoraan "
+        "pudotettavaan kantaan palvelimen hallintakannan sijaan.");
 
     poistaTestiKanta();
 }

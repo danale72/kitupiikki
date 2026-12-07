@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir kirjaus
-  * @brief Uuden tositteen luominen tai tositteen muokkaaminen
-  */
+ * @dir kirjaus
+ * @brief Uuden tositteen luominen tai tositteen muokkaaminen
+ */
 
 #ifndef KIRJAUSSIVU_H
 #define KIRJAUSSIVU_H
@@ -44,13 +44,14 @@ class NaytaLiiteWidget;
  * palataan edelliselle sivulle
  *
  */
-class KirjausSivu : public KitupiikkiSivu
-{
+class KirjausSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
-    enum Takaisinpaluu { EI_PALATA, PALATAAN_HYLATYSTA, PALATAAN_AINA };
+    enum Takaisinpaluu { EI_PALATA,
+        PALATAAN_HYLATYSTA,
+        PALATAAN_AINA };
 
-    KirjausSivu(KitupiikkiIkkuna *ikkuna, QList<int> selausLista = QList<int>());
+    KirjausSivu(KitupiikkiIkkuna* ikkuna, QList<int> selausLista = QList<int>());
     ~KirjausSivu();
 
     void siirrySivulle();
@@ -58,7 +59,7 @@ public:
 
     QString ohjeSivunNimi() { return "kirjaus"; }
 
-    KirjausWg* kirjausWg() { return kirjauswg; }    
+    KirjausWg* kirjausWg() { return kirjauswg; }
 
     void tallennettu(int tunnus, const QDate& paiva, const QString& sarja, int tila);
     void piilotaTallennus();
@@ -83,10 +84,10 @@ public slots:
     void lisaaKirjattavienKansiosta();
 
 protected:
-    KitupiikkiIkkuna *ikkuna_;
-    KirjausWg *kirjauswg;
-    NaytaLiiteWidget *liitewg;
-    QSplitter *splitter;
+    KitupiikkiIkkuna* ikkuna_;
+    KirjausWg* kirjauswg;
+    NaytaLiiteWidget* liitewg;
+    QSplitter* splitter;
     TallennettuWidget* tallennettuWidget_;
 
     /**

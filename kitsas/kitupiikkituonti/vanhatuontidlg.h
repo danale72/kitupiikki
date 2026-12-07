@@ -29,16 +29,21 @@ namespace Ui {
 class VanhatuontiDlg;
 }
 
-class VanhatuontiDlg : public QDialog
-{
+class VanhatuontiDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit VanhatuontiDlg(QWidget *parent = nullptr);
+    explicit VanhatuontiDlg(QWidget* parent = nullptr);
     ~VanhatuontiDlg();
 
 protected:
-    enum { VALITSE, VIRHE, VALINNAT, SIJAINTI, ODOTA, VALMIS, SUMMAVIRHE};
+    enum { VALITSE,
+        VIRHE,
+        VALINNAT,
+        SIJAINTI,
+        ODOTA,
+        VALMIS,
+        SUMMAVIRHE };
 
     void alustaTuonti();
     void tuoTiedostosta();
@@ -58,7 +63,7 @@ protected:
     void siirraTuotteet();
     void siirraAsiakkaat();
     void tallennaAsiakasId(QVariant* data);
-    void siirraTositteet();    
+    void siirraTositteet();
     void laskuTiedot(const QSqlQuery& vientikysely, Tosite& tosite);
     void siirraLiiteet(int vanhaTositeId, int uusiTositeId);
     void siirraLiite(int id, int uusiTositeId);
@@ -69,15 +74,15 @@ protected:
     int tilimuunto(int tilinumero) const;
 
 private:
-    Ui::VanhatuontiDlg *ui;
+    Ui::VanhatuontiDlg* ui;
     QSqlDatabase kpdb_;
-    QMap<QString,QString> kitupiikkiAsetukset_;
+    QMap<QString, QString> kitupiikkiAsetukset_;
     QStringList muokatutAsetukset_;
     QVariantMap kitsasAsetukset_;
     QVariantList kitsasTilit_;
-    QHash<int,int> tilinMuunto_;
-    QHash<QString,int> asiakasIdt_;
-    QHash<QString,QString> tilikausipaivat_;
+    QHash<int, int> tilinMuunto_;
+    QHash<QString, int> asiakasIdt_;
+    QHash<QString, QString> tilikausipaivat_;
     bool erisarja_ = false;
 };
 

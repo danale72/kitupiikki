@@ -5,21 +5,22 @@
 #include <QObject>
 
 namespace Ui {
-    class FinvoiceVelhoAlku;
-    class FinvoiceVelhoTiedot;
-    class FinvoiceVelhoEmail;
-    class FinvoiceVelhoValmis;
+class FinvoiceVelhoAlku;
+class FinvoiceVelhoTiedot;
+class FinvoiceVelhoEmail;
+class FinvoiceVelhoValmis;
 }
 
-class FinvoiceVelho : public QWizard
-{
+class FinvoiceVelho : public QWizard {
     Q_OBJECT
 public:
-    FinvoiceVelho(QWidget *parent = nullptr);
-    enum Sivut {ALOITUS, TIEDOT, EMAIL, VALMIS};
+    FinvoiceVelho(QWidget* parent = nullptr);
+    enum Sivut { ALOITUS,
+        TIEDOT,
+        EMAIL,
+        VALMIS };
 
     void kitsasKaytossa(bool onko);
-
 
 protected:
     class Alkusivu : public QWizardPage {
@@ -31,19 +32,18 @@ protected:
         bool validatePage() override;
         void kitsasKaytossa(bool onko);
 
-
     protected:
-        Ui::FinvoiceVelhoAlku *ui;
+        Ui::FinvoiceVelhoAlku* ui;
         bool kitsasKaytossa_ = false;
     };
 
-    class TiedotSivu: public QWizardPage {
+    class TiedotSivu : public QWizardPage {
     public:
         TiedotSivu();
         ~TiedotSivu();
 
     protected:
-        Ui::FinvoiceVelhoTiedot *ui;
+        Ui::FinvoiceVelhoTiedot* ui;
     };
 
     class EmailSivu : public QWizardPage {
@@ -52,16 +52,18 @@ protected:
         ~EmailSivu();
 
         void initializePage() override;
+
     protected:
-        Ui::FinvoiceVelhoEmail *ui;
+        Ui::FinvoiceVelhoEmail* ui;
     };
 
     class ValmisSivu : public QWizardPage {
     public:
         ValmisSivu();
         ~ValmisSivu();
+
     protected:
-        Ui::FinvoiceVelhoValmis *ui;
+        Ui::FinvoiceVelhoValmis* ui;
     };
 
     Alkusivu* alkusivu;

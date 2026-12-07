@@ -19,25 +19,23 @@
 #include "laskutettavatmodel.h"
 #include "../asiakkaatmodel.h"
 
-RyhmaanAsiakkaatProxy::RyhmaanAsiakkaatProxy(QObject *parent)
+RyhmaanAsiakkaatProxy::RyhmaanAsiakkaatProxy(QObject* parent)
     : QSortFilterProxyModel(parent)
 {
-
 }
 
-void RyhmaanAsiakkaatProxy::asetaLaskutettavatModel(LaskutettavatModel *model)
+void RyhmaanAsiakkaatProxy::asetaLaskutettavatModel(LaskutettavatModel* model)
 {
     laskutettavat_ = model;
 }
 
-bool RyhmaanAsiakkaatProxy::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+bool RyhmaanAsiakkaatProxy::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const
 {
-    if( !laskutettavat_)
+    if (!laskutettavat_)
         return true;
-    QModelIndex index = sourceModel()->index(source_row,0,source_parent);
+    QModelIndex index = sourceModel()->index(source_row, 0, source_parent);
 
     int kumppaniId = index.data(AsiakkaatModel::IdRooli).toInt();
 
-    return ( !kumppaniId || !laskutettavat_->onkoKumppania(kumppaniId)) &&
-            QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent);
+    return (!kumppaniId || !laskutettavat_->onkoKumppania(kumppaniId)) && QSortFilterProxyModel::filterAcceptsRow(source_row, source_parent);
 }

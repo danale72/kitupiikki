@@ -16,16 +16,16 @@
 */
 #include "abstraktitoimittaja.h"
 
-AbstraktiToimittaja::AbstraktiToimittaja(QObject *parent) : QObject(parent)
+AbstraktiToimittaja::AbstraktiToimittaja(QObject* parent)
+    : QObject(parent)
 {
 }
 
 AbstraktiToimittaja::~AbstraktiToimittaja()
 {
-
 }
 
-void AbstraktiToimittaja::toimitaLasku(Tosite *tosite)
+void AbstraktiToimittaja::toimitaLasku(Tosite* tosite)
 {
     pTosite_ = tosite;
     toimita();
@@ -33,7 +33,7 @@ void AbstraktiToimittaja::toimitaLasku(Tosite *tosite)
 
 void AbstraktiToimittaja::valmis(bool merkitty)
 {
-    if( merkitty) {
+    if (merkitty) {
         emit onnistuiMerkitty();
     } else {
         emit onnistui(tosite()->id());
@@ -41,9 +41,8 @@ void AbstraktiToimittaja::valmis(bool merkitty)
     tosite()->deleteLater();
 }
 
-void AbstraktiToimittaja::virhe(const QString &kuvaus)
+void AbstraktiToimittaja::virhe(const QString& kuvaus)
 {
     emit epaonnistui(kuvaus);
     tosite()->deleteLater();
 }
-

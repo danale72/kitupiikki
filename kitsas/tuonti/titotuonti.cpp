@@ -21,117 +21,104 @@
 
 namespace Tuonti {
 
-
-
 TitoTuonti::TitoTuonti()
 {
-
 }
 
-QVariantMap TitoTuonti::tuo(const QByteArray &data)
+QVariantMap TitoTuonti::tuo(const QByteArray& data)
 {
     // Haistellaan tiedoston koodaus
     QString str = QString::fromLocal8Bit(data);
 
     // Skandit ikivanhan ISO 646-koodauksen mukaan
     str.replace("]", "Å");
-    str.replace("[","Ä");
+    str.replace("[", "Ä");
     str.replace("\\", "Ö");
-    str.replace("}","å");
-    str.replace("{","ä");
-    str.replace("|","ö");
+    str.replace("}", "å");
+    str.replace("{", "ä");
+    str.replace("|", "ö");
 
     QStringList rivit = str.split("\r\n");
 
-    if( !rivit.count())
+    if (!rivit.count())
         return QVariantMap();
 
-    QVariantMap map = ekarivi( rivit.takeFirst());
+    QVariantMap map = ekarivi(rivit.takeFirst());
     QVariantList tapahtumat;
 
-    // Sitten käydään tiliote lävitse    
+    // Sitten käydään tiliote lävitse
     int tasotunnus = 0;
 
     QVariantMap rmap;
     QString selite;
 
-    for( const QString& rivi : rivit )
-    {        
-        if( rivi.startsWith("T11"))
-        {            
+    for (const QString& rivi : rivit) {
+        if (rivi.startsWith("T11")) {
             // Täydentävää tietoa - tästä poimitaan saajan IBAN
-            if( rivi.mid(6,2) == "11")
-            {
-                map.insert("iban", rivi.mid(43,35).simplified());
+            if (rivi.mid(6, 2) == "11") {
+                map.insert("iban", rivi.mid(43, 35).simplified());
                 // Myös mahdollinen euromuotoinen viite
-                if( rivi.mid(8,35).startsWith("RF"))
-                    rmap.insert("viite",rivi.mid(8,35).simplified());
+                if (rivi.mid(8, 35).startsWith("RF"))
+                    rmap.insert("viite", rivi.mid(8, 35).simplified());
             }
             // Vapaa lisätieto
-            else if( rivi.mid(6,2) == "00" )
-            {
+            else if (rivi.mid(6, 2) == "00") {
                 // Koska OP ei käytä asianmukaisesti 11-tyypin tietuetta,
                 // poimitaan viite myös 00-tietueesta
-                if( rivi.mid(8,35).startsWith("RF"))
-                    rmap.insert("viite",rivi.mid(8,35).simplified());
-                else
-                {
-                    if( !selite.isEmpty() && !selite.right(1).isEmpty())
-                       selite.append(' ');
-                    selite.append( rivi.mid(8));
+                if (rivi.mid(8, 35).startsWith("RF"))
+                    rmap.insert("viite", rivi.mid(8, 35).simplified());
+                else {
+                    if (!selite.isEmpty() && !selite.right(1).isEmpty())
+                        selite.append(' ');
+                    selite.append(rivi.mid(8));
                 }
 
             }
             // Kappaletieto jos monta
-            else if( rivi.mid(6,2)== "01")
-            {
-                if( !selite.isEmpty() && !selite.right(1).isEmpty())
+            else if (rivi.mid(6, 2) == "01") {
+                if (!selite.isEmpty() && !selite.right(1).isEmpty())
                     selite.append(' ');
-                selite.append( QString("VIITEMAKSUJA %1 kpl").arg( rivi.mid(8,8).toInt() ) );
+                selite.append(QString("VIITEMAKSUJA %1 kpl").arg(rivi.mid(8, 8).toInt()));
             }
 
-        }
-        else
-        {
+        } else {
             // Rivin tallentaminen
             rmap.insert("selite", selite);
-            int rivintaso = rivi.mid(187,1).simplified().toInt();
-            if( rmap.value("pvm").toDate().isValid() && rivintaso <= tasotunnus)
+            int rivintaso = rivi.mid(187, 1).simplified().toInt();
+            if (rmap.value("pvm").toDate().isValid() && rivintaso <= tasotunnus)
                 tapahtumat.append(rmap);
 
             rmap.clear();
             selite.clear();
         }
 
-        if( rivi.startsWith("T10") )
-        {
-            rmap.insert("pvm",QDate::fromString( rivi.mid(30,6), "yyMMdd" ).addYears(100));
-            rmap.insert("ktokoodi", rivi.mid(49,3).toInt());
-            qlonglong sentit = rivi.mid(88,18).toLongLong();
-            if( rivi.at(87) == QChar('-'))
-                sentit = 0-sentit;            
+        if (rivi.startsWith("T10")) {
+            rmap.insert("pvm", QDate::fromString(rivi.mid(30, 6), "yyMMdd").addYears(100));
+            rmap.insert("ktokoodi", rivi.mid(49, 3).toInt());
+            qlonglong sentit = rivi.mid(88, 18).toLongLong();
+            if (rivi.at(87) == QChar('-'))
+                sentit = 0 - sentit;
             rmap.insert("euro", sentit / 100.0);
-            rmap.insert("saajamaksaja", rivi.mid(108,35).simplified());
-            rmap.insert("viite",rivi.mid(159,20).simplified());
-            rmap.insert("arkistotunnus", rivi.mid(12,18).simplified());
-            tasotunnus = rivi.mid(187,1).simplified().toInt();
+            rmap.insert("saajamaksaja", rivi.mid(108, 35).simplified());
+            rmap.insert("viite", rivi.mid(159, 20).simplified());
+            rmap.insert("arkistotunnus", rivi.mid(12, 18).simplified());
+            tasotunnus = rivi.mid(187, 1).simplified().toInt();
         }
     }
     map.insert("tapahtumat", tapahtumat);
     return map;
 }
 
-QVariantMap TitoTuonti::ekarivi(const QString &rivi)
+QVariantMap TitoTuonti::ekarivi(const QString& rivi)
 {
     // Aloittaa tiliotteen tuomisen
     QVariantMap map;
-    map.insert("tyyppi",400);
-    map.insert("alkupvm", QDate::fromString( rivi.mid(26,6),"yyMMdd" ).addYears(100));
-    map.insert("loppupvm", QDate::fromString( rivi.mid(32,6),"yyMMdd").addYears(100));
-    map.insert("iban", rivi.mid(292,18));
+    map.insert("tyyppi", 400);
+    map.insert("alkupvm", QDate::fromString(rivi.mid(26, 6), "yyMMdd").addYears(100));
+    map.insert("loppupvm", QDate::fromString(rivi.mid(32, 6), "yyMMdd").addYears(100));
+    map.insert("iban", rivi.mid(292, 18));
 
     return map;
-
 }
 
 }

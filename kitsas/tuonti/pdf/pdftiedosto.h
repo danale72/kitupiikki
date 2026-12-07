@@ -1,8 +1,6 @@
 #ifndef TUONTI_PDFTIEDOSTO_H
 #define TUONTI_PDFTIEDOSTO_H
 
-
-
 #include "pdfsivu.h"
 #include "tuontiapuinfo.h"
 
@@ -12,8 +10,7 @@ class QPdfDocument;
 
 namespace Tuonti {
 
-class PdfTiedosto
-{
+class PdfTiedosto {
 public:
     PdfTiedosto(QPdfDocument* doc);
     ~PdfTiedosto();

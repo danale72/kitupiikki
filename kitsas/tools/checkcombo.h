@@ -29,8 +29,7 @@ class QStandardItemModel;
  *
  * Pohjana käytetty Damiel Sorelin gistiä mistic100/qchecklist.h
  */
-class CheckCombo : public QComboBox
-{
+class CheckCombo : public QComboBox {
     Q_OBJECT
 public:
     CheckCombo(QWidget* parent = nullptr);
@@ -56,22 +55,20 @@ private slots:
     void onModelDataChanged();
     void onItemPressed(const QModelIndex& index);
 
-
 protected:
-    bool eventFilter(QObject *object, QEvent* event) override;
-    void focusOutEvent(QFocusEvent *event) override;
-    void keyPressEvent(QKeyEvent *event) override;    
+    bool eventFilter(QObject* object, QEvent* event) override;
+    void focusOutEvent(QFocusEvent* event) override;
+    void keyPressEvent(QKeyEvent* event) override;
 
 private:
     QStandardItemModel* model_;
 
 public:
-    class CheckComboStyledItemDelegate : public QStyledItemDelegate
-    {
+    class CheckComboStyledItemDelegate : public QStyledItemDelegate {
     public:
-        CheckComboStyledItemDelegate(QObject *parent = nullptr);
+        CheckComboStyledItemDelegate(QObject* parent = nullptr);
 
-        void paint(QPainter * painter_, const QStyleOptionViewItem & option_, const QModelIndex & index_) const;
+        void paint(QPainter* painter_, const QStyleOptionViewItem& option_, const QModelIndex& index_) const;
     };
 };
 

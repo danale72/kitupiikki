@@ -9,12 +9,11 @@ namespace Ui {
 class TukiWidget;
 }
 
-class TukiWidget : public QWidget
-{
+class TukiWidget : public QWidget {
     Q_OBJECT
 
 public:
-    explicit TukiWidget(QWidget *parent = nullptr);
+    explicit TukiWidget(QWidget* parent = nullptr);
     ~TukiWidget();
 
     void kirjauduttu(PilviKayttaja kayttaja);
@@ -25,7 +24,7 @@ public:
     void virheenjaljitys();
 
 private:
-    Ui::TukiWidget *ui;
+    Ui::TukiWidget* ui;
 };
 
 #endif // TUKIWIDGET_H

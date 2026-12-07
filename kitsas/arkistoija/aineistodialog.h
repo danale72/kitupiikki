@@ -36,12 +36,11 @@ namespace Ui {
 class AineistoDialog;
 }
 
-class AineistoDialog : public QDialog
-{
+class AineistoDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit AineistoDialog(QWidget *parent = nullptr);
+    explicit AineistoDialog(QWidget* parent = nullptr);
     ~AineistoDialog();
 
     void aineisto(const QDate& pvm, const QString& kieli = QString());
@@ -56,11 +55,11 @@ private:
     void vaihdaNimi();
 
     void tilaaRaportit();
-//    void raporttiSaapuu(int raportti, RaportinKirjoittaja rk);
+    //    void raporttiSaapuu(int raportti, RaportinKirjoittaja rk);
     void jatkaTositelistaan();
     void tulostaRaportit();
 
-    void tositeListaSaapuu(QVariant *data);
+    void tositeListaSaapuu(QVariant* data);
     void tilaaSeuraavaTosite();
 
     void tositeSaapuu(QVariant* data);
@@ -75,7 +74,7 @@ private:
 
     void pdfTilaVaihtuu(QPdfDocument::Status status);
 
-    Ui::AineistoDialog *ui;
+    Ui::AineistoDialog* ui;
 
     Tilikausi tilikausi_;
     QVector<RaportinKirjoittaja> kirjoittajat_;
@@ -88,7 +87,7 @@ private:
 
     QVariantList tositteet_;
     QVariantMap nykyTosite_;
-    QQueue<QPair<int,QString>> liiteJono_;
+    QQueue<QPair<int, QString>> liiteJono_;
     int sivu_ = 2;
 
     int tositepnt_ = 0;
@@ -97,10 +96,9 @@ private:
 
     int rivinkorkeus_;
 
-
     QProgressDialog* progress;
-    QPagedPaintDevice *device;
-    QPainter *painter = nullptr;
+    QPagedPaintDevice* device;
+    QPainter* painter = nullptr;
 
     QPdfDocument* pdfDoc_;
     QByteArray bytes_;

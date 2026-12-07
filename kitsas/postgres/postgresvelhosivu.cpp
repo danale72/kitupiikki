@@ -15,7 +15,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-PostgresVelhoSivu::PostgresVelhoSivu(QWidget *parent)
+PostgresVelhoSivu::PostgresVelhoSivu(QWidget* parent)
     : QWizardPage(parent)
 {
     setTitle(tr("PostgreSQL-tietokanta"));
@@ -30,14 +30,14 @@ PostgresVelhoSivu::PostgresVelhoSivu(QWidget *parent)
     passwordEdit_ = new QLineEdit(this);
     passwordEdit_->setEchoMode(QLineEdit::Password);
 
-    auto *lomake = new QFormLayout;
+    auto* lomake = new QFormLayout;
     lomake->addRow(tr("Palvelin"), hostEdit_);
     lomake->addRow(tr("Portti"), portSpin_);
     lomake->addRow(tr("Tietokanta"), databaseEdit_);
     lomake->addRow(tr("Käyttäjätunnus"), usernameEdit_);
     lomake->addRow(tr("Salasana"), passwordEdit_);
 
-    auto *layout = new QVBoxLayout(this);
+    auto* layout = new QVBoxLayout(this);
     layout->addWidget(new QLabel(tr("Tietokannan pitää olla jo olemassa, mutta siinä ei saa olla Kitsaan kaaviota."), this));
     layout->addLayout(lomake);
 
@@ -61,7 +61,7 @@ PostgresYhteys PostgresVelhoSivu::yhteys() const
 
 bool PostgresVelhoSivu::validatePage()
 {
-    if( databaseEdit_->text().trimmed().isEmpty() ) {
+    if (databaseEdit_->text().trimmed().isEmpty()) {
         QMessageBox::warning(this, tr("PostgreSQL"), tr("Tietokannan nimi on pakollinen."));
         return false;
     }

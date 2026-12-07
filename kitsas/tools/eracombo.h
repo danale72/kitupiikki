@@ -22,17 +22,16 @@
 #include "model/euro.h"
 #include "model/eramap.h"
 
-class EraCombo : public QComboBox
-{
+class EraCombo : public QComboBox {
     Q_OBJECT
 public:
-    EraCombo(QWidget *parent = nullptr);
+    EraCombo(QWidget* parent = nullptr);
 
     int valittuEra() const;
     EraMap eraMap() const;
 
 public slots:
-    void asetaTili(int tili, int asiakas=0);
+    void asetaTili(int tili, int asiakas = 0);
     void valitseUusiEra();
     void valitseEiEraa();
     void valitse(const EraMap& eraMap);
@@ -47,7 +46,7 @@ protected:
 signals:
     void valittu(QVariantMap eraMap);
 
-private:        
+private:
     EraMap era_;
 
     int tili_ = 0;
@@ -56,8 +55,6 @@ private:
     QString asiakasNimi_;
 
     bool paivitetaan_ = false;
-
-
 };
 
 #endif // ERACOMBO_H

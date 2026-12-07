@@ -25,44 +25,41 @@
 #include <QSortFilterProxyModel>
 #include <QDebug>
 
-KohdennusDialog::KohdennusDialog(int index, QWidget *parent)
-    : QDialog(parent),
-     ui(new Ui::KohdennusDialog),
-     index_(index)
+KohdennusDialog::KohdennusDialog(int index, QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::KohdennusDialog)
+    , index_(index)
 
 {
     ui->setupUi(this);
 
     // Oletuskestot
-    Tilikausi nykyinen = kp()->tilikausiPaivalle( kp()->paivamaara() );
-    ui->alkaaDate->setDate( nykyinen.alkaa());
-    ui->paattyyDate->setDate( nykyinen.paattyy());
+    Tilikausi nykyinen = kp()->tilikausiPaivalle(kp()->paivamaara());
+    ui->alkaaDate->setDate(nykyinen.alkaa());
+    ui->paattyyDate->setDate(nykyinen.paattyy());
 
-    ui->alkaaDate->setMinimumDate( kp()->tilikaudet()->kirjanpitoAlkaa() );
-    ui->paattyyDate->setMinimumDate( kp()->tilikaudet()->kirjanpitoAlkaa() );
+    ui->alkaaDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
+    ui->paattyyDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
 
-    connect( ui->alkaaDate, SIGNAL(dateChanged(QDate)), this, SLOT(tarkennaLoppuMinimi()));
+    connect(ui->alkaaDate, SIGNAL(dateChanged(QDate)), this, SLOT(tarkennaLoppuMinimi()));
 
-    QSortFilterProxyModel *proxy = new QSortFilterProxyModel(this);
+    QSortFilterProxyModel* proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(kp()->kohdennukset());
     proxy->setFilterRole(KohdennusModel::TyyppiRooli);
     proxy->setFilterRegularExpression(QRegularExpression("[01]"));
     proxy->setSortRole(KohdennusModel::NimiRooli);
     ui->kustannuspaikkaCombo->setModel(proxy);
 
-    if( index > -1)
+    if (index > -1)
         lataa();
     else
         ui->nimiList->lataa(Monikielinen());
 
     tyyppiMuuttuu();
-    connect( ui->kustannuspaikkaRadio, &QRadioButton::clicked, this, &KohdennusDialog::tyyppiMuuttuu );
-    connect( ui->projektiRadio, &QRadioButton::clicked, this, &KohdennusDialog::tyyppiMuuttuu );
-    connect( ui->tagRadio, &QRadioButton::clicked, this, &KohdennusDialog::tyyppiMuuttuu );
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/kohdennukset");});
-
-
-
+    connect(ui->kustannuspaikkaRadio, &QRadioButton::clicked, this, &KohdennusDialog::tyyppiMuuttuu);
+    connect(ui->projektiRadio, &QRadioButton::clicked, this, &KohdennusDialog::tyyppiMuuttuu);
+    connect(ui->tagRadio, &QRadioButton::clicked, this, &KohdennusDialog::tyyppiMuuttuu);
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/kohdennukset"); });
 }
 
 KohdennusDialog::~KohdennusDialog()
@@ -72,17 +69,16 @@ KohdennusDialog::~KohdennusDialog()
 
 void KohdennusDialog::tarkennaLoppuMinimi()
 {
-    if( ui->alkaaDate->date().daysTo( ui->paattyyDate->minimumDate() ) < 0)
-    {
+    if (ui->alkaaDate->date().daysTo(ui->paattyyDate->minimumDate()) < 0) {
         // Päättyy ennen kuin alkaakaan, sehän ei passaa!
-        ui->paattyyDate->setMinimumDate( ui->alkaaDate->date());
+        ui->paattyyDate->setMinimumDate(ui->alkaaDate->date());
     }
 }
 
 void KohdennusDialog::tyyppiMuuttuu()
 {
-    ui->kustannuspaikkaLabel->setVisible( ui->projektiRadio->isChecked() );
-    ui->kustannuspaikkaCombo->setVisible( ui->projektiRadio->isChecked() );
+    ui->kustannuspaikkaLabel->setVisible(ui->projektiRadio->isChecked());
+    ui->kustannuspaikkaCombo->setVisible(ui->projektiRadio->isChecked());
 }
 
 void KohdennusDialog::accept()
@@ -97,52 +93,48 @@ void KohdennusDialog::lataa()
 {
     Kohdennus* kohdennus = kp()->kohdennukset()->pkohdennus(index_);
 
-    ui->kustannuspaikkaRadio->setChecked( kohdennus->tyyppi() == Kohdennus::KUSTANNUSPAIKKA);
-    ui->projektiRadio->setChecked(kohdennus->tyyppi() == Kohdennus::PROJEKTI );
-    ui->tagRadio->setChecked(kohdennus->tyyppi() == Kohdennus::MERKKAUS );
+    ui->kustannuspaikkaRadio->setChecked(kohdennus->tyyppi() == Kohdennus::KUSTANNUSPAIKKA);
+    ui->projektiRadio->setChecked(kohdennus->tyyppi() == Kohdennus::PROJEKTI);
+    ui->tagRadio->setChecked(kohdennus->tyyppi() == Kohdennus::MERKKAUS);
 
+    ui->nimiList->lataa(kohdennus->nimiKielinen());
 
-    ui->nimiList->lataa( kohdennus->nimiKielinen() );
+    ui->maaraaikainenCheck->setChecked(kohdennus->alkaa().isValid());
+    ui->alkaaDate->setDate(kohdennus->alkaa());
+    ui->paattyyDate->setDate(kohdennus->paattyy());
 
-
-    ui->maaraaikainenCheck->setChecked( kohdennus->alkaa().isValid() );
-    ui->alkaaDate->setDate( kohdennus->alkaa());
-    ui->paattyyDate->setDate( kohdennus->paattyy());
-
-    if( ui->projektiRadio->isChecked()) {
+    if (ui->projektiRadio->isChecked()) {
         ui->kustannuspaikkaCombo->setCurrentIndex(
-                    ui->kustannuspaikkaCombo->findData(kohdennus->kuuluu(), KohdennusModel::IdRooli));
+            ui->kustannuspaikkaCombo->findData(kohdennus->kuuluu(), KohdennusModel::IdRooli));
     }
 }
 
 void KohdennusDialog::tallenna()
 {
     Kohdennus::KohdennusTyyppi tyyppi = Kohdennus::EIKOHDENNETA;
-    if( ui->kustannuspaikkaRadio->isChecked())
+    if (ui->kustannuspaikkaRadio->isChecked())
         tyyppi = Kohdennus::KUSTANNUSPAIKKA;
-    else if( ui->projektiRadio->isChecked())
+    else if (ui->projektiRadio->isChecked())
         tyyppi = Kohdennus::PROJEKTI;
-    else if( ui->tagRadio->isChecked())
+    else if (ui->tagRadio->isChecked())
         tyyppi = Kohdennus::MERKKAUS;
 
     Kohdennus kohdennus;
 
-    if( index_ > -1) {
+    if (index_ > -1) {
         Kohdennus* pkohdennus = kp()->kohdennukset()->pkohdennus(index_);
         kohdennus.asetaId(pkohdennus->id());
     }
 
-    kohdennus.nimiKielinen().aseta( ui->nimiList->tekstit() );
+    kohdennus.nimiKielinen().aseta(ui->nimiList->tekstit());
 
     kohdennus.asetaTyyppi(tyyppi);
-    kohdennus.asetaAlkaa( ui->maaraaikainenCheck->isChecked() ? ui->alkaaDate->date() : QDate());
-    kohdennus.asetaPaattyy( ui->maaraaikainenCheck->isChecked() ? ui->paattyyDate->date() : QDate());
-    if( tyyppi == Kohdennus::PROJEKTI)
+    kohdennus.asetaAlkaa(ui->maaraaikainenCheck->isChecked() ? ui->alkaaDate->date() : QDate());
+    kohdennus.asetaPaattyy(ui->maaraaikainenCheck->isChecked() ? ui->paattyyDate->date() : QDate());
+    if (tyyppi == Kohdennus::PROJEKTI)
         kohdennus.asetaKuuluu(ui->kustannuspaikkaCombo->currentData(KohdennusModel::IdRooli).toInt());
 
-    kp()->kohdennukset()->tallenna( kohdennus );
+    kp()->kohdennukset()->tallenna(kohdennus);
 
     QDialog::accept();
 }
-
-

@@ -18,13 +18,12 @@
 
 #include "eranvalintamodel.h"
 
-EraProxyModel::EraProxyModel(QObject *parent)
+EraProxyModel::EraProxyModel(QObject* parent)
     : QSortFilterProxyModel(parent)
 {
-
 }
 
-void EraProxyModel::suodata(const QDate &min, const QDate &max, const QString &teksti)
+void EraProxyModel::suodata(const QDate& min, const QDate& max, const QString& teksti)
 {
     minDate_ = min;
     maxDate_ = max;
@@ -32,18 +31,16 @@ void EraProxyModel::suodata(const QDate &min, const QDate &max, const QString &t
     invalidateFilter();
 }
 
-
-bool EraProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+bool EraProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const
 {
-    const QModelIndex indeksi = sourceModel()->index(source_row,0,source_parent);
+    const QModelIndex indeksi = sourceModel()->index(source_row, 0, source_parent);
 
     const QDate& pvm = indeksi.data(EranValintaModel::PvmRooli).toDate();
-    if( pvm.isValid() &&
-            (pvm < minDate_ || pvm > maxDate_))
+    if (pvm.isValid() && (pvm < minDate_ || pvm > maxDate_))
         return false;
 
     const QString& teksti = indeksi.data(EranValintaModel::TekstiRooli).toString();
-    if( !teksti_.isEmpty() && !teksti.contains(teksti_, Qt::CaseInsensitive))
+    if (!teksti_.isEmpty() && !teksti.contains(teksti_, Qt::CaseInsensitive))
         return false;
 
     return true;

@@ -21,14 +21,14 @@
 
 #include <QDebug>
 
-KohdennusMuokkaus::KohdennusMuokkaus(QWidget *parent) :
-    MaaritysWidget(parent)
+KohdennusMuokkaus::KohdennusMuokkaus(QWidget* parent)
+    : MaaritysWidget(parent)
 {
     ui = new Ui::Kohdennukset;
     ui->setupUi(this);
 
     proxy = new QSortFilterProxyModel(this);
-    proxy->setSourceModel( kp()->kohdennukset() );
+    proxy->setSourceModel(kp()->kohdennukset());
     proxy->setSortRole(KohdennusModel::NimiRooli);
     proxy->sort(0);
 
@@ -38,12 +38,11 @@ KohdennusMuokkaus::KohdennusMuokkaus(QWidget *parent) :
 
     ui->view->setModel(proxy);
 
-    connect( ui->view->selectionModel(), SIGNAL(currentRowChanged(QModelIndex,QModelIndex)),
-             this, SLOT(riviValittu(QModelIndex)));
-    connect( ui->lisaaNappi, SIGNAL(clicked(bool)), this, SLOT(uusi()));
-    connect( ui->muokkaaNappi, SIGNAL(clicked(bool)), this, SLOT(muokkaa()));
+    connect(ui->view->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)),
+        this, SLOT(riviValittu(QModelIndex)));
+    connect(ui->lisaaNappi, SIGNAL(clicked(bool)), this, SLOT(uusi()));
+    connect(ui->muokkaaNappi, SIGNAL(clicked(bool)), this, SLOT(muokkaa()));
     connect(ui->poistaNappi, SIGNAL(clicked(bool)), this, SLOT(poista()));
-
 }
 
 KohdennusMuokkaus::~KohdennusMuokkaus()
@@ -56,14 +55,13 @@ bool KohdennusMuokkaus::nollaa()
     kp()->kohdennukset()->paivita();
 
     // Sarakkeiden leveydet
-    ui->view->setColumnWidth(0, (ui->view->width()-10)/2 );
-    ui->view->setColumnWidth(1, (ui->view->width()-10)/4 );
-    ui->view->setColumnWidth(2, (ui->view->width()-10)/4 );
+    ui->view->setColumnWidth(0, (ui->view->width() - 10) / 2);
+    ui->view->setColumnWidth(1, (ui->view->width() - 10) / 4);
+    ui->view->setColumnWidth(2, (ui->view->width() - 10) / 4);
     ui->view->horizontalHeader()->setStretchLastSection(true);
 
     return true;
 }
-
 
 void KohdennusMuokkaus::uusi()
 {
@@ -73,22 +71,19 @@ void KohdennusMuokkaus::uusi()
 
 void KohdennusMuokkaus::muokkaa()
 {
-    KohdennusDialog dlg( proxy->mapToSource( ui->view->currentIndex()).row(), this);
+    KohdennusDialog dlg(proxy->mapToSource(ui->view->currentIndex()).row(), this);
     dlg.exec();
 }
 
 void KohdennusMuokkaus::poista()
 {
-   kp()->kohdennukset()->poistaRivi( proxy->mapToSource( ui->view->currentIndex()).row());
+    kp()->kohdennukset()->poistaRivi(proxy->mapToSource(ui->view->currentIndex()).row());
 }
 
-
-
-void KohdennusMuokkaus::riviValittu(const QModelIndex &index)
+void KohdennusMuokkaus::riviValittu(const QModelIndex& index)
 {
-    ui->muokkaaNappi->setEnabled( index.isValid());
-    ui->poistaNappi->setEnabled( index.isValid() &&
-                                 index.data(KohdennusModel::VientejaRooli).toInt() == 0);
+    ui->muokkaaNappi->setEnabled(index.isValid());
+    ui->poistaNappi->setEnabled(index.isValid() && index.data(KohdennusModel::VientejaRooli).toInt() == 0);
     // Saa poistaa, jos ei ole vientejä tai id=-1 eli ei vielä tallennettu
     // Kohdentamattomiin käytetään id:tä 0
 }

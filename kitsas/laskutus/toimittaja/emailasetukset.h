@@ -3,8 +3,7 @@
 
 #include <QString>
 
-class EmailAsetukset
-{
+class EmailAsetukset {
 public:
     enum {
         ASETUKSET_TIETOKONE = 0,
@@ -14,35 +13,32 @@ public:
 
     EmailAsetukset();
 
-    QString palvelin() const {return palvelin_;}
-    QString kayttaja() const {return kayttaja_;}
-    QString salasana() const {return salasana_;}
-    QString lahettajaNimi() { return lahettajaNimi_;}
-    QString lahettajaOsoite() { return lahettajaOsoite_;}
-    QString kopioOsoite() { return kopioOsoite_;}
-    int portti() const { return portti_;}
-    int suojaus() const { return suojaus_;}
+    QString palvelin() const { return palvelin_; }
+    QString kayttaja() const { return kayttaja_; }
+    QString salasana() const { return salasana_; }
+    QString lahettajaNimi() { return lahettajaNimi_; }
+    QString lahettajaOsoite() { return lahettajaOsoite_; }
+    QString kopioOsoite() { return kopioOsoite_; }
+    int portti() const { return portti_; }
+    int suojaus() const { return suojaus_; }
 
-    int asetustapa() const { return asetustapa_;}
-    bool kitsasPalvelin() { return asetustapa_ == KITSAS_PALVELIN;}
-    bool kayttajakohtainen() const { return kayttajakohtainen_;}
+    int asetustapa() const { return asetustapa_; }
+    bool kitsasPalvelin() { return asetustapa_ == KITSAS_PALVELIN; }
+    bool kayttajakohtainen() const { return kayttajakohtainen_; }
 
-    void setPalvelin(const QString& palvelin) { palvelin_ = palvelin;}
-    void setKayttaja(const QString& kayttaja) { kayttaja_ = kayttaja;}
-    void setSalasana(const QString& salasana) { salasana_ = salasana;}
-    void setLahettajaNimi(const QString& nimi) { lahettajaNimi_ = nimi;}
+    void setPalvelin(const QString& palvelin) { palvelin_ = palvelin; }
+    void setKayttaja(const QString& kayttaja) { kayttaja_ = kayttaja; }
+    void setSalasana(const QString& salasana) { salasana_ = salasana; }
+    void setLahettajaNimi(const QString& nimi) { lahettajaNimi_ = nimi; }
     void setLahettajaOsoite(QString osoite);
-    void setKopioOsoite(const QString& osoite) { kopioOsoite_ = osoite;}
-    void setPortti(int portti) { portti_ = portti;}
-    void setSuojaus(int suojaus) { suojaus_ = suojaus;}
-    void setAsetusTapa(int asetustapa) { asetustapa_ = asetustapa;}
-    void setKayttajaKohtainen(bool onko) { kayttajakohtainen_ = onko;}
+    void setKopioOsoite(const QString& osoite) { kopioOsoite_ = osoite; }
+    void setPortti(int portti) { portti_ = portti; }
+    void setSuojaus(int suojaus) { suojaus_ = suojaus; }
+    void setAsetusTapa(int asetustapa) { asetustapa_ = asetustapa; }
+    void setKayttajaKohtainen(bool onko) { kayttajakohtainen_ = onko; }
 
     void lataa();
     void tallenna();
-
-
-
 
 protected:
     int asetustapa_ = ASETUKSET_TIETOKONE;

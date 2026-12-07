@@ -25,15 +25,14 @@ class MaksutapaMuokkaus;
 
 class MaksutapaModel;
 
-class MaksutapaMuokkaus : public QWidget
-{
+class MaksutapaMuokkaus : public QWidget {
     Q_OBJECT
 
 public:
-    explicit MaksutapaMuokkaus(QWidget *parent = nullptr);
+    explicit MaksutapaMuokkaus(QWidget* parent = nullptr);
     ~MaksutapaMuokkaus();
 
-    void setModel(MaksutapaModel *model);
+    void setModel(MaksutapaModel* model);
 
 protected slots:
     void uusi();
@@ -44,9 +43,9 @@ protected slots:
     void alas();
 
 private:
-    Ui::MaksutapaMuokkaus *ui;
+    Ui::MaksutapaMuokkaus* ui;
 
-    MaksutapaModel *model_;
+    MaksutapaModel* model_;
 };
 
 #endif // MAKSUTAPAMUOKKAUS_H

@@ -20,17 +20,16 @@
 #include <QAbstractListModel>
 #include <QList>
 
-class KayttooikeusModel : public QAbstractListModel
-{
+class KayttooikeusModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
-    explicit KayttooikeusModel(QObject *parent = nullptr);
+    explicit KayttooikeusModel(QObject* parent = nullptr);
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     enum {
         NimiRooli = Qt::UserRole,
@@ -62,9 +61,7 @@ private:
         bool vahvistettu_;
     };
 
-
     QList<Kayttaja> kayttajat_;
-
 };
 
 #endif // KAYTTOOIKEUSMODEL_H

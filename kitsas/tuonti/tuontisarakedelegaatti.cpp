@@ -22,15 +22,13 @@
 
 namespace Tuonti {
 
-
-
-TuontiSarakeDelegaatti::TuontiSarakeDelegaatti(QObject *parent)
-    : QItemDelegate(parent), tuokirjauksia_(true)
+TuontiSarakeDelegaatti::TuontiSarakeDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
+    , tuokirjauksia_(true)
 {
-
 }
 
-void TuontiSarakeDelegaatti::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
+void TuontiSarakeDelegaatti::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     int tuominen = index.data().toInt();
     QString tekstina = CsvTuonti::tuontiTeksti(tuominen);
@@ -39,60 +37,52 @@ void TuontiSarakeDelegaatti::paint(QPainter *painter, const QStyleOptionViewItem
     drawFocus(painter, option, option.rect);
 }
 
-QWidget *TuontiSarakeDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /* option */, const QModelIndex &index) const
+QWidget* TuontiSarakeDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /* option */, const QModelIndex& index) const
 {
-    QComboBox *combo = new QComboBox(parent);
+    QComboBox* combo = new QComboBox(parent);
 
     int tyyppi = index.data(CsvTuonti::TyyppiRooli).toInt();
     int nykyinen = index.data(Qt::EditRole).toInt();
 
     comboon(combo, CsvTuonti::EITUODA);
 
-   if( !tuokirjauksia_ && ( tyyppi == CsvTuonti::VIITE || nykyinen == CsvTuonti::VIITE)) {
+    if (!tuokirjauksia_ && (tyyppi == CsvTuonti::VIITE || nykyinen == CsvTuonti::VIITE)) {
         comboon(combo, CsvTuonti::VIITENRO);
     }
 
-    if(  tyyppi >= CsvTuonti::SUOMIPVM)
+    if (tyyppi >= CsvTuonti::SUOMIPVM)
         comboon(combo, CsvTuonti::PAIVAMAARA);
-    else if( tuokirjauksia_ && ( tyyppi == CsvTuonti::LUKU || tyyppi == CsvTuonti::LUKUTEKSTI || tyyppi == CsvTuonti::ALLESATA))
-    {
+    else if (tuokirjauksia_ && (tyyppi == CsvTuonti::LUKU || tyyppi == CsvTuonti::LUKUTEKSTI || tyyppi == CsvTuonti::ALLESATA)) {
         comboon(combo, CsvTuonti::TILINUMERO);
         comboon(combo, CsvTuonti::ALVPROSENTTI);
         comboon(combo, CsvTuonti::ALVKOODI);
         comboon(combo, CsvTuonti::DEBETTILI);
         comboon(combo, CsvTuonti::KREDITTILI);
-    }
-    else if( tuokirjauksia_ &&  tyyppi == CsvTuonti::RAHA)
-    {
+    } else if (tuokirjauksia_ && tyyppi == CsvTuonti::RAHA) {
         comboon(combo, CsvTuonti::DEBETEURO);
         comboon(combo, CsvTuonti::KREDITEURO);
         comboon(combo, CsvTuonti::RAHAMAARA);
         comboon(combo, CsvTuonti::BRUTTOALVP);
         comboon(combo, CsvTuonti::ALVPROSENTTI);
-    }
-    else if( tyyppi == CsvTuonti::RAHA || tyyppi == CsvTuonti::LUKU || tyyppi == CsvTuonti::ALLESATA)
-    {
+    } else if (tyyppi == CsvTuonti::RAHA || tyyppi == CsvTuonti::LUKU || tyyppi == CsvTuonti::ALLESATA) {
         comboon(combo, CsvTuonti::RAHAMAARA);
-        if( tyyppi == CsvTuonti::ALLESATA) {
+        if (tyyppi == CsvTuonti::ALLESATA) {
             comboon(combo, CsvTuonti::RAHASENTIT);
         }
-    }
-    else if( !tuokirjauksia_ && tyyppi == CsvTuonti::TILI )
+    } else if (!tuokirjauksia_ && tyyppi == CsvTuonti::TILI)
         comboon(combo, CsvTuonti::IBAN);
-    if( tyyppi == CsvTuonti::LUKU && !tuokirjauksia_)
+    if (tyyppi == CsvTuonti::LUKU && !tuokirjauksia_)
         comboon(combo, CsvTuonti::KTOKOODI);
 
-    if( tyyppi == CsvTuonti::TEKSTI || tyyppi == CsvTuonti::LUKUTEKSTI
-            || tyyppi == CsvTuonti::LUKU || tyyppi == CsvTuonti::ALLESATA)
-    {
+    if (tyyppi == CsvTuonti::TEKSTI || tyyppi == CsvTuonti::LUKUTEKSTI
+        || tyyppi == CsvTuonti::LUKU || tyyppi == CsvTuonti::ALLESATA) {
         comboon(combo, CsvTuonti::SELITE);
-        if( !tuokirjauksia_) {
+        if (!tuokirjauksia_) {
             comboon(combo, CsvTuonti::SAAJAMAKSAJA);
             comboon(combo, CsvTuonti::ARKISTOTUNNUS);
         } else {
             comboon(combo, CsvTuonti::TOSITETUNNUS);
-            if( tyyppi == CsvTuonti::TEKSTI)
-            {
+            if (tyyppi == CsvTuonti::TEKSTI) {
                 comboon(combo, CsvTuonti::KOHDENNUS);
                 comboon(combo, CsvTuonti::TILINIMI);
             }
@@ -101,15 +91,15 @@ QWidget *TuontiSarakeDelegaatti::createEditor(QWidget *parent, const QStyleOptio
     return combo;
 }
 
-void TuontiSarakeDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void TuontiSarakeDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    QComboBox *combo = qobject_cast<QComboBox*>(editor);
-    combo->setCurrentIndex( combo->findData( index.data() ) );
+    QComboBox* combo = qobject_cast<QComboBox*>(editor);
+    combo->setCurrentIndex(combo->findData(index.data()));
 }
 
-void TuontiSarakeDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void TuontiSarakeDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    QComboBox *combo = qobject_cast<QComboBox*>(editor);
+    QComboBox* combo = qobject_cast<QComboBox*>(editor);
     model->setData(index, combo->currentData());
 }
 
@@ -118,9 +108,9 @@ void TuontiSarakeDelegaatti::asetaTyyppi(bool kirjauksia)
     tuokirjauksia_ = kirjauksia;
 }
 
-void TuontiSarakeDelegaatti::comboon(QComboBox *combo, int tyyppi)
+void TuontiSarakeDelegaatti::comboon(QComboBox* combo, int tyyppi)
 {
-    combo->addItem( CsvTuonti::tuontiTeksti(tyyppi), tyyppi );
+    combo->addItem(CsvTuonti::tuontiTeksti(tyyppi), tyyppi);
 }
 
 }

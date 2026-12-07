@@ -29,20 +29,17 @@
  * @brief Kirjauksen kohdennus kustannuspaikalle tai projektiin
  */
 
-class Kohdennus : protected KantaVariantti
-{
+class Kohdennus : protected KantaVariantti {
 public:
-
-    enum KohdennusTyyppi
-    {
+    enum KohdennusTyyppi {
         EIKOHDENNETA = 0,
         KUSTANNUSPAIKKA = 1,
         PROJEKTI = 2,
         MERKKAUS = 3
     };
 
-    Kohdennus( int tyyppi = EIKOHDENNETA);
-    Kohdennus( QVariantMap& data);
+    Kohdennus(int tyyppi = EIKOHDENNETA);
+    Kohdennus(QVariantMap& data);
 
     int id() const { return id_; }
     QString nimi(const QString& kieli = QString()) const { return nimi_.teksti(kieli); }
@@ -54,23 +51,22 @@ public:
     int montakoVientia() const { return vienteja_; }
     QIcon tyyppiKuvake() const;
 
-
     void asetaId(int id);
-    void asetaNimi( const QString& nimi, const QString& kieli );
+    void asetaNimi(const QString& nimi, const QString& kieli);
     void asetaTyyppi(KohdennusTyyppi tyyppi);
     void asetaKuuluu(int kohdennusid);
     void asetaAlkaa(const QDate& pvm) { set("alkaa", pvm); }
-    void asetaPaattyy(const QDate& pvm) { set("paattyy", pvm);}
+    void asetaPaattyy(const QDate& pvm) { set("paattyy", pvm); }
 
     QVariantMap data() const;
     Monikielinen& nimiKielinen() { return nimi_; }
 
 protected:
-    int id_=0;
-    int tyyppi_=0;
+    int id_ = 0;
+    int tyyppi_ = 0;
     Monikielinen nimi_;
-    int kuuluu_=0;
-    int vienteja_=0;
+    int kuuluu_ = 0;
+    int vienteja_ = 0;
 };
 
 #endif // KOHDENNUS_H

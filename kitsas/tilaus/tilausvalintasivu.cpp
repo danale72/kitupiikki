@@ -24,24 +24,23 @@
 
 #include <QHeaderView>
 
-TilausValintaSivu::TilausValintaSivu(PlanModel *model) :
-    ui( new Ui::TilausValinta)
+TilausValintaSivu::TilausValintaSivu(PlanModel* model)
+    : ui(new Ui::TilausValinta)
 {
     ui->setupUi(this);
     ui->planView->setModel(model);
 
-    connect( ui->kuukausiRadio, &QRadioButton::toggled, model, &PlanModel::naytaPuolivuosittain );
-    connect( ui->planView->selectionModel(), &QItemSelectionModel::currentRowChanged,
-             this, &TilausValintaSivu::paivita);
-    connect( ui->lisaSpin, SIGNAL(valueChanged(int)), this, SLOT(paivita()));
-    connect( ui->kuukausiRadio, &QRadioButton::toggled, this, &TilausValintaSivu::paivita);
+    connect(ui->kuukausiRadio, &QRadioButton::toggled, model, &PlanModel::naytaPuolivuosittain);
+    connect(ui->planView->selectionModel(), &QItemSelectionModel::currentRowChanged,
+        this, &TilausValintaSivu::paivita);
+    connect(ui->lisaSpin, SIGNAL(valueChanged(int)), this, SLOT(paivita()));
+    connect(ui->kuukausiRadio, &QRadioButton::toggled, this, &TilausValintaSivu::paivita);
 
     registerField("puolivuosittain", ui->kuukausiRadio);
     registerField("lisapilvet", ui->lisaSpin);
 
     setTitle(tr("Valitse tilaus"));
     ui->planView->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-
 }
 
 void TilausValintaSivu::alusta(int nykyinen, bool puolivuosittain, double palautus, double vakiokoko, int lisapilvet)
@@ -50,13 +49,13 @@ void TilausValintaSivu::alusta(int nykyinen, bool puolivuosittain, double palaut
     alunperinPuolivuodet_ = puolivuosittain;
     alunperinLisapilvet_ = lisapilvet;
 
-    ui->kuukausiRadio->setChecked( puolivuosittain );
-    ui->vuosiRadio->setChecked( !puolivuosittain );
+    ui->kuukausiRadio->setChecked(puolivuosittain);
+    ui->vuosiRadio->setChecked(!puolivuosittain);
     ui->lisaSpin->setValue(lisapilvet);
 
-    PlanModel *model = qobject_cast<PlanModel*>( ui->planView->model());
+    PlanModel* model = qobject_cast<PlanModel*>(ui->planView->model());
 
-    ui->planView->selectRow( model->rowForPlan(nykyinen) );
+    ui->planView->selectRow(model->rowForPlan(nykyinen));
     palautus_ = palautus;
     vakiokoko_ = vakiokoko;
 
@@ -70,7 +69,7 @@ void TilausValintaSivu::paivita()
 
     QString info;
     int planId = ui->planView->currentIndex().data(PlanModel::PlanRooli).toInt();
-    Euro kkLisaHinta = Euro::fromVariant(ui->planView->currentIndex().data(PlanModel::LisaPilviKkHinta) );
+    Euro kkLisaHinta = Euro::fromVariant(ui->planView->currentIndex().data(PlanModel::LisaPilviKkHinta));
 
     ui->lisahintaInfo->show();
     ui->lisaksiLabel->hide();
@@ -78,34 +77,28 @@ void TilausValintaSivu::paivita()
     ui->kirjanpidolleLabel->hide();
     ui->lisahinta->hide();
 
-
-    if( planId == 0) {
+    if (planId == 0) {
         ui->tilaInfo->setText(tr("Tilataksesi pilvitilaa useammalle kirjanpidolle valitse toinen paketti"));
-    } else if ( kkLisaHinta && !ui->lisaSpin->value() ) {
+    } else if (kkLisaHinta && !ui->lisaSpin->value()) {
         ui->tilaInfo->setText(
-                    ( pilvia > 1 ? tr("Pakettihintaan kuuluu %1 kirjanpidon tallentaminen pilveen.\n").arg(pilvia) : "" ) +
-                    tr("Lisäkirjanpidoista laskutetaan jälkikäteen %1/kuukausi").arg(kkLisaHinta.display()) );
+            (pilvia > 1 ? tr("Pakettihintaan kuuluu %1 kirjanpidon tallentaminen pilveen.\n").arg(pilvia) : "") + tr("Lisäkirjanpidoista laskutetaan jälkikäteen %1/kuukausi").arg(kkLisaHinta.display()));
     } else {
 
-        ui->tilaInfo->setText( pilvia == 1 ? tr("Pakettihintaan kuuluu yhden kirjanpidon tallentaminen pilveen") :
-                                             tr("Pakettihintaan kuuluu %1 kirjanpidon tallentaminen pilveen").arg(pilvia));
+        ui->tilaInfo->setText(pilvia == 1 ? tr("Pakettihintaan kuuluu yhden kirjanpidon tallentaminen pilveen") : tr("Pakettihintaan kuuluu %1 kirjanpidon tallentaminen pilveen").arg(pilvia));
         ui->lisaSpin->setEnabled(true);
         ui->lisaksiLabel->show();
         ui->lisaSpin->show();
         ui->kirjanpidolleLabel->show();
         ui->lisahinta->show();
 
-
-        ui->lisahinta->setText( tr("%L1 € / kpl").arg( ( pilvihinta ),0,'f',2));
-
+        ui->lisahinta->setText(tr("%L1 € / kpl").arg((pilvihinta), 0, 'f', 2));
     }
-    ui->lisahintaInfo->setText(tr("Lisähintaa voidaan periä, jos kirjanpidon koko ylittää %L1 Gt.").arg( vakiokoko_ ,0,'f',1 ));
+    ui->lisahintaInfo->setText(tr("Lisähintaa voidaan periä, jos kirjanpidon koko ylittää %L1 Gt.").arg(vakiokoko_, 0, 'f', 1));
 
-
-    if( palautus_ > 1.00)
+    if (palautus_ > 1.00)
         info.append(tr("Vaihtaessasi isompaan tilaukseen hyvitetään ensimmäiseltä "
                        "laskulta %L1 € nykyisestä tilauksestasi.")
-                    .arg(palautus_,0,'f',2));
+                        .arg(palautus_, 0, 'f', 2));
 
     ui->infoLabel->setText(info);
     emit completeChanged();
@@ -116,17 +109,13 @@ QVariant TilausValintaSivu::tilaus(int rooli) const
     return ui->planView->currentIndex().data(rooli);
 }
 
-
 bool TilausValintaSivu::isComplete() const
 {
-    return (tilaus(PlanModel::PlanRooli).toInt() != alkuperainenPlan_ ||
-            ui->kuukausiRadio->isChecked() != alunperinPuolivuodet_ ||
-            ui->lisaSpin->value() != alunperinLisapilvet_ );
-
+    return (tilaus(PlanModel::PlanRooli).toInt() != alkuperainenPlan_ || ui->kuukausiRadio->isChecked() != alunperinPuolivuodet_ || ui->lisaSpin->value() != alunperinLisapilvet_);
 }
 
 void TilausValintaSivu::initializePage()
 {
-    ui->planView->horizontalHeader()->setSectionResizeMode( PlanModel::NIMI,
-                                                            QHeaderView::Stretch);
+    ui->planView->horizontalHeader()->setSectionResizeMode(PlanModel::NIMI,
+        QHeaderView::Stretch);
 }

@@ -52,28 +52,27 @@ class VerotyyppiModel;
 class KitsasInterface {
 
 public:
-    virtual ~KitsasInterface() {}
+    virtual ~KitsasInterface() { }
 
-    virtual AsetusModel* asetukset() const { return nullptr;}
-    virtual TiliModel* tilit() const { return nullptr;}
-    virtual TilikausiModel* tilikaudet() const { return nullptr;}
-    virtual KohdennusModel* kohdennukset() const { return nullptr;}
-    virtual TuoteModel* tuotteet() const { return nullptr;}
-    virtual RyhmatModel* ryhmat() const { return nullptr;}
-    virtual AlvIlmoitustenModel* alvIlmoitukset() const { return nullptr;}
-    virtual KiertoModel* kierrot() const { return nullptr;}
-    virtual QSettings* settings() const { return nullptr;}
-    virtual YhteysModel* yhteysModel() { return nullptr;}
-    virtual bool onkoPilvessa() const { return false;}
-    virtual TositeTyyppiModel* tositeTyypit() const { return nullptr;}
-    virtual VakioViiteModel* vakioViitteet() const { return nullptr;}
-    virtual HuoneistoModel* huoneistot() const { return nullptr;}
-    virtual RaporttiValinnat* raporttiValinnat() const { return nullptr;}    
-    virtual ToiminimiModel* toiminimet() const { return nullptr;}
-    virtual BannerModel* bannerit() const { return nullptr;}
-    virtual LiiteCache* liiteCache() const { return nullptr;}
-    virtual VerotyyppiModel* alvTyypit() const { return nullptr;}
-
+    virtual AsetusModel* asetukset() const { return nullptr; }
+    virtual TiliModel* tilit() const { return nullptr; }
+    virtual TilikausiModel* tilikaudet() const { return nullptr; }
+    virtual KohdennusModel* kohdennukset() const { return nullptr; }
+    virtual TuoteModel* tuotteet() const { return nullptr; }
+    virtual RyhmatModel* ryhmat() const { return nullptr; }
+    virtual AlvIlmoitustenModel* alvIlmoitukset() const { return nullptr; }
+    virtual KiertoModel* kierrot() const { return nullptr; }
+    virtual QSettings* settings() const { return nullptr; }
+    virtual YhteysModel* yhteysModel() { return nullptr; }
+    virtual bool onkoPilvessa() const { return false; }
+    virtual TositeTyyppiModel* tositeTyypit() const { return nullptr; }
+    virtual VakioViiteModel* vakioViitteet() const { return nullptr; }
+    virtual HuoneistoModel* huoneistot() const { return nullptr; }
+    virtual RaporttiValinnat* raporttiValinnat() const { return nullptr; }
+    virtual ToiminimiModel* toiminimet() const { return nullptr; }
+    virtual BannerModel* bannerit() const { return nullptr; }
+    virtual LiiteCache* liiteCache() const { return nullptr; }
+    virtual VerotyyppiModel* alvTyypit() const { return nullptr; }
 
     virtual QString tositeTunnus(int tunniste, const QDate& pvm, const QString& sarja, bool samakausi = false, bool vertailu = false) const;
     virtual QString kaanna(const QString& teksti, const QString& kieli = QString()) const;
@@ -83,14 +82,14 @@ public:
     virtual bool onkoAlvVelvollinen(const QDate& paiva) const;
     virtual bool onkoMaksuperusteinenAlv(const QDate& paiva) const;
 
-    virtual QDate tilitpaatetty() const { return QDate();}
+    virtual QDate tilitpaatetty() const { return QDate(); }
 };
 
-inline QString KitsasInterface::tositeTunnus(int /*tunniste*/, const QDate &/*pvm*/, const QString &/*sarja*/, bool /*samakausi*/, bool /*vertailu*/) const { return QString();}
-inline QString KitsasInterface::kaanna(const QString &teksti, const QString &/*kieli*/) const {return teksti; }
+inline QString KitsasInterface::tositeTunnus(int /*tunniste*/, const QDate& /*pvm*/, const QString& /*sarja*/, bool /*samakausi*/, bool /*vertailu*/) const { return QString(); }
+inline QString KitsasInterface::kaanna(const QString& teksti, const QString& /*kieli*/) const { return teksti; }
 inline QDate KitsasInterface::paivamaara() const { return QDate::currentDate(); }
-inline QImage KitsasInterface::logo() const { return QImage();}
-inline bool KitsasInterface::onkoAlvVelvollinen(const QDate &/*paiva*/) const { return false; }
-inline bool KitsasInterface::onkoMaksuperusteinenAlv(const QDate &/*paiva*/) const { return false; }
+inline QImage KitsasInterface::logo() const { return QImage(); }
+inline bool KitsasInterface::onkoAlvVelvollinen(const QDate& /*paiva*/) const { return false; }
+inline bool KitsasInterface::onkoMaksuperusteinenAlv(const QDate& /*paiva*/) const { return false; }
 
 #endif // KITSASINTERFACE_H

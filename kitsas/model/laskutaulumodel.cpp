@@ -27,27 +27,32 @@
 #include "maksatus/maksatusitem.h"
 #include "maksatus/maksutmodel.h"
 
-LaskuTauluModel::LaskuTauluModel(QObject *parent)
+LaskuTauluModel::LaskuTauluModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
-    connect( kp(), &Kirjanpito::kirjanpitoaMuokattu, this, &LaskuTauluModel::paivitaNakyma);
+    connect(kp(), &Kirjanpito::kirjanpitoaMuokattu, this, &LaskuTauluModel::paivitaNakyma);
 }
 
 QVariant LaskuTauluModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::TextAlignmentRole)
-        return QVariant( Qt::AlignCenter);
-    else if( role == Qt::DisplayRole && orientation == Qt::Horizontal)
-    {
+    if (role == Qt::TextAlignmentRole)
+        return QVariant(Qt::AlignCenter);
+    else if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
         switch (section) {
-        case NUMERO: return tr("Numero");
-        case PVM: return tr("Laskun pvm");
-        case ERAPVM: return tr("Eräpvm");
-        case SUMMA: return tr("Summa");
-        case LAHETYSTAPA: return tr("Lähetystapa");
-        case MAKSAMATTA: return tr("Maksamatta");
+        case NUMERO:
+            return tr("Numero");
+        case PVM:
+            return tr("Laskun pvm");
+        case ERAPVM:
+            return tr("Eräpvm");
+        case SUMMA:
+            return tr("Summa");
+        case LAHETYSTAPA:
+            return tr("Lähetystapa");
+        case MAKSAMATTA:
+            return tr("Maksamatta");
         case ASIAKASTOIMITTAJA:
-            if( ostoja_)
+            if (ostoja_)
                 return tr("Toimittaja");
             return tr("Asiakas");
         case OTSIKKO:
@@ -57,7 +62,7 @@ QVariant LaskuTauluModel::headerData(int section, Qt::Orientation orientation, i
     return QVariant();
 }
 
-int LaskuTauluModel::rowCount(const QModelIndex &parent) const
+int LaskuTauluModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -65,7 +70,7 @@ int LaskuTauluModel::rowCount(const QModelIndex &parent) const
     return lista_.count();
 }
 
-int LaskuTauluModel::columnCount(const QModelIndex &parent) const
+int LaskuTauluModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -73,7 +78,7 @@ int LaskuTauluModel::columnCount(const QModelIndex &parent) const
     return 8;
 }
 
-QVariant LaskuTauluModel::data(const QModelIndex &index, int role) const
+QVariant LaskuTauluModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -81,83 +86,74 @@ QVariant LaskuTauluModel::data(const QModelIndex &index, int role) const
     QVariantMap map = lista_.at(index.row()).toMap();
 
     switch (role) {
-        case Qt::DisplayRole:
-        case Qt::EditRole:
-        {
-            switch (index.column())
-            {
-            case NUMERO:
-                if( !map.value("numero").toString().isEmpty()) {
-                    if( role == Qt::EditRole)
-                        return QString(" %1").arg(map.value("numero").toString(), 20, '0');
-                    return map.value("numero").toDouble() > 1e-5 ? QString::number(map.value("numero").toDouble(),'f',0) : map.value("numero");
-                } else if(!map.value("viite").toString().isEmpty())
-                    return map.value("viite");
-                else if(map.value("tunniste").toInt()){
-                    return kp()->tositeTunnus(map.value("tunniste").toInt(),
-                                              map.value("tositepvm").toDate(),
-                                              map.value("sarja").toString(),
-                                              false);
-                } else {
-                    return QVariant();
-                }
-            case PVM:
-                return map.value("pvm").toDate();
-            case ERAPVM:
-                return map.value("erapvm").toDate();
-            case SUMMA:
-                if( role == Qt::DisplayRole)
-                {
-                    return Euro::fromVariant(map.value("summa")).display(false);
-                }
-                else
-                {
-                    return Euro::fromVariant(map.value("summa")).cents();;
-                }
-            case MAKSAMATTA:
-                if( role == Qt::DisplayRole)
-                {
-                   Euro avoin = Euro::fromVariant(map.value("avoin"));
-                   return avoin.display(false);
-                }
-                else {
-                   Euro avoin = Euro::fromVariant(map.value("avoin"));
-                   return avoin.cents();
-                }
-            case LAHETYSTAPA:
-            {
-                return ToimitustapaDelegaatti::toimitustapa(map.value("laskutapa").toInt());
-            }
-            case ASIAKASTOIMITTAJA: {
-                return ostoja_ ?
-                            map.value("toimittaja").toString() : map.value("asiakas").toString();                
-            }
-            case OTSIKKO:
-            {
-                QString kumppani = ostoja_ ? map.value("toimittaja").toString() : map.value("asiakas").toString();
-                QString selite = map.value("selite").toString();
-                if( kumppani == selite)
-                    return QVariant();
-                return selite;
-            }
-            default:
+    case Qt::DisplayRole:
+    case Qt::EditRole: {
+        switch (index.column()) {
+        case NUMERO:
+            if (!map.value("numero").toString().isEmpty()) {
+                if (role == Qt::EditRole)
+                    return QString(" %1").arg(map.value("numero").toString(), 20, '0');
+                return map.value("numero").toDouble() > 1e-5 ? QString::number(map.value("numero").toDouble(), 'f', 0) : map.value("numero");
+            } else if (!map.value("viite").toString().isEmpty())
+                return map.value("viite");
+            else if (map.value("tunniste").toInt()) {
+                return kp()->tositeTunnus(map.value("tunniste").toInt(),
+                    map.value("tositepvm").toDate(),
+                    map.value("sarja").toString(),
+                    false);
+            } else {
                 return QVariant();
             }
+        case PVM:
+            return map.value("pvm").toDate();
+        case ERAPVM:
+            return map.value("erapvm").toDate();
+        case SUMMA:
+            if (role == Qt::DisplayRole) {
+                return Euro::fromVariant(map.value("summa")).display(false);
+            } else {
+                return Euro::fromVariant(map.value("summa")).cents();
+                ;
+            }
+        case MAKSAMATTA:
+            if (role == Qt::DisplayRole) {
+                Euro avoin = Euro::fromVariant(map.value("avoin"));
+                return avoin.display(false);
+            } else {
+                Euro avoin = Euro::fromVariant(map.value("avoin"));
+                return avoin.cents();
+            }
+        case LAHETYSTAPA: {
+            return ToimitustapaDelegaatti::toimitustapa(map.value("laskutapa").toInt());
         }
+        case ASIAKASTOIMITTAJA: {
+            return ostoja_ ? map.value("toimittaja").toString() : map.value("asiakas").toString();
+        }
+        case OTSIKKO: {
+            QString kumppani = ostoja_ ? map.value("toimittaja").toString() : map.value("asiakas").toString();
+            QString selite = map.value("selite").toString();
+            if (kumppani == selite)
+                return QVariant();
+            return selite;
+        }
+        default:
+            return QVariant();
+        }
+    }
     case Qt::TextAlignmentRole:
-            if( index.column() == SUMMA || index.column() == MAKSAMATTA )
-                return QVariant( Qt::AlignRight | Qt::AlignVCenter);
+        if (index.column() == SUMMA || index.column() == MAKSAMATTA)
+            return QVariant(Qt::AlignRight | Qt::AlignVCenter);
         return QVariant();
     case Qt::ForegroundRole:
-            if( index.column() == ERAPVM )
-                if( kp()->paivamaara().daysTo( map.value("erapvm").toDate() ) < 0 && map.value("avoin").toDouble() > 1e-5 ) {
-                    const int tila = map.value("tila").toInt();
-                    if( (tila == Tosite::LAHETETAAN || tila == Tosite::LAHETYSVIRHE) && QPalette().base().color().lightness() < 128 ) {
-                        return QPalette().brightText().color();
-                    }
-                    return QBrush(QColor(Qt::red));
+        if (index.column() == ERAPVM)
+            if (kp()->paivamaara().daysTo(map.value("erapvm").toDate()) < 0 && map.value("avoin").toDouble() > 1e-5) {
+                const int tila = map.value("tila").toInt();
+                if ((tila == Tosite::LAHETETAAN || tila == Tosite::LAHETYSVIRHE) && QPalette().base().color().lightness() < 128) {
+                    return QPalette().brightText().color();
                 }
-            return QVariant();
+                return QBrush(QColor(Qt::red));
+            }
+        return QVariant();
     case AvoinnaRooli:
         return map.value("avoin");
     case EraIdRooli:
@@ -168,7 +164,7 @@ QVariant LaskuTauluModel::data(const QModelIndex &index, int role) const
         return ostoja_ ? map.value("toimittaja") : map.value("asiakas");
     case TiliRooli:
         return map.value("tili");
-    case ViiteRooli :
+    case ViiteRooli:
         return map.value("viite");
     case AsiakasToimittajaIdRooli:
         return ostoja_ ? map.value("toimittajaid") : map.value("asiakasid");
@@ -187,79 +183,79 @@ QVariant LaskuTauluModel::data(const QModelIndex &index, int role) const
     case SarjaRooli:
         return map.value("sarja");
     case EraMapRooli: {
-            QVariantMap era;
-            era.insert("id", map.value("eraid"));
-            era.insert("pvm", map.value("pvm"));
-            era.insert("tunniste", map.value("tunniste"));
-            era.insert("sarja", map.value("sarja"));
-            era.insert("saldo", map.value("avoin"));
-            era.insert("tositetyyppi", map.value("tyyppi"));
-            return era;
-        }
+        QVariantMap era;
+        era.insert("id", map.value("eraid"));
+        era.insert("pvm", map.value("pvm"));
+        era.insert("tunniste", map.value("tunniste"));
+        era.insert("sarja", map.value("sarja"));
+        era.insert("saldo", map.value("avoin"));
+        era.insert("tositetyyppi", map.value("tyyppi"));
+        return era;
+    }
     case NumeroRooli:
         return map.value("numero");
     case Qt::DecorationRole: {
-        if( index.column() == NUMERO) {
-                int tila = map.value("tila").toInt();
-                if( tila == Tosite::LAHETETAAN)
-                    return QIcon(":/pic/email.png");
-                else if(tila == Tosite::LAHETYSVIRHE)
-                    return QIcon(":/pic/mailfail.png");
-                else if(tila == Tosite::TOIMITETTULASKU)
-                    return QIcon(":/pic/mailok.png");
-                else if( tila == Tosite::AVATTULASKU)
-                    return QIcon(":/pic/mail-readed.png");
+        if (index.column() == NUMERO) {
+            int tila = map.value("tila").toInt();
+            if (tila == Tosite::LAHETETAAN)
+                return QIcon(":/pic/email.png");
+            else if (tila == Tosite::LAHETYSVIRHE)
+                return QIcon(":/pic/mailfail.png");
+            else if (tila == Tosite::TOIMITETTULASKU)
+                return QIcon(":/pic/mailok.png");
+            else if (tila == Tosite::AVATTULASKU)
+                return QIcon(":/pic/mail-readed.png");
 
-                switch (map.value("tyyppi").toInt()) {
-                case TositeTyyppi::MYYNTILASKU:                    
-                    if( map.value("maksutapa").toInt() == Lasku::KATEINEN )
-                        return QIcon(":/pic/kateinen.png");
-                    else if( map.value("maksutapa").toInt() == Lasku::KORTTIMAKSU )
-                        return QIcon(":/pic/luottokortti.png");
-                    else if( map.value("maksutapa").toInt() == Lasku::ENNAKKOLASKU)
-                        return QIcon(":/pic/ennakkolasku.png");
-                    else if( map.value("maksutapa").toInt() == Lasku::SUORITEPERUSTE)
-                        return QIcon(":/pic/suorite.png");
-                    else if( map.value("maksutapa").toInt() == Lasku::KUUKAUSITTAINEN)
-                        return QIcon(":/pic/kuu.svg");
-                    else if( map.value("valvonta").toInt() == Lasku::ASIAKAS)
-                        return QIcon(":/pic/mies.png");
-                    else if( map.value("valvonta").toInt() == Lasku::VAKIOVIITE)
-                        return QIcon(":/pic/viivakoodi.png");
-                    else if( map.value("valvonta").toInt() == Lasku::HUONEISTO)
-                        return QIcon(":/pic/talo.png");
-                    else if(map.value("valvonta").toInt() == Lasku::VALVOMATON)
-                        return QIcon(":/pic/eikaytossa.png");
-                    return QIcon(":/pic/lasku.png");
-                case TositeTyyppi::HYVITYSLASKU:
-                    return QIcon(":/pic/poista.png");
-                case TositeTyyppi::MAKSUMUISTUTUS:
-                    return QIcon(":/pic/punainenkuori.png");
-                }
-                return kp()->tositeTyypit()->kuvake(map.value("tyyppi").toInt());
-
-            } else if( index.column() == LAHETYSTAPA) {
-                return ToimitustapaDelegaatti::icon(map.value("laskutapa").toInt());
-            } else if( index.column() == ERAPVM) {
-                if( map.value("tila").toInt() == Tosite::MUISTUTETTU)
-                    return QIcon(":/pic/punainenkuori.png");
-                else
-                    return QIcon(":/pic/tyhja.png");
-            } else if( index.column() == PVM) {
-                if( map.value("toistopvm").isNull())
-                    return QIcon(":/pic/tyhja.png");
-                else
-                    return QIcon(":/pic/refresh.png");
-            } else if( index.column() == MAKSAMATTA && map.contains("maksutila")) {
-                const QString& tilaStr = map.value("maksutila").toString();
-                return MaksutModel::tilaIcon( MaksatusItem::strToTila(tilaStr) );
+            switch (map.value("tyyppi").toInt()) {
+            case TositeTyyppi::MYYNTILASKU:
+                if (map.value("maksutapa").toInt() == Lasku::KATEINEN)
+                    return QIcon(":/pic/kateinen.png");
+                else if (map.value("maksutapa").toInt() == Lasku::KORTTIMAKSU)
+                    return QIcon(":/pic/luottokortti.png");
+                else if (map.value("maksutapa").toInt() == Lasku::ENNAKKOLASKU)
+                    return QIcon(":/pic/ennakkolasku.png");
+                else if (map.value("maksutapa").toInt() == Lasku::SUORITEPERUSTE)
+                    return QIcon(":/pic/suorite.png");
+                else if (map.value("maksutapa").toInt() == Lasku::KUUKAUSITTAINEN)
+                    return QIcon(":/pic/kuu.svg");
+                else if (map.value("valvonta").toInt() == Lasku::ASIAKAS)
+                    return QIcon(":/pic/mies.png");
+                else if (map.value("valvonta").toInt() == Lasku::VAKIOVIITE)
+                    return QIcon(":/pic/viivakoodi.png");
+                else if (map.value("valvonta").toInt() == Lasku::HUONEISTO)
+                    return QIcon(":/pic/talo.png");
+                else if (map.value("valvonta").toInt() == Lasku::VALVOMATON)
+                    return QIcon(":/pic/eikaytossa.png");
+                return QIcon(":/pic/lasku.png");
+            case TositeTyyppi::HYVITYSLASKU:
+                return QIcon(":/pic/poista.png");
+            case TositeTyyppi::MAKSUMUISTUTUS:
+                return QIcon(":/pic/punainenkuori.png");
             }
+            return kp()->tositeTyypit()->kuvake(map.value("tyyppi").toInt());
+
+        } else if (index.column() == LAHETYSTAPA) {
+            return ToimitustapaDelegaatti::icon(map.value("laskutapa").toInt());
+        } else if (index.column() == ERAPVM) {
+            if (map.value("tila").toInt() == Tosite::MUISTUTETTU)
+                return QIcon(":/pic/punainenkuori.png");
+            else
+                return QIcon(":/pic/tyhja.png");
+        } else if (index.column() == PVM) {
+            if (map.value("toistopvm").isNull())
+                return QIcon(":/pic/tyhja.png");
+            else
+                return QIcon(":/pic/refresh.png");
+        } else if (index.column() == MAKSAMATTA && map.contains("maksutila")) {
+            const QString& tilaStr = map.value("maksutila").toString();
+            return MaksutModel::tilaIcon(MaksatusItem::strToTila(tilaStr));
         }
+    }
         return QVariant();
     case Qt::ToolTipRole: {
-        if( index.column() == MAKSAMATTA && map.contains("maksutila")) {
+        if (index.column() == MAKSAMATTA && map.contains("maksutila")) {
             const QString& tilaStr = map.value("maksutila").toString();
-            return MaksutModel::tilaTeksti( MaksatusItem::strToTila(tilaStr) );
+            return MaksutModel::tilaTeksti(MaksatusItem::strToTila(tilaStr));
         }
         return QVariant();
     }
@@ -281,17 +277,15 @@ QVariant LaskuTauluModel::data(const QModelIndex &index, int role) const
         return map.value("maksutapa").toInt();
     case MapRooli:
         return map;
-    case Qt::BackgroundRole:
-    {
+    case Qt::BackgroundRole: {
         const int tila = map.value("tila").toInt();
-        if( tila == Tosite::LAHETETAAN || tila == Tosite::LAHETYSVIRHE ) {
+        if (tila == Tosite::LAHETETAAN || tila == Tosite::LAHETYSVIRHE) {
             const bool alternateColor = index.row() % 2 == 1;
-            if( QPalette().base().color().lightness() > 128) {
-                return alternateColor ? QBrush(QColor(255, 200, 77)) : QBrush(QColor(255,209,102));
+            if (QPalette().base().color().lightness() > 128) {
+                return alternateColor ? QBrush(QColor(255, 200, 77)) : QBrush(QColor(255, 209, 102));
             } else {
-                return alternateColor ? QBrush(QColor(204, 41, 0)) : QBrush(QColor(255,51,0));
+                return alternateColor ? QBrush(QColor(204, 41, 0)) : QBrush(QColor(255, 51, 0));
             }
-
         }
         return QVariant();
     }
@@ -302,7 +296,7 @@ QVariant LaskuTauluModel::data(const QModelIndex &index, int role) const
 
 void LaskuTauluModel::lataaAvoimetMaksettavat(bool ostoja)
 {
-    paivita(ostoja, MAKSETTAVAT );
+    paivita(ostoja, MAKSETTAVAT);
 }
 
 void LaskuTauluModel::paivita(bool ostoja, int valinta, QDate mista, QDate mihin)
@@ -316,41 +310,39 @@ void LaskuTauluModel::paivita(bool ostoja, int valinta, QDate mista, QDate mihin
 
 void LaskuTauluModel::paivitaNakyma()
 {
-    if( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_SELAUS | YhteysModel::TOSITE_LUONNOS | YhteysModel::TOSITE_MUOKKAUS))
+    if (!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_SELAUS | YhteysModel::TOSITE_LUONNOS | YhteysModel::TOSITE_MUOKKAUS))
         return;
 
+    KpKysely* kysely = nullptr;
 
-    KpKysely *kysely = nullptr;
-
-    if( ostoja_ )
+    if (ostoja_)
         kysely = kpk("/ostolaskut");
     else
         kysely = kpk("/myyntilaskut");
 
-    if( mista_.isValid())
+    if (mista_.isValid())
         kysely->lisaaAttribuutti("alkupvm", mista_);
 
-    if( mihin_.isValid())
+    if (mihin_.isValid())
         kysely->lisaaAttribuutti("loppupvm", mihin_);
 
-    if( valinta_ == AVOIMET)
-        kysely->lisaaAttribuutti("avoin",QString());
-    else if(valinta_ == MAKSETTAVAT)
-        kysely->lisaaAttribuutti("avoin","maksut");
-    else if( valinta_ == ERAANTYNEET) {
+    if (valinta_ == AVOIMET)
+        kysely->lisaaAttribuutti("avoin", QString());
+    else if (valinta_ == MAKSETTAVAT)
+        kysely->lisaaAttribuutti("avoin", "maksut");
+    else if (valinta_ == ERAANTYNEET) {
         kysely->lisaaAttribuutti("eraantynyt");
-        kysely->lisaaAttribuutti("eraloppupvm", kp()->paivamaara() );
-    }
-    else if( valinta_ == LUONNOS)
+        kysely->lisaaAttribuutti("eraloppupvm", kp()->paivamaara());
+    } else if (valinta_ == LUONNOS)
         kysely->lisaaAttribuutti("luonnos");
-    else if( valinta_ == LAHETETTAVA)
+    else if (valinta_ == LAHETETTAVA)
         kysely->lisaaAttribuutti("lahetettava");
 
-    connect( kysely, &KpKysely::vastaus, this, &LaskuTauluModel::tietoSaapuu);
+    connect(kysely, &KpKysely::vastaus, this, &LaskuTauluModel::tietoSaapuu);
     kysely->kysy();
 }
 
-void LaskuTauluModel::tietoSaapuu(QVariant *var)
+void LaskuTauluModel::tietoSaapuu(QVariant* var)
 {
     beginResetModel();
     lista_ = var->toList();

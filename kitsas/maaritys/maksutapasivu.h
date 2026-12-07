@@ -25,21 +25,20 @@ class MaksutapaSivu;
 
 class MaksutapaModel;
 
-class MaksutapaSivu : public MaaritysWidget
-{
+class MaksutapaSivu : public MaaritysWidget {
 public:
     MaksutapaSivu();
 
     bool nollaa() override;
-    bool naytetaankoTallennus() override { return false;}
+    bool naytetaankoTallennus() override { return false; }
 
 protected:
     void ltmuuttuu();
 
 private:
     Ui::MaksutapaSivu* ui;
-    MaksutapaModel *tuloModel_;
-    MaksutapaModel *menoModel_;
+    MaksutapaModel* tuloModel_;
+    MaksutapaModel* menoModel_;
 };
 
 #endif // MAKSUTAPASIVU_H

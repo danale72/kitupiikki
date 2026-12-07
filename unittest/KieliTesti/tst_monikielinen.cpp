@@ -21,8 +21,7 @@
 #include "kieli/monikielinen.h"
 #include "kieli/kielet.h"
 
-class MonikielinenTest : public QObject
-{
+class MonikielinenTest : public QObject {
     Q_OBJECT
 
 public:
@@ -34,7 +33,6 @@ private slots:
     void test_jsonista();
     void test_oletus();
     void test_kielet();
-
 };
 
 MonikielinenTest::MonikielinenTest()
@@ -44,13 +42,12 @@ MonikielinenTest::MonikielinenTest()
 
 MonikielinenTest::~MonikielinenTest()
 {
-
 }
 
 void MonikielinenTest::test_mapista()
 {
     QVariantMap map;
-    map.insert("fi","Suomeksi");
+    map.insert("fi", "Suomeksi");
     map.insert("sv", "Ruotsiksi");
     Monikielinen m(map);
     QCOMPARE(m.teksti("sv"), QString("Ruotsiksi"));
@@ -76,11 +73,11 @@ void MonikielinenTest::test_oletus()
 }
 
 void MonikielinenTest::test_kielet()
-{    
+{
     Kielet::instanssi()->asetaKielet(QString(R"({"fi":{"fi":"suomi","sv":"finska"},"sv":{"fi":"ruotsi","sv":"svenska"}})"));
-    QCOMPARE( Kielet::instanssi()->kielet().count(), 2);
+    QCOMPARE(Kielet::instanssi()->kielet().count(), 2);
     Kielet::instanssi()->valitseKieli("fi");
-    QCOMPARE( Kielet::instanssi()->kielet().value(1).nimi(), "ruotsi");
+    QCOMPARE(Kielet::instanssi()->kielet().value(1).nimi(), "ruotsi");
 }
 
 QTEST_APPLESS_MAIN(MonikielinenTest)

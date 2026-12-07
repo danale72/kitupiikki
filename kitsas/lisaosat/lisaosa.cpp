@@ -2,7 +2,6 @@
 
 Lisaosa::Lisaosa()
 {
-
 }
 
 Lisaosa::Lisaosa(const QVariantMap& data)

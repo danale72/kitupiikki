@@ -4,8 +4,7 @@
 #include "raportti/eranselvittaja/eranselvityseramodel.h"
 #include "tools/eranvalintadialog.h"
 
-class EranSelvitysEranValintaDialog : public EranValintaDialog
-{
+class EranSelvitysEranValintaDialog : public EranValintaDialog {
 public:
     EranSelvitysEranValintaDialog(EranSelvitysEraModel* model, QWidget* parent = nullptr);
 

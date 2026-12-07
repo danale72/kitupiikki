@@ -21,17 +21,17 @@
 #include "kieli/monikielinen.h"
 #include <QDebug>
 
-MaksutapaModel::MaksutapaModel(QObject *parent)
+MaksutapaModel::MaksutapaModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant MaksutapaModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal) {
-        if( section == NIMI)
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+        if (section == NIMI)
             return tr("Nimi");
-        else if( section == TILI)
+        else if (section == TILI)
             return tr("Tili");
         else
             return tr("Uusi erä");
@@ -39,7 +39,7 @@ QVariant MaksutapaModel::headerData(int section, Qt::Orientation orientation, in
     return QVariant();
 }
 
-int MaksutapaModel::rowCount(const QModelIndex &parent) const
+int MaksutapaModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -47,7 +47,7 @@ int MaksutapaModel::rowCount(const QModelIndex &parent) const
     return maksutavat_.count() + 1;
 }
 
-int MaksutapaModel::columnCount(const QModelIndex &parent) const
+int MaksutapaModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -55,37 +55,37 @@ int MaksutapaModel::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant MaksutapaModel::data(const QModelIndex &index, int role) const
+QVariant MaksutapaModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    if( index.row() == maksutavat_.count()) {
-        if( role == Qt::DisplayRole || role == Qt::EditRole) {
-            if( index.column() == NIMI)
+    if (index.row() == maksutavat_.count()) {
+        if (role == Qt::DisplayRole || role == Qt::EditRole) {
+            if (index.column() == NIMI)
                 return tr("Kaikki vastatilit");
         } else if (role == Qt::DecorationRole)
-            return QIcon(":/pic/tyhja.png");        
+            return QIcon(":/pic/tyhja.png");
 
         return QVariant();
     }
-    
+
     const Maksutapa& tapa = maksutavat_.at(index.row());
-    
-    if( role == Qt::DisplayRole || role == Qt::EditRole) {
-        if( index.column() == NIMI) {
+
+    if (role == Qt::DisplayRole || role == Qt::EditRole) {
+        if (index.column() == NIMI) {
             return tapa.nimi();
-        } else if( index.column() == TILI) {
-            return kp()->tilit()->tiliNumerolla( tapa.tili() ).nimiNumero();
-        } else if( index.column() == ERA) {
-            if( tapa.uusiEra() )
+        } else if (index.column() == TILI) {
+            return kp()->tilit()->tiliNumerolla(tapa.tili()).nimiNumero();
+        } else if (index.column() == ERA) {
+            if (tapa.uusiEra())
                 return "X";
         }
-    } else if( role == Qt::DecorationRole && index.column() == NIMI) {
+    } else if (role == Qt::DecorationRole && index.column() == NIMI) {
         return QIcon(":/maksutavat/" + tapa.kuva() + ".png");
-    } else if( role == TiliRooli) {
+    } else if (role == TiliRooli) {
         return tapa.tili();
-    } else if( role == UusiEraRooli) {
+    } else if (role == UusiEraRooli) {
         return tapa.uusiEra();
     }
 
@@ -97,7 +97,7 @@ Maksutapa MaksutapaModel::maksutapa(int indeksi) const
     return maksutavat_.value(indeksi);
 }
 
-void MaksutapaModel::lisaaRivi(int indeksi, const Maksutapa &maksutapa)
+void MaksutapaModel::lisaaRivi(int indeksi, const Maksutapa& maksutapa)
 {
     beginInsertRows(QModelIndex(), indeksi, indeksi);
     maksutavat_.insert(indeksi, maksutapa);
@@ -105,10 +105,10 @@ void MaksutapaModel::lisaaRivi(int indeksi, const Maksutapa &maksutapa)
     tallenna();
 }
 
-void MaksutapaModel::muutaRivi(int indeksi, const Maksutapa &maksutapa)
+void MaksutapaModel::muutaRivi(int indeksi, const Maksutapa& maksutapa)
 {
     maksutavat_[indeksi] = maksutapa;
-    emit dataChanged(index(indeksi,0), index(indeksi,3));
+    emit dataChanged(index(indeksi, 0), index(indeksi, 3));
     tallenna();
 }
 
@@ -123,7 +123,7 @@ void MaksutapaModel::poistaRivi(int indeksi)
 void MaksutapaModel::siirra(int mista, int minne)
 {
     maksutavat_.move(mista, minne);
-    emit dataChanged(index(mista,0), index(minne,ERA));
+    emit dataChanged(index(mista, 0), index(minne, ERA));
     tallenna();
 }
 
@@ -133,11 +133,11 @@ void MaksutapaModel::lataa(int tuloVaiMeno)
     const QString& muoto = kp()->asetukset()->asetus(AsetusModel::Muoto);
 
     beginResetModel();
-    QVariantList lista = QJsonDocument::fromJson( kp()->asetukset()->asetus( tuloVaiMeno == MENO ? "maksutavat-" : "maksutavat+" ).toUtf8() ).toVariant().toList();
-    for(const auto& item: lista) {
+    QVariantList lista = QJsonDocument::fromJson(kp()->asetukset()->asetus(tuloVaiMeno == MENO ? "maksutavat-" : "maksutavat+").toUtf8()).toVariant().toList();
+    for (const auto& item : lista) {
         Maksutapa maksutapa(item.toMap());
         const QString& muotoEhto = maksutapa.muotoehto();
-        if( !muotoEhto.isEmpty() && muotoEhto != muoto)
+        if (!muotoEhto.isEmpty() && muotoEhto != muoto)
             continue;
         maksutavat_.append(maksutapa);
     }
@@ -147,12 +147,12 @@ void MaksutapaModel::lataa(int tuloVaiMeno)
 void MaksutapaModel::tallenna()
 {
     QVariantList lista;
-    for(const auto& tapa: maksutavat_)
+    for (const auto& tapa : maksutavat_)
         lista.append(tapa.map());
 
-    QString json = QString::fromUtf8(QJsonDocument::fromVariant( lista ).toJson());
-    if( tuloVaiMeno_ == MENO)
+    QString json = QString::fromUtf8(QJsonDocument::fromVariant(lista).toJson());
+    if (tuloVaiMeno_ == MENO)
         kp()->asetukset()->aseta("maksutavat-", json);
-    else if( tuloVaiMeno_ == TULO)
+    else if (tuloVaiMeno_ == TULO)
         kp()->asetukset()->aseta("maksutavat+", json);
 }

@@ -24,14 +24,14 @@
 namespace Vero {
 
 const QStringList korvauksenSyyt = { QStringLiteral("CLC"), QStringLiteral("LGL"),
-                                     QStringLiteral("TXA"), QStringLiteral("LAW") };
+    QStringLiteral("TXA"), QStringLiteral("LAW") };
 
 QString ymparistoAvain(Ymparisto ymparisto)
 {
     return ymparisto == TUOTANTO ? QStringLiteral("tuotanto") : QStringLiteral("testi");
 }
 
-Ymparisto ymparistoAvaimesta(const QString &avain)
+Ymparisto ymparistoAvaimesta(const QString& avain)
 {
     // Tuntematon arvo tulkitaan aina testiympäristöksi, ettei tuotantoon päädytä vahingossa
     return avain == QLatin1String("tuotanto") ? TUOTANTO : TESTI;
@@ -39,9 +39,7 @@ Ymparisto ymparistoAvaimesta(const QString &avain)
 
 QString ymparistoNimi(Ymparisto ymparisto)
 {
-    return ymparisto == TUOTANTO ?
-                QCoreApplication::translate("Vero", "Tuotanto") :
-                QCoreApplication::translate("Vero", "Testi");
+    return ymparisto == TUOTANTO ? QCoreApplication::translate("Vero", "Tuotanto") : QCoreApplication::translate("Vero", "Testi");
 }
 
 QUrl osoite(Ymparisto ymparisto, Rajapinta rajapinta)
@@ -85,7 +83,7 @@ QUrl osoite(Ymparisto ymparisto, Rajapinta rajapinta)
     return QUrl(kanta + polku);
 }
 
-QString normalisoiYtunnus(const QString &teksti)
+QString normalisoiYtunnus(const QString& teksti)
 {
     QString str = teksti.simplified().remove(QLatin1Char(' ')).toUpper();
     if (str.startsWith(QLatin1String("FI")))
@@ -97,13 +95,7 @@ QString normalisoiYtunnus(const QString &teksti)
     if (!muoto.match(str).hasMatch())
         return QString();
 
-    const int summa = str.at(0).digitValue() * 7 +
-                      str.at(1).digitValue() * 9 +
-                      str.at(2).digitValue() * 10 +
-                      str.at(3).digitValue() * 5 +
-                      str.at(4).digitValue() * 8 +
-                      str.at(5).digitValue() * 4 +
-                      str.at(6).digitValue() * 2;
+    const int summa = str.at(0).digitValue() * 7 + str.at(1).digitValue() * 9 + str.at(2).digitValue() * 10 + str.at(3).digitValue() * 5 + str.at(4).digitValue() * 8 + str.at(5).digitValue() * 4 + str.at(6).digitValue() * 2;
     const int jaannos = summa % 11;
     if (jaannos == 1)
         return QString();
@@ -111,8 +103,8 @@ QString normalisoiYtunnus(const QString &teksti)
     return tarkiste == str.at(8).digitValue() ? str : QString();
 }
 
-Otsikot otsikot(const QString &ohjelmaId, const QString &ohjelmaAvain, const QString &userAgent,
-                bool pdf, const QString &valtuutusToken)
+Otsikot otsikot(const QString& ohjelmaId, const QString& ohjelmaAvain, const QString& userAgent,
+    bool pdf, const QString& valtuutusToken)
 {
     Otsikot lista;
     const auto lisaa = [&lista](const char* nimi, const QByteArray& arvo) {
@@ -129,7 +121,7 @@ Otsikot otsikot(const QString &ohjelmaId, const QString &ohjelmaAvain, const QSt
     return lista;
 }
 
-const QList<KoodiKentta> &koodiKentat()
+const QList<KoodiKentta>& koodiKentat()
 {
     static const QList<KoodiKentta> kentat = {
         { 301, "VATOnDomesticSalesByTaxRate", "HighVATRate" },
@@ -152,7 +144,7 @@ const QList<KoodiKentta> &koodiKentat()
     return kentat;
 }
 
-bool onkoToimintaa(const QVariantMap &koodit)
+bool onkoToimintaa(const QVariantMap& koodit)
 {
     for (const KoodiKentta& kentta : koodiKentat()) {
         if (koodit.value(QString::number(kentta.koodi)).toLongLong() != 0)
@@ -161,9 +153,9 @@ bool onkoToimintaa(const QVariantMap &koodit)
     return false;
 }
 
-QVariantMap fileVatReturn(const QString &ytunnus, const QDate &kausiLoppu, const QVariantMap &koodit,
-                          const QString &yhteyshenkilo, const QString &puhelin,
-                          bool korvaava, const QString &korvauksenSyy, bool maksuperusteinen)
+QVariantMap fileVatReturn(const QString& ytunnus, const QDate& kausiLoppu, const QVariantMap& koodit,
+    const QString& yhteyshenkilo, const QString& puhelin,
+    bool korvaava, const QString& korvauksenSyy, bool maksuperusteinen)
 {
     QVariantMap sanoma;
     sanoma.insert("ReplacementReturn", korvaava);
@@ -174,9 +166,7 @@ QVariantMap fileVatReturn(const QString &ytunnus, const QDate &kausiLoppu, const
 
     const bool toimintaa = onkoToimintaa(koodit);
     sanoma.insert("NoActivity", !toimintaa);
-    sanoma.insert("ContactDetails", QVariantMap{
-                      {"FullName", yhteyshenkilo.simplified()},
-                      {"PhoneNumber", puhelin.simplified()}});
+    sanoma.insert("ContactDetails", QVariantMap { { "FullName", yhteyshenkilo.simplified() }, { "PhoneNumber", puhelin.simplified() } });
 
     if (!toimintaa)
         return sanoma;
@@ -206,7 +196,7 @@ QVariantMap fileVatReturn(const QString &ytunnus, const QDate &kausiLoppu, const
     return sanoma;
 }
 
-QStringList validoiFileVatReturn(const QVariantMap &sanoma)
+QStringList validoiFileVatReturn(const QVariantMap& sanoma)
 {
     const auto t = [](const char* teksti) { return QCoreApplication::translate("Vero", teksti); };
     QStringList virheet;
@@ -227,8 +217,7 @@ QStringList validoiFileVatReturn(const QVariantMap &sanoma)
 
     if (sanoma.value("ReplacementReturn").typeId() != QMetaType::Bool) {
         virheet << t("ReplacementReturn puuttuu");
-    } else if (sanoma.value("ReplacementReturn").toBool() &&
-               !korvauksenSyyt.contains(sanoma.value("ReplacementReason").toString())) {
+    } else if (sanoma.value("ReplacementReturn").toBool() && !korvauksenSyyt.contains(sanoma.value("ReplacementReason").toString())) {
         virheet << t("Korvaavan ilmoituksen syy on valittava (CLC, LGL, TXA tai LAW)");
     }
 
@@ -252,7 +241,7 @@ QStringList validoiFileVatReturn(const QVariantMap &sanoma)
     return virheet;
 }
 
-QList<Kirje> kirjeet(const QVariantMap &vastaus)
+QList<Kirje> kirjeet(const QVariantMap& vastaus)
 {
     QList<Kirje> lista;
     const QVariantList kirjeLista = vastaus.value("Letters").toList();
@@ -271,7 +260,7 @@ QList<Kirje> kirjeet(const QVariantMap &vastaus)
     return lista;
 }
 
-QDate vanhinPaivays(const QList<Kirje> &kirjeet)
+QDate vanhinPaivays(const QList<Kirje>& kirjeet)
 {
     QDate vanhin;
     for (const Kirje& kirje : kirjeet) {
@@ -281,7 +270,7 @@ QDate vanhinPaivays(const QList<Kirje> &kirjeet)
     return vanhin;
 }
 
-QList<Verokausi> verokaudet(const QVariantMap &vastaus)
+QList<Verokausi> verokaudet(const QVariantMap& vastaus)
 {
     QList<Verokausi> lista;
     const QVariantList kaudet = vastaus.value("FilingPeriod").toList();
@@ -302,7 +291,7 @@ QList<Verokausi> verokaudet(const QVariantMap &vastaus)
     return lista;
 }
 
-QMap<QString, QString> tokenit(const QVariantMap &vastaus)
+QMap<QString, QString> tokenit(const QVariantMap& vastaus)
 {
     QMap<QString, QString> tokenit;
     const QVariantList valtuutukset = vastaus.value("Authorizations").toList();
@@ -318,7 +307,7 @@ QMap<QString, QString> tokenit(const QVariantMap &vastaus)
     return tokenit;
 }
 
-QString virheteksti(int http, const QVariantMap &runko, const QString &verkkovirhe)
+QString virheteksti(int http, const QVariantMap& runko, const QString& verkkovirhe)
 {
     // Verkkovirhe voi tulla myös HTTP-otsikoiden jälkeen (esim. vastauksen luku katkeaa),
     // jolloin vastaus on epätäydellinen eikä sen sisältöön saa luottaa
@@ -338,7 +327,7 @@ static QString ymparistoEtuliite(Ymparisto ymparisto)
     return ymparisto == TUOTANTO ? QString() : QStringLiteral("T");
 }
 
-QString kirjeViite(Ymparisto ymparisto, const QString &kirjenumero)
+QString kirjeViite(Ymparisto ymparisto, const QString& kirjenumero)
 {
     // Tositteen viite-haku poistaa kaikki muut kuin kirjain- ja numeromerkit
     // eikä viite saa olla yli 64 merkkiä
@@ -348,12 +337,12 @@ QString kirjeViite(Ymparisto ymparisto, const QString &kirjenumero)
     return alku + puhdas.left(64 - alku.length());
 }
 
-QString lahetettyAlvViite(Ymparisto ymparisto, const QDate &kausiLoppu)
+QString lahetettyAlvViite(Ymparisto ymparisto, const QDate& kausiLoppu)
 {
     return ymparistoEtuliite(ymparisto) + QStringLiteral("FVR") + kausiLoppu.toString(QStringLiteral("yyyyMMdd"));
 }
 
-QString saapunutAlvViite(Ymparisto ymparisto, const QDate &kausiLoppu)
+QString saapunutAlvViite(Ymparisto ymparisto, const QDate& kausiLoppu)
 {
     return ymparistoEtuliite(ymparisto) + QStringLiteral("GFV") + kausiLoppu.toString(QStringLiteral("yyyyMMdd"));
 }
@@ -452,14 +441,14 @@ static bool sailytaAiempiLahetys(const QVariantMap& aiempi)
 {
     const QString tila = aiempi.value(QStringLiteral("tila")).toString();
     return tila == QLatin1String("kasittelyssa")
-            || tila == QLatin1String("kasitelty")
-            || tila == QLatin1String("lahettamassa")
-            || tila == QLatin1String("tuntematon");
+        || tila == QLatin1String("kasitelty")
+        || tila == QLatin1String("lahettamassa")
+        || tila == QLatin1String("tuntematon");
 }
 
 QVariantMap epaonnistuneenLahetyksenVero(const QVariantMap& aiempiVero,
-                                         const QVariantMap& uudenYrityksenVero,
-                                         const QVariantMap& tapahtuma)
+    const QVariantMap& uudenYrityksenVero,
+    const QVariantMap& tapahtuma)
 {
     QVariantMap tulos;
     if (sailytaAiempiLahetys(aiempiVero)) {
@@ -475,23 +464,23 @@ QVariantMap epaonnistuneenLahetyksenVero(const QVariantMap& aiempiVero,
     return tulos;
 }
 
-QString lahetysVahvistus(int lahetettyId, const QVariantMap &vero)
+QString lahetysVahvistus(int lahetettyId, const QVariantMap& vero)
 {
     if (lahetettyId <= 0)
         return QString();
     return QStringLiteral("%1|%2|%3|%4")
-            .arg(lahetettyId)
-            .arg(vero.value(QStringLiteral("tila")).toString())
-            .arg(vero.value(QStringLiteral("yritetty")).toString())
-            .arg(vero.value(QStringLiteral("lahetykset")).toList().size());
+        .arg(lahetettyId)
+        .arg(vero.value(QStringLiteral("tila")).toString())
+        .arg(vero.value(QStringLiteral("yritetty")).toString())
+        .arg(vero.value(QStringLiteral("lahetykset")).toList().size());
 }
 
-bool onVarmaHttpHylkays(int http, const QString &verkkovirhe)
+bool onVarmaHttpHylkays(int http, const QString& verkkovirhe)
 {
     return verkkovirhe.isEmpty() && http >= 400 && http < 500;
 }
 
-QStringList puuttuvatLiitteet(const QStringList &odotetut, const QStringList &tallennetut)
+QStringList puuttuvatLiitteet(const QStringList& odotetut, const QStringList& tallennetut)
 {
     QStringList puuttuvat;
     for (const QString& nimi : odotetut) {
@@ -501,17 +490,17 @@ QStringList puuttuvatLiitteet(const QStringList &odotetut, const QStringList &ta
     return puuttuvat;
 }
 
-QStringList tukemattomatKoodit(const QVariantMap &koodit)
+QStringList tukemattomatKoodit(const QVariantMap& koodit)
 {
     QStringList tukemattomat;
-    for (const QString& koodi : {QStringLiteral("315"), QStringLiteral("316"), QStringLiteral("317")}) {
+    for (const QString& koodi : { QStringLiteral("315"), QStringLiteral("316"), QStringLiteral("317") }) {
         if (koodit.value(koodi).toLongLong() != 0)
             tukemattomat << koodi;
     }
     return tukemattomat;
 }
 
-QDate rajattuPvm(const QDate &pvm, const QDate &alku, const QDate &loppu)
+QDate rajattuPvm(const QDate& pvm, const QDate& alku, const QDate& loppu)
 {
     QDate paiva = pvm.isValid() ? pvm : alku;
     if (alku.isValid() && paiva < alku)
@@ -521,4 +510,4 @@ QDate rajattuPvm(const QDate &pvm, const QDate &alku, const QDate &loppu)
     return paiva;
 }
 
-}   // namespace Vero
+} // namespace Vero

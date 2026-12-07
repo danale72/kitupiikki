@@ -25,47 +25,42 @@
 #include "model/tositeviennit.h"
 #include "db/kirjanpito.h"
 
-
-KohdennusDelegaatti::KohdennusDelegaatti(QObject *parent) :
-    QItemDelegate(parent),
-    model( new KohdennusProxyModel(this))
+KohdennusDelegaatti::KohdennusDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
+    , model(new KohdennusProxyModel(this))
 {
-
 }
 
-QWidget *KohdennusDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /* option */, const QModelIndex &index) const
+QWidget* KohdennusDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /* option */, const QModelIndex& index) const
 {
-    Tili* tili = kp()->tilit()->tili( index.data(TositeViennit::TiliNumeroRooli).toInt() );
-    if( tili && ( tili->onko(TiliLaji::TULOS) || tili->onko(TiliLaji::POISTETTAVA))) {
+    Tili* tili = kp()->tilit()->tili(index.data(TositeViennit::TiliNumeroRooli).toInt());
+    if (tili && (tili->onko(TiliLaji::TULOS) || tili->onko(TiliLaji::POISTETTAVA))) {
         KohdennusCombo* cbox = new KohdennusCombo(parent);
         return cbox;
     }
     return nullptr;
-
 }
 
-void KohdennusDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void KohdennusDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
 
     KohdennusCombo* cbox = qobject_cast<KohdennusCombo*>(editor);
 
-    if( kohdennusPaiva.isValid())
-        cbox->suodataPaivalla( kohdennusPaiva );
+    if (kohdennusPaiva.isValid())
+        cbox->suodataPaivalla(kohdennusPaiva);
     else
-        cbox->suodataPaivalla(index.data( TositeViennit::PvmRooli ).toDate() );
+        cbox->suodataPaivalla(index.data(TositeViennit::PvmRooli).toDate());
 
-    cbox->valitseKohdennus( index.data( Qt::EditRole).toInt() );
-
+    cbox->valitseKohdennus(index.data(Qt::EditRole).toInt());
 }
 
-void KohdennusDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void KohdennusDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    KohdennusCombo *cbox = qobject_cast<KohdennusCombo*>(editor);
-    model->setData( index, cbox->kohdennus(), Qt::EditRole);
-
+    KohdennusCombo* cbox = qobject_cast<KohdennusCombo*>(editor);
+    model->setData(index, cbox->kohdennus(), Qt::EditRole);
 }
 
-void KohdennusDelegaatti::asetaKohdennusPaiva(const QDate &paiva)
+void KohdennusDelegaatti::asetaKohdennusPaiva(const QDate& paiva)
 {
     kohdennusPaiva = paiva;
 }

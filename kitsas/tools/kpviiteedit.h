@@ -20,19 +20,18 @@
 #include <QLineEdit>
 #include "laskutus/viitenumero.h"
 
-
 class ViiteValidator;
 
-class KpViiteEdit : public QLineEdit
-{
+class KpViiteEdit : public QLineEdit {
     Q_OBJECT
 public:
     KpViiteEdit(QWidget* parent = nullptr);
 
     ViiteNumero viite();
     void setViite(const ViiteNumero& viite);
+
 protected:
-    void paintEvent(QPaintEvent *event) override;
+    void paintEvent(QPaintEvent* event) override;
 
     ViiteValidator* validator_;
 };

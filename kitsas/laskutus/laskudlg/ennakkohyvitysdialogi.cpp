@@ -20,17 +20,17 @@
 
 #include <QPushButton>
 
-EnnakkoHyvitysDialogi::EnnakkoHyvitysDialogi(EnnakkoHyvitysModel *model, QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::EnnakkoHyvitysDialogi)
+EnnakkoHyvitysDialogi::EnnakkoHyvitysDialogi(EnnakkoHyvitysModel* model, QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::EnnakkoHyvitysDialogi)
 {
     ui->setupUi(this);
     ui->view->setModel(model);
     ui->view->horizontalHeader()->setSectionResizeMode(EnnakkoHyvitysModel::SELITE, QHeaderView::Stretch);
     ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
 
-    connect( ui->view->selectionModel(), &QItemSelectionModel::selectionChanged,
-             this, &EnnakkoHyvitysDialogi::riviValittu);
+    connect(ui->view->selectionModel(), &QItemSelectionModel::selectionChanged,
+        this, &EnnakkoHyvitysDialogi::riviValittu);
 }
 
 EnnakkoHyvitysDialogi::~EnnakkoHyvitysDialogi()
@@ -40,7 +40,7 @@ EnnakkoHyvitysDialogi::~EnnakkoHyvitysDialogi()
 
 int EnnakkoHyvitysDialogi::eraId() const
 {
-    const QModelIndex &index = ui->view->selectionModel()->selection().indexes().value(0);
+    const QModelIndex& index = ui->view->selectionModel()->selection().indexes().value(0);
     return index.data(EnnakkoHyvitysModel::EraIdRooli).toInt();
 }
 
@@ -49,8 +49,8 @@ Euro EnnakkoHyvitysDialogi::euro() const
     return ui->euroEdit->euro();
 }
 
-void EnnakkoHyvitysDialogi::riviValittu(const QItemSelection &valinta)
+void EnnakkoHyvitysDialogi::riviValittu(const QItemSelection& valinta)
 {
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled( !valinta.indexes().isEmpty() );
-    ui->euroEdit->setValue( valinta.indexes().value(0).data(EnnakkoHyvitysModel::EuroRooli).toDouble() );
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(!valinta.indexes().isEmpty());
+    ui->euroEdit->setValue(valinta.indexes().value(0).data(EnnakkoHyvitysModel::EuroRooli).toDouble());
 }

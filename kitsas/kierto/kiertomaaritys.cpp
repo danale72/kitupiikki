@@ -25,24 +25,23 @@
 #include <QSortFilterProxyModel>
 #include <QMessageBox>
 
-KiertoMaaritys::KiertoMaaritys(QWidget *parent) :
-    MaaritysWidget(parent),
-    ui(new Ui::KiertoMaaritys)
+KiertoMaaritys::KiertoMaaritys(QWidget* parent)
+    : MaaritysWidget(parent)
+    , ui(new Ui::KiertoMaaritys)
 {
     ui->setupUi(this);
 
-    QSortFilterProxyModel *proxy = new QSortFilterProxyModel(this);
+    QSortFilterProxyModel* proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(kp()->kierrot());
     proxy->setSortRole(KiertoModel::NimiRooli);
     ui->view->setModel(proxy);
 
     QString osoite = kp()->pilvi()->pilviLoginOsoite();
-    osoite = osoite.replace("api","portaali");
+    osoite = osoite.replace("api", "portaali");
 
-
-    ui->osoiteEdit->setText( QString("%1/%2")
-                              .arg(osoite)
-                              .arg(kp()->pilvi()->pilvi().id() ));
+    ui->osoiteEdit->setText(QString("%1/%2")
+                                .arg(osoite)
+                                .arg(kp()->pilvi()->pilvi().id()));
 
     connect(ui->uusiNappi, &QPushButton::clicked, this, &KiertoMaaritys::uusi);
     connect(ui->muokkaaNappi, &QPushButton::clicked, this, &KiertoMaaritys::muokkaa);
@@ -50,22 +49,21 @@ KiertoMaaritys::KiertoMaaritys(QWidget *parent) :
 
     connect(ui->alatunnisteEdit, &QPlainTextEdit::textChanged, this, &KiertoMaaritys::ohjeMuokattu);
     connect(ui->ocrCheck, &QCheckBox::clicked, this, &KiertoMaaritys::ohjeMuokattu);
-    connect(ui->tallennaNappi, &QPushButton::clicked, this, [this] () {
+    connect(ui->tallennaNappi, &QPushButton::clicked, this, [this]() {
         kp()->asetukset()->aseta("PortaaliOhje", ui->alatunnisteEdit->toPlainText());
         kp()->asetukset()->aseta("PortaaliOCR", ui->ocrCheck->isChecked());
         this->ohjeMuokattu();
     });
-    connect(ui->PeruNappi, &QPushButton::clicked, this, [this] () {
+    connect(ui->PeruNappi, &QPushButton::clicked, this, [this]() {
         this->ui->alatunnisteEdit->setPlainText(kp()->asetukset()->asetus("PortaaliOhje"));
     });
-    connect(ui->portaaliRyhma, &QGroupBox::toggled, [] (bool paalla) {
+    connect(ui->portaaliRyhma, &QGroupBox::toggled, [](bool paalla) {
         kp()->asetukset()->aseta("Portaali", paalla);
     });
 
     connect(ui->view->selectionModel(), &QItemSelectionModel::currentChanged, this, &KiertoMaaritys::paivitaNapit);
-    connect( kp()->kierrot(), &KiertoModel::kiertojaPortaalissa, ui->eiPortaalissaLabel, &QLabel::setHidden );
+    connect(kp()->kierrot(), &KiertoModel::kiertojaPortaalissa, ui->eiPortaalissaLabel, &QLabel::setHidden);
     kp()->kierrot()->paivita();
-
 }
 
 KiertoMaaritys::~KiertoMaaritys()
@@ -83,29 +81,24 @@ void KiertoMaaritys::uusi()
 void KiertoMaaritys::muokkaa()
 {
     int id = ui->view->currentIndex().data(KiertoModel::IdRooli).toInt();
-    if( id ) {
+    if (id) {
         KiertoMuokkausDlg dlg(id, this, ui->portaaliRyhma->isChecked());
         dlg.exec();
         kp()->kierrot()->paivita();
-
     }
 }
 
 void KiertoMaaritys::poista()
 {
     int id = ui->view->currentIndex().data(KiertoModel::IdRooli).toInt();
-    if( id == 1){
+    if (id == 1) {
         QMessageBox::information(this, tr("Verkkomaksujen kierron poistaminen"),
-                              tr("Tämä kierto on verkkolaskujen vastaanottamista varten, eikä sitä voi poistaa."));
+            tr("Tämä kierto on verkkolaskujen vastaanottamista varten, eikä sitä voi poistaa."));
         return;
     }
-    if( id &&
-            QMessageBox::question(this, tr("Kierron poistaminen"),
-                                  tr("Haluatko todella poistaa kierron %1")
-                                  .arg(ui->view->currentIndex().data(KiertoModel::NimiRooli).toString())
-                                  ) == QMessageBox::Yes) {
+    if (id && QMessageBox::question(this, tr("Kierron poistaminen"), tr("Haluatko todella poistaa kierron %1").arg(ui->view->currentIndex().data(KiertoModel::NimiRooli).toString())) == QMessageBox::Yes) {
 
-        KpKysely *poisto = kpk(QString("/kierrot/%1").arg(id), KpKysely::DELETE);
+        KpKysely* poisto = kpk(QString("/kierrot/%1").arg(id), KpKysely::DELETE);
         connect(poisto, &KpKysely::vastaus, kp()->kierrot(), &KiertoModel::paivita);
         poisto->kysy();
     }
@@ -113,23 +106,21 @@ void KiertoMaaritys::poista()
 
 bool KiertoMaaritys::nollaa()
 {
-    ui->portaaliRyhma->setChecked( kp()->asetukset()->onko("Portaali") );
-    ui->alatunnisteEdit->setPlainText( kp()->asetukset()->asetus("PortaaliOhje"));
-    ui->ocrCheck->setChecked( kp()->asetukset()->onko("PortaaliOCR") );
+    ui->portaaliRyhma->setChecked(kp()->asetukset()->onko("Portaali"));
+    ui->alatunnisteEdit->setPlainText(kp()->asetukset()->asetus("PortaaliOhje"));
+    ui->ocrCheck->setChecked(kp()->asetukset()->onko("PortaaliOCR"));
     return true;
 }
 
 void KiertoMaaritys::ohjeMuokattu()
 {
-    bool muokattu = kp()->asetukset()->asetus("PortaaliOhje") != ui->alatunnisteEdit->toPlainText() ||
-            ui->ocrCheck->isChecked() != kp()->asetukset()->onko("PortaaliOCR");
-    ui->tallennaNappi->setEnabled( muokattu);
-    ui->PeruNappi->setEnabled( muokattu );
+    bool muokattu = kp()->asetukset()->asetus("PortaaliOhje") != ui->alatunnisteEdit->toPlainText() || ui->ocrCheck->isChecked() != kp()->asetukset()->onko("PortaaliOCR");
+    ui->tallennaNappi->setEnabled(muokattu);
+    ui->PeruNappi->setEnabled(muokattu);
 }
 
 void KiertoMaaritys::paivitaNapit(const QModelIndex& index)
 {
-    ui->muokkaaNappi->setEnabled( index.isValid());
-    ui->poistaNappi->setEnabled( index.isValid());
+    ui->muokkaaNappi->setEnabled(index.isValid());
+    ui->poistaNappi->setEnabled(index.isValid());
 }
-

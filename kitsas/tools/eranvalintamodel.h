@@ -20,28 +20,33 @@
 #include <QAbstractTableModel>
 #include <QVariantList>
 
-class EranValintaModel : public QAbstractTableModel
-{
+class EranValintaModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum { PVM, KUMPPANI, SELITE, SALDO };
-    enum { IdRooli = Qt::UserRole+10, MapRooli = Qt::UserRole+11,
-         PvmRooli = Qt::UserRole+12, TekstiRooli = Qt::UserRole + 13};
+    enum { PVM,
+        KUMPPANI,
+        SELITE,
+        SALDO };
+    enum { IdRooli = Qt::UserRole + 10,
+        MapRooli = Qt::UserRole + 11,
+        PvmRooli = Qt::UserRole + 12,
+        TekstiRooli = Qt::UserRole + 13 };
 
-    explicit EranValintaModel(QObject *parent = nullptr);
+    explicit EranValintaModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void lataa(int tili, int asiakas);
     void paivita(bool avoimet = true);
+
 protected:
     void eratSaapuu(const QVariant* data);
     int tili_ = 0;

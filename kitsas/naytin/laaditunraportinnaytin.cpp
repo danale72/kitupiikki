@@ -3,11 +3,11 @@
 
 namespace Naytin {
 
-
-LaaditunRaportinNaytin::LaaditunRaportinNaytin(QWidget *parent, RaporttiValinnat valinnat) :
-    RaporttiNaytin( RaportinKirjoittaja(), parent ), laatija_(this)
+LaaditunRaportinNaytin::LaaditunRaportinNaytin(QWidget* parent, RaporttiValinnat valinnat)
+    : RaporttiNaytin(RaportinKirjoittaja(), parent)
+    , laatija_(this)
 {
-    connect( &laatija_, &RaportinLaatija::raporttiValmis, this, &LaaditunRaportinNaytin::raporttiSaapuu );
+    connect(&laatija_, &RaportinLaatija::raporttiValmis, this, &LaaditunRaportinNaytin::raporttiSaapuu);
     connect(&laatija_, &RaportinLaatija::tyhjaRaportti, this, &LaaditunRaportinNaytin::tyhja);
     paivitaRaportti(valinnat);
 }
@@ -18,7 +18,7 @@ void LaaditunRaportinNaytin::paivitaRaportti()
     laatija_.laadi(valinnat_);
 }
 
-void LaaditunRaportinNaytin::paivitaRaportti(const RaporttiValinnat &valinnat)
+void LaaditunRaportinNaytin::paivitaRaportti(const RaporttiValinnat& valinnat)
 {
     valinnat_ = valinnat;
     paivitaRaportti();
@@ -29,7 +29,7 @@ void LaaditunRaportinNaytin::virkista()
     paivitaRaportti();
 }
 
-void LaaditunRaportinNaytin::raporttiSaapuu(const RaportinKirjoittaja &kirjoittaja, const RaporttiValinnat &valinnat)
+void LaaditunRaportinNaytin::raporttiSaapuu(const RaportinKirjoittaja& kirjoittaja, const RaporttiValinnat& valinnat)
 {
     raportti_ = kirjoittaja;
     valinnat_ = valinnat;
@@ -45,7 +45,5 @@ void LaaditunRaportinNaytin::tyhja()
     emit eiSisaltoa();
     kp()->odotusKursori(false);
 }
-
-
 
 }

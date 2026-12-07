@@ -20,8 +20,7 @@
 #include "yksittainenlaskudialogi.h"
 #include "maksumuistutusmuodostaja.h"
 
-class MaksumuistusDialogi : public YksittainenLaskuDialogi
-{
+class MaksumuistusDialogi : public YksittainenLaskuDialogi {
     Q_OBJECT
 public:
     MaksumuistusDialogi(Tosite* tosite, QWidget* parent = nullptr);

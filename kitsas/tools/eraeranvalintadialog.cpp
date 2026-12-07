@@ -21,26 +21,22 @@
 #include "db/kirjanpito.h"
 #include "db/tilikausimodel.h"
 
-EraEranValintaDialog::EraEranValintaDialog(int tili, int asiakas, int nykyinen, QWidget *parent)
-    : EranValintaDialog(parent),      
-      model_(new EranValintaModel(this))
+EraEranValintaDialog::EraEranValintaDialog(int tili, int asiakas, int nykyinen, QWidget* parent)
+    : EranValintaDialog(parent)
+    , model_(new EranValintaModel(this))
 {
     model_->lataa(tili, asiakas);
 
     asetaModel(model_);
     ui->view->horizontalHeader()->setSectionResizeMode(EranValintaModel::SELITE, QHeaderView::Stretch);
 
-    connect( ui->avoimetCheck, &QCheckBox::toggled,
-             this, &EraEranValintaDialog::paivita);
-
+    connect(ui->avoimetCheck, &QCheckBox::toggled,
+        this, &EraEranValintaDialog::paivita);
 
     asetaNykyinen(nykyinen);
 }
 
-
 void EraEranValintaDialog::paivita()
 {
-    model_->paivita( ui->avoimetCheck->isChecked() );
+    model_->paivita(ui->avoimetCheck->isChecked());
 }
-
-

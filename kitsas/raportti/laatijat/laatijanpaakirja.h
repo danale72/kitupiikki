@@ -3,8 +3,7 @@
 
 #include "laatijanraportti.h"
 
-class LaatijanPaakirja : public LaatijanRaportti
-{
+class LaatijanPaakirja : public LaatijanRaportti {
     Q_OBJECT
 public:
     LaatijanPaakirja(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
@@ -19,13 +18,11 @@ private:
     void kirjoitaDatasta();
 
 private:
-
-    QMap<QString,QList<QVariantMap>> data_;
-    QMap<QString,Euro> saldot_;
+    QMap<QString, QList<QVariantMap>> data_;
+    QMap<QString, Euro> saldot_;
 
     bool samatilikausi_ = true;
     int saapuneet_ = 0;
-
 };
 
 #endif // LAATIJANPAAKIRJA_H

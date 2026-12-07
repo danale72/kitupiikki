@@ -19,15 +19,14 @@
 
 #include "../sqliteroute.h"
 
-class KohdennusRoute : public SQLiteRoute
-{
+class KohdennusRoute : public SQLiteRoute {
 public:
-    KohdennusRoute(SqlModel *model);
+    KohdennusRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
-    QVariant post(const QString &polku, const QVariant &data) override;
-    QVariant put(const QString &polku, const QVariant &data) override;
-    QVariant doDelete(const QString &polku) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
+    QVariant post(const QString& polku, const QVariant& data) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
+    QVariant doDelete(const QString& polku) override;
 };
 
 #endif // KOHDENNUSROUTE_H

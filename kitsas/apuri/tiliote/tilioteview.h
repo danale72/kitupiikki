@@ -19,11 +19,10 @@
 
 #include <QTableView>
 
-class TilioteView : public QTableView
-{
+class TilioteView : public QTableView {
     Q_OBJECT
 public:
-    TilioteView(QWidget *parent);
+    TilioteView(QWidget* parent);
     ~TilioteView();
 
     void setModel(QAbstractItemModel* model) override;
@@ -39,7 +38,6 @@ private:
     void palautaRuudukonGeometria();
     QModelIndex lastValidIndex_;
     int lisaysIndeksi_ = 0;
-
 };
 
 #endif // TILIOTEVIEW_H

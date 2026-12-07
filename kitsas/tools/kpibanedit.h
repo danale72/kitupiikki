@@ -6,8 +6,7 @@
 
 class IbanValidator;
 
-class KpIbanEdit : public QLineEdit
-{
+class KpIbanEdit : public QLineEdit {
     Q_OBJECT
 public:
     KpIbanEdit(QWidget* parent = nullptr);
@@ -15,8 +14,8 @@ public:
     void setIban(const Iban& iban);
 
 protected:
-    void paintEvent(QPaintEvent *event) override;
-    void focusOutEvent(QFocusEvent *event) override;
+    void paintEvent(QPaintEvent* event) override;
+    void focusOutEvent(QFocusEvent* event) override;
 
     IbanValidator* validator_;
 };

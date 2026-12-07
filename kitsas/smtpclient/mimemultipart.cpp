@@ -23,13 +23,13 @@
 #include <QRandomGenerator>
 
 const QString MULTI_PART_NAMES[] = {
-    "multipart/mixed",         //    Mixed
-    "multipart/digest",        //    Digest
-    "multipart/alternative",   //    Alternative
-    "multipart/related",       //    Related
-    "multipart/report",        //    Report
-    "multipart/signed",        //    Signed
-    "multipart/encrypted"      //    Encrypted
+    "multipart/mixed", //    Mixed
+    "multipart/digest", //    Digest
+    "multipart/alternative", //    Alternative
+    "multipart/related", //    Related
+    "multipart/report", //    Report
+    "multipart/signed", //    Signed
+    "multipart/encrypted" //    Encrypted
 };
 
 MimeMultiPart::MimeMultiPart(MultiPartType type)
@@ -43,25 +43,29 @@ MimeMultiPart::MimeMultiPart(MultiPartType type)
     cBoundary = md5.result().toHex();
 }
 
-MimeMultiPart::~MimeMultiPart() {
-    foreach (MimePart *part, parts) {
+MimeMultiPart::~MimeMultiPart()
+{
+    foreach (MimePart* part, parts) {
         delete part;
     }
 }
 
-void MimeMultiPart::addPart(MimePart *part) {
+void MimeMultiPart::addPart(MimePart* part)
+{
     parts.append(part);
 }
 
-const QList<MimePart*> & MimeMultiPart::getParts() const {
+const QList<MimePart*>& MimeMultiPart::getParts() const
+{
     return parts;
 }
 
-void MimeMultiPart::writeContent(QIODevice &device) const {
+void MimeMultiPart::writeContent(QIODevice& device) const
+{
     QList<MimePart*>::const_iterator it;
 
     for (it = parts.constBegin(); it != parts.constEnd(); it++) {
-        device.write("--" );
+        device.write("--");
         device.write(cBoundary.toLatin1());
         device.write("\r\n");
         (*it)->writeToDevice(device);
@@ -72,12 +76,13 @@ void MimeMultiPart::writeContent(QIODevice &device) const {
     device.write("--\r\n");
 }
 
-
-void MimeMultiPart::setMimeType(const MultiPartType type) {
+void MimeMultiPart::setMimeType(const MultiPartType type)
+{
     this->type = type;
     this->cType = MULTI_PART_NAMES[type];
 }
 
-MimeMultiPart::MultiPartType MimeMultiPart::getMimeType() const {
+MimeMultiPart::MultiPartType MimeMultiPart::getMimeType() const
+{
     return type;
 }

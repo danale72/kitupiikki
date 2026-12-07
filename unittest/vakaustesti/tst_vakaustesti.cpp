@@ -37,8 +37,7 @@
 #include "model/laskutaulumodel.h"
 #include "model/tosite.h"
 
-class TestLaskuTaulu : public LaskuTauluTilioteProxylla
-{
+class TestLaskuTaulu : public LaskuTauluTilioteProxylla {
 public:
     using LaskuTauluTilioteProxylla::LaskuTauluTilioteProxylla;
 
@@ -49,8 +48,7 @@ public:
     }
 };
 
-class VakausTesti : public QObject
-{
+class VakausTesti : public QObject {
     Q_OBJECT
 
 private slots:
@@ -211,7 +209,7 @@ void VakausTesti::liitteet_tallennusJaTietokannanVaihtoEiKaadu()
     QVariantMap tieto;
     tieto.insert(QStringLiteral("id"), liiteId);
     tieto.insert(QStringLiteral("nimi"), QStringLiteral("lasku.pdf"));
-    uusi.lataa(QVariantList{ tieto });
+    uusi.lataa(QVariantList { tieto });
     QTRY_VERIFY_WITH_TIMEOUT(uusi.data(uusi.index(0), LiitteetModel::SisaltoRooli).toByteArray() == pdf, 3000);
 }
 
@@ -243,13 +241,13 @@ void VakausTesti::tiliote_tuontiIlmoittaaLisatytRivit()
     rivi.insert(QStringLiteral("selite"), QStringLiteral("testi"));
     rivi.insert(QStringLiteral("tili"), 1910);
 
-    tiliote.tuo(QVariantList{ rivi });
+    tiliote.tuo(QVariantList { rivi });
     QCOMPARE(tiliote.rowCount(), 1);
     QCOMPARE(lisays.count(), 1);
     QCOMPARE(lisays.at(0).at(1).toInt(), 0);
     QCOMPARE(lisays.at(0).at(2).toInt(), 0);
 
-    tiliote.tuo(QVariantList{ rivi, rivi });
+    tiliote.tuo(QVariantList { rivi, rivi });
     QCOMPARE(tiliote.rowCount(), 3);
     QCOMPARE(lisays.count(), 2);
     QCOMPARE(lisays.at(1).at(1).toInt(), 1);
@@ -281,14 +279,14 @@ void VakausTesti::laskutaulu_tyhjaPaivitysEiKaadu()
     tapahtuma.insert(QStringLiteral("euro"), QStringLiteral("40.00"));
     tapahtuma.insert(QStringLiteral("tili"), 1910);
     tapahtuma.insert(QStringLiteral("era"), era);
-    tiliote.tuo(QVariantList{ tapahtuma });
+    tiliote.tuo(QVariantList { tapahtuma });
 
     QVariantMap lasku;
     lasku.insert(QStringLiteral("avoin"), QStringLiteral("100.00"));
     lasku.insert(QStringLiteral("eraid"), 7);
     lasku.insert(QStringLiteral("summa"), QStringLiteral("100.00"));
     lasku.insert(QStringLiteral("pvm"), QDate(2020, 1, 10));
-    laskut.syota(QVariantList{ lasku });
+    laskut.syota(QVariantList { lasku });
 
     QCOMPARE(laskut.rowCount(), 1);
     QVERIFY(muuttui.count() > 0);

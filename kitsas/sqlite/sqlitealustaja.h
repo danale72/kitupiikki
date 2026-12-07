@@ -23,8 +23,7 @@
 
 class QProgressDialog;
 
-class SqliteAlustaja : public QObject
-{
+class SqliteAlustaja : public QObject {
     Q_OBJECT
 public:
     static bool luoKirjanpito(const QString& polku, const QVariantMap& initials);
@@ -37,8 +36,7 @@ protected:
     bool lopputoimet();
 
     QSqlDatabase db;
-    QProgressDialog *progress = nullptr;
-
+    QProgressDialog* progress = nullptr;
 };
 
 #endif // SQLITEALUSTAJA_H

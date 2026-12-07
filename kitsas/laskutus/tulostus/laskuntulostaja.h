@@ -28,22 +28,21 @@ class KitsasInterface;
 class QPagedPaintDevice;
 class QPainter;
 
-class LaskunTulostaja : public QObject, public SivunVaihtaja
-{
+class LaskunTulostaja : public QObject, public SivunVaihtaja {
     Q_OBJECT
 public:
-    explicit LaskunTulostaja(KitsasInterface* kitsas, QObject *parent = nullptr);
+    explicit LaskunTulostaja(KitsasInterface* kitsas, QObject* parent = nullptr);
 
-    void tulosta(Tosite &tosite,
-                 QPagedPaintDevice* printer,
-                 QPainter* painter);
+    void tulosta(Tosite& tosite,
+        QPagedPaintDevice* printer,
+        QPainter* painter);
 
-    QByteArray pdf( Tosite& tosite);
-    void tallennaLaskuLiite( Tosite& tosite);
+    QByteArray pdf(Tosite& tosite);
+    void tallennaLaskuLiite(Tosite& tosite);
 
 public:
-    virtual qreal vaihdaSivua(QPainter *painter, QPagedPaintDevice *device) override;
-    qreal tulostaErittely(const QStringList& erittely, QPainter *painter, QPagedPaintDevice *device, qreal alalaita);    
+    virtual qreal vaihdaSivua(QPainter* painter, QPagedPaintDevice* device) override;
+    qreal tulostaErittely(const QStringList& erittely, QPainter* painter, QPagedPaintDevice* device, qreal alalaita);
 
 signals:
     void laskuLiiteTallennettu(QVariantMap tosite);
@@ -54,16 +53,15 @@ protected:
     qreal tulostaBanner(QPainter* painter, const QString& bannerId);
 
     void tulostaLuonnos(QPainter* painter);
-    qreal tulostaRuudukko(Tosite &tosite, QPainter* painter, QPagedPaintDevice* device, qreal alalaita, bool tulostaKuukaudet = true);
-    qreal muistutettavatLaskut(Tosite &tosite, QPainter* painter, QPagedPaintDevice* device, qreal alalaita);    
+    qreal tulostaRuudukko(Tosite& tosite, QPainter* painter, QPagedPaintDevice* device, qreal alalaita, bool tulostaKuukaudet = true);
+    qreal muistutettavatLaskut(Tosite& tosite, QPainter* painter, QPagedPaintDevice* device, qreal alalaita);
 
 private:
-    KitsasInterface *kitsas_;
+    KitsasInterface* kitsas_;
     LaskunTietoLaatikko tietoLaatikko_;
     LaskunAlaosa alaOsa_;
     QString kieli_;
     QColor varjoVari_;
-
 };
 
 #endif // LASKUNTULOSTAJA_H

@@ -26,20 +26,18 @@
  * Rahamäärä on tallennettu sentteinä, ja delegaatti muuntaa euroiksi ja euroista
  *
  */
-class EuroDelegaatti : public QItemDelegate
-{
+class EuroDelegaatti : public QItemDelegate {
     Q_OBJECT
 public:
     enum {
         MiinusRooli = Qt::UserRole + 1234
     };
 
-    EuroDelegaatti(QObject *parent = nullptr);
+    EuroDelegaatti(QObject* parent = nullptr);
 
-    QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const;
-
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const;
 };
 
 #endif // EURODELEGAATTI_H

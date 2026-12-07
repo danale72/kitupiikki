@@ -8,12 +8,11 @@ class DebugTiedotDlg;
 }
 class JarjestelmaTiedot;
 
-class DebugTiedotDlg : public QDialog
-{
+class DebugTiedotDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit DebugTiedotDlg(QWidget *parent = nullptr);
+    explicit DebugTiedotDlg(QWidget* parent = nullptr);
     ~DebugTiedotDlg();
 
     void accept() override;
@@ -24,8 +23,8 @@ protected:
     void virhe();
 
 private:
-    Ui::DebugTiedotDlg *ui;
-    JarjestelmaTiedot *jarjestelma;
+    Ui::DebugTiedotDlg* ui;
+    JarjestelmaTiedot* jarjestelma;
 };
 
 #endif // DEBUGTIEDOTDLG_H

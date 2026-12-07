@@ -19,8 +19,7 @@
 
 #include <QAbstractListModel>
 
-class AsiakasToimittajaListaModel : public QAbstractListModel
-{
+class AsiakasToimittajaListaModel : public QAbstractListModel {
     Q_OBJECT
 
 private:
@@ -37,19 +36,18 @@ public:
         IdRooli = Qt::UserRole
     };
 
-
-    explicit AsiakasToimittajaListaModel(QObject *parent = nullptr);
+    explicit AsiakasToimittajaListaModel(QObject* parent = nullptr);
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     int idAlvTunnuksella(const QString tunnus) const;
     int idNimella(const QString& nimi) const;
     QString nimi(int id) const;
 
-    static AsiakasToimittajaListaModel *instanssi();
+    static AsiakasToimittajaListaModel* instanssi();
 
     /** Hakee listan, jos se on merkitty vanhentuneeksi */
     void varmistaLadattu();

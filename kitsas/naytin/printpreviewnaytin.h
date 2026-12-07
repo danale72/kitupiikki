@@ -25,23 +25,21 @@ class QPrinter;
 
 namespace Naytin {
 
-
 /**
  * @brief QPrintPreviewWidgetillä toteutettujen näyttimien kantaluokka
  */
-class PrintPreviewNaytin : public AbstraktiNaytin
-{
+class PrintPreviewNaytin : public AbstraktiNaytin {
     Q_OBJECT
 public:
-    PrintPreviewNaytin(QWidget *parent = nullptr);
+    PrintPreviewNaytin(QWidget* parent = nullptr);
     virtual ~PrintPreviewNaytin() override;
 
-    virtual QString tiedostonMuoto() const override { return tr("pdf-tiedosto (*.pdf)");}
+    virtual QString tiedostonMuoto() const override { return tr("pdf-tiedosto (*.pdf)"); }
     virtual QString tiedostonPaate() const override { return "pdf"; }
 
     virtual QWidget* widget() override;
 
-    virtual bool voikoZoomata() const override { return true;}
+    virtual bool voikoZoomata() const override { return true; }
 
 public slots:
     virtual void paivita() const override;
@@ -50,10 +48,10 @@ public slots:
     virtual void zoomOut() override;
     virtual void zoomFit() override;
 
-    virtual QPrinter * printer() override;
+    virtual QPrinter* printer() override;
 
 protected:
-    QPrintPreviewWidget *widget_ ;
+    QPrintPreviewWidget* widget_;
     QPrinter* printer_;
 };
 

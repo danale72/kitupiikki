@@ -24,12 +24,11 @@ namespace Ui {
 class MaksumuistutusDialogi;
 }
 
-class UusiMaksumuistutusDialogi : public QDialog
-{
+class UusiMaksumuistutusDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    UusiMaksumuistutusDialogi(QVariantList muistutuslista, QWidget *parent = nullptr);
+    UusiMaksumuistutusDialogi(QVariantList muistutuslista, QWidget* parent = nullptr);
     ~UusiMaksumuistutusDialogi() override;
 
     void kaynnista();
@@ -47,7 +46,7 @@ protected:
     void merkkaaMuistutetuksi(const QVariantMap& data);
 
 private:
-    Ui::MaksumuistutusDialogi *ui;
+    Ui::MaksumuistutusDialogi* ui;
 
     QVariantList lista_;
     int nykyinen_ = -1;

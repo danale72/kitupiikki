@@ -24,8 +24,7 @@
 /**
  * @brief Tar-arkiston muodostaminen
  */
-class TarArkisto : protected QFile
-{
+class TarArkisto : protected QFile {
 public:
     TarArkisto(const QString& polku);
     ~TarArkisto();
@@ -50,7 +49,6 @@ public:
     void lopeta();
 
 protected:
-
 };
 
 #endif // TARARKISTO_H

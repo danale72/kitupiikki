@@ -20,13 +20,12 @@
 #include <QJsonDocument>
 #include <QSet>
 
-InitRoute::InitRoute(SqlModel *model) :
-    SQLiteRoute(model,"/init")
+InitRoute::InitRoute(SqlModel* model)
+    : SQLiteRoute(model, "/init")
 {
-
 }
 
-QVariant InitRoute::get(const QString & /*polku*/, const QUrlQuery& /*urlquery*/)
+QVariant InitRoute::get(const QString& /*polku*/, const QUrlQuery& /*urlquery*/)
 {
     QVariantMap map;
     // Asetukset
@@ -35,21 +34,19 @@ QVariant InitRoute::get(const QString & /*polku*/, const QUrlQuery& /*urlquery*/
 
     QVariantMap asetukset;
 
-    while( kysely.next()) {
-        asetukset.insert( kysely.value(0).toString(),
-                          kysely.value(1).toString());
+    while (kysely.next()) {
+        asetukset.insert(kysely.value(0).toString(),
+            kysely.value(1).toString());
     }
     map.insert("asetukset", asetukset);
 
-
     // Tilit
 
-    kysely.exec( "SELECT numero, tyyppi, json, iban FROM ( "
-                 "SELECT CAST(numero AS text) AS numero, 'H' || CAST(taso AS text) AS tyyppi, json, taso, CAST(NULL AS varchar) AS iban FROM Otsikko "
-                 "UNION SELECT CAST(numero AS text), tyyppi, json, 99, iban FROM Tili "
-                 ") AS sub ORDER BY numero, taso");
+    kysely.exec("SELECT numero, tyyppi, json, iban FROM ( "
+                "SELECT CAST(numero AS text) AS numero, 'H' || CAST(taso AS text) AS tyyppi, json, taso, CAST(NULL AS varchar) AS iban FROM Otsikko "
+                "UNION SELECT CAST(numero AS text), tyyppi, json, 99, iban FROM Tili "
+                ") AS sub ORDER BY numero, taso");
     map.insert("tilit", resultList(kysely));
-
 
     // Kohdennukset
     kysely.exec("select * from Kohdennus");
@@ -61,7 +58,7 @@ QVariant InitRoute::get(const QString & /*polku*/, const QUrlQuery& /*urlquery*/
 
     QStringList sarjat;
     kysely.exec("SELECT DISTINCT sarja FROM Tosite WHERE tila > 0");
-    while( kysely.next())
+    while (kysely.next())
         sarjat.append(kysely.value(0).toString());
     map.insert("tositesarjat", sarjat);
 
@@ -78,64 +75,64 @@ QVariant InitRoute::get(const QString & /*polku*/, const QUrlQuery& /*urlquery*/
     return map;
 }
 
-QVariant InitRoute::patch(const QString & /*polku*/, const QVariant &data)
+QVariant InitRoute::patch(const QString& /*polku*/, const QVariant& data)
 {
     const QVariantMap map = data.toMap();
     // Tilikartan päivitys on satoja kirjoituksia: yhtenä tapahtumana SQLite ei synkronoi
     // levyä jokaisen jälkeen eikä Postgres vaadi erillistä vahvistusta jokaiselle
     kirjoitaTapahtumana([this, &map]() {
-        const bool asetukset = paivitaAsetukset( map.value("asetukset").toMap() );
-        const bool tilit = paivitaTilit( map.value("tilit").toList());
+        const bool asetukset = paivitaAsetukset(map.value("asetukset").toMap());
+        const bool tilit = paivitaTilit(map.value("tilit").toList());
         return asetukset && tilit;
     });
 
     return QVariant();
 }
 
-bool InitRoute::paivitaAsetukset(const QVariantMap &map)
+bool InitRoute::paivitaAsetukset(const QVariantMap& map)
 {
-    QMapIterator<QString,QVariant> iter(map);
+    QMapIterator<QString, QVariant> iter(map);
     QSet<QString> muokatut;
     bool kaikki = true;
 
     QSqlQuery qry(db());
     qry.exec("SELECT avain FROM Asetus WHERE muokattu IS NOT NULL");
     while (qry.next()) {
-        muokatut.insert( qry.value(0).toString() );
+        muokatut.insert(qry.value(0).toString());
     }
 
     qry.prepare("INSERT INTO Asetus (avain,arvo) VALUES (?,?) "
-                    "ON CONFLICT (avain) DO UPDATE SET arvo = EXCLUDED.arvo ");
+                "ON CONFLICT (avain) DO UPDATE SET arvo = EXCLUDED.arvo ");
 
-    while( iter.hasNext()) {
+    while (iter.hasNext()) {
         iter.next();
-        if( !muokatut.contains(iter.key()) ) {
-            qry.addBindValue( iter.key() );
-            if( iter.value().toString().isEmpty() )
-                qry.addBindValue( QString::fromUtf8( QJsonDocument::fromVariant( iter.value() ).toJson(QJsonDocument::Compact) )  );
+        if (!muokatut.contains(iter.key())) {
+            qry.addBindValue(iter.key());
+            if (iter.value().toString().isEmpty())
+                qry.addBindValue(QString::fromUtf8(QJsonDocument::fromVariant(iter.value()).toJson(QJsonDocument::Compact)));
             else
-                qry.addBindValue( iter.value().toString() );
+                qry.addBindValue(iter.value().toString());
             kaikki &= qry.exec();
         }
     }
     return kaikki;
 }
 
-bool InitRoute::paivitaTilit(const QVariantList &list)
+bool InitRoute::paivitaTilit(const QVariantList& list)
 {
     bool kaikki = true;
     QSet<int> muokatutTilit;
-    QSet<QPair<int,int>> muokatutOtsikot;
+    QSet<QPair<int, int>> muokatutOtsikot;
 
     QSqlQuery qry(db());
     qry.exec("SELECT numero FROM Tili WHERE muokattu IS NOT NULL");
     while (qry.next()) {
-        muokatutTilit.insert( qry.value(0).toInt() );
+        muokatutTilit.insert(qry.value(0).toInt());
     }
 
     qry.exec("SELECT numero,taso FROM Otsikko WHERE muokattu IS NOT NULL");
     while (qry.next()) {
-        muokatutOtsikot.insert( qMakePair( qry.value(0).toInt(), qry.value(1).toInt() ) );
+        muokatutOtsikot.insert(qMakePair(qry.value(0).toInt(), qry.value(1).toInt()));
     }
 
     QSqlQuery tiliKysely(db());
@@ -150,23 +147,22 @@ bool InitRoute::paivitaTilit(const QVariantList &list)
                           "ON CONFLICT(numero,taso) DO UPDATE SET "
                           "json=EXCLUDED.json");
 
-
-    for( const auto& item : qAsConst( list )) {
+    for (const auto& item : qAsConst(list)) {
         QVariantMap map = item.toMap();
 
         int numero = map.take("numero").toInt();
         QString tyyppi = map.take("tyyppi").toString();
         QString json = mapToJson(map);
-        if( tyyppi.startsWith('H')) {
+        if (tyyppi.startsWith('H')) {
             int taso = tyyppi.mid(1).toInt();
-            if( muokatutOtsikot.contains( qMakePair(numero,taso) ))
+            if (muokatutOtsikot.contains(qMakePair(numero, taso)))
                 continue;
             otsikkoKysely.addBindValue(numero);
             otsikkoKysely.addBindValue(taso);
             otsikkoKysely.addBindValue(json);
             kaikki &= otsikkoKysely.exec();
         } else {
-            if( muokatutTilit.contains(numero))
+            if (muokatutTilit.contains(numero))
                 continue;
 
             tiliKysely.addBindValue(numero);

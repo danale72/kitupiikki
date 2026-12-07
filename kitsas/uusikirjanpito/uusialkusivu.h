@@ -20,11 +20,10 @@
 #include <QWizardPage>
 
 namespace Ui {
-    class UusiAloitus;
+class UusiAloitus;
 }
 
-class UusiAlkuSivu : public QWizardPage
-{
+class UusiAlkuSivu : public QWizardPage {
     Q_OBJECT
 public:
     UusiAlkuSivu();
@@ -34,7 +33,7 @@ protected slots:
 
 protected:
     void initializePage() override;
-    Ui::UusiAloitus *ui;
+    Ui::UusiAloitus* ui;
 };
 
 #endif // UUSIALKUSIVU_H

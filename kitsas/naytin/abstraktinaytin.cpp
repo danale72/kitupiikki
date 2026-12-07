@@ -17,16 +17,13 @@
 #include "abstraktinaytin.h"
 #include "db/kirjanpito.h"
 
-
-Naytin::AbstraktiNaytin::AbstraktiNaytin( QObject *parent)
-    :  QObject (parent)
+Naytin::AbstraktiNaytin::AbstraktiNaytin(QObject* parent)
+    : QObject(parent)
 {
-
 }
 
 Naytin::AbstraktiNaytin::~AbstraktiNaytin()
 {
-
 }
 
 void Naytin::AbstraktiNaytin::raidoita(bool raidat)
@@ -37,10 +34,9 @@ void Naytin::AbstraktiNaytin::raidoita(bool raidat)
 
 void Naytin::AbstraktiNaytin::asetaSuunta(QPageLayout::Orientation /*suunta*/)
 {
-
 }
 
-QPrinter *Naytin::AbstraktiNaytin::printer()
+QPrinter* Naytin::AbstraktiNaytin::printer()
 {
     return kp()->printer();
 }

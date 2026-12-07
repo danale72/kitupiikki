@@ -23,14 +23,13 @@
 #include <QDialog>
 
 namespace Ui {
-    class Poistaja;
+class Poistaja;
 }
 
-class Jaksottaja : public QDialog
-{
+class Jaksottaja : public QDialog {
     Q_OBJECT
 public:
-    Jaksottaja(QWidget *parent = nullptr);
+    Jaksottaja(QWidget* parent = nullptr);
     ~Jaksottaja();
 
     bool teeJaksotukset(const Tilikausi& kausi, const QVariantList& jaksotukset, double verovelka);
@@ -47,7 +46,7 @@ protected slots:
     void jaksotusValmis();
 
 protected:
-    Ui::Poistaja *ui;
+    Ui::Poistaja* ui;
 };
 
 #endif // JAKSOTTAJA_H

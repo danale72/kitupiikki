@@ -19,15 +19,14 @@
 
 #include "../sqliteroute.h"
 
-class TuontiTulkki : public SQLiteRoute
-{
+class TuontiTulkki : public SQLiteRoute {
 public:
-    TuontiTulkki( SqlModel *model);
+    TuontiTulkki(SqlModel* model);
 
-    QVariant post(const QString &polku, const QVariant &data) override;
+    QVariant post(const QString& polku, const QVariant& data) override;
 
 protected:
-    QVariant tiliote(QVariantMap &map);
+    QVariant tiliote(QVariantMap& map);
 
     void tilioteTulorivi(QVariantMap& rivi);
 

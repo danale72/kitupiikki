@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir aloitussivu
-  * @brief Aloitussivu
-  */
+ * @dir aloitussivu
+ * @brief Aloitussivu
+ */
 
 #ifndef ALOITUSSIVU_H
 #define ALOITUSSIVU_H
@@ -37,7 +37,6 @@
 
 class QListWidgetItem;
 
-
 class LoginService;
 
 /**
@@ -45,8 +44,7 @@ class LoginService;
  *
  *
  */
-class AloitusSivu : public KitupiikkiSivu
-{
+class AloitusSivu : public KitupiikkiSivu {
     Q_OBJECT
 
     enum Tabs {
@@ -57,7 +55,7 @@ class AloitusSivu : public KitupiikkiSivu
     };
 
 public:
-    AloitusSivu(QWidget *parent = nullptr);
+    AloitusSivu(QWidget* parent = nullptr);
     ~AloitusSivu() override;
 
     bool poistuSivulta(int minne) override;
@@ -93,14 +91,14 @@ public slots:
 protected slots:
     void kpInfoSaapuu(QVariant* data);
 
-private slots:    
+private slots:
     void kirjauduttu(const PilviKayttaja& kayttaja);
     void loginVirhe();
 
     void pilviLogout();
     void logoMuuttui();
     void haeKpInfo();
-    void siirraPilveen();    
+    void siirraPilveen();
     void vaihdaSalasanaUuteen();
 
 signals:
@@ -110,17 +108,18 @@ signals:
 protected:
     void initLoginService();
     void paivitaPostgresLista();
-    enum PilviPino { KIRJAUDU, LISTA, SISAANTULO };
+    enum PilviPino { KIRJAUDU,
+        LISTA,
+        SISAANTULO };
 
 protected:
-    Ui::Aloitus *ui;
+    Ui::Aloitus* ui;
     bool sivulla = false;
-    bool kelpoEmail_=false;
+    bool kelpoEmail_ = false;
     QSortFilterProxyModel* pilviProxy_ = nullptr;
 
     LoginService* login_;
     PostgresYhteys pgSessioYhteys_;
-
 };
 
 #endif // ALOITUSSIVU_H

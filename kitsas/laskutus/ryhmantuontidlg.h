@@ -26,22 +26,21 @@ namespace Ui {
 class RyhmanTuontiDlg;
 }
 
-class RyhmanTuontiDlg : public QDialog
-{
+class RyhmanTuontiDlg : public QDialog {
     Q_OBJECT
 
 public:
-    RyhmanTuontiDlg(const QString& tiedostonnimi, QWidget *parent = nullptr);
+    RyhmanTuontiDlg(const QString& tiedostonnimi, QWidget* parent = nullptr);
     ~RyhmanTuontiDlg();
-    RyhmanTuontiModel* data() { return model;}
+    RyhmanTuontiModel* data() { return model; }
 
 public slots:
     void vaihdaSarake();
     void naytaSarake(const QItemSelection& valinta);
 
 private:
-    Ui::RyhmanTuontiDlg *ui;
-    RyhmanTuontiModel *model;
+    Ui::RyhmanTuontiDlg* ui;
+    RyhmanTuontiModel* model;
 };
 
 #endif // RYHMANTUONTIDLG_H

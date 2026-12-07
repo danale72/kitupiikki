@@ -29,12 +29,10 @@
 // object can sit under two ids (a save response applied twice), so the second
 // delete runs the QByteArray destructor on freed memory.
 
-class TyhjaKitsas : public KitsasInterface
-{
+class TyhjaKitsas : public KitsasInterface {
 };
 
-class TestattavaLiiteCache : public LiiteCache
-{
+class TestattavaLiiteCache : public LiiteCache {
 public:
     using LiiteCache::LiiteCache;
     using LiiteCache::liiteSaapuu;
@@ -46,8 +44,7 @@ public:
     CacheLiite* uusin() const { return uusin_; }
 };
 
-class LiiteCacheTest : public QObject
-{
+class LiiteCacheTest : public QObject {
     Q_OBJECT
 
 private slots:
@@ -93,18 +90,18 @@ void LiiteCacheTest::tarkistaLista(CacheLiite* vanhin, CacheLiite* uusin, const 
     QVERIFY(uusin);
 
     QList<CacheLiite*> eteen;
-    for( CacheLiite* liite = vanhin; liite; liite = liite->seuraava()) {
+    for (CacheLiite* liite = vanhin; liite; liite = liite->seuraava()) {
         eteen.append(liite);
-        if( liite->seuraava())
+        if (liite->seuraava())
             QCOMPARE(liite->seuraava()->edellinen(), liite);
     }
     QCOMPARE(eteen, odotettu);
     QCOMPARE(eteen.last(), uusin);
 
     QList<CacheLiite*> taakse;
-    for( CacheLiite* liite = uusin; liite; liite = liite->edellinen()) {
+    for (CacheLiite* liite = uusin; liite; liite = liite->edellinen()) {
         taakse.prepend(liite);
-        if( liite->edellinen())
+        if (liite->edellinen())
             QCOMPARE(liite->edellinen()->seuraava(), liite);
     }
     QCOMPARE(taakse, odotettu);
@@ -212,7 +209,7 @@ void LiiteCacheTest::kokoRaja_hylkaaVanhimmanJaPalauttaaSen()
     QCOMPARE(a->seuraava(), nullptr);
     QCOMPARE(a->edellinen(), nullptr);
     QCOMPARE(cache.koko(), aitoB.size() + aitoC.size());
-    tarkistaLista(cache.vanhin(), cache.uusin(), {b, c});
+    tarkistaLista(cache.vanhin(), cache.uusin(), { b, c });
 
     // Move b to the front, then open the evicted attachment again. A stale
     // seuraava on a would clear b's back-link and split the list.
@@ -224,7 +221,7 @@ void LiiteCacheTest::kokoRaja_hylkaaVanhimmanJaPalauttaaSen()
     QVERIFY(a->data().isEmpty());
     QCOMPARE(b->data(), aitoB);
     QCOMPARE(c->data(), aitoC);
-    tarkistaLista(cache.vanhin(), cache.uusin(), {c, b, a});
+    tarkistaLista(cache.vanhin(), cache.uusin(), { c, b, a });
 }
 
 void LiiteCacheTest::tyhjenna_lukittuEiJataSeuraajaa()
@@ -302,7 +299,7 @@ void LiiteCacheTest::binaariLiite_tallentuuSellaisenaan()
 
     // Rakenteinen vastaus tallennetaan JSONina
     CacheLiite* rakenne = cache.liite(2);
-    QVariant map(QVariantMap{{QStringLiteral("a"), 1}});
+    QVariant map(QVariantMap { { QStringLiteral("a"), 1 } });
     cache.liiteSaapuu(2, &map);
     QCOMPARE(QJsonDocument::fromJson(rakenne->data()).toVariant().toMap().value(QStringLiteral("a")).toInt(), 1);
 }
@@ -312,18 +309,18 @@ void LiiteCacheTest::tositeValimuisti_otetaanKerran()
     TyhjaKitsas kitsas;
     TestattavaLiiteCache cache(nullptr, &kitsas);
 
-    cache.tositeSaapuu(10, QVariantMap{{QStringLiteral("id"), 10}, {QStringLiteral("otsikko"), QStringLiteral("A")}});
+    cache.tositeSaapuu(10, QVariantMap { { QStringLiteral("id"), 10 }, { QStringLiteral("otsikko"), QStringLiteral("A") } });
     QVariantMap tosite;
     QVERIFY(!cache.otaTosite(11, &tosite));
     QVERIFY(cache.otaTosite(10, &tosite));
     QCOMPARE(tosite.value(QStringLiteral("otsikko")).toString(), QStringLiteral("A"));
     QVERIFY(!cache.otaTosite(10, &tosite));
 
-    cache.tositeSaapuu(12, QVariantMap{{QStringLiteral("id"), 12}});
+    cache.tositeSaapuu(12, QVariantMap { { QStringLiteral("id"), 12 } });
     cache.tyhjennaTositteet();
     QCOMPARE(cache.tositteitaValimuistissa(), 0);
 
-    cache.tositeSaapuu(13, QVariantMap{{QStringLiteral("id"), 13}});
+    cache.tositeSaapuu(13, QVariantMap { { QStringLiteral("id"), 13 } });
     cache.tyhjenna();
     QCOMPARE(cache.tositteitaValimuistissa(), 0);
 }
@@ -334,21 +331,18 @@ void LiiteCacheTest::tositeValimuisti_tallennusUnohtaaSamanEranTositteet()
     TestattavaLiiteCache cache(nullptr, &kitsas);
 
     auto vienti = [](int id, int era) {
-        return QVariantMap{{QStringLiteral("id"), id},
-                           {QStringLiteral("era"), QVariantMap{{QStringLiteral("id"), era}}}};
+        return QVariantMap { { QStringLiteral("id"), id },
+            { QStringLiteral("era"), QVariantMap { { QStringLiteral("id"), era } } } };
     };
     // Tosite 20 on lasku (erä = sen oma vienti 200), tosite 21 sen maksu, tosite 22 ei liity
-    cache.tositeSaapuu(20, QVariantMap{{QStringLiteral("id"), 20},
-                                       {QStringLiteral("viennit"), QVariantList{vienti(200, 200)}}});
-    cache.tositeSaapuu(21, QVariantMap{{QStringLiteral("id"), 21},
-                                       {QStringLiteral("viennit"), QVariantList{vienti(210, 200)}}});
-    cache.tositeSaapuu(22, QVariantMap{{QStringLiteral("id"), 22},
-                                       {QStringLiteral("viennit"), QVariantList{vienti(220, 0)}}});
-    cache.tositeSaapuu(23, QVariantMap{{QStringLiteral("id"), 23}});
+    cache.tositeSaapuu(20, QVariantMap { { QStringLiteral("id"), 20 }, { QStringLiteral("viennit"), QVariantList { vienti(200, 200) } } });
+    cache.tositeSaapuu(21, QVariantMap { { QStringLiteral("id"), 21 }, { QStringLiteral("viennit"), QVariantList { vienti(210, 200) } } });
+    cache.tositeSaapuu(22, QVariantMap { { QStringLiteral("id"), 22 }, { QStringLiteral("viennit"), QVariantList { vienti(220, 0) } } });
+    cache.tositeSaapuu(23, QVariantMap { { QStringLiteral("id"), 23 } });
 
     // Tallennetaan toinen maksu samaan erään sekä itse tosite 23
-    cache.tositeTallennettu(QVariantMap{{QStringLiteral("id"), 23},
-                                        {QStringLiteral("viennit"), QVariantList{vienti(230, 200)}}});
+    cache.tositeTallennettu(QVariantMap { { QStringLiteral("id"), 23 },
+        { QStringLiteral("viennit"), QVariantList { vienti(230, 200) } } });
 
     QVariantMap tosite;
     QVERIFY(!cache.otaTosite(20, &tosite));
@@ -357,8 +351,8 @@ void LiiteCacheTest::tositeValimuisti_tallennusUnohtaaSamanEranTositteet()
     QVERIFY(cache.otaTosite(22, &tosite));
 
     // Uusi tosite (ei vielä tunnistetta) unohtaa kaiken
-    cache.tositeSaapuu(24, QVariantMap{{QStringLiteral("id"), 24}});
-    cache.tositeTallennettu(QVariantMap{});
+    cache.tositeSaapuu(24, QVariantMap { { QStringLiteral("id"), 24 } });
+    cache.tositeTallennettu(QVariantMap {});
     QCOMPARE(cache.tositteitaValimuistissa(), 0);
 }
 
@@ -367,7 +361,7 @@ void LiiteCacheTest::tositeValimuisti_kokoRajoitettu()
     TyhjaKitsas kitsas;
     TestattavaLiiteCache cache(nullptr, &kitsas);
     for (int i = 1; i <= 50; ++i)
-        cache.tositeSaapuu(i, QVariantMap{{QStringLiteral("id"), i}});
+        cache.tositeSaapuu(i, QVariantMap { { QStringLiteral("id"), i } });
     QVERIFY(cache.tositteitaValimuistissa() <= 6);
     QVariantMap tosite;
     QVERIFY(cache.otaTosite(50, &tosite));
@@ -401,7 +395,7 @@ void LiiteCacheTest::thumb_lasketaanKerranEikaPdfsta()
 // QT_GUI_LIB defines, and Meson's Qt dependency does not add those when Qt is
 // installed as macOS frameworks. QTEST_MAIN then creates a QCoreApplication
 // and thumb() cannot build a QPixmap. Same setup QTEST_MAIN does with widgets.
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
     app.setAttribute(Qt::AA_Use96Dpi, true);

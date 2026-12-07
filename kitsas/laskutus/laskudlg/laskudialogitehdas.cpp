@@ -36,15 +36,13 @@
 
 #include "kieli/monikielinen.h"
 
-
-LaskuDialogiTehdas::LaskuDialogiTehdas(KitsasInterface *kitsas, QObject *parent) :
-    QObject(parent),
-    kitsas_(kitsas)
+LaskuDialogiTehdas::LaskuDialogiTehdas(KitsasInterface* kitsas, QObject* parent)
+    : QObject(parent)
+    , kitsas_(kitsas)
 {
-
 }
 
-void LaskuDialogiTehdas::kaynnista(KitsasInterface *interface, QObject* parent)
+void LaskuDialogiTehdas::kaynnista(KitsasInterface* interface, QObject* parent)
 {
     instanssi__ = new LaskuDialogiTehdas(interface, parent);
 }
@@ -52,28 +50,27 @@ void LaskuDialogiTehdas::kaynnista(KitsasInterface *interface, QObject* parent)
 void LaskuDialogiTehdas::naytaLasku(int tositeId)
 {
     Tosite* tosite = new Tosite(instanssi__);
-    connect( tosite, &Tosite::ladattu, instanssi__, &LaskuDialogiTehdas::tositeLadattu);
+    connect(tosite, &Tosite::ladattu, instanssi__, &LaskuDialogiTehdas::tositeLadattu);
     tosite->lataa(tositeId);
 }
 
-KantaLaskuDialogi *LaskuDialogiTehdas::myyntilasku(int asiakasId)
+KantaLaskuDialogi* LaskuDialogiTehdas::myyntilasku(int asiakasId)
 {
     Tosite* tosite = new Tosite();
     alustaMyyntilaskuTosite(tosite);
     tosite->asetaKumppani(asiakasId);
 
-
-    KantaLaskuDialogi *dlg = new TavallinenLaskuDialogi(tosite);
+    KantaLaskuDialogi* dlg = new TavallinenLaskuDialogi(tosite);
     dlg->show();
     return dlg;
 }
 
-KantaLaskuDialogi *LaskuDialogiTehdas::ryhmalasku()
+KantaLaskuDialogi* LaskuDialogiTehdas::ryhmalasku()
 {
     Tosite* tosite = new Tosite();
     alustaMyyntilaskuTosite(tosite);
 
-    RyhmaLaskuDialogi *dlg = new RyhmaLaskuDialogi(tosite);
+    RyhmaLaskuDialogi* dlg = new RyhmaLaskuDialogi(tosite);
     dlg->show();
     return dlg;
 }
@@ -81,37 +78,36 @@ KantaLaskuDialogi *LaskuDialogiTehdas::ryhmalasku()
 void LaskuDialogiTehdas::hyvityslasku(int hyvitettavaTositeId)
 {
     Tosite* tosite = new Tosite(instanssi__);
-    connect( tosite, &Tosite::ladattu, instanssi__, &LaskuDialogiTehdas::hyvitettavaLadattu);
+    connect(tosite, &Tosite::ladattu, instanssi__, &LaskuDialogiTehdas::hyvitettavaLadattu);
     tosite->lataa(hyvitettavaTositeId);
 }
 
 void LaskuDialogiTehdas::kopioi(int tositeId)
 {
-    Tosite* tosite = new Tosite(instanssi__);    
-    connect( tosite, &Tosite::ladattu, instanssi__, &LaskuDialogiTehdas::ladattuKopioitavaksi);
+    Tosite* tosite = new Tosite(instanssi__);
+    connect(tosite, &Tosite::ladattu, instanssi__, &LaskuDialogiTehdas::ladattuKopioitavaksi);
     tosite->lataa(tositeId);
 }
 
-void LaskuDialogiTehdas::alustaMyyntilaskuTosite(Tosite *tosite)
+void LaskuDialogiTehdas::alustaMyyntilaskuTosite(Tosite* tosite)
 {
     tosite->asetaTyyppi(TositeTyyppi::MYYNTILASKU);
-    tosite->asetaLaskupvm( paivamaara() );
-    tosite->lasku().setToimituspvm( paivamaara() );
-    tosite->lasku().setKieli( Kielet::instanssi()->nykyinen().toUpper());
+    tosite->asetaLaskupvm(paivamaara());
+    tosite->lasku().setToimituspvm(paivamaara());
+    tosite->lasku().setKieli(Kielet::instanssi()->nykyinen().toUpper());
 
-    tosite->asetaErapvm( Lasku::oikaiseErapaiva( paivamaara().addDays( instanssi__->kitsas_->asetukset()->luku(AsetusModel::LaskuMaksuaika) ) ) );
-    tosite->lasku().setViivastyskorko( instanssi__->kitsas_->asetukset()->asetus(AsetusModel::LaskuPeruskorko).toDouble() + 7.0 );
-    tosite->lasku().setRiviTyyppi( oletusRiviTyyppi() );
-    tosite->lasku().setHuomautusAika( instanssi__->kitsas_->asetukset()->luku("LaskuHuomautusaika") );
+    tosite->asetaErapvm(Lasku::oikaiseErapaiva(paivamaara().addDays(instanssi__->kitsas_->asetukset()->luku(AsetusModel::LaskuMaksuaika))));
+    tosite->lasku().setViivastyskorko(instanssi__->kitsas_->asetukset()->asetus(AsetusModel::LaskuPeruskorko).toDouble() + 7.0);
+    tosite->lasku().setRiviTyyppi(oletusRiviTyyppi());
+    tosite->lasku().setHuomautusAika(instanssi__->kitsas_->asetukset()->luku("LaskuHuomautusaika"));
 
     const QString kieli = Kielet::instanssi()->nykyinen().toLower();
-    tosite->lasku().setSaate( Monikielinen( kp()->asetukset()->asetus("Laskuteksti/Saate") ).kaannos(kieli) );
-    tosite->lasku().setSaateOtsikko( Monikielinen( kp()->asetukset()->asetus("Laskuteksti/Saate_otsikko")).kaannos(kieli) );
-    tosite->lasku().setLisatiedot( Monikielinen( kp()->asetukset()->asetus("Laskuteksti/Lisatiedot")).kaannos(kieli) );
-
+    tosite->lasku().setSaate(Monikielinen(kp()->asetukset()->asetus("Laskuteksti/Saate")).kaannos(kieli));
+    tosite->lasku().setSaateOtsikko(Monikielinen(kp()->asetukset()->asetus("Laskuteksti/Saate_otsikko")).kaannos(kieli));
+    tosite->lasku().setLisatiedot(Monikielinen(kp()->asetukset()->asetus("Laskuteksti/Lisatiedot")).kaannos(kieli));
 }
 
-void LaskuDialogiTehdas::naytaDialogi(Tosite *tosite)
+void LaskuDialogiTehdas::naytaDialogi(Tosite* tosite)
 {
     KantaLaskuDialogi* dlg = nullptr;
 
@@ -126,7 +122,7 @@ void LaskuDialogiTehdas::naytaDialogi(Tosite *tosite)
         dlg = new TavallinenLaskuDialogi(tosite);
     }
 
-    if( dlg )
+    if (dlg)
         dlg->show();
 }
 
@@ -135,7 +131,7 @@ void LaskuDialogiTehdas::tositeLadattu()
     Tosite* tosite = qobject_cast<Tosite*>(sender());
     disconnect(tosite, &Tosite::ladattu, nullptr, nullptr);
 
-    naytaDialogi( tosite );
+    naytaDialogi(tosite);
 }
 
 void LaskuDialogiTehdas::hyvitettavaLadattu()
@@ -146,32 +142,32 @@ void LaskuDialogiTehdas::hyvitettavaLadattu()
     const Lasku& hyvitettavaLasku = hyvitettava->constLasku();
 
     Tosite* uusi = new Tosite(instanssi__);
-    uusi->asetaTyyppi( TositeTyyppi::HYVITYSLASKU );
+    uusi->asetaTyyppi(TositeTyyppi::HYVITYSLASKU);
 
-    uusi->lasku().setKieli( hyvitettavaLasku.kieli() );
-    uusi->lasku().setLahetystapa( hyvitettavaLasku.lahetystapa() );
-    uusi->lasku().setAlkuperaisNumero( hyvitettavaLasku.numero().toLongLong() );
-    uusi->lasku().setOsoite( hyvitettavaLasku.osoite() );
-    uusi->lasku().setEmail( hyvitettavaLasku.email() );
-    uusi->lasku().setAlkuperaisPvm( hyvitettavaLasku.laskunpaiva() );
-    uusi->lasku().setValvonta( hyvitettavaLasku.valvonta() );
-    uusi->asetaViite( hyvitettavaLasku.viite() );
-    uusi->lasku().setViite( hyvitettavaLasku.viite() );
-    uusi->asetaKumppani( hyvitettava->kumppanimap() );
-    uusi->lasku().setRiviTyyppi( hyvitettavaLasku.riviTyyppi() );
-    uusi->lasku().setToiminimi( hyvitettavaLasku.toiminimi() );
+    uusi->lasku().setKieli(hyvitettavaLasku.kieli());
+    uusi->lasku().setLahetystapa(hyvitettavaLasku.lahetystapa());
+    uusi->lasku().setAlkuperaisNumero(hyvitettavaLasku.numero().toLongLong());
+    uusi->lasku().setOsoite(hyvitettavaLasku.osoite());
+    uusi->lasku().setEmail(hyvitettavaLasku.email());
+    uusi->lasku().setAlkuperaisPvm(hyvitettavaLasku.laskunpaiva());
+    uusi->lasku().setValvonta(hyvitettavaLasku.valvonta());
+    uusi->asetaViite(hyvitettavaLasku.viite());
+    uusi->lasku().setViite(hyvitettavaLasku.viite());
+    uusi->asetaKumppani(hyvitettava->kumppanimap());
+    uusi->lasku().setRiviTyyppi(hyvitettavaLasku.riviTyyppi());
+    uusi->lasku().setToiminimi(hyvitettavaLasku.toiminimi());
 
     TositeRivit* rivit = hyvitettava->rivit();
-    for(int r=0; r < rivit->rowCount(); r++) {
+    for (int r = 0; r < rivit->rowCount(); r++) {
         TositeRivi rivi = rivit->rivi(r);
         const QString& kpl = rivi.laskutetaanKpl();
-        rivi.setLaskutetaanKpl( kpl.startsWith("-") ? kpl.mid(1) : "-" + kpl );
-        rivi.setMyyntiKpl( 0 - rivi.myyntiKpl() );        
+        rivi.setLaskutetaanKpl(kpl.startsWith("-") ? kpl.mid(1) : "-" + kpl);
+        rivi.setMyyntiKpl(0 - rivi.myyntiKpl());
         uusi->rivit()->lisaaRivi(rivi);
     }
 
     HyvitysLaskuDialogi* dlg = new HyvitysLaskuDialogi(uusi);
-    dlg->asetaEra( hyvitettava->viennit()->vienti(0).eraId() );
+    dlg->asetaEra(hyvitettava->viennit()->vienti(0).eraId());
     dlg->show();
 
     hyvitettava->deleteLater();
@@ -186,30 +182,30 @@ void LaskuDialogiTehdas::ladattuKopioitavaksi()
     tosite->asetaTila(Tosite::POISTETTU);
 
     tosite->lasku().setNumero(QString());
-    tosite->loki()->lataa(QVariant());  // Tyhjennetään myös loki
+    tosite->loki()->lataa(QVariant()); // Tyhjennetään myös loki
 
     QDate jaksopaiva = tosite->lasku().jaksopvm();
     int jaksonpituus = jaksopaiva.isValid() ? tosite->laskupvm().daysTo(jaksopaiva) : 0;
-    int maksuaika = tosite->lasku().laskunpaiva().daysTo( tosite->lasku().erapvm() );
+    int maksuaika = tosite->lasku().laskunpaiva().daysTo(tosite->lasku().erapvm());
 
-    tosite->asetaLaskupvm( paivamaara() );
-    tosite->asetaErapvm( paivamaara().addDays( maksuaika ) );
+    tosite->asetaLaskupvm(paivamaara());
+    tosite->asetaErapvm(paivamaara().addDays(maksuaika));
 
-    tosite->lasku().setLaskunpaiva( tosite->laskupvm());
-    tosite->lasku().setErapaiva( tosite->erapvm() );
+    tosite->lasku().setLaskunpaiva(tosite->laskupvm());
+    tosite->lasku().setErapaiva(tosite->erapvm());
 
-    tosite->lasku().setToimituspvm( tosite->laskupvm() );
+    tosite->lasku().setToimituspvm(tosite->laskupvm());
 
     const bool alvVelvollinen = kp()->onkoAlvVelvollinen(paivamaara());
 
     // Irrotetaan tositteen viennit ja tase-erät
-    for(int i=0; i < tosite->viennit()->rowCount(); i++) {
+    for (int i = 0; i < tosite->viennit()->rowCount(); i++) {
         TositeVienti vienti = tosite->viennit()->vienti(i);
         vienti.setId(0);
-        if( vienti.eraId())
+        if (vienti.eraId())
             vienti.setEra(-1);
         // Jos alv on lakannut, niin pitää poistaa alv-koodit
-        if( vienti.alvKoodi() && !alvVelvollinen) {
+        if (vienti.alvKoodi() && !alvVelvollinen) {
             vienti.setAlvKoodi(AlvKoodi::EIALV);
             vienti.setAlvProsentti(0);
         }
@@ -217,41 +213,41 @@ void LaskuDialogiTehdas::ladattuKopioitavaksi()
         tosite->viennit()->asetaVienti(i, vienti);
     }
 
-    if( !alvVelvollinen) {
+    if (!alvVelvollinen) {
         // Poistetaan alv myös riveiltä
-        for(int i=0; i < tosite->rivit()->rowCount(); i++) {
+        for (int i = 0; i < tosite->rivit()->rowCount(); i++) {
             TositeRivi rivi = tosite->rivit()->rivi(i);
-            if( rivi.alvkoodi() == AlvKoodi::EIALV) continue;
+            if (rivi.alvkoodi() == AlvKoodi::EIALV)
+                continue;
             rivi.setAlvKoodi(AlvKoodi::EIALV);
             rivi.setAlvProsentti(0);
             tosite->rivit()->asetaRivi(i, rivi);
         }
     }
 
-    if( jaksonpituus) {
-        tosite->lasku().setJaksopvm( tosite->laskupvm().addDays( jaksonpituus ) );
+    if (jaksonpituus) {
+        tosite->lasku().setJaksopvm(tosite->laskupvm().addDays(jaksonpituus));
     }
 
-
-    ViiteNumero viite( tosite->viite());
-    if( viite.tyyppi() != ViiteNumero::ASIAKAS && viite.tyyppi() != ViiteNumero::HUONEISTO) {
+    ViiteNumero viite(tosite->viite());
+    if (viite.tyyppi() != ViiteNumero::ASIAKAS && viite.tyyppi() != ViiteNumero::HUONEISTO) {
         tosite->asetaViite(QString());
         tosite->lasku().setViite(ViiteNumero(0));
-    }   
+    }
 
     tosite->setData(Tosite::TUNNISTE, 0);
-    naytaDialogi( tosite );
+    naytaDialogi(tosite);
 }
 
 Lasku::Rivityyppi LaskuDialogiTehdas::oletusRiviTyyppi()
 {
-    if( !instanssi__->kitsas_->asetukset()->onko(AsetusModel::AlvVelvollinen))
+    if (!instanssi__->kitsas_->asetukset()->onko(AsetusModel::AlvVelvollinen))
         return Lasku::BRUTTORIVIT;
 
     int tyyppi = instanssi__->kitsas_->asetukset()->luku(AsetusModel::LaskuRiviTyyppi);
-    if( tyyppi == Lasku::BRUTTORIVIT)
+    if (tyyppi == Lasku::BRUTTORIVIT)
         return Lasku::BRUTTORIVIT;
-    else if( tyyppi == Lasku::PITKATRIVIT)
+    else if (tyyppi == Lasku::PITKATRIVIT)
         return Lasku::PITKATRIVIT;
     else
         return Lasku::NETTORIVIT;

@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir maaritys
-  * @brief Kirjanpidon määritykset
-  */
+ * @dir maaritys
+ * @brief Kirjanpidon määritykset
+ */
 
 #ifndef MAARITYSSIVU_H
 #define MAARITYSSIVU_H
@@ -39,13 +39,10 @@ class QPushButton;
 /**
  * @brief Määrityssivun sisältävä QWidget
  */
-class MaaritysSivu : public KitupiikkiSivu
-{
+class MaaritysSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
-
-    enum Sivut
-    {
+    enum Sivut {
         MINA,
         ULKOASU,
         PERUSVALINNAT,
@@ -63,17 +60,16 @@ public:
         TOSITESARJAT,
         SAHKOPOSTI,
         KIERTO,
-        VERKKOLASKU,        
+        VERKKOLASKU,
         INBOX,
         RAPORTIT,
-        LIITETIETOKAAVA,        
+        LIITETIETOKAAVA,
         VERO,
         PALKKAKIRJAUS,
-        PAIVITYS,        
+        PAIVITYS,
         LISAPALVELUT
 
     };
-
 
     MaaritysSivu();
 
@@ -96,43 +92,42 @@ public slots:
      * @brief Valitaan näytettävä sivu
      * @param item Sivut-enum
      */
-    void valitseSivu( QListWidgetItem *item);
+    void valitseSivu(QListWidgetItem* item);
     /**
      * @brief Valitaan näytettävä sivu
      * @param sivu
      */
-    void valitseSivu(const QString &otsikko);
-
-
+    void valitseSivu(const QString& otsikko);
 
     /**
      * @brief Päivittää määritysten mukaan sen, mitkä sivut näkyvät
      */
     void paivitaNakyvat();
 
-    MaaritysWidget *nykyWidget() { return nykyinen; }
+    MaaritysWidget* nykyWidget() { return nykyinen; }
 
 protected:
-    enum { SIVUTUNNISTE = Qt::UserRole, SIVUNNIMI = Qt::UserRole + 1, OHJEOSOITE = Qt::UserRole+2};
+    enum { SIVUTUNNISTE = Qt::UserRole,
+        SIVUNNIMI = Qt::UserRole + 1,
+        OHJEOSOITE = Qt::UserRole + 2 };
 
     void lisaaSivu(const QString& otsikko, Sivut sivu, const QString& ohjesivu,
-                   const QIcon& kuvake = QIcon(), const QString &nimi = QString());
+        const QIcon& kuvake = QIcon(), const QString& nimi = QString());
 
-    QListWidgetItem *item(const QString nimi);
-    QListWidgetItem *item(int sivu);
+    QListWidgetItem* item(const QString nimi);
+    QListWidgetItem* item(int sivu);
 
 protected:
-    QListWidget *lista;
+    QListWidget* lista;
 
-    MaaritysWidget *nykyinen;
-    QListWidgetItem *nykyItem;
-    QVBoxLayout *sivuleiska;
+    MaaritysWidget* nykyinen;
+    QListWidgetItem* nykyItem;
+    QVBoxLayout* sivuleiska;
 
-    QPushButton *vienappi;
-    QPushButton *paivitaNappi;
-    QPushButton *tallennanappi;
-    QPushButton *perunappi;
-
+    QPushButton* vienappi;
+    QPushButton* paivitaNappi;
+    QPushButton* tallennanappi;
+    QPushButton* perunappi;
 };
 
 #endif // MAARITYSSIVU_H

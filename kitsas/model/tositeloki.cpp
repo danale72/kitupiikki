@@ -21,12 +21,12 @@
 #include <QDateTime>
 #include <QIcon>
 
-TositeLoki::TositeLoki(QObject *parent)
+TositeLoki::TositeLoki(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
-void TositeLoki::lataa(const QVariant &data)
+void TositeLoki::lataa(const QVariant& data)
 {
     beginResetModel();
     data_ = data.toList();
@@ -42,24 +42,22 @@ void TositeLoki::clear()
 
 QVariant TositeLoki::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role != Qt::DisplayRole )
+    if (role != Qt::DisplayRole)
         return QVariant();
-    else if( orientation == Qt::Horizontal)
-    {
-        switch (section)
-        {
-            case AIKA:
-                return tr("Muokattu");
-            case KAYTTAJA:
-                return tr("Käyttäjä");
-            case TILA :
-                return tr("Tila");
+    else if (orientation == Qt::Horizontal) {
+        switch (section) {
+        case AIKA:
+            return tr("Muokattu");
+        case KAYTTAJA:
+            return tr("Käyttäjä");
+        case TILA:
+            return tr("Tila");
         }
     }
     return QVariant();
 }
 
-int TositeLoki::rowCount(const QModelIndex &parent) const
+int TositeLoki::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -67,7 +65,7 @@ int TositeLoki::rowCount(const QModelIndex &parent) const
     return data_.count();
 }
 
-int TositeLoki::columnCount(const QModelIndex &parent) const
+int TositeLoki::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -75,24 +73,23 @@ int TositeLoki::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant TositeLoki::data(const QModelIndex &index, int role) const
+QVariant TositeLoki::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     QVariantMap map = data_.at(index.row()).toMap();
 
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
         case AIKA:
             return map.value("aika").toDateTime().toLocalTime();
         case KAYTTAJA:
             return map.value("nimi").toString();
         case TILA:
-            return Tosite::tilateksti( map.value("tila").toInt() );
+            return Tosite::tilateksti(map.value("tila").toInt());
         }
-    }    
-    else if(role == Qt::EditRole) {
+    } else if (role == Qt::EditRole) {
         switch (index.column()) {
         case AIKA:
             return map.value("aika").toDateTime();
@@ -101,39 +98,38 @@ QVariant TositeLoki::data(const QModelIndex &index, int role) const
         case TILA:
             return map.value("tila").toInt();
         }
-    }
-    else if( role == Qt::UserRole)
+    } else if (role == Qt::UserRole)
         return map.value("data");
-    else if( role == TilaRooli)
+    else if (role == TilaRooli)
         return map.value("tila");
-    else if( role == AikaRooli)
+    else if (role == AikaRooli)
         return map.value("aika");
-    else if( role == IdRooli)
+    else if (role == IdRooli)
         return map.value("id");
-    else if( role == Qt::DecorationRole && index.column() == TILA)
-        return Tosite::tilakuva( map.value("tila").toInt());
+    else if (role == Qt::DecorationRole && index.column() == TILA)
+        return Tosite::tilakuva(map.value("tila").toInt());
 
     return QVariant();
 }
 
 QString TositeLoki::virheViesti() const
 {
-    if( data_.isEmpty())
+    if (data_.isEmpty())
         return QString();
 
     const QVariantMap data = data_.at(0).toMap().value("data").toMap();
     return data.value("virhe").toString();
 }
 
-void TositeLoki::haeData(const QModelIndex &index, QObject *konteksti, std::function<void (const QVariant &)> valmis)
+void TositeLoki::haeData(const QModelIndex& index, QObject* konteksti, std::function<void(const QVariant&)> valmis)
 {
     const QVariant data = index.data(DataRooli);
     const int lokiId = index.data(IdRooli).toInt();
-    if( data.isValid() || !lokiId || !kp()->yhteysModel() || kp()->onkoPilvessa() ) {
+    if (data.isValid() || !lokiId || !kp()->yhteysModel() || kp()->onkoPilvessa()) {
         valmis(data);
         return;
     }
     KpKysely* kysely = kpk(QString("/tositteet/loki/%1").arg(lokiId));
-    QObject::connect( kysely, &KpKysely::vastaus, konteksti, [valmis] (QVariant* vastaus) { valmis(*vastaus); });
+    QObject::connect(kysely, &KpKysely::vastaus, konteksti, [valmis](QVariant* vastaus) { valmis(*vastaus); });
     kysely->kysy();
 }

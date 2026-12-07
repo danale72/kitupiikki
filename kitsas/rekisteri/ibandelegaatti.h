@@ -19,19 +19,17 @@
 
 #include <QItemDelegate>
 
-class IbanDelegaatti : public QItemDelegate
-{
+class IbanDelegaatti : public QItemDelegate {
     Q_OBJECT
 public:
-    IbanDelegaatti(QObject *parent = nullptr);
+    IbanDelegaatti(QObject* parent = nullptr);
 
-    void paint(QPainter* painter, const QStyleOptionViewItem &option,
-               const QModelIndex& index) const override;
+    void paint(QPainter* painter, const QStyleOptionViewItem& option,
+        const QModelIndex& index) const override;
 
-    QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const override;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override;
-
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const override;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const override;
 };
 
 #endif // IBANDELEGAATTI_H

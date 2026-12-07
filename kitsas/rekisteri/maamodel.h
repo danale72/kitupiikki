@@ -20,8 +20,7 @@
 #include <QAbstractListModel>
 #include <QIcon>
 
-class MaaModel : public QAbstractListModel
-{
+class MaaModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
@@ -29,11 +28,11 @@ public:
     public:
         Maa(const QString& koodi, const QString& nimi, const QString englanniksi, const QString& alvreg = QString());
 
-        QString koodi() const { return koodi_;}
-        QString nimi() const { return nimi_;}
-        QString alvreg() const { return alvreg_;}
-        QIcon icon() const { return icon_;}
-        QString englanniksi() const { return englanniksi_;}
+        QString koodi() const { return koodi_; }
+        QString nimi() const { return nimi_; }
+        QString alvreg() const { return alvreg_; }
+        QIcon icon() const { return icon_; }
+        QString englanniksi() const { return englanniksi_; }
 
     protected:
         QString nimi_;
@@ -44,19 +43,19 @@ public:
     };
 
 public:
-    explicit MaaModel(QObject *parent = nullptr);
+    explicit MaaModel(QObject* parent = nullptr);
 
     enum {
         KoodiRooli = Qt::UserRole,
         AlvRegExpRooli = Qt::UserRole + 1
-    };    
+    };
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    static MaaModel *instanssi();
+    static MaaModel* instanssi();
     QString muotoiltuOsoite(const QVariantMap& kumppani) const;
 
     Maa maaKoodilla(const QString& koodi) const;
@@ -68,7 +67,5 @@ private:
 
     static MaaModel* instanssi__;
 };
-
-
 
 #endif // MAAMODEL_H

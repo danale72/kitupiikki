@@ -35,22 +35,23 @@
 
 #include <QMessageBox>
 
-LaskunToimittaja::LaskunToimittaja(QWidget *parent) : QWidget(parent), ui( new Ui::LaskunToimittaja)
+LaskunToimittaja::LaskunToimittaja(QWidget* parent)
+    : QWidget(parent)
+    , ui(new Ui::LaskunToimittaja)
 {
 
     ui->setupUi(this);
     hide();
-    setWindowFlags( Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+    setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
 
     rekisteroiToimittaja(Lasku::SAHKOPOSTI, new SahkopostiToimittaja(this));
     rekisteroiToimittaja(Lasku::VERKKOLASKU, new FinvoiceToimittaja(this));
     rekisteroiToimittaja(Lasku::PDF, new PdfToimittaja(this));
 
-    connect( kp(), &Kirjanpito::tietokantaVaihtui, this, &LaskunToimittaja::tyhjennaJono);
+    connect(kp(), &Kirjanpito::tietokantaVaihtui, this, &LaskunToimittaja::tyhjennaJono);
 }
 
-
-LaskunToimittaja *LaskunToimittaja::luoInstanssi(QWidget *parent)
+LaskunToimittaja* LaskunToimittaja::luoInstanssi(QWidget* parent)
 {
     instanssi__ = new LaskunToimittaja(parent);
     return instanssi__;
@@ -63,60 +64,56 @@ void LaskunToimittaja::toimita(const QList<int> laskuTositeIdt)
 
 void LaskunToimittaja::toimitaLasku(const QList<int> laskuTositeIdt)
 {
-    for(int id : laskuTositeIdt) {
-        if( !toimitettavaIdt_.contains(id)) {
-            toimitettavaIdt_.enqueue( id );
+    for (int id : laskuTositeIdt) {
+        if (!toimitettavaIdt_.contains(id)) {
+            toimitettavaIdt_.enqueue(id);
         }
     }
-    ui->progressBar->setMaximum( ui->progressBar->maximum() + laskuTositeIdt.count() );
+    ui->progressBar->setMaximum(ui->progressBar->maximum() + laskuTositeIdt.count());
 
     setStyleSheet("background-color: rgba(230, 230, 230, 125); color: black;");
 
     QWidget* pw = qobject_cast<QWidget*>(parent());
 
-    move( ( pw->width() - width()) / 2 ,
-            pw->height() -height());
+    move((pw->width() - width()) / 2,
+        pw->height() - height());
     show();
 
-    if( !kaynnissa_ ) {
+    if (!kaynnissa_) {
         kaynnissa_ = true;
         toimitaSeuraava();
     }
 }
 
-
 void LaskunToimittaja::laskuKasitelty()
 {
-    if( toimitettavaIdt_.isEmpty()) {
+    if (toimitettavaIdt_.isEmpty()) {
         // Kaikki toimitettu, näytetään tulos
 
         hide();
         kp()->muokattu();
 
-        if( onnistuneet_ && !epaonnistuneet_) {
-            if( onnistuneet_ == 1) {
-                emit kp()->onni(tr("Lasku toimitettu"), Kirjanpito::Onnistui);
+        if (onnistuneet_ && !epaonnistuneet_) {
+            if (onnistuneet_ == 1) {
+                emit kp() -> onni(tr("Lasku toimitettu"), Kirjanpito::Onnistui);
             } else {
-                emit kp()->onni(tr("%1 laskua toimitettu").arg(onnistuneet_), Kirjanpito::Onnistui);
+                emit kp() -> onni(tr("%1 laskua toimitettu").arg(onnistuneet_), Kirjanpito::Onnistui);
             }
-        } else if( epaonnistuneet_) {
+        } else if (epaonnistuneet_) {
             QStringList virhelista = virheet_.values();
-            if( onnistuneet_ > 0) {
+            if (onnistuneet_ > 0) {
                 QMessageBox::critical(nullptr,
-                                      tr("Laskujen toimittaminen epäonnistui"),
-                                      tr("%1 laskua toimitettu\n%2 laskun toimittaminen epäonnistui")
-                                        .arg(onnistuneet_)
-                                        .arg(epaonnistuneet_)
-                                      + "\n" +
-                                      tr("Toimittamatta jääneet laskut löytyvät Lähetettävät-välilehdeltä.") +
-                                      QString("\n")
-                             + virhelista.join("\n")) ;
+                    tr("Laskujen toimittaminen epäonnistui"),
+                    tr("%1 laskua toimitettu\n%2 laskun toimittaminen epäonnistui")
+                            .arg(onnistuneet_)
+                            .arg(epaonnistuneet_)
+                        + "\n" + tr("Toimittamatta jääneet laskut löytyvät Lähetettävät-välilehdeltä.") + QString("\n")
+                        + virhelista.join("\n"));
             } else {
                 QMessageBox::critical(nullptr,
-                                      tr("Laskujen toimittaminen epäonnistui"),
-                                      tr("Toimittamatta jääneet laskut löytyvät Lähetettävät-välilehdeltä.") +
-                                      QString("\n")
-                             + virhelista.join("\n")) ;
+                    tr("Laskujen toimittaminen epäonnistui"),
+                    tr("Toimittamatta jääneet laskut löytyvät Lähetettävät-välilehdeltä.") + QString("\n")
+                        + virhelista.join("\n"));
             }
         }
 
@@ -127,7 +124,7 @@ void LaskunToimittaja::laskuKasitelty()
         virheet_.clear();
         kaynnissa_ = false;
 
-        if( painter_) {
+        if (painter_) {
             // Tulostuksen lopputoimet
             painter_->end();
             kp()->printer()->setPageLayout(vanhaleiska_);
@@ -136,7 +133,7 @@ void LaskunToimittaja::laskuKasitelty()
         }
 
     } else {
-        ui->progressBar->setValue( onnistuneet_ + epaonnistuneet_);
+        ui->progressBar->setValue(onnistuneet_ + epaonnistuneet_);
         toimitaSeuraava();
     }
 }
@@ -146,8 +143,8 @@ void LaskunToimittaja::toimitaSeuraava()
     int tositeId = toimitettavaIdt_.dequeue();
     Tosite* tosite = new Tosite(this);
 
-    connect( tosite, &Tosite::ladattu, this, &LaskunToimittaja::tositeLadattu);
-    connect( tosite, &Tosite::latausvirhe, this, [this] { this->virhe(tr("Tositteen lataus epäonnistui")); });
+    connect(tosite, &Tosite::ladattu, this, &LaskunToimittaja::tositeLadattu);
+    connect(tosite, &Tosite::latausvirhe, this, [this] { this->virhe(tr("Tositteen lataus epäonnistui")); });
 
     tosite->lataa(tositeId);
 }
@@ -157,22 +154,22 @@ void LaskunToimittaja::tositeLadattu()
     Tosite* tosite = qobject_cast<Tosite*>(sender());
     tosite->disconnect();
 
-    if( tosite->tyyppi() < TositeTyyppi::MYYNTILASKU || tosite->tyyppi() > TositeTyyppi::MAKSUMUISTUTUS) {
+    if (tosite->tyyppi() < TositeTyyppi::MYYNTILASKU || tosite->tyyppi() > TositeTyyppi::MAKSUMUISTUTUS) {
         virhe(tr("Ei ole myyntilasku #%1"));
         qCritical() << "Tosite# " << tosite->id() << " Tyyppi " << tosite->tyyppi();
         return;
-    } else if( tosite->tila() == Tosite::POISTETTU) {
+    } else if (tosite->tila() == Tosite::POISTETTU) {
         virhe(tr("Lasku on poistettu"));
         qCritical() << "Tosite# " << tosite->id() << " on poistettu ";
         return;
-    } else if( tosite->pvm() < kp()->tilitpaatetty()) {
+    } else if (tosite->pvm() < kp()->tilitpaatetty()) {
         virhe(tr("Lukitulla tilikaudella"));
         qCritical() << "Tosite# " << tosite->id() << " lukitulla tilikaudella";
         return;
     }
 
-    connect( tosite, &Tosite::laskuTallennettu, this, &LaskunToimittaja::laskuTallennettu);
-    connect( tosite, &Tosite::tallennusvirhe, this, [this] { this->virhe(tr("Tallennusvirhe"));} );
+    connect(tosite, &Tosite::laskuTallennettu, this, &LaskunToimittaja::laskuTallennettu);
+    connect(tosite, &Tosite::tallennusvirhe, this, [this] { this->virhe(tr("Tallennusvirhe")); });
 
     tosite->tallennaLasku(Tosite::LAHETETAAN);
 }
@@ -183,14 +180,14 @@ void LaskunToimittaja::laskuTallennettu()
     tosite->disconnect();
 
     int toimitustapa = tosite->lasku().lahetystapa();
-    if( toimitustapa == Lasku::POSTITUS && kp()->asetukset()->onko("MaventaPostitus")) {
-        toimitustapa = Lasku::VERKKOLASKU;  // Postitus Maventan kautta
+    if (toimitustapa == Lasku::POSTITUS && kp()->asetukset()->onko("MaventaPostitus")) {
+        toimitustapa = Lasku::VERKKOLASKU; // Postitus Maventan kautta
     }
 
-    if( toimitustapa == Lasku::EITULOSTETA) {
+    if (toimitustapa == Lasku::EITULOSTETA) {
         merkkaa(tosite->id());
         tosite->deleteLater();
-    } else if( toimittajat_.contains(toimitustapa)) {
+    } else if (toimittajat_.contains(toimitustapa)) {
         AbstraktiToimittaja* toimittaja = toimittajat_.value(toimitustapa);
         toimittaja->toimitaLasku(tosite);
     } else {
@@ -200,26 +197,26 @@ void LaskunToimittaja::laskuTallennettu()
     }
 }
 
-void LaskunToimittaja::tulosta(Tosite *tosite)
+void LaskunToimittaja::tulosta(Tosite* tosite)
 {
     // Tulostus integroitu laskuntoimittajaan jotta
     // onnistuu yhdellä dialogilla
     const QString peruutusviesti = tr("Tulostaminen peruttiin");
-    if( virheet_.contains(peruutusviesti)) {
+    if (virheet_.contains(peruutusviesti)) {
         virhe(peruutusviesti);
         return;
     }
 
-    if( !painter_ ) {
+    if (!painter_) {
         vanhaleiska_ = kp()->printer()->pageLayout();
         QPageLayout uusileiska = vanhaleiska_;
         uusileiska.setUnits(QPageLayout::Millimeter);
-        uusileiska.setMargins( QMarginsF(5.0,5.0,5.0,5.0));
+        uusileiska.setMargins(QMarginsF(5.0, 5.0, 5.0, 5.0));
         kp()->printer()->setPageLayout(uusileiska);
 
-        QPrintDialog printDialog( kp()->printer() );
-        if( printDialog.exec()) {
-            painter_ = new QPainter( kp()->printer() );
+        QPrintDialog printDialog(kp()->printer());
+        if (printDialog.exec()) {
+            painter_ = new QPainter(kp()->printer());
         } else {
             virhe(peruutusviesti);
             return;
@@ -229,18 +226,17 @@ void LaskunToimittaja::tulosta(Tosite *tosite)
     }
     LaskunTulostaja tulostaja(kp());
     tulostaja.tulosta(*tosite, kp()->printer(), painter_);
-    merkkaa( tosite->id());
+    merkkaa(tosite->id());
 }
 
 void LaskunToimittaja::merkkaa(const int tositeId)
 {
-    KpKysely *kysely = kpk(QString("/tositteet/%1").arg(tositeId), KpKysely::PATCH);
+    KpKysely* kysely = kpk(QString("/tositteet/%1").arg(tositeId), KpKysely::PATCH);
     QVariantMap map;
     map.insert("tila", Tosite::LAHETETTYLASKU);
-    connect( kysely, &KpKysely::vastaus, this, &LaskunToimittaja::merkattu, Qt::QueuedConnection);
-    connect( kysely, &KpKysely::virhe, this, [this] { this->virhe(tr("Tositteen päivittäminen epäonnistui")); });
+    connect(kysely, &KpKysely::vastaus, this, &LaskunToimittaja::merkattu, Qt::QueuedConnection);
+    connect(kysely, &KpKysely::virhe, this, [this] { this->virhe(tr("Tositteen päivittäminen epäonnistui")); });
     kysely->kysy(map);
-
 }
 
 void LaskunToimittaja::merkattu()
@@ -249,7 +245,6 @@ void LaskunToimittaja::merkattu()
     laskuKasitelty();
 }
 
-
 void LaskunToimittaja::virhe(const QString virhe)
 {
     virheet_.insert(virhe);
@@ -257,13 +252,12 @@ void LaskunToimittaja::virhe(const QString virhe)
     laskuKasitelty();
 }
 
-
-void LaskunToimittaja::rekisteroiToimittaja(int tyyppi, AbstraktiToimittaja *toimittaja)
+void LaskunToimittaja::rekisteroiToimittaja(int tyyppi, AbstraktiToimittaja* toimittaja)
 {
     toimittajat_.insert(tyyppi, toimittaja);
-    connect( toimittaja, &AbstraktiToimittaja::onnistui, this, &LaskunToimittaja::merkkaa, Qt::QueuedConnection);
-    connect( toimittaja, &AbstraktiToimittaja::onnistuiMerkitty, this, &LaskunToimittaja::merkattu, Qt::QueuedConnection);
-    connect( toimittaja, &AbstraktiToimittaja::epaonnistui, this, &LaskunToimittaja::virhe);
+    connect(toimittaja, &AbstraktiToimittaja::onnistui, this, &LaskunToimittaja::merkkaa, Qt::QueuedConnection);
+    connect(toimittaja, &AbstraktiToimittaja::onnistuiMerkitty, this, &LaskunToimittaja::merkattu, Qt::QueuedConnection);
+    connect(toimittaja, &AbstraktiToimittaja::epaonnistui, this, &LaskunToimittaja::virhe);
 }
 
 void LaskunToimittaja::tyhjennaJono()
@@ -271,7 +265,5 @@ void LaskunToimittaja::tyhjennaJono()
     toimitettavaIdt_.clear();
     kaynnissa_ = false;
 }
-
-
 
 LaskunToimittaja* LaskunToimittaja::instanssi__ = nullptr;

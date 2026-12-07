@@ -20,13 +20,12 @@
 #include <QDate>
 #include <QJsonDocument>
 
-AlvRoute::AlvRoute(SqlModel *model)
+AlvRoute::AlvRoute(SqlModel* model)
     : SQLiteRoute(model, "/alv")
 {
-
 }
 
-QVariant AlvRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
+QVariant AlvRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
 {
     QSqlQuery kysely(db());
 
@@ -41,18 +40,18 @@ QVariant AlvRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
     // Sormenjäljet lasketaan vain pyydettäessä (alv-sivulla), koska ne vaativat
     // koosteen kaikkien ilmoitettujen kausien kirjauksista
     const bool tarkista = urlquery.hasQueryItem("tarkista");
-    QList<QPair<QDate,QDate>> tarkistettavat;
-    if( tarkista ) {
-        for(const QVariant& item : qAsConst( kyselyntulos )) {
+    QList<QPair<QDate, QDate>> tarkistettavat;
+    if (tarkista) {
+        for (const QVariant& item : qAsConst(kyselyntulos)) {
             const QVariantMap vmap = item.toMap().value("alv").toMap();
-            if( !vmap.value("muokattu").toBool() && vmap.contains("sormenjalki"))
+            if (!vmap.value("muokattu").toBool() && vmap.contains("sormenjalki"))
                 tarkistettavat.append(qMakePair(vmap.value("kausialkaa").toDate(), vmap.value("kausipaattyy").toDate()));
         }
     }
     const QList<QVariantMap> jaljet = sormenjaljet(db(), tarkistettavat);
     int jalkiIndeksi = 0;
 
-    for(const QVariant& item : qAsConst( kyselyntulos )) {
+    for (const QVariant& item : qAsConst(kyselyntulos)) {
         QVariantMap map = item.toMap();
         QVariantMap vmap = map.value("alv").toMap();
 
@@ -61,14 +60,14 @@ QVariant AlvRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
         // vanhoille ilmoituksille AlvIlmoitustenModel tekee tarkistuksen kertaalleen.
         bool tarkistettu = true;
         bool muokattu = vmap.value("muokattu").toBool();
-        if( !muokattu && vmap.contains("sormenjalki")) {
-            if( tarkista )
-                muokattu = !samaSormenjalki( vmap.value("sormenjalki").toMap(), jaljet.value(jalkiIndeksi++));
-        } else if( !muokattu ) {
+        if (!muokattu && vmap.contains("sormenjalki")) {
+            if (tarkista)
+                muokattu = !samaSormenjalki(vmap.value("sormenjalki").toMap(), jaljet.value(jalkiIndeksi++));
+        } else if (!muokattu) {
             tarkistettu = false;
         }
         vmap.remove("sormenjalki");
-        if( tarkistettu )
+        if (tarkistettu)
             vmap.remove("koodit");
         vmap.insert("muokattu", muokattu);
         vmap.insert("tarkistettu", tarkistettu);
@@ -78,7 +77,7 @@ QVariant AlvRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
     return vastaus;
 }
 
-QVariant AlvRoute::put(const QString &polku, const QVariant &data)
+QVariant AlvRoute::put(const QString& polku, const QVariant& data)
 {
     // Vanhan, sormenjäljettömän ilmoituksen kertatarkistuksen tulos:
     // "ok" tallentaa nykyisen sormenjäljen, "muokattu" merkitsee ilmoituksen muokatuksi
@@ -90,15 +89,15 @@ QVariant AlvRoute::put(const QString &polku, const QVariant &data)
     kysely.addBindValue(tositeId);
     kysely.addBindValue(TositeTyyppi::ALVLASKELMA);
     kysely.exec();
-    if( !kysely.next())
+    if (!kysely.next())
         return QVariant();
 
-    QVariantMap map = QJsonDocument::fromJson( kysely.value(0).toString().toUtf8() ).toVariant().toMap();
+    QVariantMap map = QJsonDocument::fromJson(kysely.value(0).toString().toUtf8()).toVariant().toMap();
     QVariantMap alv = map.value("alv").toMap();
-    if( tarkistus == "ok") {
+    if (tarkistus == "ok") {
         alv.insert("sormenjalki", sormenjalki(db(), alv.value("kausialkaa").toDate(), alv.value("kausipaattyy").toDate()));
         alv.remove("muokattu");
-    } else if( tarkistus == "muokattu") {
+    } else if (tarkistus == "muokattu") {
         alv.insert("muokattu", true);
     } else {
         return QVariant();
@@ -106,18 +105,18 @@ QVariant AlvRoute::put(const QString &polku, const QVariant &data)
     map.insert("alv", alv);
 
     kysely.prepare("UPDATE Tosite SET json=? WHERE id=?");
-    kysely.addBindValue( mapToJson(map) );
-    kysely.addBindValue( tositeId );
-    if( !kysely.exec())
+    kysely.addBindValue(mapToJson(map));
+    kysely.addBindValue(tositeId);
+    if (!kysely.exec())
         throw SQLiteVirhe(kysely);
 
     return QVariant();
 }
 
-QVariantMap AlvRoute::sormenjalki(QSqlDatabase db, const QDate &alkaa, const QDate &paattyy)
+QVariantMap AlvRoute::sormenjalki(QSqlDatabase db, const QDate& alkaa, const QDate& paattyy)
 {
     QVariantMap jalki;
-    if( !alkaa.isValid() || !paattyy.isValid())
+    if (!alkaa.isValid() || !paattyy.isValid())
         return jalki;
 
     QSqlQuery kysely(db);
@@ -131,33 +130,32 @@ QVariantMap AlvRoute::sormenjalki(QSqlDatabase db, const QDate &alkaa, const QDa
     kysely.addBindValue(alkaa);
     kysely.addBindValue(paattyy);
     kysely.exec();
-    while( kysely.next()) {
+    while (kysely.next()) {
         const qlonglong summa = kysely.value(2).toLongLong();
-        if( !summa )
+        if (!summa)
             continue;
         // Avaimena koodi/prosentin sadasosat: SQLite palauttaa numericin reaalilukuna, Postgres merkkijonona
-        const QString avain = QString("%1/%2").arg(kysely.value(0).toInt())
-                                              .arg(qRound(kysely.value(1).toDouble() * 100));
+        const QString avain = QString("%1/%2").arg(kysely.value(0).toInt()).arg(qRound(kysely.value(1).toDouble() * 100));
         jalki.insert(avain, jalki.value(avain).toLongLong() + summa);
     }
     return jalki;
 }
 
-QList<QVariantMap> AlvRoute::sormenjaljet(QSqlDatabase db, const QList<QPair<QDate, QDate> > &kaudet)
+QList<QVariantMap> AlvRoute::sormenjaljet(QSqlDatabase db, const QList<QPair<QDate, QDate>>& kaudet)
 {
     QList<QVariantMap> jaljet;
     QDate alku;
     QDate loppu;
-    for(const auto& kausi : kaudet) {
+    for (const auto& kausi : kaudet) {
         jaljet.append(QVariantMap());
-        if( !kausi.first.isValid() || !kausi.second.isValid())
+        if (!kausi.first.isValid() || !kausi.second.isValid())
             continue;
-        if( !alku.isValid() || kausi.first < alku)
+        if (!alku.isValid() || kausi.first < alku)
             alku = kausi.first;
-        if( !loppu.isValid() || kausi.second > loppu)
+        if (!loppu.isValid() || kausi.second > loppu)
             loppu = kausi.second;
     }
-    if( !alku.isValid())
+    if (!alku.isValid())
         return jaljet;
 
     // Yksi kooste päivittäin kaikkien kausien ajalta, jaetaan kausille täällä
@@ -173,24 +171,23 @@ QList<QVariantMap> AlvRoute::sormenjaljet(QSqlDatabase db, const QList<QPair<QDa
     kysely.addBindValue(alku);
     kysely.addBindValue(loppu);
     kysely.exec();
-    while( kysely.next()) {
+    while (kysely.next()) {
         const qlonglong summa = kysely.value(3).toLongLong();
-        if( !summa )
+        if (!summa)
             continue;
         const QDate pvm = kysely.value(0).toDate();
-        const QString avain = QString("%1/%2").arg(kysely.value(1).toInt())
-                                              .arg(qRound(kysely.value(2).toDouble() * 100));
-        for(int i=0; i < kaudet.count(); i++) {
-            if( pvm >= kaudet.at(i).first && pvm <= kaudet.at(i).second) {
+        const QString avain = QString("%1/%2").arg(kysely.value(1).toInt()).arg(qRound(kysely.value(2).toDouble() * 100));
+        for (int i = 0; i < kaudet.count(); i++) {
+            if (pvm >= kaudet.at(i).first && pvm <= kaudet.at(i).second) {
                 QVariantMap& jalki = jaljet[i];
                 jalki.insert(avain, jalki.value(avain).toLongLong() + summa);
             }
         }
     }
     // Nollasummat pois, kuten sormenjalki() tekee
-    for(QVariantMap& jalki : jaljet) {
-        for(auto iter = jalki.begin(); iter != jalki.end(); ) {
-            if( iter.value().toLongLong() == 0)
+    for (QVariantMap& jalki : jaljet) {
+        for (auto iter = jalki.begin(); iter != jalki.end();) {
+            if (iter.value().toLongLong() == 0)
                 iter = jalki.erase(iter);
             else
                 ++iter;
@@ -199,11 +196,11 @@ QList<QVariantMap> AlvRoute::sormenjaljet(QSqlDatabase db, const QList<QPair<QDa
     return jaljet;
 }
 
-bool AlvRoute::samaSormenjalki(const QVariantMap &a, const QVariantMap &b)
+bool AlvRoute::samaSormenjalki(const QVariantMap& a, const QVariantMap& b)
 {
     QStringList avaimet = a.keys() + b.keys();
-    for(const QString& avain : qAsConst(avaimet)) {
-        if( a.value(avain).toLongLong() != b.value(avain).toLongLong())
+    for (const QString& avain : qAsConst(avaimet)) {
+        if (a.value(avain).toLongLong() != b.value(avain).toLongLong())
             return false;
     }
     return true;

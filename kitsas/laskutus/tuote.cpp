@@ -18,10 +18,9 @@
 
 Tuote::Tuote()
 {
-
 }
 
-Tuote::Tuote(const QVariantMap &map)
+Tuote::Tuote(const QVariantMap& map)
 {
     id_ = map.value("id").toInt();
     nimike_ = map.value("nimike").toString();
@@ -33,11 +32,10 @@ Tuote::Tuote(const QVariantMap &map)
     alvkoodi_ = map.value("alvkoodi").toInt();
     alvprosentti_ = map.value("alvprosentti").toDouble();
     koodi_ = map.value("koodi").toString();
-    if( map.value("nimi").toMap().isEmpty() && !nimike_.isEmpty())
+    if (map.value("nimi").toMap().isEmpty() && !nimike_.isEmpty())
         nimikielinen_.aseta(nimike_, "fi");
     else
         nimikielinen_.aseta(map.value("nimi"));
-
 }
 
 QVariantMap Tuote::toMap() const
@@ -45,19 +43,19 @@ QVariantMap Tuote::toMap() const
     QVariantMap map;
     map.insert("id", id());
     map.insert("nimike", nimike());
-    if(!yksikko().isEmpty())
+    if (!yksikko().isEmpty())
         map.insert("yksikko", yksikko());
-    if(!unKoodi().isEmpty())
+    if (!unKoodi().isEmpty())
         map.insert("UNkoodi", unKoodi());
     map.insert("ahinta", ahinta());
-    if( kohdennus())
+    if (kohdennus())
         map.insert("kohdennus", kohdennus());
     map.insert("tili", tili());
     map.insert("alvkoodi", alvkoodi());
-    if( qAbs(alvprosentti()) > 1e-5)
+    if (qAbs(alvprosentti()) > 1e-5)
         map.insert("alvprosentti", alvprosentti());
     map.insert("nimi", nimikielinen_.map());
-    if(!koodi_.isEmpty())
+    if (!koodi_.isEmpty())
         map.insert("koodi", koodi());
     return map;
 }
@@ -77,7 +75,7 @@ QString Tuote::koodi() const
     return koodi_;
 }
 
-void Tuote::setKoodi(const QString &koodi)
+void Tuote::setKoodi(const QString& koodi)
 {
     koodi_ = koodi;
 }
@@ -127,10 +125,10 @@ QString Tuote::unKoodi() const
     return unKoodi_;
 }
 
-void Tuote::setUnKoodi(const QString &unKoodi)
+void Tuote::setUnKoodi(const QString& unKoodi)
 {
     unKoodi_ = unKoodi;
-    if( !unKoodi.isEmpty())
+    if (!unKoodi.isEmpty())
         yksikko_.clear();
 }
 
@@ -139,28 +137,28 @@ QString Tuote::yksikko() const
     return yksikko_;
 }
 
-void Tuote::setYksikko(const QString &yksikko)
+void Tuote::setYksikko(const QString& yksikko)
 {
     yksikko_ = yksikko;
-    if( !yksikko.isEmpty())
+    if (!yksikko.isEmpty())
         unKoodi_.clear();
 }
 
 QString Tuote::nimike(const QString& kieli) const
 {
     QString nimi = nimikielinen_.teksti(kieli);
-    if( nimi.isEmpty())
+    if (nimi.isEmpty())
         return nimike_;
     else
         return nimi;
 }
 
-void Tuote::setNimike(const QString &nimike)
+void Tuote::setNimike(const QString& nimike)
 {
     nimike_ = nimike;
 }
 
-Monikielinen &Tuote::nimiKielinen()
+Monikielinen& Tuote::nimiKielinen()
 {
     return nimikielinen_;
 }

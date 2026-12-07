@@ -20,18 +20,16 @@
 #include <QWizardPage>
 
 namespace Ui {
-    class TilausValinta;
+class TilausValinta;
 }
 
 class PlanModel;
 
-class TilausValintaSivu : public QWizardPage
-{
-Q_OBJECT
+class TilausValintaSivu : public QWizardPage {
+    Q_OBJECT
 public:
-    TilausValintaSivu(PlanModel *model);
+    TilausValintaSivu(PlanModel* model);
     void alusta(int nykyinen, bool kuukausittain, double palautus, double vakiokoko, int lisapilvet);
-
 
     QVariant tilaus(int rooli) const;
 
@@ -40,8 +38,9 @@ public:
 
 protected slots:
     void paivita();
+
 protected:
-    Ui::TilausValinta *ui;
+    Ui::TilausValinta* ui;
     int alkuperainenPlan_ = 0;
     bool alunperinPuolivuodet_ = 0;
     double palautus_ = 0;

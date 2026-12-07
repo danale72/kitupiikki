@@ -26,48 +26,47 @@
 LaskuRaportti::LaskuRaportti()
 {
     ui = new Ui::Laskuraportti;
-    ui->setupUi( raporttiWidget );
+    ui->setupUi(raporttiWidget);
 
-    ui->alkaenPvm->setDate( arvo(RaporttiValinnat::AlkuPvm).toDate() );
-    ui->paattyenPvm->setDate( arvo(RaporttiValinnat::LoppuPvm).toDate());
+    ui->alkaenPvm->setDate(arvo(RaporttiValinnat::AlkuPvm).toDate());
+    ui->paattyenPvm->setDate(arvo(RaporttiValinnat::LoppuPvm).toDate());
 
-    ui->myyntiRadio->setChecked( arvo(RaporttiValinnat::LaskuTyyppi).toString() != "osto" );
+    ui->myyntiRadio->setChecked(arvo(RaporttiValinnat::LaskuTyyppi).toString() != "osto");
 
     const QString rajaus = arvo(RaporttiValinnat::LaskuRajausTyyppi).toString();
-    if( rajaus == "erapvm")
+    if (rajaus == "erapvm")
         ui->rajaaEra->setChecked(true);
-    else if( rajaus == "laskupvm")
+    else if (rajaus == "laskupvm")
         ui->rajaaPvm->setChecked(true);
     else
         ui->tulostaKaikki->setChecked(true);
 
-    ui->avoimet->setChecked( onko(RaporttiValinnat::VainAvoimet) );
+    ui->avoimet->setChecked(onko(RaporttiValinnat::VainAvoimet));
 
     QDate saldopvm = arvo(RaporttiValinnat::SaldoPvm).toDate();
-    ui->saldoPvm->setDate( saldopvm.isValid() ? saldopvm : kp()->paivamaara() );
+    ui->saldoPvm->setDate(saldopvm.isValid() ? saldopvm : kp()->paivamaara());
 
     const QString lajittelu = arvo(RaporttiValinnat::LaskunLajittelu).toString();
-    if( lajittelu == "numero")
+    if (lajittelu == "numero")
         ui->lajitteleNumero->setChecked(true);
-    else if( lajittelu == "viite")
+    else if (lajittelu == "viite")
         ui->lajitteleViite->setChecked(true);
-    else if( lajittelu == "erapvm")
+    else if (lajittelu == "erapvm")
         ui->lajitteleErapvm->setChecked(true);
-    else if( lajittelu == "asiakas")
+    else if (lajittelu == "asiakas")
         ui->lajitteleAsiakas->setChecked(true);
-    else if( lajittelu == "summa")
+    else if (lajittelu == "summa")
         ui->lajitteleNumero->setChecked(true);
     else
         ui->lajitteleLaskupvm->setChecked(true);
 
-    ui->naytaViiteCheck->setChecked( onko(RaporttiValinnat::NaytaViitteet) );
-    ui->vainKitsas->setChecked( onko(RaporttiValinnat::VainKitsaalla));
-    ui->summaBox->setChecked( onko(RaporttiValinnat::TulostaSummarivit));
+    ui->naytaViiteCheck->setChecked(onko(RaporttiValinnat::NaytaViitteet));
+    ui->vainKitsas->setChecked(onko(RaporttiValinnat::VainKitsaalla));
+    ui->summaBox->setChecked(onko(RaporttiValinnat::TulostaSummarivit));
 
-    ui->kieliCombo->valitse(arvo(RaporttiValinnat::Kieli).toString() );
+    ui->kieliCombo->valitse(arvo(RaporttiValinnat::Kieli).toString());
 
-    connect( ui->myyntiRadio, SIGNAL(toggled(bool)), this, SLOT(tyyppivaihtuu()));
-
+    connect(ui->myyntiRadio, SIGNAL(toggled(bool)), this, SLOT(tyyppivaihtuu()));
 }
 
 LaskuRaportti::~LaskuRaportti()
@@ -85,24 +84,24 @@ void LaskuRaportti::tallenna()
     aseta(RaporttiValinnat::LaskuTyyppi,
         ui->myyntiRadio->isChecked() ? "myynti" : "osto");
 
-    if( ui->rajaaPvm->isChecked())
+    if (ui->rajaaPvm->isChecked())
         aseta(RaporttiValinnat::LaskuRajausTyyppi, "laskupvm");
-    else if( ui->rajaaEra->isChecked())
+    else if (ui->rajaaEra->isChecked())
         aseta(RaporttiValinnat::LaskuRajausTyyppi, "erapvm");
     else
         aseta(RaporttiValinnat::LaskuRajausTyyppi, "kaikki");
 
     aseta(RaporttiValinnat::VainAvoimet, ui->avoimet->isChecked());
 
-    if( ui->lajitteleNumero->isChecked())
+    if (ui->lajitteleNumero->isChecked())
         aseta(RaporttiValinnat::LaskunLajittelu, "numero");
-    else if( ui->lajitteleViite->isChecked())
+    else if (ui->lajitteleViite->isChecked())
         aseta(RaporttiValinnat::LaskunLajittelu, "viite");
-    else if( ui->lajitteleErapvm->isChecked())
+    else if (ui->lajitteleErapvm->isChecked())
         aseta(RaporttiValinnat::LaskunLajittelu, "erapvm");
-    else if( ui->lajitteleSumma->isChecked())
+    else if (ui->lajitteleSumma->isChecked())
         aseta(RaporttiValinnat::LaskunLajittelu, "summa");
-    else if( ui->lajitteleAsiakas->isChecked())
+    else if (ui->lajitteleAsiakas->isChecked())
         aseta(RaporttiValinnat::LaskunLajittelu, "asiakas");
 
     aseta(RaporttiValinnat::NaytaViitteet, ui->naytaViiteCheck->isChecked());
@@ -110,17 +109,15 @@ void LaskuRaportti::tallenna()
     aseta(RaporttiValinnat::TulostaSummarivit, ui->summaBox->isChecked());
     aseta(RaporttiValinnat::SaldoPvm, ui->saldoPvm->date());
     aseta(RaporttiValinnat::Kieli, ui->kieliCombo->currentData().toString());
-
-
 }
 
 void LaskuRaportti::tyyppivaihtuu()
 {
-    ui->lajitteleViite->setEnabled( ui->myyntiRadio->isChecked() );
-    if( ui->myyntiRadio->isChecked())
-        ui->lajitteleAsiakas->setText( tr("Asiakas"));
+    ui->lajitteleViite->setEnabled(ui->myyntiRadio->isChecked());
+    if (ui->myyntiRadio->isChecked())
+        ui->lajitteleAsiakas->setText(tr("Asiakas"));
     else
         ui->lajitteleAsiakas->setText(tr("Toimittaja"));
 
-    ui->vainKitsas->setVisible( ui->myyntiRadio->isChecked() );
+    ui->vainKitsas->setVisible(ui->myyntiRadio->isChecked());
 }

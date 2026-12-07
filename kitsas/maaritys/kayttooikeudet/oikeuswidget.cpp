@@ -6,44 +6,40 @@
 
 #include <algorithm>
 
-OikeusWidget::OikeusWidget(QWidget *parent)
-    : QWidget{parent}
+OikeusWidget::OikeusWidget(QWidget* parent)
+    : QWidget { parent }
 {
 }
 
 void OikeusWidget::alusta()
 {
-    for( QCheckBox* box: findChildren<QCheckBox*>()) {
-        connect( box, &QCheckBox::clicked, this, &OikeusWidget::tarkasta );
+    for (QCheckBox* box : findChildren<QCheckBox*>()) {
+        connect(box, &QCheckBox::clicked, this, &OikeusWidget::tarkasta);
     }
-
 }
 
-void OikeusWidget::aseta(const QStringList &oikeus)
+void OikeusWidget::aseta(const QStringList& oikeus)
 {
     omistaja_ = oikeus.contains("Om");
 
     bool onX = oikeus.contains("R");
 
-
-    for( QCheckBox* box: findChildren<QCheckBox*>()) {
+    for (QCheckBox* box : findChildren<QCheckBox*>()) {
 
         QString boxoikeus = box->property("Oikeus").toString();
-        box->setChecked( oikeus.contains(boxoikeus) || (onX && boxoikeus != "Ko") );
-        connect( box, &QCheckBox::clicked, this, &OikeusWidget::tarkasta );
-
+        box->setChecked(oikeus.contains(boxoikeus) || (onX && boxoikeus != "Ko"));
+        connect(box, &QCheckBox::clicked, this, &OikeusWidget::tarkasta);
     }
     alussa_ = oikeudet();
     asetaKaytossaOlevatJaKasitteleAlioikeudet();
-
 }
 
 QSet<QString> OikeusWidget::oikeudet() const
 {
     QSet<QString> set;
-    for(const QCheckBox* box : findChildren<QCheckBox*>()) {
-        if( box->isChecked() && (box->isEnabled() || box->property("Oikeus").toString() == "Ko"  )) {
-            set.insert( box->property("Oikeus").toString() );
+    for (const QCheckBox* box : findChildren<QCheckBox*>()) {
+        if (box->isChecked() && (box->isEnabled() || box->property("Oikeus").toString() == "Ko")) {
+            set.insert(box->property("Oikeus").toString());
         }
     }
     return set;
@@ -57,12 +53,10 @@ QStringList OikeusWidget::oikeuslista() const
     return lista;
 }
 
-
-
-void OikeusWidget::nakyviin(const QString &oikeus, bool onkoNakyvissa)
+void OikeusWidget::nakyviin(const QString& oikeus, bool onkoNakyvissa)
 {
-    for( QCheckBox* box: findChildren<QCheckBox*>()) {
-        if( box->property("Oikeus").toString() == oikeus) {
+    for (QCheckBox* box : findChildren<QCheckBox*>()) {
+        if (box->property("Oikeus").toString() == oikeus) {
             box->setVisible(onkoNakyvissa);
         }
     }
@@ -70,16 +64,15 @@ void OikeusWidget::nakyviin(const QString &oikeus, bool onkoNakyvissa)
 
 void OikeusWidget::kaikki()
 {
-    for(QCheckBox* box : findChildren<QCheckBox*>()) {
+    for (QCheckBox* box : findChildren<QCheckBox*>()) {
         box->setChecked(true);
     }
     tarkasta();
-
 }
 
 void OikeusWidget::eimitaan()
 {
-    for(QCheckBox* box : findChildren<QCheckBox*>())
+    for (QCheckBox* box : findChildren<QCheckBox*>())
         box->setChecked(false);
     tarkasta();
 }
@@ -92,7 +85,7 @@ bool OikeusWidget::onkoMuokattu()
 void OikeusWidget::tarkasta()
 {
     asetaKaytossaOlevatJaKasitteleAlioikeudet();
-    emit muokattu( onkoMuokattu() );
+    emit muokattu(onkoMuokattu());
 }
 
 void OikeusWidget::asetaKaytossaOlevatJaKasitteleAlioikeudet()
@@ -105,8 +98,7 @@ void OikeusWidget::asetaKaytossaOlevatJaKasitteleAlioikeudet()
     bool onAsetusOikeudet = false;
     bool onLisaosaOikeudet = false;
 
-
-    for( QCheckBox* box: findChildren<QCheckBox*>()) {
+    for (QCheckBox* box : findChildren<QCheckBox*>()) {
 
         QString boxoikeus = box->property("Oikeus").toString();
 
@@ -128,10 +120,9 @@ void OikeusWidget::asetaKaytossaOlevatJaKasitteleAlioikeudet()
         }
     }
 
-    for( QCheckBox* box: findChildren<QCheckBox*>()) {
+    for (QCheckBox* box : findChildren<QCheckBox*>()) {
 
         QString boxoikeus = box->property("Oikeus").toString();
-
 
         if (boxoikeus == "Ko") {
             box->setDisabled(omistaja_);
@@ -146,14 +137,14 @@ void OikeusWidget::asetaKaytossaOlevatJaKasitteleAlioikeudet()
             box->setDisabled(onLaskuOikeudet);
             if (onLaskuOikeudet)
                 box->setChecked(true);
-        } else if (boxoikeus == "Kl" || boxoikeus == "Kt" || boxoikeus == "Kh" || boxoikeus=="Ks" || boxoikeus == "Pm" || boxoikeus == "Pl") {
+        } else if (boxoikeus == "Kl" || boxoikeus == "Kt" || boxoikeus == "Kh" || boxoikeus == "Ks" || boxoikeus == "Pm" || boxoikeus == "Pl") {
             box->setDisabled(onKiertoOikeudet);
             if (onKiertoOikeudet)
                 box->setChecked(true);
         } else if (boxoikeus == "Av" || boxoikeus == "Bm" || boxoikeus == "Tp") {
             box->setDisabled(onTyokaluOikeudet);
             if (onTyokaluOikeudet)
-               box->setChecked(true);
+                box->setChecked(true);
         } else if (boxoikeus == "Ab" || boxoikeus == "Ao") {
             box->setDisabled(onAsetusOikeudet);
             if (onAsetusOikeudet)
@@ -165,8 +156,7 @@ void OikeusWidget::asetaKaytossaOlevatJaKasitteleAlioikeudet()
                 box->setChecked(true);
         }
 
-
-        else box->setEnabled(true);
-
+        else
+            box->setEnabled(true);
     }
 }

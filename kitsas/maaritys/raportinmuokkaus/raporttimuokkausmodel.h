@@ -21,31 +21,32 @@
 
 #include <QVariantList>
 
-class RaporttiMuokkausModel : public QAbstractTableModel
-{
+class RaporttiMuokkausModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit RaporttiMuokkausModel(QObject *parent = nullptr);
+    explicit RaporttiMuokkausModel(QObject* parent = nullptr);
 
-    enum { TEKSTI, TYYPPI, KAAVA };
+    enum { TEKSTI,
+        TYYPPI,
+        KAAVA };
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value, int role = Qt::EditRole) override;
 
     void lisaaRivi(int indeksi, const QVariantMap& data);
     void poistaRivi(int indeksi);
 
     void lataa(const QVariantList& lista);
-    QVariantList rivit() const { return rivit_;}
+    QVariantList rivit() const { return rivit_; }
 
 private:
     QVariantList rivit_;

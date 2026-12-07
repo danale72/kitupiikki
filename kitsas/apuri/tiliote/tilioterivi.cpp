@@ -19,21 +19,18 @@
 
 TilioteRivi::~TilioteRivi()
 {
-
 }
 
 TilioteRivi::TilioteRivi()
 {
-
 }
 
-TilioteRivi::TilioteRivi(TilioteModel *model) :
-    model_(model)
+TilioteRivi::TilioteRivi(TilioteModel* model)
+    : model_(model)
 {
-    if( model )
+    if (model)
         lisaysIndeksi_ = model->lisaysIndeksi();
 }
-
 
 void TilioteRivi::asetaLisaysIndeksi(const int indeksi)
 {

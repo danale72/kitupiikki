@@ -18,37 +18,36 @@
 #include "db/kohdennusmodel.h"
 #include "db/kirjanpito.h"
 
-BudjettiKohdennusProxy::BudjettiKohdennusProxy(QObject *parent) :
-    QSortFilterProxyModel (parent)
+BudjettiKohdennusProxy::BudjettiKohdennusProxy(QObject* parent)
+    : QSortFilterProxyModel(parent)
 {
-    setSourceModel( kp()->kohdennukset() );
-    sort( KohdennusModel::NIMI);
+    setSourceModel(kp()->kohdennukset());
+    sort(KohdennusModel::NIMI);
 }
 
-void BudjettiKohdennusProxy::asetaKausi(const QDate &alkaa, const QDate &paattyy)
+void BudjettiKohdennusProxy::asetaKausi(const QDate& alkaa, const QDate& paattyy)
 {
     alkaa_ = alkaa;
     paattyy_ = paattyy;
     invalidate();
 }
 
-bool BudjettiKohdennusProxy::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+bool BudjettiKohdennusProxy::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const
 {
     QModelIndex index = sourceModel()->index(source_row, 0, source_parent);
-
 
     QDate alkaa = index.data(KohdennusModel::AlkaaRooli).toDate();
     QDate paattyy = index.data(KohdennusModel::PaattyyRooli).toDate();
 
     // Ei näytetä, jos ennen alkupäivää taikka loppupäivän jälkeen!
-    if( alkaa.isValid() && alkaa > paattyy_)
+    if (alkaa.isValid() && alkaa > paattyy_)
         return false;
-    if( paattyy.isValid() && paattyy < alkaa_)
+    if (paattyy.isValid() && paattyy < alkaa_)
         return false;
 
     int tyyppi = index.data(KohdennusModel::TyyppiRooli).toInt();
 
-    if( tyyppi == Kohdennus::MERKKAUS)
+    if (tyyppi == Kohdennus::MERKKAUS)
         return false;
 
     return true;

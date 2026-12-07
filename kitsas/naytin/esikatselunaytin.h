@@ -23,10 +23,9 @@ class Esikatseltava;
 
 namespace Naytin {
 
-class EsikatseluNaytin : public PrintPreviewNaytin
-{
+class EsikatseluNaytin : public PrintPreviewNaytin {
 public:
-    EsikatseluNaytin(Esikatseltava* katseltava, QWidget *parent = nullptr);
+    EsikatseluNaytin(Esikatseltava* katseltava, QWidget* parent = nullptr);
     ~EsikatseluNaytin() override;
 
     virtual QString otsikko() const override;
@@ -35,10 +34,8 @@ public:
 public slots:
     virtual void tulosta(QPrinter* printer) const override;
 
-
 protected:
     Esikatseltava* esikatseltava_;
-
 };
 
 }

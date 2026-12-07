@@ -23,17 +23,14 @@
 
 namespace Tuonti {
 
-
-
 /**
  * @brief The Konekielisen TITO-tiliotteen tuominen
  */
-class TitoTuonti
-{
+class TitoTuonti {
 public:
     TitoTuonti();
 
-    static QVariantMap tuo(const QByteArray &data);
+    static QVariantMap tuo(const QByteArray& data);
 
 protected:
     static QVariantMap ekarivi(const QString& rivi);

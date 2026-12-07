@@ -25,26 +25,25 @@ namespace Ui {
 class TuoteDialogi;
 }
 
-class TuoteDialogi : public QDialog
-{
+class TuoteDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit TuoteDialogi(QWidget *parent = nullptr);
+    explicit TuoteDialogi(QWidget* parent = nullptr);
     ~TuoteDialogi() override;
 
 public slots:
-    void muokkaa(const Tuote &tuote);
+    void muokkaa(const Tuote& tuote);
     void uusi();
 
     void accept() override;
 
 private slots:
     void laskeBrutto();
-    void laskeNetto();    
+    void laskeNetto();
 
 private:
-    Ui::TuoteDialogi *ui;
+    Ui::TuoteDialogi* ui;
     int muokattavanaId_ = 0;
     double brutto_ = 0;
 };
