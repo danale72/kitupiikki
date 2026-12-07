@@ -21,6 +21,7 @@
 
 #include "model/euro.h"
 
+#include <QDate>
 #include <QDebug>
 
 OstolaskutRoute::OstolaskutRoute(SqlModel *model)
@@ -29,7 +30,7 @@ OstolaskutRoute::OstolaskutRoute(SqlModel *model)
 
 }
 
-QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys) const {
+QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys, QVariantList *arvot) const {
 
     QString kysymys("select tosite.id as tosite, tosite.viite as viite,tosite.laskupvm as pvm, tosite.erapvm as erapvm, "
                     "COALESCE(kreditsnt,0) - COALESCE(debetsnt,0) as summasnt, q.avoinsnt AS avoinsnt, kumppani.nimi as toimittaja, kumppani.id as toimittajaid, vienti.eraid as eraid, vienti.tili as tili, "
@@ -46,8 +47,19 @@ QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys) con
     kysymys.append(QString("JOIN ( SELECT eraid, COALESCE(SUM(kreditsnt),0) - COALESCE(SUM(debetsnt),0) as avoinsnt FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Tosite.tila >= 100 "
                            "AND Vienti.eraid IN (SELECT lv.eraid FROM Vienti AS lv WHERE lv.tyyppi = %1) ").arg(vientityyppi));
 
+    auto sidoPvm = [&](const QString &ehto, const QString &arvo) {
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            kysymys.append(ehto);
+            if( arvot )
+                arvot->append(pvm);
+        } else {
+            kysymys.append(QStringLiteral(" AND 1=0 "));
+        }
+    };
+
     if( urlquery.hasQueryItem("saldopvm"))
-        kysymys.append(QString(" AND Vienti.pvm <= '%1' ").arg(urlquery.queryItemValue("saldopvm")));
+        sidoPvm(QStringLiteral(" AND Vienti.pvm <= ? "), urlquery.queryItemValue("saldopvm"));
 
     kysymys.append("GROUP BY eraid");
 
@@ -61,22 +73,17 @@ QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys) con
                            .arg(Tosite::KIRJANPIDOSSA) );
 
     if( urlquery.hasQueryItem("alkupvm"))
-        kysymys.append(QString(" AND tosite.laskupvm >= '%1' ")
-                       .arg(urlquery.queryItemValue("alkupvm")));
+        sidoPvm(QStringLiteral(" AND tosite.laskupvm >= ? "), urlquery.queryItemValue("alkupvm"));
     if( urlquery.hasQueryItem("loppupvm"))
-        kysymys.append(QString(" AND tosite.laskupvm <= '%1' ")
-                       .arg(urlquery.queryItemValue("loppupvm")));
+        sidoPvm(QStringLiteral(" AND tosite.laskupvm <= ? "), urlquery.queryItemValue("loppupvm"));
 
     if( urlquery.hasQueryItem("eraalkupvm"))
-        kysymys.append(QString(" AND tosite.erapvm >= '%1' ")
-                       .arg(urlquery.queryItemValue("eraalkupvm")));
+        sidoPvm(QStringLiteral(" AND tosite.erapvm >= ? "), urlquery.queryItemValue("eraalkupvm"));
     if( urlquery.hasQueryItem("eraloppupvm")) {
         if( urlquery.hasQueryItem("eraantynyt"))
-            kysymys.append(QString(" AND tosite.erapvm < '%1' ")
-                       .arg(urlquery.queryItemValue("eraloppupvm")));
+            sidoPvm(QStringLiteral(" AND tosite.erapvm < ? "), urlquery.queryItemValue("eraloppupvm"));
         else
-            kysymys.append(QString(" AND tosite.erapvm <= '%1' ")
-                       .arg(urlquery.queryItemValue("eraloppupvm")));
+            sidoPvm(QStringLiteral(" AND tosite.erapvm <= ? "), urlquery.queryItemValue("eraloppupvm"));
     }
     if( urlquery.queryItemValue("avoin")=="maksut")
         kysymys.append(" AND Vienti.eraid=Vienti.id ");
@@ -88,15 +95,20 @@ QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys) con
 
 QVariant OstolaskutRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
 {
+    auto suorita = [&](bool hyvitys) {
+        QVariantList arvot;
+        QSqlQuery kysely(db());
+        kysely.prepare(sqlKysymys(urlquery, hyvitys, &arvot));
+        for( const QVariant &arvo : arvot )
+            kysely.addBindValue(arvo);
+        kysely.exec();
+        return resultList(kysely);
+    };
 
-    QSqlQuery kysely(db());
-    kysely.exec(sqlKysymys(urlquery, false));
-    QVariantList lista = resultList(kysely);
+    QVariantList lista = suorita(false);
 
-    if( urlquery.queryItemValue("avoin") == "maksut") {
-        kysely.exec(sqlKysymys(urlquery, true));
-        lista.append(resultList(kysely));
-    }
+    if( urlquery.queryItemValue("avoin") == "maksut")
+        lista.append(suorita(true));
 
     return lista;
 }

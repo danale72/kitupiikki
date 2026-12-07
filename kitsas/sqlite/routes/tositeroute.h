@@ -30,7 +30,7 @@ public:
     QVariant patch(const QString &polku, const QVariant &data) override;
     QVariant doDelete(const QString &polku) override;
 
-    static QString kysymys(const QUrlQuery &urlquery);
+    static QString kysymys(const QUrlQuery &urlquery, QVariantList *arvot = nullptr);
 
     void tyhjennaValimuisti() override { kumppaniCache_.clear(); }
 

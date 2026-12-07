@@ -18,7 +18,9 @@
 
 #include "model/tositevienti.h"
 #include "model/tosite.h"
+#include "model/lasku.h"
 
+#include <QDate>
 #include <QJsonDocument>
 #include <QDebug>
 
@@ -34,6 +36,7 @@ QVariant MyyntilaskutRoute::get(const QString &/*polku*/, const QUrlQuery &urlqu
 {
     // Laskutapa on json:n sisällä !
     QString ehdot = " AND ( tosite.tila ";
+    QVariantList ehdotArvot;
 
     if( urlquery.hasQueryItem("luonnos"))
         ehdot.append(QString(" = %1 ").arg( Tosite::LUONNOS ));
@@ -43,35 +46,47 @@ QVariant MyyntilaskutRoute::get(const QString &/*polku*/, const QUrlQuery &urlqu
         ehdot.append(QString(" >= %1 ").arg( Tosite::KIRJANPIDOSSA ));
     ehdot.append(") ");
 
+    auto sidoPvm = [&](const QString &ehto, const QString &arvo) {
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            ehdot.append(ehto);
+            ehdotArvot.append(pvm);
+        } else {
+            ehdot.append(QStringLiteral(" AND 1=0 "));
+        }
+    };
+
     if( urlquery.hasQueryItem("alkupvm"))
-        ehdot.append(QString(" AND tosite.laskupvm >= '%1' ")
-                       .arg(urlquery.queryItemValue("alkupvm")));
+        sidoPvm(QStringLiteral(" AND tosite.laskupvm >= ? "), urlquery.queryItemValue("alkupvm"));
     if( urlquery.hasQueryItem("loppupvm"))
-        ehdot.append(QString(" AND tosite.laskupvm <= '%1' ")
-                       .arg(urlquery.queryItemValue("loppupvm")));
+        sidoPvm(QStringLiteral(" AND tosite.laskupvm <= ? "), urlquery.queryItemValue("loppupvm"));
 
     if( urlquery.hasQueryItem("eraalkupvm"))
-        ehdot.append(QString(" AND tosite.erapvm >= '%1' ")
-                       .arg(urlquery.queryItemValue("eraalkupvm")));
+        sidoPvm(QStringLiteral(" AND tosite.erapvm >= ? "), urlquery.queryItemValue("eraalkupvm"));
 
     if( urlquery.hasQueryItem("eraloppupvm")) {
         if( urlquery.hasQueryItem("eraantynyt"))
-            ehdot.append(QString(" AND tosite.erapvm < '%1' ")
-                       .arg(urlquery.queryItemValue("eraloppupvm")));
+            sidoPvm(QStringLiteral(" AND tosite.erapvm < ? "), urlquery.queryItemValue("eraloppupvm"));
         else
-            ehdot.append(QString(" AND tosite.erapvm <= '%1' ")
-                       .arg(urlquery.queryItemValue("eraloppupvm")));
+            sidoPvm(QStringLiteral(" AND tosite.erapvm <= ? "), urlquery.queryItemValue("eraloppupvm"));
     }
 
+    auto suorita = [&](bool hyvitys) {
+        QVariantList arvot;
+        QSqlQuery kysely(db());
+        kysely.prepare(sqlKysymys(urlquery, ehdot, hyvitys, &arvot));
+        for( const QVariant &arvo : arvot )
+            kysely.addBindValue(arvo);
+        for( const QVariant &arvo : ehdotArvot )
+            kysely.addBindValue(arvo);
+        kysely.exec();
+        return resultList(kysely);
+    };
 
-    QSqlQuery kysely( db());
-    kysely.exec(sqlKysymys(urlquery, ehdot, false));
-    QVariantList lista = resultList(kysely);
+    QVariantList lista = suorita(false);
 
-    if( urlquery.queryItemValue("avoin") == "maksut") {
-        kysely.exec(sqlKysymys(urlquery, ehdot, true));
-        lista.append( resultList(kysely) );
-    }
+    if( urlquery.queryItemValue("avoin") == "maksut")
+        lista.append( suorita(true) );
 
 
     for(int i=0; i < lista.count(); i++) {
@@ -96,7 +111,11 @@ QVariant MyyntilaskutRoute::get(const QString &/*polku*/, const QUrlQuery &urlqu
         QString kysymys = "SELECT Tosite.id, Kumppani.id, Kumppani.nimi, Tosite.json, Tosite.tyyppi "
                    "FROM Tosite LEFT OUTER JOIN Kumppani ON Tosite.kumppani=Kumppani.id "
                   "WHERE Tosite.tyyppi >= 210 AND Tosite.tyyppi <= 219 " + ehdot;
-        kysely.exec(kysymys);
+        QSqlQuery kysely(db());
+        kysely.prepare(kysymys);
+        for( const QVariant &arvo : ehdotArvot )
+            kysely.addBindValue(arvo);
+        kysely.exec();
         while( kysely.next()) {
             QVariantMap lasku = QJsonDocument::fromJson( kysely.value(3).toByteArray() ).toVariant().toMap().value("lasku").toMap();
             int valvonta = lasku.value("valvonta").toInt();
@@ -123,7 +142,7 @@ QVariant MyyntilaskutRoute::get(const QString &/*polku*/, const QUrlQuery &urlqu
     return lista;
 }
 
-QString MyyntilaskutRoute::sqlKysymys(const QUrlQuery &urlquery, const QString &ehdot, bool hyvitys) const
+QString MyyntilaskutRoute::sqlKysymys(const QUrlQuery &urlquery, const QString &ehdot, bool hyvitys, QVariantList *arvot) const
 {
 
     QString kysymys("select tosite.id as tosite, tosite.laskupvm as pvm, tosite.erapvm as erapvm, tosite.viite, tosite.json as json, "
@@ -140,8 +159,17 @@ QString MyyntilaskutRoute::sqlKysymys(const QUrlQuery &urlquery, const QString &
     kysymys.append(QString("JOIN (select eraid,  COALESCE(SUM(debetsnt),0) - COALESCE(SUM(kreditsnt),0) AS avoinsnt FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Tosite.tila >= 100 "
                            "AND Vienti.eraid IN (SELECT lv.eraid FROM Vienti AS lv WHERE lv.tyyppi = %1) ").arg(vientityyppi));
 
-    if( urlquery.hasQueryItem("saldopvm"))
-        kysymys.append(QString(" AND Vienti.pvm <= '%1' ").arg(urlquery.queryItemValue("saldopvm")));
+    if( urlquery.hasQueryItem("saldopvm")) {
+        const QString arvo = urlquery.queryItemValue("saldopvm");
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            kysymys.append(QStringLiteral(" AND Vienti.pvm <= ? "));
+            if( arvot )
+                arvot->append(pvm);
+        } else {
+            kysymys.append(QStringLiteral(" AND 1=0 "));
+        }
+    }
 
     kysymys.append(" GROUP BY eraid ");
     if( urlquery.hasQueryItem("avoin") || urlquery.hasQueryItem("eraantynyt"))

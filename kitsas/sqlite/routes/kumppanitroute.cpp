@@ -30,22 +30,30 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
     if( polku.isEmpty())
     {
         if( urlquery.hasQueryItem("ryhma")) {
-            kysely.exec(QString("SELECT id,nimi,alvtunnus FROM Kumppani "
-                                "JOIN KumppaniRyhmassa ON Kumppani.id=KumppaniRyhmassa.kumppani "
-                                "WHERE ryhma=%1 ORDER BY nimi").arg(urlquery.queryItemValue("ryhma").toInt()));
+            kysely.prepare(QStringLiteral("SELECT id,nimi,alvtunnus FROM Kumppani "
+                                          "JOIN KumppaniRyhmassa ON Kumppani.id=KumppaniRyhmassa.kumppani "
+                                          "WHERE ryhma=? ORDER BY nimi"));
+            kysely.addBindValue(urlquery.queryItemValue("ryhma").toInt());
+            kysely.exec();
             return resultList(kysely);
         } else if( urlquery.hasQueryItem("alv")) {
-            kysely.exec(QString("SELECT * FROM Kumppani WHERE alvtunnus='%1'").arg(urlquery.queryItemValue("alv")));
+            kysely.prepare(QStringLiteral("SELECT * FROM Kumppani WHERE alvtunnus=?"));
+            kysely.addBindValue(urlquery.queryItemValue("alv"));
+            kysely.exec();
         } else if(urlquery.hasQueryItem("iban")) {
-            kysely.exec(QString("SELECT id, nimi, alvtunnus, json FROM KumppaniIban JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id "
-                                "WHERE iban='%1'").arg(urlquery.queryItemValue("iban")));
+            kysely.prepare(QStringLiteral("SELECT id, nimi, alvtunnus, json FROM KumppaniIban "
+                                          "JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id WHERE iban=?"));
+            kysely.addBindValue(urlquery.queryItemValue("iban"));
+            kysely.exec();
         }
         else {
             kysely.exec("SELECT id,nimi,alvtunnus FROM Kumppani ORDER BY nimi");
             return resultList(kysely);
         }
     } else {
-        kysely.exec(QString("SELECT * FROM Kumppani WHERE id=%1").arg(polku.toInt()));
+        kysely.prepare(QStringLiteral("SELECT * FROM Kumppani WHERE id=?"));
+        kysely.addBindValue(polku.toInt());
+        kysely.exec();
     }
 
 

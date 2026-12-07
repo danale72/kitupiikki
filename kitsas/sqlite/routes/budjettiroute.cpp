@@ -30,17 +30,22 @@ QVariant BudjettiRoute::get(const QString &polku, const QUrlQuery &urlquery)
     QVariantMap vastaus;
 
     if( urlquery.hasQueryItem("kohdennus")) {
-        kysely.exec(QString("SELECT tili,sum(sentti) FROM Budjetti "
-                            "JOIN Kohdennus ON Budjetti.kohdennus=Kohdennus.id "
-                            "WHERE tilikausi='%1' AND (kohdennus=%2 "
-                            "OR kuuluu=%2) GROUP BY tili ORDER BY CAST(tili AS text)")
-                    .arg(polku, urlquery.queryItemValue("kohdennus")));
+        kysely.prepare(QStringLiteral("SELECT tili,sum(sentti) FROM Budjetti "
+                                      "JOIN Kohdennus ON Budjetti.kohdennus=Kohdennus.id "
+                                      "WHERE tilikausi=? AND (kohdennus=? OR kuuluu=?) "
+                                      "GROUP BY tili ORDER BY CAST(tili AS text)"));
+        const int kohdennus = urlquery.queryItemValue("kohdennus").toInt();
+        kysely.addBindValue(polku);
+        kysely.addBindValue(kohdennus);
+        kysely.addBindValue(kohdennus);
+        kysely.exec();
         while( kysely.next())
             vastaus.insert( kysely.value(0).toString(), kysely.value(1).toInt() / 100.0 );
     } else if( urlquery.hasQueryItem("kohdennukset")) {
-        kysely.exec(QString("SELECT kohdennus, tili, sentti FROM Budjetti WHERE tilikausi='%1' "
-                            "ORDER BY CAST(tili AS text) ")
-                    .arg(polku));
+        kysely.prepare(QStringLiteral("SELECT kohdennus, tili, sentti FROM Budjetti WHERE tilikausi=? "
+                                      "ORDER BY CAST(tili AS text) "));
+        kysely.addBindValue(polku);
+        kysely.exec();
         while( kysely.next() ) {
             QString kohdennus = kysely.value(0).toString();
             QVariantMap kmap = vastaus.value(kohdennus, QVariantMap()).toMap();
@@ -48,9 +53,10 @@ QVariant BudjettiRoute::get(const QString &polku, const QUrlQuery &urlquery)
             vastaus.insert(kohdennus, kmap);
         }
     } else {
-        kysely.exec(QString("SELECT tili, SUM(sentti) as summa FROM Budjetti "
-                            "WHERE tilikausi='%1' GROUP BY tili ORDER BY CAST(tili as text)")
-                    .arg(polku) );
+        kysely.prepare(QStringLiteral("SELECT tili, SUM(sentti) as summa FROM Budjetti "
+                                      "WHERE tilikausi=? GROUP BY tili ORDER BY CAST(tili as text)"));
+        kysely.addBindValue(polku);
+        kysely.exec();
         while( kysely.next())
             vastaus.insert(kysely.value(0).toString(), kysely.value(1).toInt() / 100.0);
     }
@@ -62,8 +68,9 @@ QVariant BudjettiRoute::put(const QString &polku, const QVariant &data)
     QSqlQuery kysely(db());
     db().transaction();
 
-    kysely.exec(QString("DELETE FROM Budjetti WHERE tilikausi='%1'")
-                .arg(polku));
+    kysely.prepare(QStringLiteral("DELETE FROM Budjetti WHERE tilikausi=?"));
+    kysely.addBindValue(polku);
+    kysely.exec();
 
     struct Rivi { int kohdennus; int tili; qlonglong sentti; };
     QList<Rivi> rivit;

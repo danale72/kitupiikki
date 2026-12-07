@@ -26,7 +26,7 @@ public:
     QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
 
 private:
-    QString sqlKysymys(const QUrlQuery &urlquery, bool hyvitys = false) const;
+    QString sqlKysymys(const QUrlQuery &urlquery, bool hyvitys = false, QVariantList *arvot = nullptr) const;
 };
 
 #endif // OSTOLASKUTROUTE_H

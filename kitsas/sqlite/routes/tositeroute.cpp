@@ -41,7 +41,7 @@ TositeRoute::TositeRoute(SqlModel *model) :
 
 }
 
-QString TositeRoute::kysymys(const QUrlQuery &urlquery)
+QString TositeRoute::kysymys(const QUrlQuery &urlquery, QVariantList *arvot)
 {
     QStringList ehdot;
     if( urlquery.hasQueryItem("luonnos") )
@@ -55,21 +55,38 @@ QString TositeRoute::kysymys(const QUrlQuery &urlquery)
     else
         ehdot.append( QString("tosite.tila >= %1").arg(Tosite::KIRJANPIDOSSA));
 
+    auto sido = [arvot](const QString &ehto, const QVariant &arvo) {
+        if( arvot )
+            arvot->append(arvo);
+        return ehto;
+    };
+    auto sidoPvm = [&ehdot, arvot](const QString &ehto, const QString &arvo) {
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            ehdot.append(ehto);
+            if( arvot )
+                arvot->append(pvm);
+        } else {
+            ehdot.append(QStringLiteral("1=0"));
+        }
+    };
+
     if( urlquery.hasQueryItem("alkupvm"))
-        ehdot.append( QString("tosite.pvm >= '%1'").arg( urlquery.queryItemValue("alkupvm") ));
+        sidoPvm(QStringLiteral("tosite.pvm >= ?"), urlquery.queryItemValue("alkupvm"));
     if( urlquery.hasQueryItem("loppupvm"))
-        ehdot.append( QString("tosite.pvm <= '%1'").arg( urlquery.queryItemValue("loppupvm")));
+        sidoPvm(QStringLiteral("tosite.pvm <= ?"), urlquery.queryItemValue("loppupvm"));
 
     if( urlquery.hasQueryItem("pvm"))
-        ehdot.append( QString("tosite.pvm = '%1'").arg(urlquery.queryItemValue("pvm")));
+        sidoPvm(QStringLiteral("tosite.pvm = ?"), urlquery.queryItemValue("pvm"));
     if( urlquery.hasQueryItem("kumppani"))
-        ehdot.append( QString("kumppani = %1").arg(urlquery.queryItemValue("kumppani")));
+        ehdot.append( sido(QStringLiteral("kumppani = ?"), urlquery.queryItemValue("kumppani").toInt()) );
     if( urlquery.hasQueryItem("tyyppi"))
-        ehdot.append( QString("tosite.tyyppi = %1").arg(urlquery.queryItemValue("tyyppi")));
+        ehdot.append( sido(QStringLiteral("tosite.tyyppi = ?"), urlquery.queryItemValue("tyyppi").toInt()) );
     if( urlquery.hasQueryItem("laskupvm"))
-        ehdot.append( QString("tosite.laskupvm = '%1'").arg(urlquery.queryItemValue("laskupvm")));
+        sidoPvm(QStringLiteral("tosite.laskupvm = ?"), urlquery.queryItemValue("laskupvm"));
     if( urlquery.hasQueryItem("viite"))
-        ehdot.append( QString("tosite.viite = '%1'").arg(urlquery.queryItemValue("viite").remove(QRegularExpression("\\W")).remove("^0+")));
+        ehdot.append( sido(QStringLiteral("tosite.viite = ?"),
+                           urlquery.queryItemValue("viite").remove(QRegularExpression("\\W")).remove("^0+")) );
 
 
 
@@ -101,8 +118,9 @@ QVariant TositeRoute::get(const QString &polku, const QUrlQuery &urlquery)
     if( polku.startsWith("loki/")) {
         // Yksittäisen lokirivin tilannekuva
         QSqlQuery kysely( db());
-        kysely.exec(QString("SELECT data FROM Tositeloki WHERE id=%1").arg( polku.mid(5).toInt() ));
-        if( kysely.next())
+        kysely.prepare(QStringLiteral("SELECT data FROM Tositeloki WHERE id=?"));
+        kysely.addBindValue(polku.mid(5).toInt());
+        if( kysely.exec() && kysely.next())
             return QJsonDocument::fromJson( kysely.value(0).toString().toUtf8() ).toVariant().toMap();
         return QVariantMap();
     }
@@ -113,8 +131,12 @@ QVariant TositeRoute::get(const QString &polku, const QUrlQuery &urlquery)
 
     // Muuten tositteiden lista
 
+    QVariantList arvot;
     QSqlQuery kysely( db());
-    kysely.exec(kysymys(urlquery));
+    kysely.prepare(kysymys(urlquery, &arvot));
+    for( const QVariant &arvo : arvot )
+        kysely.addBindValue(arvo);
+    kysely.exec();
 
     QVariantList tositteet = resultList(kysely);
 
@@ -169,14 +191,17 @@ QVariant TositeRoute::patch(const QString &polku, const QVariant &data)
             if( !kausi.alkaa().isValid() || !kausi.paattyy().isValid()) {
                 tunniste = 1;
             } else if( sarja.isEmpty()) {
-                kysely.exec(QString("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja IS NULL")
-                            .arg( kausi.alkaa().toString(Qt::ISODate) ).arg( kausi.paattyy().toString( Qt::ISODate )) );
-                if( kysely.next())
+                kysely.prepare(QStringLiteral("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja IS NULL"));
+                kysely.addBindValue(kausi.alkaa());
+                kysely.addBindValue(kausi.paattyy());
+                if( kysely.exec() && kysely.next())
                     tunniste = kysely.value(0).toInt() + 1;
             } else {
-                kysely.exec(QString("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja = '%3'")
-                            .arg(kausi.alkaa().toString(Qt::ISODate)).arg(kausi.paattyy().toString(Qt::ISODate)).arg(sarja));
-                if( kysely.next())
+                kysely.prepare(QStringLiteral("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja = ?"));
+                kysely.addBindValue(kausi.alkaa());
+                kysely.addBindValue(kausi.paattyy());
+                kysely.addBindValue(sarja);
+                if( kysely.exec() && kysely.next())
                     tunniste = kysely.value(0).toInt() + 1;
             }
         }
@@ -282,14 +307,17 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
         if( !kausi.alkaa().isValid() || !kausi.paattyy().isValid()) {
             tunniste = 1;
         } else if( sarja.isNull() ) {
-            kysely.exec( QString("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja IS NULL AND tila >= 100")
-                         .arg(kausi.alkaa().toString(Qt::ISODate)).arg(kausi.paattyy().toString(Qt::ISODate)));
-            if( kysely.next())
+            kysely.prepare(QStringLiteral("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja IS NULL AND tila >= 100"));
+            kysely.addBindValue(kausi.alkaa());
+            kysely.addBindValue(kausi.paattyy());
+            if( kysely.exec() && kysely.next())
                 tunniste = kysely.value("tunniste").toInt() + 1;
         } else {
-            kysely.exec( QString("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja='%3' AND tila >= 100")
-                         .arg(kausi.alkaa().toString(Qt::ISODate)).arg(kausi.paattyy().toString(Qt::ISODate)).arg(sarja));
-            if( kysely.next())
+            kysely.prepare(QStringLiteral("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja=? AND tila >= 100"));
+            kysely.addBindValue(kausi.alkaa());
+            kysely.addBindValue(kausi.paattyy());
+            kysely.addBindValue(sarja);
+            if( kysely.exec() && kysely.next())
                 tunniste = kysely.value("tunniste").toInt() + 1;
         }
     }
@@ -780,25 +808,28 @@ int TositeRoute::kumppaniMapista(QVariantMap &map)
     QSqlQuery kumppaniKysely( db() );
 
     if( !kumppaniId && !map.value("alvtunnus").toString().isEmpty()) {
-        kumppaniKysely.exec(QString("SELECT id FROM Kumppani WHERE alvtunnus='%1'").arg(map.value("alvtunnus").toString()));
-        if(kumppaniKysely.next()) {
+        kumppaniKysely.prepare(QStringLiteral("SELECT id FROM Kumppani WHERE alvtunnus=?"));
+        kumppaniKysely.addBindValue(map.value("alvtunnus").toString());
+        if(kumppaniKysely.exec() && kumppaniKysely.next()) {
             kumppaniId = kumppaniKysely.value("id").toInt();
         }
     }
 
     if( !kumppaniId && !map.value("iban").toList().isEmpty()) {
+        kumppaniKysely.prepare(QStringLiteral("SELECT kumppani FROM KumppaniIban WHERE iban=?"));
         for(const QVariant& iban : map.value("iban").toList()) {
-            kumppaniKysely.exec(QString("SELECT kumppani FROM KumppaniIban WHERE iban='%1'").arg(iban.toString()));
-            if(kumppaniKysely.next()) {
+            kumppaniKysely.bindValue(0, iban.toString());
+            if(kumppaniKysely.exec() && kumppaniKysely.next()) {
                 kumppaniId = kumppaniKysely.value("kumppani").toInt();
                 break;
             }
         }
     }
 
-    if( !kumppaniId && !nimi.contains("'")) {
-        kumppaniKysely.exec(QString("SELECT id FROM Kumppani WHERE nimi='%1'").arg(nimi));
-        if(kumppaniKysely.next()) {
+    if( !kumppaniId && !nimi.isEmpty()) {
+        kumppaniKysely.prepare(QStringLiteral("SELECT id FROM Kumppani WHERE nimi=?"));
+        kumppaniKysely.addBindValue(nimi);
+        if(kumppaniKysely.exec() && kumppaniKysely.next()) {
             kumppaniId = kumppaniKysely.value("id").toInt();
         }
     }
@@ -816,8 +847,8 @@ int TositeRoute::kumppaniMapista(QVariantMap &map)
     } else if (!map.value("iban").toList().isEmpty()) {
         kumppaniKysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
         for(const auto& var : map.value("iban").toList()) {
-            kumppaniKysely.addBindValue(kumppaniId);
-            kumppaniKysely.addBindValue(var.toString());
+            kumppaniKysely.bindValue(0, kumppaniId);
+            kumppaniKysely.bindValue(1, var.toString());
             if(!kumppaniKysely.exec()) {
                 db().rollback();
                 throw SQLiteVirhe(kumppaniKysely);
