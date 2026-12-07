@@ -50,7 +50,7 @@ QVariant EranSelvitysEraModel::data(const QModelIndex& index, int role) const
 
     const SelvitysEra& era = erat_.at(index.row());
 
-    if (role == Qt::DisplayRole | role == Qt::EditRole) {
+    if (role == Qt::DisplayRole || role == Qt::EditRole) {
         switch (index.column()) {
         case PVM:
             return role == Qt::DisplayRole ? (era.pvm().isValid() ? era.pvm().toString("dd.MM.yyyy") : "") : (era.pvm().isValid() ? era.pvm().toString("yyyy-MM-dd") : "");

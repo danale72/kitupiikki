@@ -445,7 +445,7 @@ void AineistoDialog::pdfTilaVaihtuu(QPdfDocument::Status status)
                 painter->translate(0, painter->window().height() - (i ? 1 : 8) * rivinKorkeus);
                 sivu_++;
 
-            } catch (std::bad_alloc&) {
+            } catch (const std::bad_alloc&) {
                 virhe_ = true;
             }
 

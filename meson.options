@@ -18,3 +18,17 @@ option(
   value: 'auto',
   description: 'Require clang-format-18 and register the format test suite',
 )
+
+option(
+  'relax_qt_warnings',
+  type: 'boolean',
+  value: true,
+  description: 'Silence agreed noisy categories (see meson.build). Includes -Wdeprecated-declarations / -Wunused-parameter, plus Clang -Weverything compat/padding/docs/macro noise. Set false to audit.',
+)
+
+option(
+  'weverything',
+  type: 'boolean',
+  value: true,
+  description: 'Clang only: pass -Weverything (ignored on GCC). Use with relax_qt_warnings for a usable default.',
+)

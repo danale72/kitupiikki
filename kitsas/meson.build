@@ -953,7 +953,7 @@ qrc_files = files(
 kitsas_inc = include_directories('.')
 kitsas_build_dir = meson.current_build_dir().replace('\\', '/')
 
-zip_dep = dependency('libzip', required: get_option('use_zip'))
+zip_dep = dependency('libzip', required: get_option('use_zip'), include_type: 'system')
 core_deps = [qt_dep] + qt_extra_deps
 core_cpp_args = []
 moc_args = ['-I' + kitsas_build_dir]
@@ -1061,5 +1061,5 @@ if host_machine.system() == 'windows'
     configuration: {'ICON_PATH': icon_path},
   )
   app_sources += import('windows').compile_resources(app_rc)
-  app_deps += dependency('qt6', modules: ['Core'], method: qt_method, main: true)
+  app_deps += dependency('qt6', modules: ['Core'], method: qt_method, main: true, include_type: 'system')
 endif

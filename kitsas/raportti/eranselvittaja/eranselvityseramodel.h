@@ -70,9 +70,9 @@ protected:
         bool eraok_;
     };
 
-private:
     void eratSaapuu(QVariant* data);
 
+private:
     QList<SelvitysEra> erat_;
     Tili tili_;
     QDate saldopvm_;
