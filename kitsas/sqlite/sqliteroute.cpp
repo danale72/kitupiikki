@@ -159,7 +159,8 @@ QVariantList SQLiteRoute::resultList(QSqlQuery& kysely)
         AlvProsentti,
         Json };
     struct Sarake {
-        Laji laji = Tavallinen;
+        // MSVC: function-local enumerators are not visible in default member initializers.
+        Laji laji = Laji::Tavallinen;
         QString nimi; // Ryhma: ryhmän nimi, Sentit: kenttä ilman snt-päätettä
         QString alakentta;
     };
