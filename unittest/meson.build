@@ -169,6 +169,23 @@ saldocachetest = executable(
 )
 test('saldocachetest', saldocachetest, suite: 'unit', env: test_env)
 
+eranselvitys_moc = qt6.compile_moc(
+  sources: files('eranselvitystest/tst_eranselvityseramodel.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+eranselvitystest = executable(
+  'eranselvitystest',
+  files('eranselvitystest/tst_eranselvityseramodel.cpp'),
+  eranselvitys_moc,
+  include_directories: kitsas_inc,
+  dependencies: [kitsas_dep, qt_test_dep],
+  build_rpath: qt_build_rpath,
+)
+test('eranselvitystest', eranselvitystest, suite: 'unit', env: test_env)
+
 qt_net_test = dependency('qt6', modules: ['Core', 'Network', 'Test'], method: qt_method)
 
 vero_moc = qt6.compile_moc(

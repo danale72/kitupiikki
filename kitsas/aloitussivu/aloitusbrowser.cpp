@@ -63,7 +63,7 @@ void AloitusBrowser::paivitaAvattu()
         if (!qApp->property("demo").toBool())
             txt.append(kp()->pilvi()->paivitysInfo()->toHtml());
 
-        const int saldoja = saldot_.count();
+        const auto saldoja = saldot_.count();
         if (saldoja == 0) {
             txt.append("<h1>" + tr("Avataan kirjanpitoa...") + "</h1>");
         } else if (saldoja < 3) {

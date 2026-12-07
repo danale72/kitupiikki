@@ -107,7 +107,7 @@ qlonglong AvattuPilvi::oikeudetListasta(const QVariantList& lista)
             continue; // Koontioikeudet eivät vaikuta tässä
         try {
             bittikartta |= oikeustunnukset__.at(oikeus.toString());
-        } catch (std::out_of_range) {
+        } catch (const std::out_of_range&) {
             qWarning() << "Tuntematon oikeus " << oikeus.toString();
         }
     }
@@ -120,7 +120,7 @@ qlonglong AvattuPilvi::tehokkaatOikeudetListasta(const QVariantList& lista)
     for (const auto& oikeus : lista) {
         try {
             bittikartta |= oikeustunnukset__.at(oikeus.toString());
-        } catch (std::out_of_range) {
+        } catch (const std::out_of_range&) {
             qWarning() << "Tuntematon oikeus " << oikeus.toString();
         }
     }
