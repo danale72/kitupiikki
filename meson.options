@@ -11,3 +11,10 @@ option(
   value: '',
   description: 'Directory with qtbase_fi.qm and qtbase_sv.qm. Empty asks qmake.',
 )
+
+option(
+  'format_check',
+  type: 'feature',
+  value: 'auto',
+  description: 'Require clang-format-18 and register the format test suite',
+)

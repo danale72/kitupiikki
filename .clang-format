@@ -1,0 +1,5 @@
+# Kitsas / Kiswas PG — match the existing 4-space Qt-ish tree.
+# Pin clang-format-18 in CI and local checks (see tools/check_clang_format.py).
+BasedOnStyle: WebKit
+# Keep include order as authored; reordering every header is too noisy for adoption.
+SortIncludes: Never
