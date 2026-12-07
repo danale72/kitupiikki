@@ -25,6 +25,22 @@
 #include <QDebug>
 #include <QSqlTableModel>
 #include <QSqlRecord>
+#include <QSqlDriver>
+#include <QSqlField>
+
+namespace {
+
+// Onko tietyn tyyppinen laskelmatosite jo kirjattu annetulle päivälle
+void haeKirjattuLaskelma(QSqlQuery &kysely, const QDate &pvm, int tyyppi)
+{
+    kysely.prepare(QStringLiteral("SELECT id FROM Tosite WHERE pvm = ? "
+                                  "AND tyyppi=? AND tila >= 100 LIMIT 1"));
+    kysely.addBindValue(pvm);
+    kysely.addBindValue(tyyppi);
+    kysely.exec();
+}
+
+}
 
 TilikaudetRoute::TilikaudetRoute(SqlModel *model) :
     SQLiteRoute(model, "/tilikaudet")
@@ -177,7 +193,11 @@ QVariant TilikaudetRoute::put(const QString &polku, const QVariant &data)
     } else {
         QSqlTableModel model( nullptr, db() );
         model.setTable("Tilikausi");
-        model.setFilter(QString("alkaa = '%1'").arg(vanhaAlkaa.toString(Qt::ISODate)));
+        // QSqlTableModel::setFilter ei tue sidontaa, joten päivämäärä muotoillaan
+        // tietokantaajurin omalla formatValue-kutsulla (lainausmerkit ja muoto ajurilta)
+        QSqlField alkaaKentta(QStringLiteral("alkaa"), QMetaType(QMetaType::QDate));
+        alkaaKentta.setValue(vanhaAlkaa);
+        model.setFilter(QStringLiteral("alkaa = %1").arg(db().driver()->formatValue(alkaaKentta)));
         model.select();
         if(model.rowCount() == 1) {
             QSqlRecord record = model.record(0);
@@ -195,7 +215,10 @@ QVariant TilikaudetRoute::put(const QString &polku, const QVariant &data)
 QVariant TilikaudetRoute::doDelete(const QString &polku)
 {
     QDate alkaa = QDate::fromString(polku, Qt::ISODate);
-    db().exec(QString("DELETE FROM Tilikausi WHERE alkaa='%1'").arg(alkaa.toString(Qt::ISODate)));
+    QSqlQuery kysely(db());
+    kysely.prepare(QStringLiteral("DELETE FROM Tilikausi WHERE alkaa=?"));
+    kysely.addBindValue(alkaa);
+    kysely.exec();
     return QVariant();
 }
 
@@ -273,10 +296,7 @@ QVariant TilikaudetRoute::laskelma(const Tilikausi &kausi)
     // Laaditaan poisto- ja jaksotuslaskelmat
 
     // Tarkistetaan, onko poistoja jo kirjattu
-    kysely.exec(QString("SELECT id FROM Tosite WHERE pvm = '%1' "
-                        "AND tyyppi=%2 AND tila >= 100 LIMIT 1")
-                .arg(kausi.paattyy().toString(Qt::ISODate))
-                .arg( TositeTyyppi::POISTOLASKELMA ));
+    haeKirjattuLaskelma(kysely, kausi.paattyy(), TositeTyyppi::POISTOLASKELMA);
     if( kysely.next() ) {
         ulos.insert("poistot","kirjattu");
     } else {
@@ -286,10 +306,11 @@ QVariant TilikaudetRoute::laskelma(const Tilikausi &kausi)
 
         // Ensin menojäännöspoistot
 
-        kysely.exec( QString("select tili.numero, sum(debetsnt), sum(kreditsnt), coalesce (kohdennus, 0) from vienti "
+        kysely.prepare(QStringLiteral("select tili.numero, sum(debetsnt), sum(kreditsnt), coalesce (kohdennus, 0) from vienti "
                              "join tili on vienti.tili=tili.numero join tosite on vienti.tosite=tosite.id "
-                             "where tili.tyyppi='APM' and vienti.pvm <= '%1' and tosite.tila >= 100 group by tili.numero, kohdennus order by tili.numero, kohdennus")
-                     .arg(kausi.paattyy().toString(Qt::ISODate)));
+                             "where tili.tyyppi='APM' and vienti.pvm <= ? and tosite.tila >= 100 group by tili.numero, kohdennus order by tili.numero, kohdennus"));
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         while( kysely.next()) {
             Tili* tili = kp()->tilit()->tili(kysely.value(0).toInt());
             if( !tili)
@@ -310,15 +331,19 @@ QVariant TilikaudetRoute::laskelma(const Tilikausi &kausi)
         // Laaditaan laskelma APT-eristä
         // Ladataan avoimet erät
         QSqlQuery apukysely( db() );
-        kysely.exec(QString("select tili.numero, vienti.eraid as eraid, sum(debetsnt), sum(kreditsnt) from vienti "
+        kysely.prepare(QStringLiteral("select tili.numero, vienti.eraid as eraid, sum(debetsnt), sum(kreditsnt) from vienti "
                             "join tili on vienti.tili=tili.numero join tosite on vienti.tosite=tosite.id "
-                            "where tili.tyyppi='APT' and vienti.pvm <= '%1' and tosite.tila >= 100 group by tili.numero, vienti.eraid "
-                            "order by tili.numero, vienti.eraid").arg(kausi.paattyy().toString(Qt::ISODate)) );
+                            "where tili.tyyppi='APT' and vienti.pvm <= ? and tosite.tila >= 100 group by tili.numero, vienti.eraid "
+                            "order by tili.numero, vienti.eraid"));
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
 
         while(kysely.next()) {
             int eraid = kysely.value("eraid").toInt();
 
-            apukysely.exec(QString("select debetsnt,kreditsnt,selite,vienti.json,vienti.pvm, coalesce (kohdennus, 0), tosite.tyyppi from vienti join tosite on vienti.tosite=tosite.id  where vienti.id=%1").arg(eraid));
+            apukysely.prepare(QStringLiteral("select debetsnt,kreditsnt,selite,vienti.json,vienti.pvm, coalesce (kohdennus, 0), tosite.tyyppi from vienti join tosite on vienti.tosite=tosite.id  where vienti.id=?"));
+            apukysely.addBindValue(eraid);
+            apukysely.exec();
             if( apukysely.next()) {
                 QVariantMap jsonmap = QJsonDocument::fromJson( apukysely.value(3).toByteArray() ).toVariant().toMap();
                 
@@ -359,20 +384,18 @@ QVariant TilikaudetRoute::laskelma(const Tilikausi &kausi)
 
 
     // Tarkistetaan, onko jaksotukset jo kirjattu
-    kysely.exec(QString("SELECT id FROM Tosite WHERE pvm = '%1' "
-                        "AND tyyppi=%2 AND tila >= 100 LIMIT 1")
-                .arg(kausi.paattyy().toString(Qt::ISODate))
-                .arg( TositeTyyppi::JAKSOTUS ));
+    haeKirjattuLaskelma(kysely, kausi.paattyy(), TositeTyyppi::JAKSOTUS);
     if( kysely.next()) {
         ulos.insert("jaksotukset","kirjattu");
     } else {
         QVariantList jaksotukset;
         // Haetaan jaksotettavat viennit
-        kysely.exec(QString("select debetsnt,kreditsnt,tili,selite,jaksoalkaa,jaksoloppuu, kohdennus, tosite.pvm, tosite.sarja, tosite.tunniste, vienti.pvm from vienti "
+        kysely.prepare(QStringLiteral("select debetsnt,kreditsnt,tili,selite,jaksoalkaa,jaksoloppuu, kohdennus, tosite.pvm, tosite.sarja, tosite.tunniste, vienti.pvm from vienti "
                             "join tosite on vienti.tosite=tosite.id "
                             "where jaksoalkaa is not null and tosite.tila >= 100 "
-                            "AND vienti.pvm >= '%1' AND jaksoalkaa IS NOT NULL ORDER BY tili, vienti.id")
-                    .arg(kausi.alkaa().toString(Qt::ISODate)));
+                            "AND vienti.pvm >= ? AND jaksoalkaa IS NOT NULL ORDER BY tili, vienti.id"));
+        kysely.addBindValue(kausi.alkaa());
+        kysely.exec();
         while( kysely.next()) {
             qlonglong debet = kysely.value(0).toLongLong();
             qlonglong kredit = kysely.value(1).toLongLong();
@@ -410,10 +433,11 @@ QVariant TilikaudetRoute::laskelma(const Tilikausi &kausi)
         ulos.insert("jaksotukset", jaksotukset);
 
         // Negatiivinen alv-velka jaksotetaan alv-saamiseksi tilinpäätökseen
-        kysely.exec(QString("SELECT sum(debetsnt), sum(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                            "WHERE tili=%1 AND tila>=100 AND vienti.pvm <= '%2'")
-                    .arg(kp()->tilit()->tiliTyypilla(TiliLaji::VEROVELKA).numero())
-                    .arg(kausi.paattyy().toString(Qt::ISODate)));        
+        kysely.prepare(QStringLiteral("SELECT sum(debetsnt), sum(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                            "WHERE tili=? AND tila>=100 AND vienti.pvm <= ?"));
+        kysely.addBindValue(kp()->tilit()->tiliTyypilla(TiliLaji::VEROVELKA).numero());
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         if( kysely.next() ) {
             qlonglong velka = kysely.value(0).toLongLong() - kysely.value(1).toLongLong();
             if( velka > 0)
@@ -431,42 +455,45 @@ void TilikaudetRoute::verolaskelma(const Tilikausi &kausi, QVariantMap &ulos)
 {
     QSqlQuery kysely(db());
     // Tarkistetaan, onko tulovero jo kirjattu
-    kysely.exec(QString("SELECT id FROM Tosite WHERE pvm = '%1' "
-                        "AND tyyppi=%2 AND tila >= 100 LIMIT 1")
-                .arg(kausi.paattyy().toString(Qt::ISODate))
-                .arg( TositeTyyppi::TULOVERO ));
+    haeKirjattuLaskelma(kysely, kausi.paattyy(), TositeTyyppi::TULOVERO);
     if( kysely.next()) {
         ulos.insert("tulovero","kirjattu");
     } else {
         QVariantMap vmap;
         // Tulot, Vähennykset ja Ennakkot
         // TULOT, tilityypit C ja CL
-        kysely.exec(QString("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+        kysely.prepare(QStringLiteral("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
                     "JOIN Tili ON Vienti.tili=Tili.numero "
                     "WHERE Tosite.tila >= 100 AND (Tili.tyyppi='C' OR Tili.tyyppi='CL') AND "
-                    "Vienti.pvm BETWEEN '%1' AND '%2'").arg(kausi.alkaa().toString(Qt::ISODate))
-                                                       .arg(kausi.paattyy().toString(Qt::ISODate)));
+                    "Vienti.pvm BETWEEN ? AND ?"));
+        kysely.addBindValue(kausi.alkaa());
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         if( kysely.next() )
             vmap.insert("tulo", (Euro::fromCents(kysely.value(0).toLongLong()) - Euro::fromCents(kysely.value(1).toLongLong())));
 
         // VÄHENNYKSET
         qlonglong vahennykset = 0;
-        kysely.exec(QString("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+        kysely.prepare(QStringLiteral("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
                     "JOIN Tili ON Vienti.tili=Tili.numero "
                     "WHERE Tosite.tila >= 100 AND (Tili.tyyppi='D' or Tili.tyyppi='DP') AND "
-                    "Vienti.pvm BETWEEN '%1' AND '%2'").arg(kausi.alkaa().toString(Qt::ISODate))
-                                                       .arg(kausi.paattyy().toString(Qt::ISODate)));
+                    "Vienti.pvm BETWEEN ? AND ?"));
+        kysely.addBindValue(kausi.alkaa());
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         if( kysely.next() ) {
             vahennykset = kysely.value(1).toLongLong() - kysely.value(0).toLongLong() ;
             vmap.insert("taysivahennys", Euro::fromCents(vahennykset));
         }
 
         // 50% VÄHENNYKSET
-        kysely.exec(QString("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+        kysely.prepare(QStringLiteral("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
                     "JOIN Tili ON Vienti.tili=Tili.numero "
                     "WHERE Tosite.tila >= 100 AND Tili.tyyppi='DH' AND "
-                    "Vienti.pvm BETWEEN '%1' AND '%2'").arg(kausi.alkaa().toString(Qt::ISODate))
-                                                       .arg(kausi.paattyy().toString(Qt::ISODate)));
+                    "Vienti.pvm BETWEEN ? AND ?"));
+        kysely.addBindValue(kausi.alkaa());
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         if( kysely.next() ) {
             const qlonglong puolivahennys = ( kysely.value(1).toLongLong() - kysely.value(0).toLongLong());
             vahennykset += puolivahennys / 2;
@@ -475,11 +502,13 @@ void TilikaudetRoute::verolaskelma(const Tilikausi &kausi, QVariantMap &ulos)
         vmap.insert("vahennys", Euro::fromCents(vahennykset));
 
         // ENNAKOT
-        kysely.exec(QString("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+        kysely.prepare(QStringLiteral("SELECT sum(kreditsnt), sum(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
                     "JOIN Tili ON Vienti.tili=Tili.numero "
                     "WHERE Tosite.tila >= 100 AND Tili.tyyppi='DVE' AND "
-                    "Vienti.pvm BETWEEN '%1' AND '%2'").arg(kausi.alkaa().toString(Qt::ISODate))
-                                                       .arg(kausi.paattyy().toString(Qt::ISODate)));
+                    "Vienti.pvm BETWEEN ? AND ?"));
+        kysely.addBindValue(kausi.alkaa());
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         if( kysely.next() )
             vmap.insert("ennakko",(Euro::fromCents(kysely.value(1).toLongLong() - kysely.value(0).toLongLong())));
 
@@ -491,29 +520,29 @@ void TilikaudetRoute::yksityistilit(const Tilikausi &kausi, QVariantMap &ulos)
 {
     QSqlQuery kysely(db());
     // Tarkistetaan, onko tulovero jo kirjattu
-    kysely.exec(QString("SELECT id FROM Tosite WHERE pvm = '%1' "
-                        "AND tyyppi=%2 AND tila >= 100 LIMIT 1")
-                    .arg(kausi.paattyy().addDays(1).toString(Qt::ISODate))
-                    .arg( TositeTyyppi::YKSITYISTILIEN_PAATTAMINEN ));
+    haeKirjattuLaskelma(kysely, kausi.paattyy().addDays(1), TositeTyyppi::YKSITYISTILIEN_PAATTAMINEN);
     if( kysely.next()) {
         ulos.insert("yksityistilit","kirjattu");
     } else {
         QVariantMap yksityistiliMap;
         QVariantMap tiliMap;
 
-        kysely.exec(QString("SELECT tili, SUM(COALESCE(kreditsnt,0)) - SUM(COALESCE(debetsnt,0)) AS saldo FROM Vienti "
+        kysely.prepare(QStringLiteral("SELECT tili, SUM(COALESCE(kreditsnt,0)) - SUM(COALESCE(debetsnt,0)) AS saldo FROM Vienti "
             "JOIN Tosite ON Vienti.tosite=Tosite.id JOIN Tili ON Vienti.tili=Tili.numero "
-            "WHERE Tosite.tila >= 100 AND Tili.tyyppi='BY' AND Vienti.pvm <= '%1' "
-            "GROUP BY tili")
-                        .arg( kausi.paattyy().toString(Qt::ISODate)));
+            "WHERE Tosite.tila >= 100 AND Tili.tyyppi='BY' AND Vienti.pvm <= ? "
+            "GROUP BY tili"));
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         while( kysely.next() ) {
             tiliMap.insert( kysely.value(0).toString(), Euro::fromCents(kysely.value(1).toLongLong()).toString() );
         }
         yksityistiliMap.insert("tilit", tiliMap);
 
-        kysely.exec(QString("SELECT SUM(COALESCE(kreditsnt,0)) - SUM(COALESCE(debetsnt,0)) AS tulos FROM "
-            "Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE CAST(tili AS TEXT) >= '3' AND Vienti.pvm BETWEEN '%1' AND '%2' AND tila >= 100")
-                .arg(kausi.alkaa().toString(Qt::ISODate), kausi.paattyy().toString(Qt::ISODate)));
+        kysely.prepare(QStringLiteral("SELECT SUM(COALESCE(kreditsnt,0)) - SUM(COALESCE(debetsnt,0)) AS tulos FROM "
+            "Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE CAST(tili AS TEXT) >= '3' AND Vienti.pvm BETWEEN ? AND ? AND tila >= 100"));
+        kysely.addBindValue(kausi.alkaa());
+        kysely.addBindValue(kausi.paattyy());
+        kysely.exec();
         if(kysely.next()) {
             yksityistiliMap.insert("tulos", Euro::fromCents(kysely.value(0).toLongLong()));
         }

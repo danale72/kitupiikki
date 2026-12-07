@@ -114,6 +114,7 @@ private slots:
     void route_tositeTallennusPalauttaaTunnisteetTaiKokoTositteen();
     void route_tositeListaLiitteetJaSumma();
     void selaus_sqliteRivitVastaavatViennitReittia();
+    void selaus_sqlitePaivamaaraEiTulkitseLainausmerkkiaSqliksi();
     void route_tuontitulkkiLoytaaViitteettomanEran();
     void route_tuontitulkkiLoytaaKumppaninIbanilla();
     void route_tuontitulkkiIbanEiTulkitseLainausmerkkiaSqliksi();
@@ -2321,6 +2322,35 @@ void DbParityTest::selaus_sqliteRivitVastaavatViennitReittia()
             eranViittaukset++;
     }
     QCOMPARE(eranViittaukset, 1);
+
+    db_.sulje();
+}
+
+void DbParityTest::selaus_sqlitePaivamaaraEiTulkitseLainausmerkkiaSqliksi()
+{
+    // lataaSqlite sitoo päivämäärät; epäkelpo alku-päivä ei saa palauttaa kaikkia rivejä.
+    QVERIFY(db_.avaaSqlite());
+    QVariantList viennit;
+    viennit.append(QVariantMap{
+        {QStringLiteral("pvm"), QDate(2019, 3, 15)},
+        {QStringLiteral("tili"), 1910},
+        {QStringLiteral("debet"), 11.0},
+    });
+    viennit.append(QVariantMap{
+        {QStringLiteral("pvm"), QDate(2019, 3, 15)},
+        {QStringLiteral("tili"), 3000},
+        {QStringLiteral("kredit"), 11.0},
+    });
+    lisaaTosite(QStringLiteral("Maalis"), TositeTyyppi::TULO, viennit);
+
+    SelausModel ok;
+    ok.lataaSqlite(kp()->sqlite(), QDate(2019, 1, 1), QDate(2019, 12, 31));
+    QCOMPARE(ok.rowCount(QModelIndex()), 2);
+
+    // Epäkelpo ISO-päivä (QDate invalid) → BETWEEN null → tyhjä tulos molemmissa ajureissa
+    SelausModel huono;
+    huono.lataaSqlite(kp()->sqlite(), QDate(), QDate(2019, 12, 31));
+    QCOMPARE(huono.rowCount(QModelIndex()), 0);
 
     db_.sulje();
 }

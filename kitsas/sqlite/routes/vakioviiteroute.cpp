@@ -31,7 +31,9 @@ QVariant VakioviiteRoute::get(const QString &polku, const QUrlQuery &/*urlquery*
         return resultList(kysely);
     }
 
-    kysely.exec(QString("SELECT * FROM Vakioviite WHERE viite=%1").arg(polku.toInt()));
+    kysely.prepare(QStringLiteral("SELECT * FROM Vakioviite WHERE viite=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return resultMap(kysely);
 }
 
@@ -85,7 +87,9 @@ QVariant VakioviiteRoute::put(const QString &polku, const QVariant &data)
 QVariant VakioviiteRoute::doDelete(const QString &polku)
 {
     QSqlQuery kysely(db());
-    kysely.exec(QString("DELETE FROM Vakioviite WHERE viite=%1").arg(polku.toInt()));
+    kysely.prepare(QStringLiteral("DELETE FROM Vakioviite WHERE viite=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return QVariant();
 }
 

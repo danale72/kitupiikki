@@ -179,8 +179,8 @@ void TositeSelausModel::lataaSqlite(SQLiteModel *sqlite, const QDate &alkaa, con
     else
         ehdot.append( QString("tosite.tila >= %1").arg(Tosite::KIRJANPIDOSSA));
 
-    ehdot.append( QString("tosite.pvm >= '%1'").arg( alkaa.toString(Qt::ISODate) ));
-    ehdot.append( QString("tosite.pvm <= '%1'").arg( loppuu.toString(Qt::ISODate)));
+    ehdot.append(QStringLiteral("tosite.pvm >= ?"));
+    ehdot.append(QStringLiteral("tosite.pvm <= ?"));
 
     QString kysymys = "SELECT tosite.id AS id, tosite.pvm AS pvm, tyyppi, tila, tunniste, otsikko, kumppani.nimi as kumppani, "
                       "tosite.sarja as sarja, "
@@ -199,7 +199,10 @@ void TositeSelausModel::lataaSqlite(SQLiteModel *sqlite, const QDate &alkaa, con
 
     QSqlQuery kysely(sqlite->tietokanta());
     kysely.setForwardOnly(true);
-    kysely.exec(kysymys);
+    kysely.prepare(kysymys);
+    kysely.addBindValue(alkaa);
+    kysely.addBindValue(loppuu);
+    kysely.exec();
     while(kysely.next()) {
         TositeSelausRivi rivi(kysely, samakausi_);
         rivit_.append(rivi);

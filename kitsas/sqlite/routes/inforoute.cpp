@@ -34,10 +34,12 @@ QVariant InfoRoute::get(const QString &/*polku*/, const QUrlQuery &/*urlquery*/)
         map.insert("koko", sql->tietokannanKoko());
 
     QSqlQuery kysely(db());
-    kysely.exec(QString("SELECT COUNT(id), "
-                        "COALESCE(SUM(CASE WHEN tila=%1 THEN 1 ELSE 0 END),0), "
-                        "COALESCE(SUM(CASE WHEN tila=%2 THEN 1 ELSE 0 END),0) FROM Tosite")
-                .arg(Tosite::VALMISLASKU).arg(Tosite::SAAPUNUT));
+    kysely.prepare(QStringLiteral("SELECT COUNT(id), "
+                        "COALESCE(SUM(CASE WHEN tila=? THEN 1 ELSE 0 END),0), "
+                        "COALESCE(SUM(CASE WHEN tila=? THEN 1 ELSE 0 END),0) FROM Tosite"));
+    kysely.addBindValue(Tosite::VALMISLASKU);
+    kysely.addBindValue(Tosite::SAAPUNUT);
+    kysely.exec();
     if(kysely.next()) {
         map.insert("tositteita", kysely.value(0).toInt());
         map.insert("lahetettavia", kysely.value(1).toInt());

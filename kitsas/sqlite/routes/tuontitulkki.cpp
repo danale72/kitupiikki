@@ -65,7 +65,9 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
     if( !viite.isEmpty()) {
 
         // Etsitään vakioviitettä
-        kysely.exec(QString("SELECT tili, kohdennus, otsikko FROM Vakioviite WHERE viite=%1").arg(viite.toInt()));
+        kysely.prepare(QStringLiteral("SELECT tili, kohdennus, otsikko FROM Vakioviite WHERE viite=?"));
+        kysely.addBindValue(viite.toInt());
+        kysely.exec();
         if( kysely.next()) {
             rivi.insert("selite", kysely.value("otsikko"));
             rivi.insert("tili", kysely.value("tili"));
@@ -151,8 +153,10 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
 
         // Viimeisenä toivona etsitään sopivaa tulotiliä ;)
 
-        kysely.exec(QString("SELECT tili FROM Vienti WHERE tyyppi=%1 AND kumppani=%2 GROUP BY tili ORDER BY count(tili) LIMIT 1")
-                    .arg(TositeVienti::MYYNTI + TositeVienti::KIRJAUS).arg(kumppani.first));
+        kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) LIMIT 1"));
+        kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
+        kysely.addBindValue(kumppani.first);
+        kysely.exec();
         if( kysely.next())
             rivi.insert("tili", kysely.value(0));
 
@@ -269,8 +273,10 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
 
         // 3) Viimeisenä toivona etsitään sopivaa menotiliä ;)
 
-        kysely.exec(QString("SELECT tili FROM Vienti WHERE tyyppi=%1 AND kumppani=%2 GROUP BY tili ORDER BY count(tili) LIMIT 1")
-                    .arg(TositeVienti::OSTO + TositeVienti::KIRJAUS).arg(kumppani.first));
+        kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) LIMIT 1"));
+        kysely.addBindValue(TositeVienti::OSTO + TositeVienti::KIRJAUS);
+        kysely.addBindValue(kumppani.first);
+        kysely.exec();
         if( kysely.next())
             rivi.insert("tili", kysely.value(0));
 

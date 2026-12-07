@@ -44,8 +44,10 @@ QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys, QVa
     const int vientityyppi = hyvitys ? TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS : TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS;
 
     // Saldot lasketaan vain laskuvientien erille eikä kaikille kirjanpidon erille
-    kysymys.append(QString("JOIN ( SELECT eraid, COALESCE(SUM(kreditsnt),0) - COALESCE(SUM(debetsnt),0) as avoinsnt FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Tosite.tila >= 100 "
-                           "AND Vienti.eraid IN (SELECT lv.eraid FROM Vienti AS lv WHERE lv.tyyppi = %1) ").arg(vientityyppi));
+    kysymys.append(QStringLiteral("JOIN ( SELECT eraid, COALESCE(SUM(kreditsnt),0) - COALESCE(SUM(debetsnt),0) as avoinsnt FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Tosite.tila >= 100 "
+                                  "AND Vienti.eraid IN (SELECT lv.eraid FROM Vienti AS lv WHERE lv.tyyppi = ?) "));
+    if( arvot )
+        arvot->append(vientityyppi);
 
     auto sidoPvm = [&](const QString &ehto, const QString &arvo) {
         const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
@@ -68,9 +70,10 @@ QString OstolaskutRoute::sqlKysymys(const QUrlQuery &urlquery, bool hyvitys, QVa
                 .arg( urlquery.queryItemValue("avoin")=="maksut" ?  ">" : "<>" ));
     kysymys.append(QString(")  AS q  ON vienti.eraid=q.eraid LEFT OUTER JOIN "
                            "Kumppani ON vienti.kumppani=kumppani.id "
-                           "WHERE vienti.tyyppi=%1 AND tosite.tila >= %2")
-                           .arg(vientityyppi)
+                           "WHERE vienti.tyyppi=? AND tosite.tila >= %1")
                            .arg(Tosite::KIRJANPIDOSSA) );
+    if( arvot )
+        arvot->append(vientityyppi);
 
     if( urlquery.hasQueryItem("alkupvm"))
         sidoPvm(QStringLiteral(" AND tosite.laskupvm >= ? "), urlquery.queryItemValue("alkupvm"));

@@ -32,7 +32,9 @@ QVariant RyhmatRoute::get(const QString &polku, const QUrlQuery &/*urlquery*/)
         return resultList(kysely);
     }
 
-    kysely.exec(QString("SELECT * FROM Ryhma WHERE id=%1").arg(polku.toInt()));
+    kysely.prepare(QStringLiteral("SELECT * FROM Ryhma WHERE id=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return resultMap(kysely);
 }
 
@@ -73,6 +75,8 @@ QVariant RyhmatRoute::put(const QString &polku, const QVariant &data)
 QVariant RyhmatRoute::doDelete(const QString &polku)
 {
     QSqlQuery kysely(db());
-    kysely.exec(QString("DELETE FROM Ryhma WHERE id=%1").arg(polku.toInt()));
+    kysely.prepare(QStringLiteral("DELETE FROM Ryhma WHERE id=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return QVariant();
 }
