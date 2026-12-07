@@ -65,7 +65,9 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
     if( !viite.isEmpty()) {
 
         // Etsitään vakioviitettä
-        kysely.exec(QString("SELECT tili, kohdennus, otsikko FROM Vakioviite WHERE viite=%1").arg(viite.toInt()));
+        kysely.prepare(QStringLiteral("SELECT tili, kohdennus, otsikko FROM Vakioviite WHERE viite=?"));
+        kysely.addBindValue(viite.toInt());
+        kysely.exec();
         if( kysely.next()) {
             rivi.insert("selite", kysely.value("otsikko"));
             rivi.insert("tili", kysely.value("tili"));
@@ -77,14 +79,13 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
         if( viite.startsWith("RF"))
             viite = viite.mid(4);
 
-        kysely.exec( QString("SELECT Vienti.eraid, Vienti.tili, Vienti.kumppani, Kumppani.nimi, Tosite.pvm, Vienti.selite, Tosite.tunniste, Tosite.sarja FROM Vienti "
-                             "JOIN Tosite ON Vienti.tosite=Tosite.id "
-                             "LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id "
-                             "WHERE Vienti.tyyppi=%1 AND "
-                             "Tosite.Viite='%2' AND Tosite.tila >= 100")
-                     .arg(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS)
-                     .arg(viite));
-        if( kysely.next()) {
+        kysely.prepare(QStringLiteral("SELECT Vienti.eraid, Vienti.tili, Vienti.kumppani, Kumppani.nimi, Tosite.pvm, Vienti.selite, Tosite.tunniste, Tosite.sarja FROM Vienti "
+                                      "JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                      "LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id "
+                                      "WHERE Vienti.tyyppi=? AND Tosite.Viite=? AND Tosite.tila >= 100"));
+        kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS);
+        kysely.addBindValue(viite);
+        if( kysely.exec() && kysely.next()) {
            rivi.insert("saajamaksajaid", kysely.value(2));
            rivi.insert("saajamaksaja", kysely.value(3));
            QVariantMap eramap;
@@ -117,15 +118,16 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
 
         // Yritetään löytää tähän kumppaniin liitetty oikean suuruinen erä.
         // Erän saldo lasketaan samassa kyselyssä eikä jokaiselle ehdokkaalle erikseen.
-        kysely.exec( QString("SELECT Vienti.id, Tosite.pvm, Vienti.tili, Tosite.tunniste, Tosite.sarja, "
-                             "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id), "
-                             "(SELECT SUM(e.kreditsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id) "
-                             "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Vienti.tyyppi=%1 AND "
-                             "Vienti.kumppani=%2 AND Vienti.debetsnt=%3 AND Vienti.pvm<'%4'")
-                     .arg(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS)
-                     .arg(kumppani.first)
-                     .arg( qRound64(rivi.value("euro").toDouble() * 100) )
-                     .arg( rivi.value("pvm").toDate().toString(Qt::ISODate)) );
+        kysely.prepare(QStringLiteral("SELECT Vienti.id, Tosite.pvm, Vienti.tili, Tosite.tunniste, Tosite.sarja, "
+                                      "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id), "
+                                      "(SELECT SUM(e.kreditsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id) "
+                                      "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Vienti.tyyppi=? AND "
+                                      "Vienti.kumppani=? AND Vienti.debetsnt=? AND Vienti.pvm<?"));
+        kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::VASTAKIRJAUS);
+        kysely.addBindValue(kumppani.first);
+        kysely.addBindValue(qRound64(rivi.value("euro").toDouble() * 100));
+        kysely.addBindValue(rivi.value("pvm").toDate());
+        kysely.exec();
 
 
 
@@ -151,8 +153,10 @@ void TuontiTulkki::tilioteTulorivi(QVariantMap &rivi)
 
         // Viimeisenä toivona etsitään sopivaa tulotiliä ;)
 
-        kysely.exec(QString("SELECT tili FROM Vienti WHERE tyyppi=%1 AND kumppani=%2 GROUP BY tili ORDER BY count(tili) LIMIT 1")
-                    .arg(TositeVienti::MYYNTI + TositeVienti::KIRJAUS).arg(kumppani.first));
+        kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) LIMIT 1"));
+        kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
+        kysely.addBindValue(kumppani.first);
+        kysely.exec();
         if( kysely.next())
             rivi.insert("tili", kysely.value(0));
 
@@ -198,16 +202,17 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
         // 1) Viitemaksun etsiminen
         QSqlQuery kysely( db() );
 
-        kysely.exec( QString("SELECT Vienti.eraid, Vienti.tili, Vienti.selite, Tosite.pvm, Tosite.tunniste, Tosite.sarja, "
-                             "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.eraid), "
-                             "(SELECT SUM(e.kreditsnt) FROM Vienti AS e WHERE e.eraid=Vienti.eraid) "
-                             "FROM Vienti "
-                             "JOIN Tosite ON Vienti.tosite=Tosite.id "
-                             "WHERE Vienti.tyyppi=%1 AND "
-                             "Tosite.Viite='%2' AND Vienti.kumppani=%3 AND Tosite.tila >= 100 ORDER BY Vienti.pvm")
-                     .arg(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS)
-                     .arg(rivi.value("viite").toString())
-                     .arg(kumppani.first));
+        kysely.prepare(QStringLiteral("SELECT Vienti.eraid, Vienti.tili, Vienti.selite, Tosite.pvm, Tosite.tunniste, Tosite.sarja, "
+                                      "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.eraid), "
+                                      "(SELECT SUM(e.kreditsnt) FROM Vienti AS e WHERE e.eraid=Vienti.eraid) "
+                                      "FROM Vienti "
+                                      "JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                      "WHERE Vienti.tyyppi=? AND Tosite.Viite=? AND Vienti.kumppani=? AND Tosite.tila >= 100 "
+                                      "ORDER BY Vienti.pvm"));
+        kysely.addBindValue(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS);
+        kysely.addBindValue(rivi.value("viite").toString());
+        kysely.addBindValue(kumppani.first);
+        kysely.exec();
         while( kysely.next()) {
             // Jos erä on jo maksettu, ei se kelpaa
            if( kysely.value(7).toLongLong() != qRound64(rivi.value("euro").toDouble() * -100) ||
@@ -231,16 +236,17 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
         QVariantMap era;
 
         // Yritetään löytää tähän kumppaniin liitetty oikean suuruinen erä
-        kysely.exec( QString("SELECT Vienti.id, Tosite.pvm, Vienti.tili, Tosite.tunniste, Tosite.sarja, "
-                             "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id), "
-                             "(SELECT SUM(e.kreditsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id) "
-                             "FROM Vienti "
-                             "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Vienti.tyyppi=%1 AND "
-                             "Vienti.kumppani=%2 AND Vienti.kreditsnt=%3 AND Vienti.pvm<'%4' AND Tosite.tila>=100")
-                     .arg(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS)
-                     .arg(kumppani.first)
-                     .arg( qRound64(rivi.value("euro").toDouble() * -100) )
-                     .arg( rivi.value("pvm").toDate().toString(Qt::ISODate)) );
+        kysely.prepare(QStringLiteral("SELECT Vienti.id, Tosite.pvm, Vienti.tili, Tosite.tunniste, Tosite.sarja, "
+                                      "(SELECT SUM(e.debetsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id), "
+                                      "(SELECT SUM(e.kreditsnt) FROM Vienti AS e WHERE e.eraid=Vienti.id) "
+                                      "FROM Vienti "
+                                      "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Vienti.tyyppi=? AND "
+                                      "Vienti.kumppani=? AND Vienti.kreditsnt=? AND Vienti.pvm<? AND Tosite.tila>=100"));
+        kysely.addBindValue(TositeVienti::OSTO + TositeVienti::VASTAKIRJAUS);
+        kysely.addBindValue(kumppani.first);
+        kysely.addBindValue(qRound64(rivi.value("euro").toDouble() * -100));
+        kysely.addBindValue(rivi.value("pvm").toDate());
+        kysely.exec();
 
 
 
@@ -267,8 +273,10 @@ void TuontiTulkki::tilioteMenorivi(QVariantMap &rivi)
 
         // 3) Viimeisenä toivona etsitään sopivaa menotiliä ;)
 
-        kysely.exec(QString("SELECT tili FROM Vienti WHERE tyyppi=%1 AND kumppani=%2 GROUP BY tili ORDER BY count(tili) LIMIT 1")
-                    .arg(TositeVienti::OSTO + TositeVienti::KIRJAUS).arg(kumppani.first));
+        kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) LIMIT 1"));
+        kysely.addBindValue(TositeVienti::OSTO + TositeVienti::KIRJAUS);
+        kysely.addBindValue(kumppani.first);
+        kysely.exec();
         if( kysely.next())
             rivi.insert("tili", kysely.value(0));
 
@@ -283,17 +291,19 @@ QPair<int,QString> TuontiTulkki::kumppaniNimella(const QString &nimi)
     QString hakunimi(nimi);
     hakunimi.replace(QRegularExpression("[åäöÅÄÖ']"),"_");
 
-    kysely.exec( QString("SELECT id, nimi FROM Kumppani WHERE nimi LIKE '%1'").arg(hakunimi));
-    if( kysely.next()) {
+    kysely.prepare(QStringLiteral("SELECT id, nimi FROM Kumppani WHERE nimi LIKE ?"));
+    kysely.addBindValue(hakunimi);
+    if( kysely.exec() && kysely.next()) {
         return qMakePair( kysely.value(0).toInt(), kysely.value(1).toString() );
     }
 
     // Muuten tehdään nimihaku paloista, jolloin useimmat henkilönimet löytyvät
     QStringList paloina = hakunimi.split(QRegularExpression("\\s"));
     if( paloina.size() > 1) {
-        kysely.exec( "SELECT id,nimi FROM Kumppani WHERE nimi LIKE '%" + paloina.value(0)
-                     + "%' AND nimi LIKE '%" + paloina.value(1) + "%' ");
-        if( kysely.next()) {
+        kysely.prepare(QStringLiteral("SELECT id,nimi FROM Kumppani WHERE nimi LIKE ? AND nimi LIKE ?"));
+        kysely.addBindValue(QStringLiteral("%") + paloina.value(0) + QLatin1Char('%'));
+        kysely.addBindValue(QStringLiteral("%") + paloina.value(1) + QLatin1Char('%'));
+        if( kysely.exec() && kysely.next()) {
             return qMakePair( kysely.value(0).toInt(), kysely.value(1).toString() );
         }
     }
@@ -304,9 +314,9 @@ QPair<int,QString> TuontiTulkki::kumppaniNimella(const QString &nimi)
 QPair<int, QString> TuontiTulkki::kumppaniIbanilla(const QString &iban)
 {
     QSqlQuery kysely( db());
-    kysely.exec(QString("SELECT id, nimi FROM KumppaniIban JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id WHERE iban='%1'")
-                .arg(iban));
-    if( kysely.next())
+    kysely.prepare(QStringLiteral("SELECT id, nimi FROM KumppaniIban JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id WHERE iban=?"));
+    kysely.addBindValue(iban);
+    if( kysely.exec() && kysely.next())
         return qMakePair(kysely.value(0).toInt(), kysely.value(1).toString());
     return qMakePair(0, QString());
 }

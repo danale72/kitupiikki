@@ -39,6 +39,7 @@ QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
 
     QSqlQuery kysely( db() );
     QVariantList lista;
+    QVariantList arvot;
 
     QString kysymys("select vienti.eraid as eraid, sum(vienti.debetsnt) as sd, sum(vienti.kreditsnt) as sk, a.selite as selite, tosite.pvm as pvm, a.tili as tili, "
                     "tosite.tunniste as tunniste, tosite.sarja as sarja, tosite.tyyppi as tositetyyppi, "
@@ -48,10 +49,14 @@ QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
                     "LEFT OUTER JOIN Kumppani ON a.kumppani=Kumppani.id "
                     "WHERE Tosite.tila >= 100 AND t.tila >= 100 ");
 
-    if( urlquery.hasQueryItem("tili"))
-        kysymys.append(QString("AND a.tili=%1 ").arg(urlquery.queryItemValue("tili")));
-    if( urlquery.hasQueryItem("asiakas"))
-        kysymys.append(QString("AND a.kumppani=%1 ").arg(urlquery.queryItemValue("asiakas")));
+    if( urlquery.hasQueryItem("tili")) {
+        kysymys.append(QStringLiteral("AND a.tili=? "));
+        arvot.append(urlquery.queryItemValue("tili").toInt());
+    }
+    if( urlquery.hasQueryItem("asiakas")) {
+        kysymys.append(QStringLiteral("AND a.kumppani=? "));
+        arvot.append(urlquery.queryItemValue("asiakas").toInt());
+    }
 
     // Kaikki ei-koostetut sarakkeet (a.*, tosite.*, kumppani.nimi) ovat riippuvaisia eraid:stä,
     // mutta PostgreSQL vaatii ne silti eksplisiittisesti GROUP BY:hin (SQLite sallii ilman)
@@ -60,7 +65,10 @@ QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
     if( !urlquery.hasQueryItem("kaikki") )
                    kysymys.append("HAVING sum(vienti.debetsnt) <> sum(vienti.kreditsnt) OR sum(vienti.debetsnt) IS NULL OR sum(vienti.kreditsnt) IS NULL");
 
-    kysely.exec(kysymys);
+    kysely.prepare(kysymys);
+    for( const QVariant& arvo : arvot )
+        kysely.addBindValue(arvo);
+    kysely.exec();
     while( kysely.next()) {
         QString tili = kysely.value("tili").toString();
         double debet = kysely.value(1).toLongLong() / 100.0;
@@ -96,10 +104,12 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
 
     // Haetaan loppusaldot
     QSqlQuery kysely( db() );
-    kysely.exec( QString("SELECT tili, SUM(debetsnt), SUM(kreditsnt) FROM vienti "
-                              "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE "
-                              "Vienti.pvm <= '%1' AND Tosite.tila >= 100 "
-                              "AND CAST (tili AS text) < '3' GROUP BY tili").arg(pvm.toString(Qt::ISODate)) );
+    kysely.prepare(QStringLiteral("SELECT tili, SUM(debetsnt), SUM(kreditsnt) FROM vienti "
+                                  "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE "
+                                  "Vienti.pvm <= ? AND Tosite.tila >= 100 "
+                                  "AND CAST (tili AS text) < '3' GROUP BY tili"));
+    kysely.addBindValue(pvm);
+    kysely.exec();
     while( kysely.next()) {
         QString tilinro = kysely.value(0).toString();
         Tili* tili = kp()->tilit()->tili( tilinro.toInt() );
@@ -113,10 +123,12 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
     }
 
     // Haetaan alkusaldot
-    kysely.exec( QString("SELECT tili, SUM(debetsnt), SUM(kreditsnt) FROM vienti "
-                              "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE "
-                              "Vienti.pvm < '%1' AND Tosite.tila >= 100 "
-                              "AND CAST (tili AS text) < '3' GROUP BY tili").arg(mista.toString(Qt::ISODate)) );
+    kysely.prepare(QStringLiteral("SELECT tili, SUM(debetsnt), SUM(kreditsnt) FROM vienti "
+                                  "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE "
+                                  "Vienti.pvm < ? AND Tosite.tila >= 100 "
+                                  "AND CAST (tili AS text) < '3' GROUP BY tili"));
+    kysely.addBindValue(mista);
+    kysely.exec();
     while( kysely.next()) {
         QString tilinro = kysely.value(0).toString();
         Tili* tili = kp()->tilit()->tili( tilinro.toInt() );
@@ -155,23 +167,29 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
     // Tulokset
     int betili = kp()->tilit()->tiliTyypilla(TiliLaji::EDELLISTENTULOS).numero();
     qlonglong edelliset = 0;
-    kysely.exec(QString("SELECT SUM(kreditsnt), SUM(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                "WHERE vienti.pvm<'%1' AND CAST (tili AS text) >= '3' AND Tosite.tila >= 100").arg(mista.toString(Qt::ISODate)));
+    kysely.prepare(QStringLiteral("SELECT SUM(kreditsnt), SUM(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                  "WHERE vienti.pvm<? AND CAST (tili AS text) >= '3' AND Tosite.tila >= 100"));
+    kysely.addBindValue(mista);
+    kysely.exec();
     if(kysely.next())
         edelliset = kysely.value(0).toLongLong() - kysely.value(1).toLongLong();
 
-    kysely.exec(QString("SELECT SUM(debetsnt), SUM(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                "WHERE Vienti.pvm<='%1' AND Vienti.tili=%2 AND Tosite.tila>=100")
-                .arg(pvm.toString(Qt::ISODate))
-                .arg(betili));
+    kysely.prepare(QStringLiteral("SELECT SUM(debetsnt), SUM(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                  "WHERE Vienti.pvm<=? AND Vienti.tili=? AND Tosite.tila>=100"));
+    kysely.addBindValue(pvm);
+    kysely.addBindValue(betili);
+    kysely.exec();
     if( kysely.next() )
         edelliset += kysely.value(1).toLongLong() - kysely.value(0).toLongLong();
 
     ulos.insert(QString("%1S").arg(betili), edelliset / 100.0 );
 
     int ttili = kp()->tilit()->tiliTyypilla(TiliLaji::KAUDENTULOS).numero();
-    kysely.exec(QString("SELECT SUM(kreditsnt), SUM(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                "WHERE vienti.pvm BETWEEN '%1' AND '%2' AND CAST (tili AS text) >= '3' AND Tosite.tila >= 100").arg(mista.toString(Qt::ISODate)).arg(pvm.toString(Qt::ISODate)));
+    kysely.prepare(QStringLiteral("SELECT SUM(kreditsnt), SUM(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                  "WHERE vienti.pvm BETWEEN ? AND ? AND CAST (tili AS text) >= '3' AND Tosite.tila >= 100"));
+    kysely.addBindValue(mista);
+    kysely.addBindValue(pvm);
+    kysely.exec();
     if(kysely.next())
         ulos.insert(QString("%1S").arg(ttili), (kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0 );
 
@@ -190,9 +208,9 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
         return Euro::fromCents( vastaavaa ? debet - kredit : kredit - debet );
     };
 
-    // Erien saldot kauden alussa ja kauden muutokset haetaan kaikille tilin erille kerralla
-    const QString tilinErat = QString("SELECT a.id FROM Vienti AS a WHERE a.tili=%1 AND a.id=a.eraid AND a.pvm <= '%2'")
-            .arg( tili->numero() ).arg(mihin.toString(Qt::ISODate));
+    // Erien saldot kauden alussa ja kauden muutokset: IN (SELECT …) sidotuilla parametreilla
+    const QString tilinErat = QStringLiteral(
+        "SELECT a.id FROM Vienti AS a WHERE a.tili=? AND a.id=a.eraid AND a.pvm <= ?");
 
     QHash<int, Euro> eratKaudenAlussa;
     QHash<int, QVariantList> eranMuutokset;
@@ -200,20 +218,30 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
     {
         QSqlQuery apukysely( db() );
         apukysely.setForwardOnly(true);
-        apukysely.exec(QString("SELECT Vienti.eraid, sum(debetsnt), sum(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                               "WHERE Vienti.eraid IN (%1) AND Vienti.pvm<'%2' AND Tosite.tila >= 100 GROUP BY Vienti.eraid")
-                       .arg(tilinErat, mista.toString(Qt::ISODate)));
+
+        apukysely.prepare(QStringLiteral("SELECT Vienti.eraid, sum(debetsnt), sum(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                         "WHERE Vienti.eraid IN (%1) AND Vienti.pvm<? AND Tosite.tila >= 100 GROUP BY Vienti.eraid")
+                          .arg(tilinErat));
+        apukysely.addBindValue(tili->numero());
+        apukysely.addBindValue(mihin);
+        apukysely.addBindValue(mista);
+        apukysely.exec();
         while( apukysely.next())
             eratKaudenAlussa.insert( apukysely.value(0).toInt(),
                                      etumerkki(apukysely.value(1).toLongLong(), apukysely.value(2).toLongLong()));
 
-        apukysely.exec(QString("select Vienti.eraid, vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
-                               "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppaninimi "
-                               "FROM Vienti  JOIN Tosite ON Vienti.tosite = Tosite.id  "
-                               "LEFT OUTER JOIN Kumppani ON Vienti.kumppani = Kumppani.id "
-                               "WHERE Vienti.eraid IN (%1) AND Vienti.id<>Vienti.eraid "
-                               "AND Vienti.pvm BETWEEN '%2' AND '%3' AND Tosite.tila >= 100 ORDER BY Vienti.pvm, Vienti.id")
-                       .arg(tilinErat, mista.toString(Qt::ISODate), mihin.toString(Qt::ISODate)));
+        apukysely.prepare(QStringLiteral("select Vienti.eraid, vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
+                                         "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppaninimi "
+                                         "FROM Vienti  JOIN Tosite ON Vienti.tosite = Tosite.id  "
+                                         "LEFT OUTER JOIN Kumppani ON Vienti.kumppani = Kumppani.id "
+                                         "WHERE Vienti.eraid IN (%1) AND Vienti.id<>Vienti.eraid "
+                                         "AND Vienti.pvm BETWEEN ? AND ? AND Tosite.tila >= 100 ORDER BY Vienti.pvm, Vienti.id")
+                          .arg(tilinErat));
+        apukysely.addBindValue(tili->numero());
+        apukysely.addBindValue(mihin);
+        apukysely.addBindValue(mista);
+        apukysely.addBindValue(mihin);
+        apukysely.exec();
         while( apukysely.next() )
         {
             const int eraid = apukysely.value(0).toInt();
@@ -235,12 +263,14 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
 
     // Tase-erät
     QSqlQuery erakysely(db());
-    erakysely.exec(QString("select vienti.eraid, vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
-                           "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppaninimi "
-                           "FROM Vienti JOIN Tosite ON Vienti.tosite = Tosite.id LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id "
-                           "WHERE Vienti.tili=%1 AND Vienti.id=Vienti.eraid "
-                           "AND Vienti.pvm <= '%2' AND Tosite.tila >= 100 ORDER BY Vienti.pvm")
-                   .arg( tili->numero() ).arg(mihin.toString(Qt::ISODate)));
+    erakysely.prepare(QStringLiteral("select vienti.eraid, vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
+                                     "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppaninimi "
+                                     "FROM Vienti JOIN Tosite ON Vienti.tosite = Tosite.id LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id "
+                                     "WHERE Vienti.tili=? AND Vienti.id=Vienti.eraid "
+                                     "AND Vienti.pvm <= ? AND Tosite.tila >= 100 ORDER BY Vienti.pvm"));
+    erakysely.addBindValue(tili->numero());
+    erakysely.addBindValue(mihin);
+    erakysely.exec();
 
     while( erakysely.next()) {
         // Tässä haetaan erän aloittavat
@@ -281,15 +311,16 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
     Euro erittelematonLopussa = loppusaldo - eritellytLopussa;
     Euro erittelematonKausiSumma;
 
-    erakysely.exec(QString("select vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
-                           "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppani "
-                           "FROM Vienti  JOIN Tosite ON Vienti.tosite = Tosite.id  "
-                           "LEFT OUTER JOIN Kumppani ON Vienti.kumppani = Kumppani.id "
-                           "WHERE Vienti.tili=%1 AND Vienti.eraid IS NULL "
-                           "AND Vienti.pvm BETWEEN '%2' AND '%3' AND Tosite.tila >= 100 ORDER BY Vienti.pvm")
-                   .arg( tili->numero())
-                   .arg(mista.toString(Qt::ISODate))
-                   .arg(mihin.toString(Qt::ISODate)));
+    erakysely.prepare(QStringLiteral("select vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
+                                     "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppani "
+                                     "FROM Vienti  JOIN Tosite ON Vienti.tosite = Tosite.id  "
+                                     "LEFT OUTER JOIN Kumppani ON Vienti.kumppani = Kumppani.id "
+                                     "WHERE Vienti.tili=? AND Vienti.eraid IS NULL "
+                                     "AND Vienti.pvm BETWEEN ? AND ? AND Tosite.tila >= 100 ORDER BY Vienti.pvm"));
+    erakysely.addBindValue(tili->numero());
+    erakysely.addBindValue(mista);
+    erakysely.addBindValue(mihin);
+    erakysely.exec();
 
     QVariantList erittelemattomienLista;
     while(erakysely.next()) {
@@ -327,17 +358,19 @@ QVariant EraRoute::listaErittely(Tili *tili, const QDate & /* mista */, const QD
 
     // Erän päivämäärä, sarja ja tunniste haetaan erän aloittavan viennin tositteelta (et), ei
     // summattavilta viennit-riveiltä, ja kaikki ei-koostetut sarakkeet on GROUP BY:ssä PostgreSQL:n takia
-    apukysely.exec(QString("select vienti.eraid, sum(vienti.debetsnt) as sd, sum(vienti.kreditsnt) as sk, a.selite, et.pvm, "
-                           "et.sarja, et.tunniste, a.pvm, Kumppani.nimi AS Kumppani "
-                           "FROM Vienti "
-                           "join Vienti as a on vienti.eraid = a.id "
-                           "join Tosite on vienti.tosite=tosite.id "
-                           "join Tosite as et on a.tosite=et.id "
-                           "LEFT OUTER JOIN Kumppani ON a.kumppani=Kumppani.id "
-                           "WHERE vienti.tili=%1 AND vienti.pvm <= '%2'  AND Tosite.tila >= 100 "
-                           "GROUP BY vienti.eraid, a.selite, a.pvm, a.tili, et.pvm, et.sarja, et.tunniste, Kumppani.nimi "
-                           "HAVING sum(vienti.debetsnt) <> sum(vienti.kreditsnt) OR sum(vienti.debetsnt) IS NULL OR sum(vienti.kreditsnt) IS NULL;"
-                           ).arg(tili->numero()).arg(mihin.toString(Qt::ISODate)));
+    apukysely.prepare(QStringLiteral("select vienti.eraid, sum(vienti.debetsnt) as sd, sum(vienti.kreditsnt) as sk, a.selite, et.pvm, "
+                                     "et.sarja, et.tunniste, a.pvm, Kumppani.nimi AS Kumppani "
+                                     "FROM Vienti "
+                                     "join Vienti as a on vienti.eraid = a.id "
+                                     "join Tosite on vienti.tosite=tosite.id "
+                                     "join Tosite as et on a.tosite=et.id "
+                                     "LEFT OUTER JOIN Kumppani ON a.kumppani=Kumppani.id "
+                                     "WHERE vienti.tili=? AND vienti.pvm <= ?  AND Tosite.tila >= 100 "
+                                     "GROUP BY vienti.eraid, a.selite, a.pvm, a.tili, et.pvm, et.sarja, et.tunniste, Kumppani.nimi "
+                                     "HAVING sum(vienti.debetsnt) <> sum(vienti.kreditsnt) OR sum(vienti.debetsnt) IS NULL OR sum(vienti.kreditsnt) IS NULL"));
+    apukysely.addBindValue(tili->numero());
+    apukysely.addBindValue(mihin);
+    apukysely.exec();
 
     while( apukysely.next()) {
         QVariantMap era;
@@ -368,15 +401,16 @@ QVariant EraRoute::listaErittely(Tili *tili, const QDate & /* mista */, const QD
 QVariant EraRoute::muutosErittely(Tili *tili, const QDate &mista, const QDate &mihin, const Euro &alkusaldo, const Euro &loppusaldo)
 {
     QSqlQuery apukysely( db());
-    apukysely.exec(QString("select vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm, Tosite.sarja, "
-                           "Tosite.tunniste, Vienti.pvm, Kumppani.nimi AS Kumppani "
-                           "FROM Vienti JOIN Tosite ON Vienti.tosite = Tosite.id  "
-                           "LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id "
-                           "WHERE Vienti.tili=%1 "
-                           "AND Vienti.pvm BETWEEN '%2' AND '%3' AND Tosite.tila >= 100 ORDER BY vienti.pvm")
-                   .arg(tili->numero())
-                   .arg(mista.toString(Qt::ISODate))
-                   .arg(mihin.toString(Qt::ISODate)));
+    apukysely.prepare(QStringLiteral("select vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm, Tosite.sarja, "
+                                     "Tosite.tunniste, Vienti.pvm, Kumppani.nimi AS Kumppani "
+                                     "FROM Vienti JOIN Tosite ON Vienti.tosite = Tosite.id  "
+                                     "LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id "
+                                     "WHERE Vienti.tili=? "
+                                     "AND Vienti.pvm BETWEEN ? AND ? AND Tosite.tila >= 100 ORDER BY vienti.pvm"));
+    apukysely.addBindValue(tili->numero());
+    apukysely.addBindValue(mista);
+    apukysely.addBindValue(mihin);
+    apukysely.exec();
 
     QVariantList muutokset;
     while( apukysely.next() )

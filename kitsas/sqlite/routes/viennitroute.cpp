@@ -19,6 +19,7 @@
 #include "db/kirjanpito.h"
 #include "model/tosite.h"
 
+#include <QDate>
 #include <QSet>
 #include <QMap>
 
@@ -34,16 +35,30 @@ QVariant ViennitRoute::get(const QString &polku, const QUrlQuery &urlquery)
         return vienti(polku.toInt());
 
     QStringList ehdot;
+    QVariantList arvot;
     ehdot.append(QString("tila >= %1").arg(Tosite::KIRJANPIDOSSA));
 
+    auto sidoPvm = [&](const QString &ehto, const QString &arvo) {
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            ehdot.append(ehto);
+            arvot.append(pvm);
+        } else {
+            ehdot.append(QStringLiteral("1=0"));
+        }
+    };
     if( urlquery.hasQueryItem("alkupvm"))
-        ehdot.append(QString("vienti.pvm >= '%1'").arg(urlquery.queryItemValue("alkupvm")));
+        sidoPvm(QStringLiteral("vienti.pvm >= ?"), urlquery.queryItemValue("alkupvm"));
     if( urlquery.hasQueryItem("loppupvm"))
-        ehdot.append(QString("vienti.pvm <= '%1'").arg(urlquery.queryItemValue("loppupvm")));
-    if( urlquery.hasQueryItem("tili"))
-        ehdot.append(QString("tili=%1").arg(urlquery.queryItemValue("tili")));
-    if( urlquery.hasQueryItem("era"))
-        ehdot.append(QString("eraid=%1").arg(urlquery.queryItemValue("era")));
+        sidoPvm(QStringLiteral("vienti.pvm <= ?"), urlquery.queryItemValue("loppupvm"));
+    if( urlquery.hasQueryItem("tili")) {
+        ehdot.append(QStringLiteral("tili=?"));
+        arvot.append(urlquery.queryItemValue("tili").toInt());
+    }
+    if( urlquery.hasQueryItem("era")) {
+        ehdot.append(QStringLiteral("eraid=?"));
+        arvot.append(urlquery.queryItemValue("era").toInt());
+    }
 
 
     // TODO Kohdennus ja merkkaus
@@ -68,14 +83,18 @@ QVariant ViennitRoute::get(const QString &polku, const QUrlQuery &urlquery)
 
     if( urlquery.hasQueryItem("kohdennus")) {
         Kohdennus kohdennus = kp()->kohdennukset()->kohdennus( urlquery.queryItemValue("kohdennus").toInt() );
-        if( kohdennus.tyyppi() == Kohdennus::PROJEKTI )
-            ehdot.append(QString("kohdennus=%1").arg(kohdennus.id()));
-        else if( kohdennus.tyyppi() == Kohdennus::MERKKAUS ) {
+        if( kohdennus.tyyppi() == Kohdennus::PROJEKTI ) {
+            ehdot.append(QStringLiteral("kohdennus=?"));
+            arvot.append(kohdennus.id());
+        } else if( kohdennus.tyyppi() == Kohdennus::MERKKAUS ) {
             kysymys.append("JOIN Merkkaus ON Vienti.id=Merkkaus.vienti ");
-            ehdot.append(QString("merkkaus.kohdennus=%1").arg(kohdennus.id()));
+            ehdot.append(QStringLiteral("merkkaus.kohdennus=?"));
+            arvot.append(kohdennus.id());
         } else {
             kysymys.append("JOIN Kohdennus ON Vienti.kohdennus=Kohdennus.id ");
-            ehdot.append(QString("(Kohdennus.id=%1 OR Kohdennus.kuuluu=%1)").arg(kohdennus.id()));
+            ehdot.append(QStringLiteral("(Kohdennus.id=? OR Kohdennus.kuuluu=?)"));
+            arvot.append(kohdennus.id());
+            arvot.append(kohdennus.id());
         }
     }
 
@@ -85,7 +104,10 @@ QVariant ViennitRoute::get(const QString &polku, const QUrlQuery &urlquery)
     kysymys.append(" ORDER BY " + jarjestys + "Vienti.pvm, Tosite.sarja, Tosite.tunniste, Vienti.rivi ");
 
     QSqlQuery kysely(db());
-    kysely.exec(kysymys);
+    kysely.prepare(kysymys);
+    for( const QVariant &arvo : arvot )
+        kysely.addBindValue(arvo);
+    kysely.exec();
 
     QVariantList viennit = resultList(kysely);
 
@@ -99,10 +121,11 @@ QVariant ViennitRoute::get(const QString &polku, const QUrlQuery &urlquery)
 
 QVariant ViennitRoute::vienti(int id)
 {
-    QString kysymys(QString("SELECT vienti.id, pvm, tili, selite, debetsnt, kreditsnt, kumppani.nimi as kumppani "
-                            "FROM Vienti LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id WHERE Vienti.id=%1").arg(id));
     QSqlQuery kysely( db());
-    kysely.exec(kysymys);
+    kysely.prepare(QStringLiteral("SELECT vienti.id, pvm, tili, selite, debetsnt, kreditsnt, kumppani.nimi as kumppani "
+                                  "FROM Vienti LEFT OUTER JOIN Kumppani ON Vienti.kumppani=Kumppani.id WHERE Vienti.id=?"));
+    kysely.addBindValue(id);
+    kysely.exec();
 
     return resultMap(kysely);
 }
@@ -120,13 +143,14 @@ void ViennitRoute::taydennaVastatilit(QVariantList &lista)
     if( tositeIdt.isEmpty())
         return;
 
-    QStringList idlist;
-    for(int id : tositeIdt)
-        idlist << QString::number(id);
+    const QList<int> idt = idLista(tositeIdt);
 
     QMap<int, QVariantList> tilitTositteella;
     QSqlQuery kysely(db());
-    kysely.exec(QString("SELECT tosite, tili FROM Vienti WHERE tosite IN (%1)").arg(idlist.join(',')));
+    kysely.prepare(QStringLiteral("SELECT tosite, tili FROM Vienti WHERE tosite IN (%1)")
+                   .arg(kysymysmerkkiLista(idt.count())));
+    sidoArvot(kysely, idt);
+    kysely.exec();
     while(kysely.next()) {
         if( kysely.value(1).isNull())
             continue;   // NULL-tiliä ei näytetä vastatilinä, kuten alkuperäinen tili<>... -ehtokaan ei näyttänyt

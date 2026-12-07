@@ -80,6 +80,9 @@ QVariant KohdennusRoute::put(const QString &polku, const QVariant &data)
 
 QVariant KohdennusRoute::doDelete(const QString &polku)
 {
-    db().exec(QString("DELETE FROM Kohdennus WHERE id=%1").arg(polku.toInt()));
+    QSqlQuery kysely(db());
+    kysely.prepare(QStringLiteral("DELETE FROM Kohdennus WHERE id=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return QVariant();
 }

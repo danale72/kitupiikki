@@ -21,6 +21,7 @@
 
 #include <QCryptographicHash>
 #include <QDebug>
+#include <QDate>
 #include <QNetworkReply>
 
 LiitteetRoute::LiitteetRoute(SqlModel *model) :
@@ -33,16 +34,19 @@ QVariant LiitteetRoute::get(const QString &polku, const QUrlQuery &urlquery)
 {
     QSqlQuery kysely(db());
     if( polku.isEmpty()) {
-        QString kysymys = QString("SELECT tosite.pvm, tosite.sarja, tosite.tunniste, liite.id, liite.nimi, liite.tyyppi "
-                                  "FROM Tosite JOIN Liite ON Liite.tosite=Tosite.id WHERE Tosite.tila >= 100 AND "
-                                  "Tosite.pvm BETWEEN '%1' AND '%2' ORDER BY sarja, tunniste")
-                .arg(urlquery.queryItemValue("alkupvm"), urlquery.queryItemValue("loppupvm"));
-        kysely.exec(kysymys);
+        kysely.prepare(QStringLiteral("SELECT tosite.pvm, tosite.sarja, tosite.tunniste, liite.id, liite.nimi, liite.tyyppi "
+                                      "FROM Tosite JOIN Liite ON Liite.tosite=Tosite.id WHERE Tosite.tila >= 100 AND "
+                                      "Tosite.pvm BETWEEN ? AND ? ORDER BY sarja, tunniste"));
+        kysely.addBindValue(QDate::fromString(urlquery.queryItemValue("alkupvm"), Qt::ISODate));
+        kysely.addBindValue(QDate::fromString(urlquery.queryItemValue("loppupvm"), Qt::ISODate));
+        kysely.exec();
         return resultList(kysely);
 
     }
     if( polku.toInt()) {
-        if(!kysely.exec(QString("SELECT data FROM Liite WHERE id=%1").arg(polku.toInt()) ) )
+        kysely.prepare(QStringLiteral("SELECT data FROM Liite WHERE id=?"));
+        kysely.addBindValue(polku.toInt());
+        if(!kysely.exec())
             throw SQLiteVirhe(kysely);
     } else {
         QRegularExpression re(R"((\d+)\/(\S+))");
@@ -159,7 +163,9 @@ QVariant LiitteetRoute::doDelete(const QString &polku)
     int id = polku.toInt();
     if( id ) {
         QSqlQuery kysely( db());
-        kysely.exec( QString("DELETE FROM Liite WHERE id=%1").arg(id));
+        kysely.prepare(QStringLiteral("DELETE FROM Liite WHERE id=?"));
+        kysely.addBindValue(id);
+        kysely.exec();
     }
     return QVariant();
 }

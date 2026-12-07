@@ -41,7 +41,7 @@ TositeRoute::TositeRoute(SqlModel *model) :
 
 }
 
-QString TositeRoute::kysymys(const QUrlQuery &urlquery)
+QString TositeRoute::kysymys(const QUrlQuery &urlquery, QVariantList *arvot)
 {
     QStringList ehdot;
     if( urlquery.hasQueryItem("luonnos") )
@@ -55,21 +55,38 @@ QString TositeRoute::kysymys(const QUrlQuery &urlquery)
     else
         ehdot.append( QString("tosite.tila >= %1").arg(Tosite::KIRJANPIDOSSA));
 
+    auto sido = [arvot](const QString &ehto, const QVariant &arvo) {
+        if( arvot )
+            arvot->append(arvo);
+        return ehto;
+    };
+    auto sidoPvm = [&ehdot, arvot](const QString &ehto, const QString &arvo) {
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            ehdot.append(ehto);
+            if( arvot )
+                arvot->append(pvm);
+        } else {
+            ehdot.append(QStringLiteral("1=0"));
+        }
+    };
+
     if( urlquery.hasQueryItem("alkupvm"))
-        ehdot.append( QString("tosite.pvm >= '%1'").arg( urlquery.queryItemValue("alkupvm") ));
+        sidoPvm(QStringLiteral("tosite.pvm >= ?"), urlquery.queryItemValue("alkupvm"));
     if( urlquery.hasQueryItem("loppupvm"))
-        ehdot.append( QString("tosite.pvm <= '%1'").arg( urlquery.queryItemValue("loppupvm")));
+        sidoPvm(QStringLiteral("tosite.pvm <= ?"), urlquery.queryItemValue("loppupvm"));
 
     if( urlquery.hasQueryItem("pvm"))
-        ehdot.append( QString("tosite.pvm = '%1'").arg(urlquery.queryItemValue("pvm")));
+        sidoPvm(QStringLiteral("tosite.pvm = ?"), urlquery.queryItemValue("pvm"));
     if( urlquery.hasQueryItem("kumppani"))
-        ehdot.append( QString("kumppani = %1").arg(urlquery.queryItemValue("kumppani")));
+        ehdot.append( sido(QStringLiteral("kumppani = ?"), urlquery.queryItemValue("kumppani").toInt()) );
     if( urlquery.hasQueryItem("tyyppi"))
-        ehdot.append( QString("tosite.tyyppi = %1").arg(urlquery.queryItemValue("tyyppi")));
+        ehdot.append( sido(QStringLiteral("tosite.tyyppi = ?"), urlquery.queryItemValue("tyyppi").toInt()) );
     if( urlquery.hasQueryItem("laskupvm"))
-        ehdot.append( QString("tosite.laskupvm = '%1'").arg(urlquery.queryItemValue("laskupvm")));
+        sidoPvm(QStringLiteral("tosite.laskupvm = ?"), urlquery.queryItemValue("laskupvm"));
     if( urlquery.hasQueryItem("viite"))
-        ehdot.append( QString("tosite.viite = '%1'").arg(urlquery.queryItemValue("viite").remove(QRegularExpression("\\W")).remove("^0+")));
+        ehdot.append( sido(QStringLiteral("tosite.viite = ?"),
+                           urlquery.queryItemValue("viite").remove(QRegularExpression("\\W")).remove("^0+")) );
 
 
 
@@ -101,8 +118,9 @@ QVariant TositeRoute::get(const QString &polku, const QUrlQuery &urlquery)
     if( polku.startsWith("loki/")) {
         // Yksittäisen lokirivin tilannekuva
         QSqlQuery kysely( db());
-        kysely.exec(QString("SELECT data FROM Tositeloki WHERE id=%1").arg( polku.mid(5).toInt() ));
-        if( kysely.next())
+        kysely.prepare(QStringLiteral("SELECT data FROM Tositeloki WHERE id=?"));
+        kysely.addBindValue(polku.mid(5).toInt());
+        if( kysely.exec() && kysely.next())
             return QJsonDocument::fromJson( kysely.value(0).toString().toUtf8() ).toVariant().toMap();
         return QVariantMap();
     }
@@ -113,8 +131,12 @@ QVariant TositeRoute::get(const QString &polku, const QUrlQuery &urlquery)
 
     // Muuten tositteiden lista
 
+    QVariantList arvot;
     QSqlQuery kysely( db());
-    kysely.exec(kysymys(urlquery));
+    kysely.prepare(kysymys(urlquery, &arvot));
+    for( const QVariant &arvo : arvot )
+        kysely.addBindValue(arvo);
+    kysely.exec();
 
     QVariantList tositteet = resultList(kysely);
 
@@ -141,7 +163,9 @@ QVariant TositeRoute::tallennusVastaus(int tositeId, bool kokoTosite)
     // Tallentaja tarvitsee yleensä vain tunnisteet; koko tositteen haku
     // (viennit, erät, liitteet, loki) jätetään pois
     QSqlQuery kysely(db());
-    kysely.exec(QString("SELECT id, tunniste, sarja FROM Tosite WHERE id=%1").arg(tositeId));
+    kysely.prepare(QStringLiteral("SELECT id, tunniste, sarja FROM Tosite WHERE id=?"));
+    kysely.addBindValue(tositeId);
+    kysely.exec();
     return resultMap(kysely);
 }
 
@@ -156,7 +180,9 @@ QVariant TositeRoute::patch(const QString &polku, const QVariant &data)
     QSqlQuery kysely(db());
     int tunniste = 0;
 
-    kysely.exec(QString("SELECT tunniste, pvm, sarja FROM Tosite WHERE id=%1").arg(tositeid));
+    kysely.prepare(QStringLiteral("SELECT tunniste, pvm, sarja FROM Tosite WHERE id=?"));
+    kysely.addBindValue(tositeid);
+    kysely.exec();
     if( kysely.next() ) {
         if( kysely.value(0).toInt())
             tunniste = kysely.value(0).toInt();
@@ -169,22 +195,28 @@ QVariant TositeRoute::patch(const QString &polku, const QVariant &data)
             if( !kausi.alkaa().isValid() || !kausi.paattyy().isValid()) {
                 tunniste = 1;
             } else if( sarja.isEmpty()) {
-                kysely.exec(QString("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja IS NULL")
-                            .arg( kausi.alkaa().toString(Qt::ISODate) ).arg( kausi.paattyy().toString( Qt::ISODate )) );
-                if( kysely.next())
+                kysely.prepare(QStringLiteral("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja IS NULL"));
+                kysely.addBindValue(kausi.alkaa());
+                kysely.addBindValue(kausi.paattyy());
+                if( kysely.exec() && kysely.next())
                     tunniste = kysely.value(0).toInt() + 1;
             } else {
-                kysely.exec(QString("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja = '%3'")
-                            .arg(kausi.alkaa().toString(Qt::ISODate)).arg(kausi.paattyy().toString(Qt::ISODate)).arg(sarja));
-                if( kysely.next())
+                kysely.prepare(QStringLiteral("SELECT MAX(tunniste) FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja = ?"));
+                kysely.addBindValue(kausi.alkaa());
+                kysely.addBindValue(kausi.paattyy());
+                kysely.addBindValue(sarja);
+                if( kysely.exec() && kysely.next())
                     tunniste = kysely.value(0).toInt() + 1;
             }
         }
     }
 
     // Päivitetään
-    if(!kysely.exec(QString("UPDATE Tosite SET tila=%1, tunniste=%2 WHERE id=%3")
-                .arg(tila).arg(tunniste).arg(tositeid)))
+    kysely.prepare(QStringLiteral("UPDATE Tosite SET tila=?, tunniste=? WHERE id=?"));
+    kysely.addBindValue(tila);
+    kysely.addBindValue(tunniste);
+    kysely.addBindValue(tositeid);
+    if(!kysely.exec())
         throw SQLiteVirhe(kysely);
 
     // Lisätään tositelokiin
@@ -207,8 +239,9 @@ QVariant TositeRoute::doDelete(const QString &polku)
 
     // Tilan muutos ja lokirivi yhtenä tapahtumana (yksi levyn synkronointi / verkkokierros)
     const bool tapahtuma = db().transaction();
-    if(!kysely.exec(QString("UPDATE Tosite SET tila=0 WHERE id=%1")
-                .arg(tositeid))) {
+    kysely.prepare(QStringLiteral("UPDATE Tosite SET tila=0 WHERE id=?"));
+    kysely.addBindValue(tositeid);
+    if(!kysely.exec()) {
         if( tapahtuma )
             db().rollback();
         throw SQLiteVirhe(kysely);
@@ -226,7 +259,9 @@ QVariant TositeRoute::doDelete(const QString &polku)
             db().commit();
         else {
             db().rollback();
-            if(!kysely.exec(QString("UPDATE Tosite SET tila=0 WHERE id=%1").arg(tositeid)))
+            kysely.prepare(QStringLiteral("UPDATE Tosite SET tila=0 WHERE id=?"));
+            kysely.addBindValue(tositeid);
+            if(!kysely.exec())
                 throw SQLiteVirhe(kysely);
         }
     }
@@ -265,8 +300,10 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
     if( tunniste && paivitettavanTositeId) {
         // Tarkistetaan, pitääkö tunniste hakea uudelleen
-        kysely.exec( QString("SELECT sarja, alkaa FROM Tosite JOIN Tilikausi ON Tosite.pvm BETWEEN Tilikausi.alkaa AND Tilikausi.loppuu "
-                             "WHERE Tosite.id=%1").arg(paivitettavanTositeId) );
+        kysely.prepare(QStringLiteral("SELECT sarja, alkaa FROM Tosite JOIN Tilikausi ON Tosite.pvm BETWEEN Tilikausi.alkaa AND Tilikausi.loppuu "
+                                      "WHERE Tosite.id=?"));
+        kysely.addBindValue(paivitettavanTositeId);
+        kysely.exec();
         if( !kysely.next() || kysely.value("alkaa").toDate() != kausi.alkaa() || kysely.value("sarja").toString() != sarja )
             tunniste = 0;
     }
@@ -282,14 +319,17 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
         if( !kausi.alkaa().isValid() || !kausi.paattyy().isValid()) {
             tunniste = 1;
         } else if( sarja.isNull() ) {
-            kysely.exec( QString("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja IS NULL AND tila >= 100")
-                         .arg(kausi.alkaa().toString(Qt::ISODate)).arg(kausi.paattyy().toString(Qt::ISODate)));
-            if( kysely.next())
+            kysely.prepare(QStringLiteral("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja IS NULL AND tila >= 100"));
+            kysely.addBindValue(kausi.alkaa());
+            kysely.addBindValue(kausi.paattyy());
+            if( kysely.exec() && kysely.next())
                 tunniste = kysely.value("tunniste").toInt() + 1;
         } else {
-            kysely.exec( QString("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN '%1' AND '%2' AND sarja='%3' AND tila >= 100")
-                         .arg(kausi.alkaa().toString(Qt::ISODate)).arg(kausi.paattyy().toString(Qt::ISODate)).arg(sarja));
-            if( kysely.next())
+            kysely.prepare(QStringLiteral("SELECT MAX(tunniste) as tunniste FROM Tosite WHERE pvm BETWEEN ? AND ? AND sarja=? AND tila >= 100"));
+            kysely.addBindValue(kausi.alkaa());
+            kysely.addBindValue(kausi.paattyy());
+            kysely.addBindValue(sarja);
+            if( kysely.exec() && kysely.next())
                 tunniste = kysely.value("tunniste").toInt() + 1;
         }
     }
@@ -374,7 +414,9 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     // Lisätään viennit
     QSet<int> vanhatviennit;
     if( paivitettavanTositeId) {
-        kysely.exec( QString("SELECT id FROM Vienti WHERE tosite=%1").arg(paivitettavanTositeId));
+        kysely.prepare(QStringLiteral("SELECT id FROM Vienti WHERE tosite=?"));
+        kysely.addBindValue(paivitettavanTositeId);
+        kysely.exec();
         while(kysely.next())
             vanhatviennit.insert(kysely.value(0).toInt());
     }
@@ -383,10 +425,11 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     // sen sijaan että jokaisen viennin kohdalla tehtäisiin oma DELETE-kysely. Uusilla
     // vienneillä ei vielä voi olla merkkauksia, joten niitä ei tarvitse siivota.
     if( !vanhatviennit.isEmpty()) {
-        QStringList idlist;
-        for(int id : vanhatviennit)
-            idlist << QString::number(id);
-        kysely.exec(QString("DELETE FROM Merkkaus WHERE vienti IN (%1)").arg(idlist.join(',')));
+        const QList<int> idt = idLista(vanhatviennit);
+        kysely.prepare(QStringLiteral("DELETE FROM Merkkaus WHERE vienti IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        sidoArvot(kysely, idt);
+        kysely.exec();
     }
 
     // Vientirivit kootaan ensin muistiin (arvot pysyvät samassa järjestyksessä kuin
@@ -591,10 +634,11 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     }
 
     if( !uudetErat.isEmpty()) {
-        QStringList idlist;
-        for(int id : uudetErat)
-            idlist << QString::number(id);
-        if( !kysely.exec(QString("UPDATE Vienti SET eraid=id WHERE id IN (%1)").arg(idlist.join(',')))) {
+        const QList<int> idt = idLista(uudetErat);
+        kysely.prepare(QStringLiteral("UPDATE Vienti SET eraid=id WHERE id IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        sidoArvot(kysely, idt);
+        if( !kysely.exec()) {
             db().rollback();
             throw SQLiteVirhe(kysely);
         }
@@ -616,10 +660,16 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
         for(int alku=0; alku < uudetMerkkaukset.count(); alku += erakoko) {
             const int maara = qMin(erakoko, uudetMerkkaukset.count() - alku);
-            QStringList arvot;
-            for(int i=alku; i < alku+maara; i++)
-                arvot << QString("(%1,%2)").arg(uudetMerkkaukset.at(i).first).arg(uudetMerkkaukset.at(i).second);
-            if( !kysely.exec(QString("INSERT INTO Merkkaus(vienti,kohdennus) VALUES %1 ON CONFLICT (vienti,kohdennus) DO NOTHING").arg(arvot.join(',')))) {
+            QStringList paikat;
+            for(int i=0; i < maara; i++)
+                paikat << QStringLiteral("(?,?)");
+            kysely.prepare(QStringLiteral("INSERT INTO Merkkaus(vienti,kohdennus) VALUES %1 ON CONFLICT (vienti,kohdennus) DO NOTHING")
+                           .arg(paikat.join(QLatin1Char(','))));
+            for(int i=alku; i < alku+maara; i++) {
+                kysely.addBindValue(uudetMerkkaukset.at(i).first);
+                kysely.addBindValue(uudetMerkkaukset.at(i).second);
+            }
+            if( !kysely.exec()) {
                 db().rollback();
                 throw SQLiteVirhe(kysely);
             }
@@ -628,15 +678,22 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
     // Kiinnitetään esilähetetyt liitteet
     if( !liita.isEmpty()) {
-        QStringList idlist;
+        QList<int> idt;
+        idt.reserve(liita.count());
         for(const auto& liite : liita)
-            idlist << QString::number(liite.toInt());
-        kysely.exec(QString("UPDATE Liite SET tosite=%1 WHERE id IN (%2)")
-                    .arg(tositeId).arg(idlist.join(',')));
+            idt << liite.toInt();
+        kysely.prepare(QStringLiteral("UPDATE Liite SET tosite=? WHERE id IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        kysely.addBindValue(tositeId);
+        sidoArvot(kysely, idt);
+        kysely.exec();
     }
 
-    if( paivitettavanTositeId )
-        kysely.exec(QString("DELETE FROM Rivi WHERE tosite=%1").arg(paivitettavanTositeId));
+    if( paivitettavanTositeId ) {
+        kysely.prepare(QStringLiteral("DELETE FROM Rivi WHERE tosite=?"));
+        kysely.addBindValue(paivitettavanTositeId);
+        kysely.exec();
+    }
 
     if( !rivit.isEmpty()) {
         for(int alku=0; alku < rivit.count(); alku += erakoko) {
@@ -668,10 +725,11 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
     // Poistettujen poistamiset
     if( !vanhatviennit.isEmpty()) {
-        QStringList idlist;
-        for(int poistoid : vanhatviennit)
-            idlist << QString::number(poistoid);
-        kysely.exec(QString("DELETE FROM Vienti WHERE id IN (%1)").arg(idlist.join(',')));
+        const QList<int> idt = idLista(vanhatviennit);
+        kysely.prepare(QStringLiteral("DELETE FROM Vienti WHERE id IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        sidoArvot(kysely, idt);
+        kysely.exec();
     }
 
 
@@ -707,31 +765,39 @@ QVariantList TositeRoute::lokinpurku(QSqlQuery &kysely) const
 QVariant TositeRoute::hae(int tositeId, bool vainViennit)
 {
     QSqlQuery kysely(db());
-    if( tositeId > 0)
-        kysely.exec(QString("SELECT tosite.id as id, pvm, tyyppi, tila, tunniste, sarja, otsikko, Tosite.laskupvm, Tosite.erapvm, Tosite.viite, tosite.json as json, "
+    if( tositeId > 0) {
+        kysely.prepare(QStringLiteral("SELECT tosite.id as id, pvm, tyyppi, tila, tunniste, sarja, otsikko, Tosite.laskupvm, Tosite.erapvm, Tosite.viite, tosite.json as json, "
                         "tosite.kumppani as kumppani FROM Tosite "
-                        "WHERE tosite.id=%1").arg(tositeId));
-    else
-        kysely.exec(QString("SELECT tosite.id as id, tosite.pvm as pvm, tosite.tyyppi as tosite, tila, tunniste, sarja, otsikko, Tosite.laskupvm, Tosite.erapvm, Tosite.viite, tosite.json as json, "
+                        "WHERE tosite.id=?"));
+        kysely.addBindValue(tositeId);
+    } else {
+        kysely.prepare(QStringLiteral("SELECT tosite.id as id, tosite.pvm as pvm, tosite.tyyppi as tosite, tila, tunniste, sarja, otsikko, Tosite.laskupvm, Tosite.erapvm, Tosite.viite, tosite.json as json, "
                         "tosite.kumppani as kumppani FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                        "WHERE vienti.id=%1").arg(0-tositeId));
+                        "WHERE vienti.id=?"));
+        kysely.addBindValue(0-tositeId);
+    }
+    kysely.exec();
 
 
     QVariantMap tosite = resultMap(kysely);
 
     const int kumppaniId = tosite.value("kumppani").toInt();
     if( kumppaniId ) {
-        kysely.exec(QString("SELECT * FROM Kumppani WHERE id=%1").arg(kumppaniId));
+        kysely.prepare(QStringLiteral("SELECT * FROM Kumppani WHERE id=?"));
+        kysely.addBindValue(kumppaniId);
+        kysely.exec();
         tosite.insert("kumppani", resultMap(kysely));
     }
 
     tositeId = tosite.value("id").toInt();
 
     // Viennit
-    kysely.exec(QString("SELECT vienti.id as id, tyyppi, pvm, tili, kohdennus, selite, debetsnt, kreditsnt, eraid as era_id, alvprosentti, alvkoodi, "
+    kysely.prepare(QStringLiteral("SELECT vienti.id as id, tyyppi, pvm, tili, kohdennus, selite, debetsnt, kreditsnt, eraid as era_id, alvprosentti, alvkoodi, "
                 "kumppani.id as kumppani_id, kumppani.nimi as kumppani_nimi, jaksoalkaa, jaksoloppuu, arkistotunnus, vienti.json as json FROM Vienti "
                 "LEFT OUTER JOIN kumppani ON vienti.kumppani=kumppani.id "
-                "WHERE tosite=%1 ORDER BY rivi").arg(tositeId) );
+                "WHERE tosite=? ORDER BY rivi"));
+    kysely.addBindValue(tositeId);
+    kysely.exec();
     QVariantList viennit = resultList(kysely);
     taydennaEratJaMerkkaukset(viennit);
     tosite.insert("viennit", viennit);
@@ -740,20 +806,25 @@ QVariant TositeRoute::hae(int tositeId, bool vainViennit)
         return tosite;
 
     // Liitteet
-    kysely.exec(QString("SELECT id, nimi, roolinimi, tyyppi, json FROM Liite WHERE tosite=%1").arg(tositeId));
+    kysely.prepare(QStringLiteral("SELECT id, nimi, roolinimi, tyyppi, json FROM Liite WHERE tosite=?"));
+    kysely.addBindValue(tositeId);
+    kysely.exec();
     tosite.insert("liitteet", resultList(kysely));
 
     // Rivit
-    kysely.exec(QString("SELECT tuote, myyntikpl, ostokpl, ahinta, json FROM Rivi WHERE tosite=%1")
-                .arg(tositeId));
+    kysely.prepare(QStringLiteral("SELECT tuote, myyntikpl, ostokpl, ahinta, json FROM Rivi WHERE tosite=?"));
+    kysely.addBindValue(tositeId);
+    kysely.exec();
     tosite.insert("rivit", resultList(kysely));
 
     // Loki. Koko JSON-tilannekuva vain uusimmalta riviltä (virheilmoitus);
     // muiden rivien tiedot haetaan tarvittaessa polulla /tositteet/loki/<id>
-    kysely.exec(QString("SELECT id, aika, tila, CASE WHEN id = "
-                        "(SELECT id FROM Tositeloki WHERE tosite=%1 ORDER BY aika DESC, id DESC LIMIT 1) "
-                        "THEN data END AS data FROM Tositeloki WHERE tosite=%1 ORDER BY aika DESC, id DESC")
-                .arg(tositeId));        
+    kysely.prepare(QStringLiteral("SELECT id, aika, tila, CASE WHEN id = "
+                        "(SELECT id FROM Tositeloki WHERE tosite=? ORDER BY aika DESC, id DESC LIMIT 1) "
+                        "THEN data END AS data FROM Tositeloki WHERE tosite=? ORDER BY aika DESC, id DESC"));
+    kysely.addBindValue(tositeId);
+    kysely.addBindValue(tositeId);
+    kysely.exec();
     tosite.insert("loki", lokinpurku(kysely));
 
     return tosite;
@@ -780,25 +851,28 @@ int TositeRoute::kumppaniMapista(QVariantMap &map)
     QSqlQuery kumppaniKysely( db() );
 
     if( !kumppaniId && !map.value("alvtunnus").toString().isEmpty()) {
-        kumppaniKysely.exec(QString("SELECT id FROM Kumppani WHERE alvtunnus='%1'").arg(map.value("alvtunnus").toString()));
-        if(kumppaniKysely.next()) {
+        kumppaniKysely.prepare(QStringLiteral("SELECT id FROM Kumppani WHERE alvtunnus=?"));
+        kumppaniKysely.addBindValue(map.value("alvtunnus").toString());
+        if(kumppaniKysely.exec() && kumppaniKysely.next()) {
             kumppaniId = kumppaniKysely.value("id").toInt();
         }
     }
 
     if( !kumppaniId && !map.value("iban").toList().isEmpty()) {
+        kumppaniKysely.prepare(QStringLiteral("SELECT kumppani FROM KumppaniIban WHERE iban=?"));
         for(const QVariant& iban : map.value("iban").toList()) {
-            kumppaniKysely.exec(QString("SELECT kumppani FROM KumppaniIban WHERE iban='%1'").arg(iban.toString()));
-            if(kumppaniKysely.next()) {
+            kumppaniKysely.bindValue(0, iban.toString());
+            if(kumppaniKysely.exec() && kumppaniKysely.next()) {
                 kumppaniId = kumppaniKysely.value("kumppani").toInt();
                 break;
             }
         }
     }
 
-    if( !kumppaniId && !nimi.contains("'")) {
-        kumppaniKysely.exec(QString("SELECT id FROM Kumppani WHERE nimi='%1'").arg(nimi));
-        if(kumppaniKysely.next()) {
+    if( !kumppaniId && !nimi.isEmpty()) {
+        kumppaniKysely.prepare(QStringLiteral("SELECT id FROM Kumppani WHERE nimi=?"));
+        kumppaniKysely.addBindValue(nimi);
+        if(kumppaniKysely.exec() && kumppaniKysely.next()) {
             kumppaniId = kumppaniKysely.value("id").toInt();
         }
     }
@@ -816,8 +890,8 @@ int TositeRoute::kumppaniMapista(QVariantMap &map)
     } else if (!map.value("iban").toList().isEmpty()) {
         kumppaniKysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
         for(const auto& var : map.value("iban").toList()) {
-            kumppaniKysely.addBindValue(kumppaniId);
-            kumppaniKysely.addBindValue(var.toString());
+            kumppaniKysely.bindValue(0, kumppaniId);
+            kumppaniKysely.bindValue(1, var.toString());
             if(!kumppaniKysely.exec()) {
                 db().rollback();
                 throw SQLiteVirhe(kumppaniKysely);

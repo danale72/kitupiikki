@@ -30,8 +30,10 @@ QVariant AlvRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
 {
     QSqlQuery kysely(db());
 
-    kysely.exec( QString("SELECT id, json FROM Tosite WHERE tyyppi=%1 AND tila>=100 "
-                         "ORDER BY pvm DESC").arg(TositeTyyppi::ALVLASKELMA));
+    kysely.prepare(QStringLiteral("SELECT id, json FROM Tosite WHERE tyyppi=? AND tila>=100 "
+                                  "ORDER BY pvm DESC"));
+    kysely.addBindValue(TositeTyyppi::ALVLASKELMA);
+    kysely.exec();
 
     QVariantList kyselyntulos = resultList(kysely);
     QVariantList vastaus;
@@ -84,8 +86,10 @@ QVariant AlvRoute::put(const QString &polku, const QVariant &data)
     const QString tarkistus = data.toMap().value("tarkistus").toString();
 
     QSqlQuery kysely(db());
-    kysely.exec( QString("SELECT json FROM Tosite WHERE id=%1 AND tyyppi=%2")
-                 .arg(tositeId).arg(TositeTyyppi::ALVLASKELMA));
+    kysely.prepare(QStringLiteral("SELECT json FROM Tosite WHERE id=? AND tyyppi=?"));
+    kysely.addBindValue(tositeId);
+    kysely.addBindValue(TositeTyyppi::ALVLASKELMA);
+    kysely.exec();
     if( !kysely.next())
         return QVariant();
 
@@ -117,14 +121,16 @@ QVariantMap AlvRoute::sormenjalki(QSqlDatabase db, const QDate &alkaa, const QDa
         return jalki;
 
     QSqlQuery kysely(db);
-    kysely.exec( QString("SELECT Vienti.alvkoodi, Vienti.alvprosentti, "
-                         "SUM(COALESCE(Vienti.debetsnt,0)) - SUM(COALESCE(Vienti.kreditsnt,0)) "
-                         "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                         "WHERE Tosite.tila >= 100 AND Tosite.tyyppi <> %1 AND Vienti.alvkoodi > 0 "
-                         "AND Vienti.pvm BETWEEN '%2' AND '%3' "
-                         "GROUP BY Vienti.alvkoodi, Vienti.alvprosentti")
-                 .arg(TositeTyyppi::ALVLASKELMA)
-                 .arg(alkaa.toString(Qt::ISODate), paattyy.toString(Qt::ISODate)));
+    kysely.prepare(QStringLiteral("SELECT Vienti.alvkoodi, Vienti.alvprosentti, "
+                                  "SUM(COALESCE(Vienti.debetsnt,0)) - SUM(COALESCE(Vienti.kreditsnt,0)) "
+                                  "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                  "WHERE Tosite.tila >= 100 AND Tosite.tyyppi <> ? AND Vienti.alvkoodi > 0 "
+                                  "AND Vienti.pvm BETWEEN ? AND ? "
+                                  "GROUP BY Vienti.alvkoodi, Vienti.alvprosentti"));
+    kysely.addBindValue(TositeTyyppi::ALVLASKELMA);
+    kysely.addBindValue(alkaa);
+    kysely.addBindValue(paattyy);
+    kysely.exec();
     while( kysely.next()) {
         const qlonglong summa = kysely.value(2).toLongLong();
         if( !summa )
@@ -157,14 +163,16 @@ QList<QVariantMap> AlvRoute::sormenjaljet(QSqlDatabase db, const QList<QPair<QDa
     // Yksi kooste päivittäin kaikkien kausien ajalta, jaetaan kausille täällä
     QSqlQuery kysely(db);
     kysely.setForwardOnly(true);
-    kysely.exec( QString("SELECT Vienti.pvm, Vienti.alvkoodi, Vienti.alvprosentti, "
-                         "SUM(COALESCE(Vienti.debetsnt,0)) - SUM(COALESCE(Vienti.kreditsnt,0)) "
-                         "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                         "WHERE Tosite.tila >= 100 AND Tosite.tyyppi <> %1 AND Vienti.alvkoodi > 0 "
-                         "AND Vienti.pvm BETWEEN '%2' AND '%3' "
-                         "GROUP BY Vienti.pvm, Vienti.alvkoodi, Vienti.alvprosentti")
-                 .arg(TositeTyyppi::ALVLASKELMA)
-                 .arg(alku.toString(Qt::ISODate), loppu.toString(Qt::ISODate)));
+    kysely.prepare(QStringLiteral("SELECT Vienti.pvm, Vienti.alvkoodi, Vienti.alvprosentti, "
+                                  "SUM(COALESCE(Vienti.debetsnt,0)) - SUM(COALESCE(Vienti.kreditsnt,0)) "
+                                  "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                  "WHERE Tosite.tila >= 100 AND Tosite.tyyppi <> ? AND Vienti.alvkoodi > 0 "
+                                  "AND Vienti.pvm BETWEEN ? AND ? "
+                                  "GROUP BY Vienti.pvm, Vienti.alvkoodi, Vienti.alvprosentti"));
+    kysely.addBindValue(TositeTyyppi::ALVLASKELMA);
+    kysely.addBindValue(alku);
+    kysely.addBindValue(loppu);
+    kysely.exec();
     while( kysely.next()) {
         const qlonglong summa = kysely.value(3).toLongLong();
         if( !summa )

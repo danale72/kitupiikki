@@ -22,8 +22,36 @@
 #include <QSet>
 #include <QMap>
 #include <QVector>
+#include <QStringList>
 
 #include "model/euro.h"
+
+QString SQLiteRoute::kysymysmerkkiLista(int maara)
+{
+    if( maara < 1 )
+        return QString();
+    QStringList paikat;
+    paikat.reserve(maara);
+    for( int i = 0; i < maara; ++i )
+        paikat << QStringLiteral("?");
+    return paikat.join(QLatin1Char(','));
+}
+
+void SQLiteRoute::sidoArvot(QSqlQuery& kysely, const QList<int>& arvot)
+{
+    for( int arvo : arvot )
+        kysely.addBindValue(arvo);
+}
+
+void SQLiteRoute::sidoArvot(QSqlQuery& kysely, const QSet<int>& arvot)
+{
+    sidoArvot(kysely, idLista(arvot));
+}
+
+QList<int> SQLiteRoute::idLista(const QSet<int>& arvot)
+{
+    return QList<int>(arvot.constBegin(), arvot.constEnd());
+}
 
 SQLiteRoute::SQLiteRoute(SqlModel *model, const QString &polku)
     : model_(model), polku_(polku)
@@ -261,25 +289,25 @@ void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList &vientilista)
     QMap<int, qlonglong> eraKreditit;
 
     if( !eraIdt.isEmpty()) {
-        QStringList idlist;
-        for(int id : eraIdt)
-            idlist << QString::number(id);
-        const QString idehto = idlist.join(',');
+        const QList<int> eraLista = idLista(eraIdt);
+        const QString idehto = kysymysmerkkiLista(eraLista.count());
 
-        kysely.exec(QString("SELECT Vienti.id as id, Tosite.tunniste as tunniste, Tosite.sarja as sarja, Tosite.pvm as pvm, Tosite.tyyppi as tositetyyppi "
-                            "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                            "WHERE Vienti.id IN (%1)")
-                    .arg(idehto));
+        kysely.prepare(QStringLiteral("SELECT Vienti.id as id, Tosite.tunniste as tunniste, Tosite.sarja as sarja, Tosite.pvm as pvm, Tosite.tyyppi as tositetyyppi "
+                                      "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                      "WHERE Vienti.id IN (%1)").arg(idehto));
+        sidoArvot(kysely, eraLista);
+        kysely.exec();
         for(const QVariant& v : resultList(kysely)) {
             QVariantMap m = v.toMap();
             eratiedot.insert( m.value("id").toInt(), m);
         }
 
-        kysely.exec(QString("SELECT eraid, SUM(debetsnt) as debetit, SUM(kreditsnt) as kreditit "
-                            "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                            "WHERE eraid IN (%1) AND Tosite.tila >= 100 "
-                            "GROUP BY eraid")
-                    .arg(idehto));
+        kysely.prepare(QStringLiteral("SELECT eraid, SUM(debetsnt) as debetit, SUM(kreditsnt) as kreditit "
+                                      "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                      "WHERE eraid IN (%1) AND Tosite.tila >= 100 "
+                                      "GROUP BY eraid").arg(idehto));
+        sidoArvot(kysely, eraLista);
+        kysely.exec();
         while( kysely.next()) {
             int eraid = kysely.value(0).toInt();
             eraDebetit.insert(eraid, kysely.value(1).toLongLong());
@@ -289,11 +317,11 @@ void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList &vientilista)
 
     QMap<int, QVariantList> merkkaukset;
     if( !vientiIdt.isEmpty()) {
-        QStringList idlist;
-        for(int id : vientiIdt)
-            idlist << QString::number(id);
-
-        kysely.exec(QString("SELECT vienti, kohdennus FROM Merkkaus WHERE vienti IN (%1)").arg(idlist.join(',')));
+        const QList<int> vientiLista = idLista(vientiIdt);
+        kysely.prepare(QStringLiteral("SELECT vienti, kohdennus FROM Merkkaus WHERE vienti IN (%1)")
+                       .arg(kysymysmerkkiLista(vientiLista.count())));
+        sidoArvot(kysely, vientiLista);
+        kysely.exec();
         while( kysely.next())
             merkkaukset[ kysely.value(0).toInt() ].append( kysely.value(1).toInt() );
     }

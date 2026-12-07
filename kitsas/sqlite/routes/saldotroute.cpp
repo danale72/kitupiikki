@@ -49,12 +49,25 @@ QVariant SaldotRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
     if( urlquery.hasQueryItem("tili")) {
         Tili* tili = kp()->tilit()->tili(urlquery.queryItemValue("tili").toInt());
         if(tili) {
-            QString kysymys = QString("SELECT sum(debetsnt), sum(kreditsnt) "
-                                      "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                                      "WHERE Vienti.tili = %1 AND Tosite.tila >= 100 AND ").arg(tili->numero()) +
-                   ( tili->onko(TiliLaji::TULOS) ? QString("vienti.pvm BETWEEN '%1' AND '%2'").arg(kaudenalku.toString(Qt::ISODate), pvm.toString(Qt::ISODate))
-                                                 : ( urlquery.hasQueryItem("alkusaldot")  ? QString("vienti.pvm < '%1'").arg(pvm.toString(Qt::ISODate))  :  QString("vienti.pvm <= '%1'").arg(pvm.toString(Qt::ISODate)) ));
-            kysely.exec(kysymys);
+            QString kysymys = QStringLiteral("SELECT sum(debetsnt), sum(kreditsnt) "
+                                            "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                            "WHERE Vienti.tili = ? AND Tosite.tila >= 100 AND ");
+            if( tili->onko(TiliLaji::TULOS) )
+                kysymys += QStringLiteral("vienti.pvm BETWEEN ? AND ?");
+            else if( urlquery.hasQueryItem("alkusaldot") )
+                kysymys += QStringLiteral("vienti.pvm < ?");
+            else
+                kysymys += QStringLiteral("vienti.pvm <= ?");
+
+            kysely.prepare(kysymys);
+            kysely.addBindValue(tili->numero());
+            if( tili->onko(TiliLaji::TULOS) ) {
+                kysely.addBindValue(kaudenalku);
+                kysely.addBindValue(pvm);
+            } else {
+                kysely.addBindValue(pvm);
+            }
+            kysely.exec();
             if(kysely.next()) {
                 double saldo = tili->onko(TiliLaji::VASTAAVAA)
                         ? (kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0
@@ -71,23 +84,33 @@ QVariant SaldotRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
     if( !urlquery.hasQueryItem("tuloslaskelma")) {
         // Tasetilien saldot sekä edellisten ja nykyisen kauden tulos yhdellä kyselyllä:
         // tulostilien osalta erotellaan ehdollisilla summilla kautta edeltävät viennit
-        // Ilman tilikautta ei verrata tyhjään päivämäärään: Postgres hylkäisi koko kyselyn
-        const QString ennenKautta = kausi.alkaa().isValid()
-                ? QString("vienti.pvm < '%1'").arg(kausi.alkaa().toString(Qt::ISODate))
-                : QString("1=0");
-        QString kysymys = QString("SELECT tili, sum(debetsnt), sum(kreditsnt), "
-                                  "sum(CASE WHEN %1 THEN debetsnt END), "
-                                  "sum(CASE WHEN %1 THEN kreditsnt END) "
-                                  "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE vienti.pvm ").arg(ennenKautta);
-        kysymys += urlquery.hasQueryItem("alkusaldot") ? "<" : "<=";
-        kysymys += QString("'%1' ").arg(pvm.toString(Qt::ISODate));
-        kysymys += " AND tili IS NOT NULL AND Tosite.tila >= 100 GROUP BY tili ORDER BY tili ";
+        // Ilman tilikautta CASE-ehto on aina epätosi (1=0).
+        QString kysymys;
+        if( kausi.alkaa().isValid() ) {
+            kysymys = QStringLiteral("SELECT tili, sum(debetsnt), sum(kreditsnt), "
+                                     "sum(CASE WHEN vienti.pvm < ? THEN debetsnt END), "
+                                     "sum(CASE WHEN vienti.pvm < ? THEN kreditsnt END) "
+                                     "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE vienti.pvm ");
+        } else {
+            kysymys = QStringLiteral("SELECT tili, sum(debetsnt), sum(kreditsnt), "
+                                     "sum(CASE WHEN 1=0 THEN debetsnt END), "
+                                     "sum(CASE WHEN 1=0 THEN kreditsnt END) "
+                                     "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE vienti.pvm ");
+        }
+        kysymys += urlquery.hasQueryItem("alkusaldot") ? QStringLiteral("< ? ") : QStringLiteral("<= ? ");
+        kysymys += QStringLiteral(" AND tili IS NOT NULL AND Tosite.tila >= 100 GROUP BY tili ORDER BY tili ");
 
         qlonglong edellisetSnt = 0;
         qlonglong nykyinenSnt = 0;
 
         kysely.setForwardOnly(true);
-        kysely.exec(kysymys);
+        kysely.prepare(kysymys);
+        if( kausi.alkaa().isValid() ) {
+            kysely.addBindValue(kausi.alkaa());
+            kysely.addBindValue(kausi.alkaa());
+        }
+        kysely.addBindValue(pvm);
+        kysely.exec();
         while (kysely.next()) {
             const QString tilistr = kysely.value(0).toString();
             const qlonglong debet = kysely.value(1).toLongLong();
@@ -142,18 +165,26 @@ QVariant SaldotRoute::get(const QString &/*polku*/, const QUrlQuery &urlquery)
             kysymys += "<";
         else
             kysymys += "<=";
-        kysymys += QString(" '%1' ").arg(pvm.toString(Qt::ISODate));
+        kysymys += QStringLiteral(" ? ");
 
         if( kohdennus.tyyppi() == Kohdennus::KUSTANNUSPAIKKA || kohdennus.tyyppi() == Kohdennus::PROJEKTI ) {
-            kysymys += QString(" AND (kohdennus.id=%1 OR kohdennus.kuuluu=%1) ").arg(kohdennus.id());
+            kysymys += QStringLiteral(" AND (kohdennus.id=? OR kohdennus.kuuluu=?) ");
         } else if( kohdennus.tyyppi() == Kohdennus::MERKKAUS) {
-            kysymys += QString(" AND Merkkaus.kohdennus=%1 ").arg(kohdennus.id());
+            kysymys += QStringLiteral(" AND Merkkaus.kohdennus=? ");
         }
 
-        kysymys += QString(" AND vienti.pvm >= '%1' AND CAST(tili as text) >= '3' AND Tosite.tila >= 100 GROUP BY tili ORDER BY tili")
-                .arg(kaudenalku.toString(Qt::ISODate));
+        kysymys += QStringLiteral(" AND vienti.pvm >= ? AND CAST(tili as text) >= '3' AND Tosite.tila >= 100 GROUP BY tili ORDER BY tili");
 
-        if( !kysely.exec(kysymys) )
+        kysely.prepare(kysymys);
+        kysely.addBindValue(pvm);
+        if( kohdennus.tyyppi() == Kohdennus::KUSTANNUSPAIKKA || kohdennus.tyyppi() == Kohdennus::PROJEKTI ) {
+            kysely.addBindValue(kohdennus.id());
+            kysely.addBindValue(kohdennus.id());
+        } else if( kohdennus.tyyppi() == Kohdennus::MERKKAUS) {
+            kysely.addBindValue(kohdennus.id());
+        }
+        kysely.addBindValue(kaudenalku);
+        if( !kysely.exec() )
             throw SQLiteVirhe(kysely);
 
         while( kysely.next()) {
@@ -173,25 +204,29 @@ QVariant SaldotRoute::kustannuspaikat(const QDate &mista, const QDate &mihin, bo
     QString kysymys;
 
     if( projektit) {
-        kysymys = QString("SELECT kohdennus, tili, SUM(kreditsnt) as ks, SUM(debetsnt) as ds "
-                          "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                          "JOIN Kohdennus ON Vienti.kohdennus=Kohdennus.id "
-                          "WHERE Tosite.tila >= 100 AND Kohdennus.tyyppi=2 AND CAST(tili as text) >= '3' "
-                          "AND Vienti.pvm BETWEEN '%1' AND '%2' %3"
-                          "GROUP BY kohdennus,tili ")
-                .arg(mista.toString(Qt::ISODate), mihin.toString(Qt::ISODate),
-                     kuuluu > -1 ? QString("AND kuuluu=%1 ").arg(kuuluu) : "" );
+        kysymys = QStringLiteral("SELECT kohdennus, tili, SUM(kreditsnt) as ks, SUM(debetsnt) as ds "
+                                 "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                 "JOIN Kohdennus ON Vienti.kohdennus=Kohdennus.id "
+                                 "WHERE Tosite.tila >= 100 AND Kohdennus.tyyppi=2 AND CAST(tili as text) >= '3' "
+                                 "AND Vienti.pvm BETWEEN ? AND ? ");
+        if( kuuluu > -1 )
+            kysymys += QStringLiteral("AND kuuluu=? ");
+        kysymys += QStringLiteral("GROUP BY kohdennus,tili ");
     }
     else
-        kysymys = QString("SELECT kohdennus, kuuluu, tili, SUM(kreditsnt) as ks, SUM(debetsnt) as ds "
-                          "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                          "JOIN Kohdennus ON Vienti.kohdennus=Kohdennus.id "
-                          "WHERE Tosite.tila >= 100 AND CAST(tili as text) >= '3' "
-                          "AND Vienti.pvm BETWEEN '%1' AND '%2' "
-                          "GROUP BY kohdennus, kuuluu, tili ")
-                .arg(mista.toString(Qt::ISODate)).arg(mihin.toString(Qt::ISODate));
+        kysymys = QStringLiteral("SELECT kohdennus, kuuluu, tili, SUM(kreditsnt) as ks, SUM(debetsnt) as ds "
+                                 "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                 "JOIN Kohdennus ON Vienti.kohdennus=Kohdennus.id "
+                                 "WHERE Tosite.tila >= 100 AND CAST(tili as text) >= '3' "
+                                 "AND Vienti.pvm BETWEEN ? AND ? "
+                                 "GROUP BY kohdennus, kuuluu, tili ");
 
-    if( !kysely.exec(kysymys) )
+    kysely.prepare(kysymys);
+    kysely.addBindValue(mista);
+    kysely.addBindValue(mihin);
+    if( projektit && kuuluu > -1 )
+        kysely.addBindValue(kuuluu);
+    if( !kysely.exec() )
         throw SQLiteVirhe(kysely);
 
     while( kysely.next()) {

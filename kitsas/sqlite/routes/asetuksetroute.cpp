@@ -204,16 +204,20 @@ QVariant AsetuksetRoute::patch(const QString &/*polku*/, const QVariant &data)
         lisaaja.prepare("INSERT INTO Asetus (avain,arvo,muokattu) VALUES (?,?,current_timestamp) "
                         "ON CONFLICT (avain) DO UPDATE SET arvo = EXCLUDED.arvo, muokattu=current_timestamp ");
         QSqlQuery poistaja(db());
+        poistaja.prepare(QStringLiteral("DELETE FROM Asetus WHERE avain=?"));
         bool kaikki = true;
 
         QMapIterator<QString,QVariant> iter(map);
         while(iter.hasNext()) {
             iter.next();
             if( iter.value().isNull()) {
-                kaikki &= poistaja.exec(QString("DELETE FROM asetus WHERE avain = '%1'").arg(iter.key()));
+                // bindValue(0), ei addBindValue: prepare on kerran, ja
+                // addBindValue kertyy seuraavaan indeksiin joka kierroksella.
+                poistaja.bindValue(0, iter.key());
+                kaikki &= poistaja.exec();
             } else {
-                lisaaja.addBindValue(iter.key());
-                lisaaja.addBindValue(iter.value());
+                lisaaja.bindValue(0, iter.key());
+                lisaaja.bindValue(1, iter.value());
                 kaikki &= lisaaja.exec();
             }
         }

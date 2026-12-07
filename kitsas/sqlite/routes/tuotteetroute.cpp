@@ -17,6 +17,7 @@
 #include "tuotteetroute.h"
 
 #include "db/kirjanpito.h"
+#include <QDate>
 #include <QJsonDocument>
 #include <QDebug>
 #include "db/tositetyyppimodel.h"
@@ -68,7 +69,9 @@ QVariant TuotteetRoute::put(const QString &polku, const QVariant &data)
 QVariant TuotteetRoute::doDelete(const QString &polku)
 {
     QSqlQuery kysely( db() );
-    kysely.exec(QString("DELETE FROM Tuote WHERE id=%1").arg(polku.toInt()));
+    kysely.prepare(QStringLiteral("DELETE FROM Tuote WHERE id=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return QVariant();
 }
 
@@ -77,19 +80,32 @@ QVariant TuotteetRoute::doDelete(const QString &polku)
 QVariant TuotteetRoute::myynti(const QUrlQuery &urlquery)
 {
     QStringList ehdot;
+    QVariantList arvot;
     ehdot << "Tosite.tila >= 100";
     ehdot << QString("Tosite.tyyppi <> %1 ").arg(TositeTyyppi::MAKSUMUISTUTUS);
+    auto sidoPvm = [&](const QString &ehto, const QString &arvo) {
+        const QDate pvm = QDate::fromString(arvo, Qt::ISODate);
+        if( pvm.isValid() && pvm.toString(Qt::ISODate) == arvo ) {
+            ehdot.append(ehto);
+            arvot.append(pvm);
+        } else {
+            ehdot.append(QStringLiteral("1=0"));
+        }
+    };
     if( urlquery.hasQueryItem("alkupvm"))
-        ehdot.append(QString("pvm >= '%1'").arg(urlquery.queryItemValue("alkupvm")));
+        sidoPvm(QStringLiteral("pvm >= ?"), urlquery.queryItemValue("alkupvm"));
     if( urlquery.hasQueryItem("loppupvm"))
-        ehdot.append(QString("pvm <= '%1'").arg(urlquery.queryItemValue("loppupvm")));
+        sidoPvm(QStringLiteral("pvm <= ?"), urlquery.queryItemValue("loppupvm"));
 
     QSqlQuery kysely( db() );
     QVariantList vastaus;
 
-    kysely.exec( "SELECT tuote, myyntikpl, ahinta, Rivi.json AS json FROM Rivi JOIN Tosite ON Rivi.tosite=Tosite.id "
-                 + ( ehdot.isEmpty() ? "" : " WHERE " + ehdot.join(" AND ")  )
-                 +  " ORDER BY tuote"  );
+    kysely.prepare( QStringLiteral("SELECT tuote, myyntikpl, ahinta, Rivi.json AS json FROM Rivi JOIN Tosite ON Rivi.tosite=Tosite.id "
+                                   " WHERE ") + ehdot.join(" AND ")
+                 +  QStringLiteral(" ORDER BY tuote")  );
+    for( const QVariant& arvo : arvot )
+        kysely.addBindValue(arvo);
+    kysely.exec();
 
     int tuote = -1;
     double brutto = 0;

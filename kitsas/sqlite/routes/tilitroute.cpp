@@ -65,11 +65,14 @@ QVariant TilitRoute::doDelete(const QString &polku)
 {
     QSqlQuery kysely( db() );
     if( polku.contains('/')) {
-        kysely.exec( QString("DELETE FROM Otsikko WHERE numero=%1 AND taso=%2")
-                     .arg(polku.left(polku.indexOf('/')).toInt())
-                     .arg(polku.mid(polku.indexOf('/')+1).toInt()));
+        kysely.prepare(QStringLiteral("DELETE FROM Otsikko WHERE numero=? AND taso=?"));
+        kysely.addBindValue(polku.left(polku.indexOf('/')).toInt());
+        kysely.addBindValue(polku.mid(polku.indexOf('/')+1).toInt());
+        kysely.exec();
     } else {
-        kysely.exec( QString("DELETE FROM Tili WHERE numero=%1").arg(polku.toInt()));
+        kysely.prepare(QStringLiteral("DELETE FROM Tili WHERE numero=?"));
+        kysely.addBindValue(polku.toInt());
+        kysely.exec();
     }
     return QVariant();
 }

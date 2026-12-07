@@ -30,22 +30,30 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
     if( polku.isEmpty())
     {
         if( urlquery.hasQueryItem("ryhma")) {
-            kysely.exec(QString("SELECT id,nimi,alvtunnus FROM Kumppani "
-                                "JOIN KumppaniRyhmassa ON Kumppani.id=KumppaniRyhmassa.kumppani "
-                                "WHERE ryhma=%1 ORDER BY nimi").arg(urlquery.queryItemValue("ryhma").toInt()));
+            kysely.prepare(QStringLiteral("SELECT id,nimi,alvtunnus FROM Kumppani "
+                                          "JOIN KumppaniRyhmassa ON Kumppani.id=KumppaniRyhmassa.kumppani "
+                                          "WHERE ryhma=? ORDER BY nimi"));
+            kysely.addBindValue(urlquery.queryItemValue("ryhma").toInt());
+            kysely.exec();
             return resultList(kysely);
         } else if( urlquery.hasQueryItem("alv")) {
-            kysely.exec(QString("SELECT * FROM Kumppani WHERE alvtunnus='%1'").arg(urlquery.queryItemValue("alv")));
+            kysely.prepare(QStringLiteral("SELECT * FROM Kumppani WHERE alvtunnus=?"));
+            kysely.addBindValue(urlquery.queryItemValue("alv"));
+            kysely.exec();
         } else if(urlquery.hasQueryItem("iban")) {
-            kysely.exec(QString("SELECT id, nimi, alvtunnus, json FROM KumppaniIban JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id "
-                                "WHERE iban='%1'").arg(urlquery.queryItemValue("iban")));
+            kysely.prepare(QStringLiteral("SELECT id, nimi, alvtunnus, json FROM KumppaniIban "
+                                          "JOIN Kumppani ON KumppaniIban.kumppani=Kumppani.id WHERE iban=?"));
+            kysely.addBindValue(urlquery.queryItemValue("iban"));
+            kysely.exec();
         }
         else {
             kysely.exec("SELECT id,nimi,alvtunnus FROM Kumppani ORDER BY nimi");
             return resultList(kysely);
         }
     } else {
-        kysely.exec(QString("SELECT * FROM Kumppani WHERE id=%1").arg(polku.toInt()));
+        kysely.prepare(QStringLiteral("SELECT * FROM Kumppani WHERE id=?"));
+        kysely.addBindValue(polku.toInt());
+        kysely.exec();
     }
 
 
@@ -57,26 +65,34 @@ QVariant KumppanitRoute::get(const QString &polku, const QUrlQuery &urlquery)
 
     // Tilit
     QVariantList tililista;
-    kysely.exec(QString("SELECT iban FROM KumppaniIban WHERE kumppani=%1").arg(kumppaniid));
+    kysely.prepare(QStringLiteral("SELECT iban FROM KumppaniIban WHERE kumppani=?"));
+    kysely.addBindValue(kumppaniid);
+    kysely.exec();
     while(kysely.next())
         tililista.append(kysely.value(0));
     kumppani.insert("iban",tililista);
 
     // Menotili
-    kysely.exec(QString("SELECT tili FROM Vienti WHERE tyyppi=%1 AND kumppani=%2 GROUP BY tili ORDER BY count(tili) DESC LIMIT 1")
-                .arg(TositeVienti::OSTO + TositeVienti::KIRJAUS).arg(kumppaniid));
+    kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) DESC LIMIT 1"));
+    kysely.addBindValue(TositeVienti::OSTO + TositeVienti::KIRJAUS);
+    kysely.addBindValue(kumppaniid);
+    kysely.exec();
     if( kysely.next())
         kumppani.insert("menotili", kysely.value(0));
 
     // Tulotili
-    kysely.exec(QString("SELECT tili FROM Vienti WHERE tyyppi=%1 AND kumppani=%2 GROUP BY tili ORDER BY count(tili) DESC LIMIT 1")
-                .arg(TositeVienti::MYYNTI + TositeVienti::KIRJAUS).arg(kumppaniid));
+    kysely.prepare(QStringLiteral("SELECT tili FROM Vienti WHERE tyyppi=? AND kumppani=? GROUP BY tili ORDER BY count(tili) DESC LIMIT 1"));
+    kysely.addBindValue(TositeVienti::MYYNTI + TositeVienti::KIRJAUS);
+    kysely.addBindValue(kumppaniid);
+    kysely.exec();
     if( kysely.next())
         kumppani.insert("tulotili", kysely.value(0));
 
     // Ryhmat
     QVariantList ryhmat;
-    kysely.exec(QString("SELECT ryhma FROM KumppaniRyhmassa WHERE kumppani=%1").arg(kumppaniid));
+    kysely.prepare(QStringLiteral("SELECT ryhma FROM KumppaniRyhmassa WHERE kumppani=?"));
+    kysely.addBindValue(kumppaniid);
+    kysely.exec();
     while(kysely.next())
         ryhmat.append(kysely.value(0));
     if(!ryhmat.isEmpty())
@@ -140,7 +156,9 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
         throw SQLiteVirhe(kysely);
     }
 
-    kysely.exec(QString("DELETE FROM KumppaniIban WHERE kumppani=%1").arg(id));
+    kysely.prepare(QStringLiteral("DELETE FROM KumppaniIban WHERE kumppani=?"));
+    kysely.addBindValue(id);
+    kysely.exec();
 
     kysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
     for(const QVariant& var : qAsConst( iban )) {
@@ -152,7 +170,9 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
         }
     }
 
-    kysely.exec(QString("DELETE FROM KumppaniRyhmassa WHERE kumppani=%1").arg(id));
+    kysely.prepare(QStringLiteral("DELETE FROM KumppaniRyhmassa WHERE kumppani=?"));
+    kysely.addBindValue(id);
+    kysely.exec();
 
     kysely.prepare("INSERT INTO KumppaniRyhmassa (kumppani,ryhma) VALUES (?,?)");
     for( const QVariant& ryhma : qAsConst( ryhmat )) {
@@ -172,7 +192,9 @@ QVariant KumppanitRoute::put(const QString &polku, const QVariant &data)
 QVariant KumppanitRoute::doDelete(const QString &polku)
 {
     QSqlQuery kysely(db());
-    kysely.exec(QString("DELETE FROM Kumppani WHERE id=%1").arg(polku.toInt()));
+    kysely.prepare(QStringLiteral("DELETE FROM Kumppani WHERE id=?"));
+    kysely.addBindValue(polku.toInt());
+    kysely.exec();
     return QVariant();
 
 }
@@ -223,10 +245,23 @@ QVariant KumppanitRoute::yhdista(const QVariantMap& data)
     QSqlQuery kysely(db());
     db().transaction();
 
-    kysely.exec(QString("UPDATE Vienti SET kumppani=%1 WHERE kumppani=%2").arg(uusi).arg(vanha));
-    kysely.exec(QString("UPDATE Tosite SET kumppani=%1 WHERE kumppani=%3").arg(uusi).arg(vanha));
-    kysely.exec(QString("DELETE FROM KumppaniIban WHERE kumppani=%1").arg(vanha));
-    kysely.exec(QString("DELETE FROM Kumppani WHERE id=%1").arg(vanha));
+    kysely.prepare(QStringLiteral("UPDATE Vienti SET kumppani=? WHERE kumppani=?"));
+    kysely.addBindValue(uusi);
+    kysely.addBindValue(vanha);
+    kysely.exec();
+
+    kysely.prepare(QStringLiteral("UPDATE Tosite SET kumppani=? WHERE kumppani=?"));
+    kysely.addBindValue(uusi);
+    kysely.addBindValue(vanha);
+    kysely.exec();
+
+    kysely.prepare(QStringLiteral("DELETE FROM KumppaniIban WHERE kumppani=?"));
+    kysely.addBindValue(vanha);
+    kysely.exec();
+
+    kysely.prepare(QStringLiteral("DELETE FROM Kumppani WHERE id=?"));
+    kysely.addBindValue(vanha);
+    kysely.exec();
 
     db().commit();
     return QVariant();

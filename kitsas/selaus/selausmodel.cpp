@@ -90,37 +90,37 @@ QVariant SelausModel::data(const QModelIndex &index, int role) const
 
 void SelausModel::lataaSqlite(SQLiteModel* sqlite, const QDate &alkaa, const QDate &loppuu, int tili)
 {
+    const QString tiliehto = tili > 0 ? QStringLiteral(" AND Vienti.tili=?") : QString();
+    const QString ehto = QStringLiteral("Tosite.tila >= 100 AND Vienti.pvm BETWEEN ? AND ?") + tiliehto;
+    const auto sidoEhdot = [&](QSqlQuery& q) {
+        q.addBindValue(alkaa);
+        q.addBindValue(loppuu);
+        if( tili > 0 )
+            q.addBindValue(tili);
+    };
 
-    QString tilistr = tili > 0 ? QString(" AND Vienti.tili=%1").arg(tili) : "";
-    const QString ehto = QString("Tosite.tila >= 100 AND Vienti.pvm BETWEEN '%1' AND '%2' %3")
-            .arg(alkaa.toString(Qt::ISODate), loppuu.toString(Qt::ISODate), tilistr);
-
-    QString kysymys = QString("SELECT vienti.id AS id, vienti.pvm as pvm, vienti.tili as tili, debetsnt, kreditsnt, alvprosentti, alvkoodi, "
-                    "selite, vienti.kohdennus as kohdennus, eraid, vienti.tosite as tosite_id, tosite.pvm as tosite_pvm, tosite.tunniste as tosite_tunniste,"
-                    "tosite.tyyppi as tosite_tyyppi, tosite.sarja as tosite_sarja, "
-                    "kumppani.nimi as kumppani_nimi, liitteita "
-                    "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                    "LEFT OUTER JOIN Kumppani ON Vienti.kumppani=kumppani.id "
-                    "LEFT OUTER JOIN (SELECT tosite, COUNT(id) AS liitteita FROM Liite GROUP BY tosite) AS lq ON Tosite.id=lq.tosite "
-                    "WHERE %1 ORDER BY pvm").arg(ehto);
+    const QString valitut = QStringLiteral("SELECT Vienti.id FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE ") + ehto;
+    const QString valitutErat = QStringLiteral("SELECT DISTINCT Vienti.eraid FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE ")
+            + ehto + QStringLiteral(" AND Vienti.eraid IS NOT NULL");
 
     // Lisätiedot haetaan koko selaukselle kerralla samalla rajauksella
     SelausApu apu;
     QSqlQuery apukysely( sqlite->tietokanta() );
     apukysely.setForwardOnly(true);
-    const QString valitut = QString("SELECT Vienti.id FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE %1").arg(ehto);
-    const QString valitutErat = QString("SELECT DISTINCT Vienti.eraid FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                                        "WHERE %1 AND Vienti.eraid IS NOT NULL").arg(ehto);
 
     if( kp()->kohdennukset()->merkkauksia()) {
-        apukysely.exec(QString("SELECT vienti, kohdennus FROM Merkkaus WHERE vienti IN (%1)").arg(valitut));
+        apukysely.prepare(QStringLiteral("SELECT vienti, kohdennus FROM Merkkaus WHERE vienti IN (%1)").arg(valitut));
+        sidoEhdot(apukysely);
+        apukysely.exec();
         while( apukysely.next())
             apu.merkkaukset[ apukysely.value(0).toInt() ].append(
                         kp()->kohdennukset()->kohdennus(apukysely.value(1).toInt()).nimi());
     }
 
-    apukysely.exec(QString("SELECT Vienti.id, Tosite.tyyppi, Tosite.tunniste, Tosite.sarja, Tosite.pvm "
-                           "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Vienti.id IN (%1)").arg(valitutErat));
+    apukysely.prepare(QStringLiteral("SELECT Vienti.id, Tosite.tyyppi, Tosite.tunniste, Tosite.sarja, Tosite.pvm "
+                                     "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id WHERE Vienti.id IN (%1)").arg(valitutErat));
+    sidoEhdot(apukysely);
+    apukysely.exec();
     while( apukysely.next()) {
         SelausApu::Era era;
         era.tyyppi = apukysely.value(1).toInt();
@@ -130,9 +130,12 @@ void SelausModel::lataaSqlite(SQLiteModel* sqlite, const QDate &alkaa, const QDa
         apu.erat.insert( apukysely.value(0).toInt(), era);
     }
 
-    apukysely.exec(QString("SELECT Vienti.eraid FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                           "WHERE Vienti.eraid IN (%1) AND Tosite.tila >= 100 "
-                           "GROUP BY Vienti.eraid HAVING COALESCE(SUM(debetsnt),0) <> COALESCE(SUM(kreditsnt),0)").arg(valitutErat));
+    apukysely.prepare(QStringLiteral("SELECT Vienti.eraid FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                     "WHERE Vienti.eraid IN (%1) AND Tosite.tila >= 100 "
+                                     "GROUP BY Vienti.eraid HAVING COALESCE(SUM(debetsnt),0) <> COALESCE(SUM(kreditsnt),0)")
+                      .arg(valitutErat));
+    sidoEhdot(apukysely);
+    apukysely.exec();
     while( apukysely.next())
         apu.avoimet.insert( apukysely.value(0).toInt() );
 
@@ -143,7 +146,16 @@ void SelausModel::lataaSqlite(SQLiteModel* sqlite, const QDate &alkaa, const QDa
 
     QSqlQuery kysely( sqlite->tietokanta() );
     kysely.setForwardOnly(true);
-    kysely.exec(kysymys);
+    kysely.prepare(QStringLiteral("SELECT vienti.id AS id, vienti.pvm as pvm, vienti.tili as tili, debetsnt, kreditsnt, alvprosentti, alvkoodi, "
+                                  "selite, vienti.kohdennus as kohdennus, eraid, vienti.tosite as tosite_id, tosite.pvm as tosite_pvm, tosite.tunniste as tosite_tunniste,"
+                                  "tosite.tyyppi as tosite_tyyppi, tosite.sarja as tosite_sarja, "
+                                  "kumppani.nimi as kumppani_nimi, liitteita "
+                                  "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
+                                  "LEFT OUTER JOIN Kumppani ON Vienti.kumppani=kumppani.id "
+                                  "LEFT OUTER JOIN (SELECT tosite, COUNT(id) AS liitteita FROM Liite GROUP BY tosite) AS lq ON Tosite.id=lq.tosite "
+                                  "WHERE %1 ORDER BY pvm").arg(ehto));
+    sidoEhdot(kysely);
+    kysely.exec();
 
     while(kysely.next()) {
         SelausRivi rivi(kysely, samakausi_, apu);
