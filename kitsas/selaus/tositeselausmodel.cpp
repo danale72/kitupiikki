@@ -140,12 +140,12 @@ void TositeSelausModel::tietoSaapuu(QVariant* var)
     beginResetModel();
     kaytetytTyypit_.clear();
     kaytetytSarjat_.clear();
-    QVariantList lista = var->toList();
+    const QVariantList lista = var->toList();
 
     rivit_.clear();
     rivit_.reserve(lista.count());
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         TositeSelausRivi rivi(map, samakausi_);
         rivit_.append(rivi);

@@ -421,11 +421,15 @@ void VanhatuontiDlg::siirraAsetukset()
 {
     QVariantMap map;
 
-    QStringList siirrettavat;
-    siirrettavat << "AlvVelvollinen" << "AlvKausi" << "Harjoitus" << "Kotipaikka" << "LaskuSeuraavaId" << "LogossaNimi"
-                 << "Puhelin" << "Tilinavaus" << "TilinavausPvm" << "TilitPaatetty" << "Ytunnus"
-                 << "LaskuIkkuna" << "LaskuIkkunaX" << "LaskuIkkunaY" << "LaskuIkkunaLeveys" << "LaskuIkkunaKorkeus"
-                 << "LaskuRF" << "MaksuAlvAlkaa" << "MaksuAlvLoppuu";
+    const QStringList siirrettavat {
+        QStringLiteral("AlvVelvollinen"), QStringLiteral("AlvKausi"), QStringLiteral("Harjoitus"),
+        QStringLiteral("Kotipaikka"), QStringLiteral("LaskuSeuraavaId"), QStringLiteral("LogossaNimi"),
+        QStringLiteral("Puhelin"), QStringLiteral("Tilinavaus"), QStringLiteral("TilinavausPvm"),
+        QStringLiteral("TilitPaatetty"), QStringLiteral("Ytunnus"), QStringLiteral("LaskuIkkuna"),
+        QStringLiteral("LaskuIkkunaX"), QStringLiteral("LaskuIkkunaY"), QStringLiteral("LaskuIkkunaLeveys"),
+        QStringLiteral("LaskuIkkunaKorkeus"), QStringLiteral("LaskuRF"), QStringLiteral("MaksuAlvAlkaa"),
+        QStringLiteral("MaksuAlvLoppuu")
+    };
 
     // Joitain laskutuksen valintoja voisi myös siirtää
     // Laskutilin numero
@@ -438,7 +442,7 @@ void VanhatuontiDlg::siirraAsetukset()
         }
     }
 
-    for (const auto& siirrettava : qAsConst(siirrettavat))
+    for (const auto& siirrettava : siirrettavat)
         if (kitupiikkiAsetukset_.contains(siirrettava))
             map.insert(siirrettava, kitupiikkiAsetukset_.value(siirrettava));
 
@@ -807,10 +811,10 @@ void VanhatuontiDlg::siirraTositteet()
 void VanhatuontiDlg::laskuTiedot(const QSqlQuery& vientikysely, Tosite& tosite)
 {
     QVariantMap vientiJson = QJsonDocument::fromJson(vientikysely.value("json").toByteArray()).toVariant().toMap();
-    QVariantList tuontiRivit = vientiJson.value("Laskurivit").toList();
+    const QVariantList tuontiRivit = vientiJson.value("Laskurivit").toList();
 
     QVariantList rivit;
-    for (const auto& item : qAsConst(tuontiRivit)) {
+    for (const auto& item : tuontiRivit) {
         QVariantMap map = item.toMap();
         QVariantMap riviMap;
 

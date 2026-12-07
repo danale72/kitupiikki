@@ -214,10 +214,10 @@ void SelausModel::tietoSaapuu(QVariant* var)
     beginResetModel();
     kaytetytTilit_.clear();
 
-    QVariantList lista = var->toList();
+    const QVariantList lista = var->toList();
     rivit_.clear();
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         SelausRivi rivi(map, samakausi_);
         rivit_.append(rivi);

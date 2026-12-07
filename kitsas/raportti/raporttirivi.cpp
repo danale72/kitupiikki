@@ -112,16 +112,16 @@ QString RaporttiRivi::csv(int sarake)
 {
     QVariant arvo = sarakkeet_.at(sarake).arvo;
 
-    if (arvo.type() == QVariant::LongLong) {
+    if (arvo.typeId() == QMetaType::LongLong) {
         QChar despilkku = kp()->settings()->value("CsvDesimaali", QChar(',')).toChar();
         if (despilkku == ',')
             return QString("\"%1\"").arg(arvo.toLongLong() / 100.0, 0, 'f', 2).replace('.', ',');
         else
             return QString("\"%1\"").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
-    } else if (arvo.type() == QVariant::Date) {
+    } else if (arvo.typeId() == QMetaType::QDate) {
         QString pvmmuoto = kp()->settings()->value("CsvPaivays", "dd.MM.yyyy").toString();
         return arvo.toDate().toString(pvmmuoto);
-    } else if (arvo.type() == QVariant::String) {
+    } else if (arvo.typeId() == QMetaType::QString) {
         QString str = arvo.toString();
         if (str.contains(',') || str.contains('\"') || str.contains('\n') || str.contains(';') || str.contains(' ') || str.contains('\t')) {
             str.replace("\"", "\"\"");

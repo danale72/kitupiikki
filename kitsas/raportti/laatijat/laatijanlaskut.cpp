@@ -3,6 +3,8 @@
 #include "db/kirjanpito.h"
 #include "db/tositetyyppimodel.h"
 
+#include <utility>
+
 LaatijanLaskut::LaatijanLaskut(RaportinLaatija* laatija, const RaporttiValinnat& valinnat)
     : LaatijanRaportti(laatija, valinnat)
 {
@@ -72,7 +74,7 @@ void LaatijanLaskut::dataSaapuu(QVariant* data)
     qlonglong kokosumma = 0;
     qlonglong avoinsumma = 0;
 
-    for (const auto& item : qAsConst(list)) {
+    for (const auto& item : std::as_const(list)) {
         QVariantMap map = item.toMap();
 
         RaporttiRivi rivi;

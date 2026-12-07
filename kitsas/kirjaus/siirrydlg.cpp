@@ -16,6 +16,7 @@
 */
 
 #include <QSqlQuery>
+#include <utility>
 
 #include "siirrydlg.h"
 #include "db/kirjanpito.h"
@@ -49,7 +50,7 @@ void SiirryDlg::tarkista()
     tosite = 0;
     ui->siirryNappi->setEnabled(false);
 
-    for (const auto& var : qAsConst(lista_)) {
+    for (const auto& var : std::as_const(lista_)) {
         QVariantMap map = var.toMap();
         if (map.value("sarja").toString() == ui->tyyppiCombo->currentText() && map.value("tunniste").toString() == ui->nroEdit->text()) {
             tosite = map.value("id").toInt();

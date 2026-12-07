@@ -134,14 +134,14 @@ void AsetusModel::asetaVar(const QString& avain, const QVariant& arvo)
 {
     if (arvo.isNull()) {
         poista(avain);
-    } else if (arvo.type() == QVariant::Date)
+    } else if (arvo.typeId() == QMetaType::QDate)
         aseta(avain, arvo.toDate().toString(Qt::ISODate));
-    else if (arvo.type() == QVariant::Bool) {
+    else if (arvo.typeId() == QMetaType::Bool) {
         if (arvo.toBool())
             aseta(avain, true);
         else
             aseta(avain, false);
-    } else if (arvo.type() == QVariant::StringList) {
+    } else if (arvo.typeId() == QMetaType::QStringList) {
         aseta(avain, arvo.toStringList().join('\n'));
     } else
         aseta(avain, arvo.toString());

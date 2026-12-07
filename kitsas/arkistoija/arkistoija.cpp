@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "arkistoija.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 #include "arkistohakemistodialogi.h"
@@ -155,10 +156,10 @@ void Arkistoija::arkistoiRaportit()
 
     Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle(tilikausi_.alkaa().addDays(-1));
 
-    QStringList raportit = kp()->asetukset()->asetus(AsetusModel::ArkistoRaportit).split(",");
+    const QStringList raportit = kp()->asetukset()->asetus(AsetusModel::ArkistoRaportit).split(",");
     progressDlg_->setMaximum(progressDlg_->maximum() + raportit.count());
 
-    for (const auto& raporttinimi : qAsConst(raportit)) {
+    for (const auto& raporttinimi : raportit) {
 
         RaporttiValinnat tRaportti = raportti(raporttinimi);
 
@@ -272,11 +273,11 @@ void Arkistoija::merkitseArkistoiduksi()
 void Arkistoija::tositeLuetteloSaapuu(QVariant* data)
 {
     // Lisätään tositteet luetteloon
-    QVariantList lista(data->toList());
+    const QVariantList lista(data->toList());
 
     progressDlg_->setMaximum(lista.count() + 50);
 
-    for (const auto& tosite : qAsConst(lista)) {
+    for (const auto& tosite : lista) {
         QVariantMap map = tosite.toMap();
         tositeJono_.append(map);
     }
@@ -447,7 +448,7 @@ void Arkistoija::viimeistele()
     out << "<li><a href=raportit/tililuettelo.html>" << tulkkaa("Tililuettelo") << "</a></li>";
     out << "</ul><h3>" << tulkkaa("Raportit") << "</h3><ul>";
 
-    for (const auto& rnimi : qAsConst(raporttiNimet_))
+    for (const auto& rnimi : std::as_const(raporttiNimet_))
         out << "<li><a href='raportit/" << rnimi.first << "'>" << rnimi.second << "</a></li>";
 
     out << "</ul><h3>" << tulkkaa("Laskut ja myynti") << "</h3><ul>";

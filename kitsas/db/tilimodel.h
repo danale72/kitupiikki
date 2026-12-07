@@ -90,7 +90,7 @@ public:
     Tili tiliTyypilla(TiliLaji::TiliLuonne tyyppi) const;
     Tili tiliTyypilla(const QString& tyyppikoodi) const;
 
-    void lataa(QVariantList lista);
+    void lataa(const QVariantList& lista);
 
     void asetaSuosio(int tili, Tili::TiliTila tila);
 

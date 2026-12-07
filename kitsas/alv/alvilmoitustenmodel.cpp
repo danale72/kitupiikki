@@ -16,6 +16,7 @@
 */
 
 #include <QSqlQuery>
+#include <utility>
 
 #include "alvilmoitustenmodel.h"
 #include "db/kirjanpito.h"
@@ -142,7 +143,7 @@ QVariant AlvIlmoitustenModel::data(const QModelIndex& index, int role) const
 
 qlonglong AlvIlmoitustenModel::marginaalialijaama(const QDate& paiva, int kanta) const
 {
-    for (const auto& item : qAsConst(ilmoitukset_)) {
+    for (const auto& item : std::as_const(ilmoitukset_)) {
         if (item.paattyy() != paiva)
             continue;
         const double aj = item.marginaaliAliJaama().value(QString::number(kanta / 100.0, 'f', 2)).toDouble();
@@ -153,7 +154,7 @@ qlonglong AlvIlmoitustenModel::marginaalialijaama(const QDate& paiva, int kanta)
 
 bool AlvIlmoitustenModel::onkoIlmoitettu(const QDate& paiva) const
 {
-    for (const auto& item : qAsConst(ilmoitukset_)) {
+    for (const auto& item : std::as_const(ilmoitukset_)) {
         if (item.alkaa() <= paiva && item.paattyy() >= paiva)
             return true;
     }
@@ -163,7 +164,7 @@ bool AlvIlmoitustenModel::onkoIlmoitettu(const QDate& paiva) const
 QDate AlvIlmoitustenModel::viimeinenIlmoitus() const
 {
     QDate viimeinen = kp()->asetukset()->pvm("AlvAlkaa", kp()->tilitpaatetty()).addDays(-1);
-    for (const auto& item : qAsConst(ilmoitukset_)) {
+    for (const auto& item : std::as_const(ilmoitukset_)) {
         if (item.paattyy() > viimeinen)
             viimeinen = item.paattyy();
     }
@@ -224,12 +225,12 @@ void AlvIlmoitustenModel::lataa()
 
 void AlvIlmoitustenModel::dataSaapuu(QVariant* data)
 {
-    QVariantList list = data->toList();
+    const QVariantList list = data->toList();
 
     beginResetModel();
     ilmoitukset_.clear();
 
-    for (const auto& item : qAsConst(list)) {
+    for (const auto& item : list) {
         ilmoitukset_.append(AlvIlmoitusTieto(item.toMap()));
     }
 
@@ -245,7 +246,7 @@ void AlvIlmoitustenModel::tarkistaVanhat()
     if (!tarkistettavat_.isEmpty() || !qobject_cast<SqlModel*>(kp()->yhteysModel()))
         return;
 
-    for (const auto& tieto : qAsConst(ilmoitukset_)) {
+    for (const auto& tieto : std::as_const(ilmoitukset_)) {
         // Lukitun tilikauden kirjauksia ei voi muuttaa, joten niitä ei tarvitse tarkistaa
         if (!tieto.tarkistettu() && tieto.paattyy() > kp()->tilitpaatetty() && !tarkistusYritetty_.contains(tieto.tositeId())) {
             tarkistusYritetty_.insert(tieto.tositeId());
@@ -292,8 +293,8 @@ bool AlvIlmoitustenModel::samatKoodit(const QVariantMap& ilmoitetut, const QVari
     // Huojennuksen koodit 315-317 riippuvat dialogiin syötetyistä luvuista ja
     // 337 on pelkkä maksuperusteisuuden merkintä, joten niitä ei verrata
     static const QStringList ohitettavat = { "315", "316", "317", "337" };
-    QStringList avaimet = ilmoitetut.keys() + lasketut.keys();
-    for (const QString& avain : qAsConst(avaimet)) {
+    const QStringList avaimet = ilmoitetut.keys() + lasketut.keys();
+    for (const QString& avain : avaimet) {
         if (ohitettavat.contains(avain))
             continue;
         if (ilmoitetut.value(avain).toLongLong() != lasketut.value(avain).toLongLong())

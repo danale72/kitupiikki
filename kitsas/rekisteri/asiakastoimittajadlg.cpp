@@ -299,11 +299,11 @@ void AsiakasToimittajaDlg::maventalookup()
 
 void AsiakasToimittajaDlg::maventalookupSaapuu(QVariant* data)
 {
-    QVariantList list = data->toList();
+    const QVariantList list = data->toList();
 
     ui->osastoLista->clear();
 
-    for (const QVariant& var : qAsConst(list)) {
+    for (const QVariant& var : list) {
         QVariantMap map = var.toMap();
 
         const QString& ovt = map.value("eia").toString();
@@ -368,8 +368,8 @@ void AsiakasToimittajaDlg::dataTauluun(const QVariant& data)
 
     QVariantMap tieto = data.toMap().value("companies").toList().value(0).toMap();
 
-    QVariantList nimiLista = tieto.value("names").toList();
-    for (const QVariant& nimiVar : std::as_const(nimiLista)) {
+    const QVariantList nimiLista = tieto.value("names").toList();
+    for (const QVariant& nimiVar : nimiLista) {
         const QVariantMap& nimiMap = nimiVar.toMap();
         if (!nimiMap.contains("endDate")) {
             ui->nimiEdit->setText(nimiMap.value("name").toString());
@@ -378,8 +378,8 @@ void AsiakasToimittajaDlg::dataTauluun(const QVariant& data)
 
     ui->yEdit->setText(tieto.value("businessId").toMap().value("value").toString());
 
-    QVariantList osoitteet = tieto.value("addresses").toList();
-    for (const auto& item : std::as_const(osoitteet)) {
+    const QVariantList osoitteet = tieto.value("addresses").toList();
+    for (const auto& item : osoitteet) {
         QVariantMap osoite = item.toMap();
         if (osoite.value("type").toInt() == 1)
             continue;
@@ -393,7 +393,7 @@ void AsiakasToimittajaDlg::dataTauluun(const QVariant& data)
         ui->postinumeroEdit->setText(osoite.value("postCode").toString());
 
         const auto& postOfficeList = osoite.value("postOffices").toList();
-        for (const auto& officeItem : std::as_const(postOfficeList)) {
+        for (const auto& officeItem : postOfficeList) {
             const auto& officeMap = officeItem.toMap();
             if (officeMap.value("languageCode").toString() == "1")
                 ui->kaupunkiEdit->setText(officeMap.value("city").toString());

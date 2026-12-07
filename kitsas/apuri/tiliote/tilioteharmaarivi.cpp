@@ -72,7 +72,7 @@ QVariant TilioteHarmaaRivi::riviData(int sarake, int role, bool alternateColor) 
                 return model()->kitsas()->tilit()->tiliNumerolla(suodatettu.value(0)).nimiNumero();
             } else {
                 QStringList strlist;
-                for (auto const& item : qAsConst(suodatettu))
+                for (int item : suodatettu)
                     strlist << QString::number(item);
                 return strlist.join(", ");
             }

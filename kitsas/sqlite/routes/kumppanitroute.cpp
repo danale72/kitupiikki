@@ -131,8 +131,8 @@ QVariant KumppanitRoute::put(const QString& polku, const QVariant& data)
 
     QString nimi = map.take("nimi").toString();
     QString alvtunnus = map.take("alvtunnus").toString();
-    QVariantList iban = map.take("iban").toList();
-    QVariantList ryhmat = map.take("ryhmat").toList();
+    const QVariantList iban = map.take("iban").toList();
+    const QVariantList ryhmat = map.take("ryhmat").toList();
 
     map.remove("menotili");
     map.remove("tulotili");
@@ -157,7 +157,7 @@ QVariant KumppanitRoute::put(const QString& polku, const QVariant& data)
     kysely.exec();
 
     kysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
-    for (const QVariant& var : qAsConst(iban)) {
+    for (const QVariant& var : iban) {
         kysely.addBindValue(id);
         kysely.addBindValue(var.toString());
         if (!kysely.exec()) {
@@ -171,7 +171,7 @@ QVariant KumppanitRoute::put(const QString& polku, const QVariant& data)
     kysely.exec();
 
     kysely.prepare("INSERT INTO KumppaniRyhmassa (kumppani,ryhma) VALUES (?,?)");
-    for (const QVariant& ryhma : qAsConst(ryhmat)) {
+    for (const QVariant& ryhma : ryhmat) {
         kysely.addBindValue(id);
         kysely.addBindValue(ryhma.toInt());
         if (!kysely.exec()) {
@@ -198,8 +198,8 @@ int KumppanitRoute::kumppaninLisays(QVariantMap& map, QSqlQuery& kysely)
 {
     QString nimi = map.take("nimi").toString();
     QString alvtunnus = map.take("alvtunnus").toString();
-    QVariantList iban = map.take("iban").toList();
-    QVariantList ryhmat = map.take("ryhmat").toList();
+    const QVariantList iban = map.take("iban").toList();
+    const QVariantList ryhmat = map.take("ryhmat").toList();
 
     kysely.prepare("INSERT INTO Kumppani (nimi,alvtunnus,json) VALUES (?,?,?)");
     kysely.addBindValue(nimi);
@@ -212,7 +212,7 @@ int KumppanitRoute::kumppaninLisays(QVariantMap& map, QSqlQuery& kysely)
     int id = kysely.lastInsertId().toInt();
 
     kysely.prepare("INSERT INTO KumppaniIban (kumppani,iban) VALUES (?,?) ON CONFLICT (iban) DO UPDATE SET kumppani=EXCLUDED.kumppani");
-    for (const QVariant& var : qAsConst(iban)) {
+    for (const QVariant& var : iban) {
         kysely.addBindValue(id);
         kysely.addBindValue(var.toString());
         if (!kysely.exec()) {
@@ -221,7 +221,7 @@ int KumppanitRoute::kumppaninLisays(QVariantMap& map, QSqlQuery& kysely)
     }
 
     kysely.prepare("INSERT INTO KumppaniRyhmassa (kumppani,ryhma) VALUES (?,?)");
-    for (const QVariant& ryhma : qAsConst(ryhmat)) {
+    for (const QVariant& ryhma : ryhmat) {
         kysely.addBindValue(id);
         kysely.addBindValue(ryhma.toInt());
         if (!kysely.exec()) {

@@ -17,6 +17,7 @@
 #include "tasetulosraportti.h"
 #include "db/kirjanpito.h"
 #include "kieli/kielet.h"
+#include <utility>
 
 #include <QJsonDocument>
 #include <QStringListModel>
@@ -154,7 +155,7 @@ void TaseTulosRaportti::paivitaMuodot()
 
     ui->muotoCombo->clear();
 
-    for (const auto& muoto : qAsConst(muodot)) {
+    for (const auto& muoto : std::as_const(muodot)) {
         QString kaava = kp()->asetukset()->asetus(muoto);
         QJsonDocument doc = QJsonDocument::fromJson(kaava.toUtf8());
         QVariantMap map = doc.toVariant().toMap().value("muoto").toMap();

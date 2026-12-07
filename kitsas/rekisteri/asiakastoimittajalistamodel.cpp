@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "asiakastoimittajalistamodel.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 
@@ -49,7 +50,7 @@ QVariant AsiakasToimittajaListaModel::data(const QModelIndex& index, int role) c
 int AsiakasToimittajaListaModel::idAlvTunnuksella(const QString tunnus) const
 {
     const_cast<AsiakasToimittajaListaModel*>(this)->varmistaLadattu();
-    for (const auto& item : qAsConst(lista_)) {
+    for (const auto& item : std::as_const(lista_)) {
         if (item.alvtunnus == tunnus)
             return item.id;
     }
@@ -59,7 +60,7 @@ int AsiakasToimittajaListaModel::idAlvTunnuksella(const QString tunnus) const
 int AsiakasToimittajaListaModel::idNimella(const QString& nimi) const
 {
     const_cast<AsiakasToimittajaListaModel*>(this)->varmistaLadattu();
-    for (const auto& item : qAsConst(lista_)) {
+    for (const auto& item : std::as_const(lista_)) {
         if (item.nimi == nimi)
             return item.id;
     }
@@ -121,9 +122,9 @@ void AsiakasToimittajaListaModel::saapuu(QVariant* variant)
 {
     beginResetModel();
     lista_.clear();
-    QVariantList lista = variant->toList();
+    const QVariantList lista = variant->toList();
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         lista_.append(Item(map.value("id").toInt(), map.value("nimi").toString(),
             map.value("alvtunnus").toString()));

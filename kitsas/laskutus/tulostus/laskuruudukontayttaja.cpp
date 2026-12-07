@@ -76,8 +76,8 @@ TulostusRuudukko LaskuRuudukonTayttaja::alvRuudukko(QPainter* painter)
         veroruudukko.lisaaSarake(kitsas_->kaanna("verollinen", kieli_), Qt::AlignRight, vahintaan);
     }
 
-    QList<int> indeksit = alv_.indeksitKaytossa();
-    for (int indeksi : qAsConst(indeksit)) {
+    const QList<int> indeksit = alv_.indeksitKaytossa();
+    for (int indeksi : indeksit) {
         int verokoodi = alv_.alvkoodi(indeksi);
         QStringList tekstit;
 

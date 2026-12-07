@@ -36,7 +36,6 @@ void SelausProxyModel::suodataTililla(int tilinumero)
 void SelausProxyModel::etsi(const QString& teksti)
 {
     if (teksti != etsiSuodatus_) {
-
         etsiSuodatus_ = teksti;
         etsiSuodatusKaytossa_ = !teksti.isEmpty();
         invalidateFilter();

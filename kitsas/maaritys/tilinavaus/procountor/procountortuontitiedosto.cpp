@@ -24,11 +24,11 @@ ProcountorTuontiTiedosto::TuontiStatus ProcountorTuontiTiedosto::tuo(const QStri
     QByteArray data = file.readAll();
     file.close();
 
-    QList<QStringList> csv = Tuonti::CsvTuonti::csvListana(data);
+    const QList<QStringList> csv = Tuonti::CsvTuonti::csvListana(data);
 
     tyyppi_ = TASE;
 
-    for (const QStringList& rivi : qAsConst(csv)) {
+    for (const QStringList& rivi : csv) {
         if (rivi.length() < 2)
             continue;
 

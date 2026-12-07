@@ -34,7 +34,7 @@ QVariant AlvRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
     kysely.addBindValue(TositeTyyppi::ALVLASKELMA);
     kysely.exec();
 
-    QVariantList kyselyntulos = resultList(kysely);
+    const QVariantList kyselyntulos = resultList(kysely);
     QVariantList vastaus;
 
     // Sormenjäljet lasketaan vain pyydettäessä (alv-sivulla), koska ne vaativat
@@ -42,7 +42,7 @@ QVariant AlvRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
     const bool tarkista = urlquery.hasQueryItem("tarkista");
     QList<QPair<QDate, QDate>> tarkistettavat;
     if (tarkista) {
-        for (const QVariant& item : qAsConst(kyselyntulos)) {
+        for (const QVariant& item : kyselyntulos) {
             const QVariantMap vmap = item.toMap().value("alv").toMap();
             if (!vmap.value("muokattu").toBool() && vmap.contains("sormenjalki"))
                 tarkistettavat.append(qMakePair(vmap.value("kausialkaa").toDate(), vmap.value("kausipaattyy").toDate()));
@@ -51,7 +51,7 @@ QVariant AlvRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
     const QList<QVariantMap> jaljet = sormenjaljet(db(), tarkistettavat);
     int jalkiIndeksi = 0;
 
-    for (const QVariant& item : qAsConst(kyselyntulos)) {
+    for (const QVariant& item : kyselyntulos) {
         QVariantMap map = item.toMap();
         QVariantMap vmap = map.value("alv").toMap();
 
@@ -198,8 +198,8 @@ QList<QVariantMap> AlvRoute::sormenjaljet(QSqlDatabase db, const QList<QPair<QDa
 
 bool AlvRoute::samaSormenjalki(const QVariantMap& a, const QVariantMap& b)
 {
-    QStringList avaimet = a.keys() + b.keys();
-    for (const QString& avain : qAsConst(avaimet)) {
+    const QStringList avaimet = a.keys() + b.keys();
+    for (const QString& avain : avaimet) {
         if (a.value(avain).toLongLong() != b.value(avain).toLongLong())
             return false;
     }

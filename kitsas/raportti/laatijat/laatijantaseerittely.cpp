@@ -283,9 +283,9 @@ void LaatijanTaseErittely::dataSaapuu(QVariant* data)
                 }
 
             } else if (tyyppi == 'E') {
-                QVariantList erat = tieto.toList();
+                const QVariantList erat = tieto.toList();
 
-                for (const QVariant& era : qAsConst(erat)) {
+                for (const QVariant& era : erat) {
                     QVariantMap emap = era.toMap();
                     RaporttiRivi rr;
 

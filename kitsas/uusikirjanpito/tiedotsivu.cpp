@@ -177,16 +177,16 @@ void TiedotSivu::yTietoSaapuu()
 
     QVariantMap tieto = var.toMap().value("companies").toList().value(0).toMap();
 
-    QVariantList nimiLista = tieto.value("names").toList();
-    for (const QVariant& nimiVar : std::as_const(nimiLista)) {
+    const QVariantList nimiLista = tieto.value("names").toList();
+    for (const QVariant& nimiVar : nimiLista) {
         const QVariantMap& nimiMap = nimiVar.toMap();
         if (!nimiMap.contains("endDate")) {
             ui->nimiEdit->setText(nimiMap.value("name").toString());
         }
     }
 
-    QVariantList osoitteet = tieto.value("addresses").toList();
-    for (const auto& item : std::as_const(osoitteet)) {
+    const QVariantList osoitteet = tieto.value("addresses").toList();
+    for (const auto& item : osoitteet) {
         QVariantMap osoite = item.toMap();
         if (osoite.value("type").toInt() == 1)
             continue;
@@ -200,7 +200,7 @@ void TiedotSivu::yTietoSaapuu()
         ui->postinumeroEdit->setText(osoite.value("postCode").toString());
 
         const auto& postOfficeList = osoite.value("postOffices").toList();
-        for (const auto& officeItem : std::as_const(postOfficeList)) {
+        for (const auto& officeItem : postOfficeList) {
             const auto& officeMap = officeItem.toMap();
             if (officeMap.value("languageCode").toString() == "1")
                 ui->kaupunkiEdit->setText(officeMap.value("city").toString());
@@ -212,7 +212,7 @@ void TiedotSivu::yTietoSaapuu()
 
     QString muoto;
     const auto& muotoList = tieto.value("companyForms").toList();
-    for (const auto& mItem : std::as_const(muotoList)) {
+    for (const auto& mItem : muotoList) {
         const auto& mMap = mItem.toMap();
         if (mMap.contains("endDate"))
             continue;

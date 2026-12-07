@@ -19,6 +19,7 @@
 #include "db/kitsasinterface.h"
 #include "db/tilimodel.h"
 #include "db/tili.h"
+#include <utility>
 
 TaydennysViennit::TaydennysViennit(KitsasInterface* interface)
     : kitsasInterface_(interface)
@@ -58,7 +59,7 @@ QList<TositeVienti> TaydennysViennit::viennit(const QVariantList& omatViennit) c
 
     double osuusErasta = 0.0;
 
-    for (const auto& avienti : qAsConst(alkuperaiset_)) {
+    for (const auto& avienti : std::as_const(alkuperaiset_)) {
         if (avienti.id() == eraId()) {
             const qlonglong asentit = avienti.debetSnt() - avienti.kreditSnt();
             if (!asentit)
@@ -70,7 +71,7 @@ QList<TositeVienti> TaydennysViennit::viennit(const QVariantList& omatViennit) c
     if (qAbs(osuusErasta) < 1e-5)
         return out;
 
-    for (const auto& avienti : qAsConst(alkuperaiset_)) {
+    for (const auto& avienti : std::as_const(alkuperaiset_)) {
         if (avienti.alvKoodi() / 100 == AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON / 100) {
             qlonglong sentit = qRound64(osuusErasta * (avienti.kredit() - avienti.debet()) * 100.0);
 

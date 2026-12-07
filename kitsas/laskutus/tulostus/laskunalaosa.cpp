@@ -188,10 +188,10 @@ qreal LaskunAlaosa::alatunniste(QPainter* painter)
 void LaskunAlaosa::lataaIbanit()
 {
     const AsetusModel* asetukset = interface_->asetukset();
-    QStringList ibanLista = asetukset->asetus(AsetusModel::LaskuIbanit).split(",");
+    const QStringList ibanLista = asetukset->asetus(AsetusModel::LaskuIbanit).split(",");
     TiliModel* tilit = interface_->tilit();
 
-    for (const auto& ibanteksti : qAsConst(ibanLista)) {
+    for (const auto& ibanteksti : ibanLista) {
         Tili tili = tilit->tiliIbanilla(ibanteksti);
 
         pankit_ << tili.pankki();

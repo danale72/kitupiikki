@@ -1,4 +1,5 @@
 #include "laatijantasetulos.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 
@@ -267,7 +268,7 @@ void LaatijanTaseTulos::kirjoitaRaportti()
             int loppumerkit = loppu.length();
 
             // Sitten etsitään tilit listalle
-            for (const QString& tili : qAsConst(tilit_)) {
+            for (const QString& tili : std::as_const(tilit_)) {
                 if (tili.left(alkumerkit) >= alku && tili.left(loppumerkit) <= loppu)
                     rivinTilit.append(tili.toInt());
             }

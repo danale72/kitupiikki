@@ -1,7 +1,7 @@
 !/bin/bash
 
 BUILDIR=build-linux-qt6
-QMAKE=~/Qt/6.9.3/gcc_64/bin/qmake
+QMAKE=~/Qt/6.7.3/gcc_64/bin/qmake
 
 DISTDIR=../dist
 VERSION=6.0.0

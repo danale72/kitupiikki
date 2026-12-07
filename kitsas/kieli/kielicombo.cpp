@@ -29,8 +29,8 @@ KieliCombo::KieliCombo(QWidget* parent)
 void KieliCombo::alusta()
 {
     clear();
-    auto lista = Kielet::instanssi()->kielet();
-    for (auto const& kieli : qAsConst(lista)) {
+    const auto lista = Kielet::instanssi()->kielet();
+    for (auto const& kieli : lista) {
         addItem(QIcon(kieli.lippu()), kieli.nimi(), kieli.lyhenne());
     }
 

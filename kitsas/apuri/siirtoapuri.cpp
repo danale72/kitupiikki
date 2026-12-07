@@ -217,8 +217,8 @@ void SiirtoApuri::haeAlkuperaistosite(bool debet, int eraId)
 
 void SiirtoApuri::tositeSaapuu(bool debet, QVariant* data)
 {
-    QVariantList lista = data->toMap().value("viennit").toList();
-    for (const auto& item : qAsConst(lista)) {
+    const QVariantList lista = data->toMap().value("viennit").toList();
+    for (const auto& item : lista) {
         // Tarvitaan vain, jos maksuperusteisia alveja
         if (item.toMap().value("alvkoodi").toInt() / 100 == 4) {
             if (debet)

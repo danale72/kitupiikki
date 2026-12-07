@@ -33,7 +33,7 @@ QString KantaVariantti::str(const QString& avain) const
     // kaikki doublet merkkijonoissa kokonaislukuina
     const QVariant& variant = data_.value(avain);
 
-    if (variant.type() == QVariant::Double) {
+    if (variant.typeId() == QMetaType::Double) {
         return QString::number(variant.toLongLong());
     }
 

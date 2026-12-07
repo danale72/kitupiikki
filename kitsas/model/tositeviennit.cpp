@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "tositeviennit.h"
+#include <utility>
 
 #include <QDate>
 #include "db/tili.h"
@@ -129,8 +130,8 @@ QVariant TositeViennit::data(const QModelIndex& index, int role) const
             int kohdennus = rivi.value("kohdennus").toInt();
             if (kohdennus)
                 txt.append(kp()->kohdennukset()->kohdennus(kohdennus).nimi() + " ");
-            QVariantList merkkaukset = rivi.value("merkkaukset").toList();
-            for (const auto& merkkaus : qAsConst(merkkaukset))
+            const QVariantList merkkaukset = rivi.value("merkkaukset").toList();
+            for (const auto& merkkaus : merkkaukset)
                 txt.append(kp()->kohdennukset()->kohdennus(merkkaus.toInt()).nimi() + " ");
             if (rivi.eraId() == -1 || (rivi.eraId() == rivi.id() && rivi.eraId() > 0))
                 txt.append(tr("Uusi erä"));
@@ -774,7 +775,7 @@ Euro TositeViennit::summa() const
     Euro debet;
     Euro kredit;
 
-    for (const auto& vienti : qAsConst(viennit_)) {
+    for (const auto& vienti : std::as_const(viennit_)) {
         debet += vienti.debetEuro();
         kredit += vienti.kreditEuro();
     }

@@ -1,4 +1,5 @@
 #include "pdfsivu.h"
+#include <utility>
 
 #include <QPdfDocument>
 #include <iostream>
@@ -53,7 +54,7 @@ void PdfSivu::tuo(QPdfDocument* doc, int sivu, const QPdfSelection& selection, b
 QString PdfSivu::teksti() const
 {
     QString ulos;
-    for (const auto rivi : qAsConst(rivit_)) {
+    for (const auto rivi : std::as_const(rivit_)) {
         ulos.append(rivi->teksti() + "\n");
     }
     return ulos;

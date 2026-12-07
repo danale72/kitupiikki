@@ -232,7 +232,7 @@ void LiiteTulostaja::tulostaAlatunniste(QPainter* painter, const QVariantMap& to
     tulostaKasittelijat(painter, tosite.value("loki").toList());
 
     // Sitten vielä tulostetaan tiliöintiä, jos mahtuvat
-    QVariantList viennit = tosite.value("viennit").toList();
+    const QVariantList viennit = tosite.value("viennit").toList();
     if (viennit.count() > 0 && (viennit.count() + 1) * korkeus < painter->window().height() - painter->transform().dy()) {
         tulostaViennit(painter, viennit, kieli);
     }
@@ -257,7 +257,7 @@ void LiiteTulostaja::tulostaViennit(QPainter* painter, const QVariantList& vienn
 
     painter->setFont(QFont("FreeSans", 8));
 
-    for (const auto& vienti : qAsConst(viennit)) {
+    for (const auto& vienti : viennit) {
         painter->translate(0, painter->fontMetrics().height());
 
         QVariantMap map = vienti.toMap();

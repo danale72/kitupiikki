@@ -259,7 +259,7 @@ void SelausWg::suodata()
             selausProxy_->suodataTililla(suodatin.toInt());
         }
     } else {
-        if (suodatin.type() == QVariant::Int)
+        if (suodatin.typeId() == QMetaType::Int)
             tositeProxy_->suodataTositetyyppi(suodatin.toInt());
         else
             tositeProxy_->suodataTositesarja(suodatin.toString());
@@ -312,10 +312,10 @@ void SelausWg::paivitaSuodattimet()
         for (int tyyppikoodi : tositeModel->tyyppiLista()) {
             ui->tiliCombo->addItem(kp()->tositeTyypit()->kuvake(tyyppikoodi), tulkkaa(kp()->tositeTyypit()->nimi(tyyppikoodi)), tyyppikoodi);
         }
-        QStringList sarjat = tositeModel->sarjaLista();
+        const QStringList sarjat = tositeModel->sarjaLista();
         if (!sarjat.isEmpty()) {
             ui->tiliCombo->insertSeparator(ui->tiliCombo->count());
-            for (const QString& sarja : qAsConst(sarjat)) {
+            for (const QString& sarja : sarjat) {
                 ui->tiliCombo->addItem(QIcon(":/pic/tyhja.png"), sarja, sarja);
             }
         }

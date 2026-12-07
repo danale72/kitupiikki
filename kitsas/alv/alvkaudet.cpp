@@ -1,5 +1,6 @@
 #include "alvkaudet.h"
 #include <QVariantMap>
+#include <utility>
 
 #include "db/kirjanpito.h"
 #include "pilvi/pilvimodel.h"
@@ -37,7 +38,7 @@ void AlvKaudet::tyhjenna()
 
 AlvKausi AlvKaudet::kausi(const QDate& date) const
 {
-    for (const auto& kausi : qAsConst(kaudet_)) {
+    for (const auto& kausi : std::as_const(kaudet_)) {
         if (kausi.alkupvm() <= date && kausi.loppupvm() >= date)
             return kausi;
     }
@@ -64,7 +65,7 @@ QString AlvKaudet::virhe() const
 
 void AlvKaudet::saapuu(QVariant* data)
 {
-    QVariantList list = data->toList();
+    const QVariantList list = data->toList();
 
     if (list.isEmpty()) {
         QVariantMap map = data->toMap();
@@ -72,7 +73,7 @@ void AlvKaudet::saapuu(QVariant* data)
             errorCode_ = map.value("ErrorCode").toString();
         }
     } else {
-        for (const auto& item : qAsConst(list)) {
+        for (const auto& item : list) {
             QVariantMap iMap = item.toMap();
             kaudet_.append(AlvKausi(iMap));
         }

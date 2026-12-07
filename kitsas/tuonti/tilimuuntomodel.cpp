@@ -18,6 +18,7 @@
 #include "tilimuuntomodel.h"
 #include "db/tilinvalintadialogi.h"
 #include "db/kirjanpito.h"
+#include <utility>
 
 #include "ui_tilimuuntodlg.h"
 #include "kirjaus/tilidelegaatti.h"
@@ -61,7 +62,7 @@ TiliMuuntoModel::TiliMuuntoModel(const QList<QPair<int, QString>>& tilit)
     // Luetaan asetuksista aiemmat muunnot
     const QStringList& aiempiMuuntoLista = kp()->asetukset()->lista("TiliMuunto");
 
-    for (const auto& rivi : qAsConst(aiempiMuuntoLista)) {
+    for (const auto& rivi : aiempiMuuntoLista) {
         int vali = rivi.indexOf(' ');
         if (vali < 1)
             continue;
@@ -186,7 +187,7 @@ int TiliMuuntoModel::tilinumeroIndeksilla(int indeksi) const
 QMap<QString, int> TiliMuuntoModel::muunnettu()
 {
     QMap<QString, int> tulos;
-    for (const auto& rivi : qAsConst(data_)) {
+    for (const auto& rivi : std::as_const(data_)) {
         tulos.insert(rivi.tiliStr(), rivi.muunnettu());
         muunteluLista_.insert(rivi.tiliStr(), rivi.muunnettu());
     }
@@ -301,7 +302,7 @@ bool TiliMuuntoModel::naytaMuuntoDialogi(QWidget* parent)
 
 bool TiliMuuntoModel::kaikkiMuunnettu() const
 {
-    for (const auto& item : qAsConst(data_)) {
+    for (const auto& item : std::as_const(data_)) {
         if (!item.muunnettu())
             return false;
     }

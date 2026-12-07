@@ -1,4 +1,5 @@
 #include "aloitusinfot.h"
+#include <utility>
 
 AloitusInfot::AloitusInfot()
 {
@@ -7,7 +8,7 @@ AloitusInfot::AloitusInfot()
 QString AloitusInfot::toHtml() const
 {
     QString txt;
-    for (const auto& info : qAsConst(infot_)) {
+    for (const auto& info : std::as_const(infot_)) {
         txt.append(info.toHtml());
     }
     return txt;
@@ -36,7 +37,7 @@ void AloitusInfot::poistaNotify(const QString& notifyId)
 void AloitusInfot::asetaInfot(const QVariantList& data)
 {
     infot_.clear();
-    for (const auto& item : qAsConst(data)) {
+    for (const auto& item : data) {
         infot_.append(AloitusInfo(item.toMap()));
     }
 }

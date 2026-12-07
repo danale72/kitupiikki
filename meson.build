@@ -32,8 +32,6 @@ endif
 # Toggle with -Drelax_qt_warnings=false to audit silenced categories.
 if get_option('relax_qt_warnings')
   add_project_arguments(
-    # qAsConst, QSqlDatabase::exec, QVariant::Type, invalidateFilter, …
-    '-Wno-deprecated-declarations',
     # Qt overrides / slots with unused signature parameters.
     '-Wno-unused-parameter',
     language: 'cpp',

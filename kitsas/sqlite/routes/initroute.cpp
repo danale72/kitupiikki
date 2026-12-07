@@ -147,7 +147,7 @@ bool InitRoute::paivitaTilit(const QVariantList& list)
                           "ON CONFLICT(numero,taso) DO UPDATE SET "
                           "json=EXCLUDED.json");
 
-    for (const auto& item : qAsConst(list)) {
+    for (const auto& item : list) {
         QVariantMap map = item.toMap();
 
         int numero = map.take("numero").toInt();
