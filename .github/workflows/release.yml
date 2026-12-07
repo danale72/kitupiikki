@@ -130,7 +130,9 @@ jobs:
 
   macos:
     name: macOS app
-    runs-on: macos-15
+    # macos-14 is often less contended than macos-15; long timeout for queue + build.
+    runs-on: macos-14
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
