@@ -1,0 +1,90 @@
+# Retry macOS release packaging without re-running Linux/Windows.
+# Use when the full Release workflow lost the macOS job to runner queue capacity.
+name: Release macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing tag that receives the macOS zip (e.g. v6.0.1)
+        required: true
+        default: v6.0.1
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: macOS app
+    runs-on: macos-14
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.release_tag }}
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
+        with:
+          version: "6.7.3"
+          cache: true
+          arch: clang_64
+          modules: >-
+            qtwebengine
+            qtwebchannel
+            qtpositioning
+            qt5compat
+            qtpdf
+
+      - name: Install libpq and Meson
+        run: brew install libpq meson ninja
+
+      - name: Build and package
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          # Drop SQL plugins that need libraries we do not ship.
+          rm -f "$QT_ROOT_DIR/plugins/sqldrivers"/libqsql{mimer,odbc}.dylib
+
+          meson setup build-macos --buildtype=release
+          meson compile -C build-macos
+          app="build-macos/kiswaspg.app"
+          test -d "$app"
+          # macdeployqt exits non-zero when optional SQL plugin deps are missing;
+          # the app is still usable after we prune broken plugins.
+          macdeployqt "$app" -verbose=1 || true
+          rm -f "$app/Contents/PlugIns/sqldrivers"/libqsql{mimer,odbc}.dylib
+          # Ship Homebrew libpq next to the QPSQL plugin.
+          mkdir -p "$app/Contents/Frameworks"
+          pq="$(brew --prefix libpq)/lib/libpq.5.dylib"
+          cp -f "$pq" "$app/Contents/Frameworks/"
+          if [[ -f "$app/Contents/PlugIns/sqldrivers/libqsqlpsql.dylib" ]]; then
+            install_name_tool -change \
+              /Applications/Postgres.app/Contents/Versions/14/lib/libpq.5.dylib \
+              @executable_path/../Frameworks/libpq.5.dylib \
+              "$app/Contents/PlugIns/sqldrivers/libqsqlpsql.dylib" || true
+            install_name_tool -change \
+              "$(otool -L "$app/Contents/PlugIns/sqldrivers/libqsqlpsql.dylib" | awk '/libpq/{print $1; exit}')" \
+              @executable_path/../Frameworks/libpq.5.dylib \
+              "$app/Contents/PlugIns/sqldrivers/libqsqlpsql.dylib" || true
+          fi
+          ditto -c -k --keepParent "$app" "$GITHUB_WORKSPACE/KiswasPG-${version}-macOS.zip"
+
+      - name: Attach to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          asset="$GITHUB_WORKSPACE/KiswasPG-${version}-macOS.zip"
+          test -f "$asset"
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --verify-tag \
+              --title "Kiswas PG ${version}" \
+              --notes "$(printf '%s\n' "Kiswas PG ${version}" "" "Linux, macOS and Windows binaries. macOS and Windows packages are unsigned.")"
+          fi
+          gh release upload "$RELEASE_TAG" "$asset" --clobber
