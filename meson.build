@@ -1,7 +1,7 @@
 project(
   'kitsas',
   'cpp',
-  version: '6.0.0',
+  version: '6.0.1',
   license: 'GPL-3.0-or-later',
   meson_version: '>=1.3.0',
   # warning_level=3 → -Wall -Wextra -Wpedantic (plus -Winvalid-pch from Meson).
@@ -30,7 +30,8 @@ endif
 # Policy suppressions. Keep the list here (not a free-form meson.options string):
 # it is project policy and must stay reviewable.
 # Toggle with -Drelax_qt_warnings=false to audit silenced categories.
-if get_option('relax_qt_warnings')
+# GCC/Clang only: MSVC rejects -Wno-* (cl D8021 on /Wno-unused-parameter).
+if get_option('relax_qt_warnings') and cpp.get_argument_syntax() == 'gcc'
   add_project_arguments(
     # Qt overrides / slots with unused signature parameters.
     '-Wno-unused-parameter',
