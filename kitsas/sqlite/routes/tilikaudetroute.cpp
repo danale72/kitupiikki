@@ -205,10 +205,10 @@ QVariant TilikaudetRoute::post(const QString &polku, const QVariant &data)
         return QVariant();
 
     QVariantMap map = data.toMap();
-    QString alkaa = map.value("alkaa").toDate().toString(Qt::ISODate);
-    QString loppuu = map.value("loppuu").toDate().toString(Qt::ISODate);
+    QDate alkaa = map.value("alkaa").toDate();
+    QDate loppuu = map.value("loppuu").toDate();
 
-    QDate alku = map.value("alkaa").toDate();
+    QDate alku = alkaa;
     QDate kausialkaa = kp()->tilikaudet()->tilikausiPaivalle(alku).alkaa();
     bool alusta = alku == kausialkaa;
 
@@ -217,20 +217,25 @@ QVariant TilikaudetRoute::post(const QString &polku, const QVariant &data)
     QSqlQuery query(db());
 
     if( !alusta) {
-
-    query.exec(QString("SELECT sarja, MAX(tunniste) FROM Tosite "
-               "WHERE pvm < '%1' AND pvm >= '%2' AND tila >= 100 "
-                "GROUP BY sarja").arg(alkaa).arg(kausialkaa.toString(Qt::ISODate)));
-    while( query.next()) {
-        int min = query.value(1).toInt() + 1;
-        numerot.insert(query.value(0).toString(), min);
+        query.prepare(QStringLiteral("SELECT sarja, MAX(tunniste) FROM Tosite "
+                                     "WHERE pvm < ? AND pvm >= ? AND tila >= 100 "
+                                     "GROUP BY sarja"));
+        query.addBindValue(alkaa);
+        query.addBindValue(kausialkaa);
+        query.exec();
+        while( query.next()) {
+            int min = query.value(1).toInt() + 1;
+            numerot.insert(query.value(0).toString(), min);
+        }
     }
-    }
 
 
-    query.exec(QString("SELECT id, sarja FROM Tosite "
-               "WHERE pvm BETWEEN '%1' AND '%2' AND tila >= 100 "
-                "ORDER BY sarja, pvm, id").arg(alkaa).arg(loppuu));
+    query.prepare(QStringLiteral("SELECT id, sarja FROM Tosite "
+                                 "WHERE pvm BETWEEN ? AND ? AND tila >= 100 "
+                                 "ORDER BY sarja, pvm, id"));
+    query.addBindValue(alkaa);
+    query.addBindValue(loppuu);
+    query.exec();
 
     QList<QPair<int,int>> uudet;    // id, tunniste
     while( query.next()) {
@@ -242,20 +247,15 @@ QVariant TilikaudetRoute::post(const QString &polku, const QVariant &data)
         uudet.append(qMakePair(id, tunniste));
     }
 
-    // Päivitetään useita tositteita kerralla, ettei jokaisesta tarvita omaa kyselyä
-    // (etäpalvelimella jokainen kysely on verkkokierros)
-    const int erakoko = 500;
+    // Parametrisoitu rivipäivitys yhdessä tapahtumassa. CASE WHEN ? -eräkaava
+    // ei toimi QPSQL:n prepared-lauseissa ("unnamed prepared statement does not exist").
     db().transaction();
     QSqlQuery update(db());
-    for(int alku = 0; alku < uudet.count(); alku += erakoko) {
-        QStringList tapaukset;
-        QStringList idt;
-        for(int i = alku; i < qMin(alku + erakoko, uudet.count()); i++) {
-            tapaukset << QString("WHEN %1 THEN %2").arg(uudet.at(i).first).arg(uudet.at(i).second);
-            idt << QString::number(uudet.at(i).first);
-        }
-        if( !update.exec(QString("UPDATE Tosite SET tunniste = CASE id %1 END WHERE id IN (%2)")
-                         .arg(tapaukset.join(' '), idt.join(',')))) {
+    update.prepare(QStringLiteral("UPDATE Tosite SET tunniste=? WHERE id=?"));
+    for(const auto& pari : uudet) {
+        update.bindValue(0, pari.second);
+        update.bindValue(1, pari.first);
+        if( !update.exec()) {
             db().rollback();
             throw SQLiteVirhe(update);
         }

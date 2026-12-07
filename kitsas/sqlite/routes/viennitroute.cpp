@@ -143,13 +143,14 @@ void ViennitRoute::taydennaVastatilit(QVariantList &lista)
     if( tositeIdt.isEmpty())
         return;
 
-    QStringList idlist;
-    for(int id : tositeIdt)
-        idlist << QString::number(id);
+    const QList<int> idt = idLista(tositeIdt);
 
     QMap<int, QVariantList> tilitTositteella;
     QSqlQuery kysely(db());
-    kysely.exec(QString("SELECT tosite, tili FROM Vienti WHERE tosite IN (%1)").arg(idlist.join(',')));
+    kysely.prepare(QStringLiteral("SELECT tosite, tili FROM Vienti WHERE tosite IN (%1)")
+                   .arg(kysymysmerkkiLista(idt.count())));
+    sidoArvot(kysely, idt);
+    kysely.exec();
     while(kysely.next()) {
         if( kysely.value(1).isNull())
             continue;   // NULL-tiliä ei näytetä vastatilinä, kuten alkuperäinen tili<>... -ehtokaan ei näyttänyt

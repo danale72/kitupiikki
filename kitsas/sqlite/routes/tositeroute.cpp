@@ -411,10 +411,11 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     // sen sijaan että jokaisen viennin kohdalla tehtäisiin oma DELETE-kysely. Uusilla
     // vienneillä ei vielä voi olla merkkauksia, joten niitä ei tarvitse siivota.
     if( !vanhatviennit.isEmpty()) {
-        QStringList idlist;
-        for(int id : vanhatviennit)
-            idlist << QString::number(id);
-        kysely.exec(QString("DELETE FROM Merkkaus WHERE vienti IN (%1)").arg(idlist.join(',')));
+        const QList<int> idt = idLista(vanhatviennit);
+        kysely.prepare(QStringLiteral("DELETE FROM Merkkaus WHERE vienti IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        sidoArvot(kysely, idt);
+        kysely.exec();
     }
 
     // Vientirivit kootaan ensin muistiin (arvot pysyvät samassa järjestyksessä kuin
@@ -619,10 +620,11 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     }
 
     if( !uudetErat.isEmpty()) {
-        QStringList idlist;
-        for(int id : uudetErat)
-            idlist << QString::number(id);
-        if( !kysely.exec(QString("UPDATE Vienti SET eraid=id WHERE id IN (%1)").arg(idlist.join(',')))) {
+        const QList<int> idt = idLista(uudetErat);
+        kysely.prepare(QStringLiteral("UPDATE Vienti SET eraid=id WHERE id IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        sidoArvot(kysely, idt);
+        if( !kysely.exec()) {
             db().rollback();
             throw SQLiteVirhe(kysely);
         }
@@ -644,10 +646,16 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
         for(int alku=0; alku < uudetMerkkaukset.count(); alku += erakoko) {
             const int maara = qMin(erakoko, uudetMerkkaukset.count() - alku);
-            QStringList arvot;
-            for(int i=alku; i < alku+maara; i++)
-                arvot << QString("(%1,%2)").arg(uudetMerkkaukset.at(i).first).arg(uudetMerkkaukset.at(i).second);
-            if( !kysely.exec(QString("INSERT INTO Merkkaus(vienti,kohdennus) VALUES %1 ON CONFLICT (vienti,kohdennus) DO NOTHING").arg(arvot.join(',')))) {
+            QStringList paikat;
+            for(int i=0; i < maara; i++)
+                paikat << QStringLiteral("(?,?)");
+            kysely.prepare(QStringLiteral("INSERT INTO Merkkaus(vienti,kohdennus) VALUES %1 ON CONFLICT (vienti,kohdennus) DO NOTHING")
+                           .arg(paikat.join(QLatin1Char(','))));
+            for(int i=alku; i < alku+maara; i++) {
+                kysely.addBindValue(uudetMerkkaukset.at(i).first);
+                kysely.addBindValue(uudetMerkkaukset.at(i).second);
+            }
+            if( !kysely.exec()) {
                 db().rollback();
                 throw SQLiteVirhe(kysely);
             }
@@ -656,11 +664,15 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
     // Kiinnitetään esilähetetyt liitteet
     if( !liita.isEmpty()) {
-        QStringList idlist;
+        QList<int> idt;
+        idt.reserve(liita.count());
         for(const auto& liite : liita)
-            idlist << QString::number(liite.toInt());
-        kysely.exec(QString("UPDATE Liite SET tosite=%1 WHERE id IN (%2)")
-                    .arg(tositeId).arg(idlist.join(',')));
+            idt << liite.toInt();
+        kysely.prepare(QStringLiteral("UPDATE Liite SET tosite=? WHERE id IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        kysely.addBindValue(tositeId);
+        sidoArvot(kysely, idt);
+        kysely.exec();
     }
 
     if( paivitettavanTositeId )
@@ -696,10 +708,11 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
     // Poistettujen poistamiset
     if( !vanhatviennit.isEmpty()) {
-        QStringList idlist;
-        for(int poistoid : vanhatviennit)
-            idlist << QString::number(poistoid);
-        kysely.exec(QString("DELETE FROM Vienti WHERE id IN (%1)").arg(idlist.join(',')));
+        const QList<int> idt = idLista(vanhatviennit);
+        kysely.prepare(QStringLiteral("DELETE FROM Vienti WHERE id IN (%1)")
+                       .arg(kysymysmerkkiLista(idt.count())));
+        sidoArvot(kysely, idt);
+        kysely.exec();
     }
 
 
