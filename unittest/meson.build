@@ -1,10 +1,10 @@
 test_env = environment()
 test_env.set('QT_QPA_PLATFORM', 'offscreen')
 
-qt_core_test = dependency('qt6', modules: ['Core', 'Test'], method: qt_method)
-qt_gui_test = dependency('qt6', modules: ['Core', 'Gui', 'Test'], method: qt_method)
-qt_widgets_test = dependency('qt6', modules: ['Core', 'Gui', 'Widgets', 'Test'], method: qt_method)
-qt_test_dep = dependency('qt6', modules: ['Test'], method: qt_method)
+qt_core_test = dependency('qt6', modules: ['Core', 'Test'], method: qt_method, include_type: 'system')
+qt_gui_test = dependency('qt6', modules: ['Core', 'Gui', 'Test'], method: qt_method, include_type: 'system')
+qt_widgets_test = dependency('qt6', modules: ['Core', 'Gui', 'Widgets', 'Test'], method: qt_method, include_type: 'system')
+qt_test_dep = dependency('qt6', modules: ['Test'], method: qt_method, include_type: 'system')
 
 testidata = qt6.compile_resources(
   sources: files('data/testidata.qrc'),
@@ -186,7 +186,7 @@ eranselvitystest = executable(
 )
 test('eranselvitystest', eranselvitystest, suite: 'unit', env: test_env)
 
-qt_net_test = dependency('qt6', modules: ['Core', 'Network', 'Test'], method: qt_method)
+qt_net_test = dependency('qt6', modules: ['Core', 'Network', 'Test'], method: qt_method, include_type: 'system')
 
 vero_moc = qt6.compile_moc(
   headers: files('../kitsas/vero/veroclient.h'),

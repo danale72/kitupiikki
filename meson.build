@@ -88,13 +88,26 @@ qt_modules = [
   'Core5Compat',
 ]
 
-qt_dep = dependency('qt6', modules: qt_modules, method: qt_method)
+# include_type: 'system' → -isystem for Qt headers so -Weverything/-Wall do not
+# flood the build with third-party diagnostics (qmake still emits plain -I).
+qt_dep = dependency(
+  'qt6',
+  modules: qt_modules,
+  method: qt_method,
+  include_type: 'system',
+)
 
 # Newer Qt (6.10+) publishes QmlMeta as a public dependency of Quick.
 # Qt 6.7 does not ship that library; skip it when it is absent.
 qt_extra_deps = []
 foreach mod : ['QmlMeta']
-  extra = dependency('qt6', modules: [mod], method: qt_method, required: false)
+  extra = dependency(
+    'qt6',
+    modules: [mod],
+    method: qt_method,
+    required: false,
+    include_type: 'system',
+  )
   if extra.found()
     qt_extra_deps += extra
   endif
