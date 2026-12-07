@@ -1,7 +1,7 @@
 project(
   'kitsas',
   'cpp',
-  version: '6.0.0',
+  version: '6.0.1',
   license: 'GPL-3.0-or-later',
   meson_version: '>=1.3.0',
   # warning_level=3 → -Wall -Wextra -Wpedantic (plus -Winvalid-pch from Meson).
