@@ -3,14 +3,11 @@
 
 #include <QLineEdit>
 
-
 /**
  * @brief Yksikköhinnan editori
  */
 
-
-class KpYhEdit : public QLineEdit
-{
+class KpYhEdit : public QLineEdit {
     Q_OBJECT
 public:
     KpYhEdit(QWidget* parent = nullptr);

@@ -27,15 +27,15 @@
 #include "model/tosite.h"
 #include "model/lasku.h"
 
-HyvitysLaskuDialogi::HyvitysLaskuDialogi(Tosite *tosite, QWidget *parent) :
-    RivillinenLaskuDialogi(tosite, parent)
+HyvitysLaskuDialogi::HyvitysLaskuDialogi(Tosite* tosite, QWidget* parent)
+    : RivillinenLaskuDialogi(tosite, parent)
 {
-    setWindowTitle( tr("Hyvityslasku laskulle %1").arg(tosite->lasku().alkuperaisNumero()));
+    setWindowTitle(tr("Hyvityslasku laskulle %1").arg(tosite->lasku().alkuperaisNumero()));
 
     ui->laskunPvmLabel->setText(tr("Hyvityslaskun pvm"));
     ui->maksuCombo->setVisible(false);
 
-    if( tosite->constLasku().valvonta() ) {
+    if (tosite->constLasku().valvonta()) {
         ui->valvontaCombo->setEnabled(false);
         ui->tarkeCombo->setEnabled(false);
     } else {
@@ -50,7 +50,7 @@ HyvitysLaskuDialogi::HyvitysLaskuDialogi(Tosite *tosite, QWidget *parent) :
     ui->viivkorkoLabel->hide();
     ui->viivkorkoSpin->hide();
 
-    int toistoIndex = ui->tabWidget->indexOf( ui->tabWidget->findChild<QWidget*>("toisto") );
+    int toistoIndex = ui->tabWidget->indexOf(ui->tabWidget->findChild<QWidget*>("toisto"));
     ui->tabWidget->removeTab(toistoIndex);
 }
 

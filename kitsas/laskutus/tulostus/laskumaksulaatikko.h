@@ -24,30 +24,28 @@
 
 class QPainter;
 
-
-class LaskuMaksuLaatikko
-{
+class LaskuMaksuLaatikko {
 public:
     LaskuMaksuLaatikko();
-    void lisaa(const QString &otsikko, const QString& teksti,
-               Qt::AlignmentFlag tasaus = Qt::AlignLeft, bool lihava = false);
+    void lisaa(const QString& otsikko, const QString& teksti,
+        Qt::AlignmentFlag tasaus = Qt::AlignLeft, bool lihava = false);
     qreal laske(QPainter* painter, qreal leveys);
     void piirra(QPainter* painter, qreal x, qreal y);
-    QSizeF koko() const { return koko_;}
-    int sarakkeita() const { return sarakkeet_.count();}
+    QSizeF koko() const { return koko_; }
+    int sarakkeita() const { return sarakkeet_.count(); }
     void asetaKehysVari(const QColor& vari);
 
 private:
-    class LaatikkoSarake{
+    class LaatikkoSarake {
     public:
         LaatikkoSarake();
         LaatikkoSarake(QString otsikko, QString teksti,
-                      Qt::AlignmentFlag tasaus = Qt::AlignLeft, bool lihava = false);
+            Qt::AlignmentFlag tasaus = Qt::AlignLeft, bool lihava = false);
 
-        QSizeF koko() const {return koko_;}
+        QSizeF koko() const { return koko_; }
         void piirra(QPainter* painter, qreal x, qreal y) const;
         QSizeF laske(QPainter* painter);
-        Qt::AlignmentFlag tasaus() const { return tasaus_;}
+        Qt::AlignmentFlag tasaus() const { return tasaus_; }
 
     private:
         QString otsikko_;

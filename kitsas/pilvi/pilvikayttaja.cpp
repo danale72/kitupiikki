@@ -3,13 +3,12 @@
 #include "db/kirjanpito.h"
 #include <QSettings>
 
-PilviKayttaja::PilviKayttaja() :
-    moodi_(versio__)
+PilviKayttaja::PilviKayttaja()
+    : moodi_(versio__)
 {
-
 }
 
-PilviKayttaja::PilviKayttaja(const QVariant &data)
+PilviKayttaja::PilviKayttaja(const QVariant& data)
 {
     const QVariantMap map = data.toMap();
 
@@ -18,44 +17,39 @@ PilviKayttaja::PilviKayttaja(const QVariant &data)
     nimi_ = map.value("name").toString();
     email_ = map.value("email").toString();
     phone_ = map.value("phone").toString();
-    cloudCount_ = map.value("cloudcount").toInt();    
+    cloudCount_ = map.value("cloudcount").toInt();
     trial_ = map.value("trial").toDate();
 
-    moodi_ = map.value("mode").toString() == "TOFFEE" ?
-                PRO :
-                NORMAALI;
+    moodi_ = map.value("mode").toString() == "TOFFEE" ? PRO : NORMAALI;
 
-    setServices( map.value("services").toMap());
+    setServices(map.value("services").toMap());
     with2FA_ = map.value("with2fa").toBool();
-
 
     const QVariantMap planMap = map.value("plan").toMap();
 
     plan_id_ = planMap.value("id").toInt();
-    plan_name_ = planMap.value("name").toString();        
+    plan_name_ = planMap.value("name").toString();
     extraMonthly_ = planMap.value("extramonthly").toString();
     capacity_ = planMap.value("capacity").toInt();
 
-
     const QString sulku = map.value("blocked").toString();
 
-    if( sulku.isEmpty())
+    if (sulku.isEmpty())
         blocked_ = KAYTOSSA;
-    else if( sulku == "UNPAID")
+    else if (sulku == "UNPAID")
         blocked_ = MAKSAMATON;
-    else if( sulku == "RULES")
+    else if (sulku == "RULES")
         blocked_ = EHTOJEN_VASTAINEN;
-    else if( sulku == "USER")
+    else if (sulku == "USER")
         blocked_ = KAYTTAJAN_PYYNNOSTA;
     else
         blocked_ = MUU_SYY;
 
-    if( map.contains("key")) {
+    if (map.contains("key")) {
         QVariantMap keyMap = map.value("key").toMap();
         kp()->settings()->setValue("AuthKey",
-             keyMap.value("id").toString()+","+keyMap.value("secret").toString());
+            keyMap.value("id").toString() + "," + keyMap.value("secret").toString());
     }
-
 }
 
 PilviKayttaja::operator bool() const
@@ -65,15 +59,12 @@ PilviKayttaja::operator bool() const
 
 bool PilviKayttaja::trialActive() const
 {
-    return trial_.isValid() &&
-           trial_.daysTo( QDate::currentDate() ) <= 0;
+    return trial_.isValid() && trial_.daysTo(QDate::currentDate()) <= 0;
 }
-
 
 void PilviKayttaja::asetaVersioMoodi(const KayttajaMoodi versio)
 {
     versio__ = versio;
 }
-
 
 PilviKayttaja::KayttajaMoodi PilviKayttaja::versio__ = PilviKayttaja::NORMAALI;

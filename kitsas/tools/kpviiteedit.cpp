@@ -19,33 +19,32 @@
 
 #include <QPainter>
 
-KpViiteEdit::KpViiteEdit(QWidget *parent) :
-    QLineEdit(parent),
-    validator_(new ViiteValidator(this))
+KpViiteEdit::KpViiteEdit(QWidget* parent)
+    : QLineEdit(parent)
+    , validator_(new ViiteValidator(this))
 {
-
 }
 
 ViiteNumero KpViiteEdit::viite()
 {
-    return ViiteNumero( text() );
+    return ViiteNumero(text());
 }
 
-void KpViiteEdit::setViite(const ViiteNumero &viite)
+void KpViiteEdit::setViite(const ViiteNumero& viite)
 {
-    setText( viite.valeilla() );
+    setText(viite.valeilla());
 }
 
-void KpViiteEdit::paintEvent(QPaintEvent *event)
+void KpViiteEdit::paintEvent(QPaintEvent* event)
 {
     QLineEdit::paintEvent(event);
     QPainter painter(this);
 
-    if( !text().isEmpty() ) {
-        if( validator_->kelpaako(text())) {
-            painter.drawPixmap( width()-20, height() / 2 - 8,  16, 16, QPixmap(":/pic/ok.png") );
+    if (!text().isEmpty()) {
+        if (validator_->kelpaako(text())) {
+            painter.drawPixmap(width() - 20, height() / 2 - 8, 16, 16, QPixmap(":/pic/ok.png"));
         } else {
-            painter.drawPixmap( width()-20, height() / 2 - 8,  16, 16, QPixmap(":/pic/varoitus.png") );
+            painter.drawPixmap(width() - 20, height() / 2 - 8, 16, 16, QPixmap(":/pic/varoitus.png"));
         }
     }
 }

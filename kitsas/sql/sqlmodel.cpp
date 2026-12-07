@@ -41,7 +41,7 @@
 #include <QSet>
 #include <QDebug>
 
-SqlModel::SqlModel(const QString &ajuri, const QString &yhteysnimi, QObject *parent)
+SqlModel::SqlModel(const QString& ajuri, const QString& yhteysnimi, QObject* parent)
     : YhteysModel(parent)
 {
     tietokanta_ = QSqlDatabase::addDatabase(ajuri, yhteysnimi);
@@ -49,11 +49,11 @@ SqlModel::SqlModel(const QString &ajuri, const QString &yhteysnimi, QObject *par
     // Varmuuden vuoksi myös muualla kuin reittien kautta tehdyt muutokset tyhjentävät välimuistin.
     // Kirjanpito luo mallit konstruktorissaan, jolloin kp() ei vielä ole käytettävissä.
     Kirjanpito* kirjanpito = qobject_cast<Kirjanpito*>(parent);
-    if( !kirjanpito )
+    if (!kirjanpito)
         kirjanpito = kp();
-    if( kirjanpito ) {
-        connect( kirjanpito, &Kirjanpito::kirjanpitoaMuokattu, this, &SqlModel::tyhjennaValimuisti);
-        connect( kirjanpito, &Kirjanpito::tietokantaVaihtui, this, &SqlModel::tyhjennaValimuisti);
+    if (kirjanpito) {
+        connect(kirjanpito, &Kirjanpito::kirjanpitoaMuokattu, this, &SqlModel::tyhjennaValimuisti);
+        connect(kirjanpito, &Kirjanpito::tietokantaVaihtui, this, &SqlModel::tyhjennaValimuisti);
     }
 
     lisaaRoute(new TositeRoute(this));
@@ -82,11 +82,11 @@ SqlModel::SqlModel(const QString &ajuri, const QString &yhteysnimi, QObject *par
 
 SqlModel::~SqlModel()
 {
-    for( auto route : routes_)
+    for (auto route : routes_)
         delete route;
 }
 
-KpKysely *SqlModel::kysely(const QString &polku, KpKysely::Metodi metodi)
+KpKysely* SqlModel::kysely(const QString& polku, KpKysely::Metodi metodi)
 {
     return new SQLiteKysely(this, metodi, polku);
 }
@@ -94,14 +94,14 @@ KpKysely *SqlModel::kysely(const QString &polku, KpKysely::Metodi metodi)
 void SqlModel::tyhjennaValimuisti()
 {
     saldoCache_.tyhjenna();
-    for( SQLiteRoute* route : routes_)
+    for (SQLiteRoute* route : routes_)
         route->tyhjennaValimuisti();
 }
 
 void SqlModel::sulje()
 {
     tyhjennaValimuisti();
-    if( tietokanta_.isOpen()) {
+    if (tietokanta_.isOpen()) {
         // Poistetaan vain tositetta odottamaan jääneet nimettömät liitteet: roolinimellinen
         // tosite=NULL -rivi on koko kirjanpidon liite (tilinpäätös, logo...), ks. LiitteetRoute
         tietokanta_.exec("DELETE FROM Liite WHERE tosite IS NULL AND roolinimi IS NULL");
@@ -111,33 +111,21 @@ void SqlModel::sulje()
 
 qlonglong SqlModel::oikeudet() const
 {
-    return TOSITE_SELAUS |
-            TOSITE_LUONNOS |
-            TOSITE_MUOKKAUS |
-            LASKU_SELAUS |
-            LASKU_LAATIMINEN |
-            LASKU_LAHETTAMINEN |
-            ALV_ILMOITUS |
-            BUDJETTI |
-            TILINPAATOS |
-            ASETUKSET |
-            TUOTTEET |
-            RYHMAT |
-            RAPORTIT;
+    return TOSITE_SELAUS | TOSITE_LUONNOS | TOSITE_MUOKKAUS | LASKU_SELAUS | LASKU_LAATIMINEN | LASKU_LAHETTAMINEN | ALV_ILMOITUS | BUDJETTI | TILINPAATOS | ASETUKSET | TUOTTEET | RYHMAT | RAPORTIT;
 }
 
-void SqlModel::reitita(SQLiteKysely* reititettavakysely, const QVariant &data)
+void SqlModel::reitita(SQLiteKysely* reititettavakysely, const QVariant& data)
 {
     const QString& polku = reititettavakysely->polku();
-    if( lokitaKyselyt__ )
+    if (lokitaKyselyt__)
         qInfo() << polku + " " + reititettavakysely->urlKysely().toString();
 
     QString valimuistiAvain;
-    if( reititettavakysely->metodi() == KpKysely::GET ) {
-        if( SaldoCache::onkoValimuistissa(polku) ) {
+    if (reititettavakysely->metodi() == KpKysely::GET) {
+        if (SaldoCache::onkoValimuistissa(polku)) {
             valimuistiAvain = SaldoCache::avain(polku, reititettavakysely->urlKysely().toString());
             QVariant tulos;
-            if( saldoCache_.hae(valimuistiAvain, &tulos)) {
+            if (saldoCache_.hae(valimuistiAvain, &tulos)) {
                 reititettavakysely->vastaa(tulos);
                 return;
             }
@@ -146,10 +134,10 @@ void SqlModel::reitita(SQLiteKysely* reititettavakysely, const QVariant &data)
         saldoCache_.tyhjenna();
     }
 
-    for( SQLiteRoute* route : routes_) {
-        if( polku.startsWith( route->polku() ) ) {
-            const QVariant tulos = route->route( reititettavakysely, data);
-            if( !valimuistiAvain.isEmpty())
+    for (SQLiteRoute* route : routes_) {
+        if (polku.startsWith(route->polku())) {
+            const QVariant tulos = route->route(reititettavakysely, data);
+            if (!valimuistiAvain.isEmpty())
                 saldoCache_.tallenna(valimuistiAvain, tulos);
             reititettavakysely->vastaa(tulos);
             return;
@@ -159,12 +147,12 @@ void SqlModel::reitita(SQLiteKysely* reititettavakysely, const QVariant &data)
     emit reititettavakysely->virhe(404);
 }
 
-void SqlModel::reitita(SQLiteKysely *reititettavakysely, const QByteArray &ba, const QMap<QString, QString> &meta)
+void SqlModel::reitita(SQLiteKysely* reititettavakysely, const QByteArray& ba, const QMap<QString, QString>& meta)
 {
     saldoCache_.tyhjenna();
-    for( SQLiteRoute* route : routes_) {
-        if( reititettavakysely->polku().startsWith( route->polku() ) ) {
-            reititettavakysely->vastaaLisayksesta( route->byteArray(reititettavakysely, ba, meta) );
+    for (SQLiteRoute* route : routes_) {
+        if (reititettavakysely->polku().startsWith(route->polku())) {
+            reititettavakysely->vastaaLisayksesta(route->byteArray(reititettavakysely, ba, meta));
             return;
         }
     }
@@ -176,16 +164,16 @@ qint64 SqlModel::tietokannanKoko() const
     return 0;
 }
 
-void SqlModel::lisaaRoute(SQLiteRoute *route)
+void SqlModel::lisaaRoute(SQLiteRoute* route)
 {
     routes_.append(route);
 }
 
 void SqlModel::varmistaUid()
 {
-    QSqlQuery query( tietokanta_ );
+    QSqlQuery query(tietokanta_);
     query.exec("SELECT Arvo FROM Asetus WHERE Avain='UID'");
-    if(!query.next())
+    if (!query.next())
         query.exec(QString("INSERT INTO Asetus(Avain,Arvo) VALUES('UID','%1')").arg(Kirjanpito::satujono(16)));
 }
 
@@ -194,7 +182,7 @@ void SqlModel::merkitseAvatuksi()
     tietokanta_.exec("UPDATE Asetus SET arvo=CURRENT_TIMESTAMP WHERE avain='Avattu'");
 }
 
-QList<QPair<QString, QString> > SqlModel::lisaIndeksit()
+QList<QPair<QString, QString>> SqlModel::lisaIndeksit()
 {
     return {
         { "vienti_eraid", "CREATE INDEX IF NOT EXISTS vienti_eraid ON Vienti (eraid)" },
@@ -224,27 +212,27 @@ void SqlModel::varmistaIndeksit()
     {
         // Luettelokysely on lopetettava ennen DROP/CREATE-lauseita: SQLite
         // pitää keskeneräistä lausetta skeeman lukkona.
-        QSqlQuery kysely( tietokanta_ );
-        if( postgres )
+        QSqlQuery kysely(tietokanta_);
+        if (postgres)
             kysely.exec("SELECT indexname FROM pg_indexes WHERE schemaname = current_schema()");
         else
             kysely.exec("SELECT name FROM sqlite_master WHERE type='index'");
-        if( kysely.lastError().isValid())
+        if (kysely.lastError().isValid())
             return;
 
-        while( kysely.next())
-            olemassa.insert( kysely.value(0).toString().toLower() );
+        while (kysely.next())
+            olemassa.insert(kysely.value(0).toString().toLower());
     }
 
-    QSqlQuery ddl( tietokanta_ );
-    for(const auto& indeksi : lisaIndeksit()) {
-        if( olemassa.contains(indeksi.first))
+    QSqlQuery ddl(tietokanta_);
+    for (const auto& indeksi : lisaIndeksit()) {
+        if (olemassa.contains(indeksi.first))
             continue;
-        if( !ddl.exec(indeksi.second))
+        if (!ddl.exec(indeksi.second))
             qWarning() << "Indeksin" << indeksi.first << "luonti epäonnistui:" << ddl.lastError().text();
     }
-    for(const QString& nimi : poistetutIndeksit()) {
-        if( olemassa.contains(nimi) && !ddl.exec(QString("DROP INDEX IF EXISTS %1").arg(nimi)))
+    for (const QString& nimi : poistetutIndeksit()) {
+        if (olemassa.contains(nimi) && !ddl.exec(QString("DROP INDEX IF EXISTS %1").arg(nimi)))
             qWarning() << "Indeksin" << nimi << "poisto epäonnistui:" << ddl.lastError().text();
     }
 }

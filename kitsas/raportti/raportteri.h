@@ -21,11 +21,10 @@
 
 #include "raportinkirjoittaja.h"
 
-class Raportteri : public QObject
-{
+class Raportteri : public QObject {
     Q_OBJECT
 public:
-    explicit Raportteri(QObject *parent = nullptr, const QString& kielikoodi = QString());
+    explicit Raportteri(QObject* parent = nullptr, const QString& kielikoodi = QString());
 
 signals:
     void valmis(RaportinKirjoittaja raportinKirjoittaja);

@@ -25,49 +25,48 @@
 
 #include "kirjanpito.h"
 
-TilinValintaDialogi::TilinValintaDialogi(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::TilinValintaDialogi)
+TilinValintaDialogi::TilinValintaDialogi(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::TilinValintaDialogi)
 {
     ui->setupUi(this);
 
     lajitteluProxy_ = new QSortFilterProxyModel(this);
     filtteri_ = new TilivalintaDialogiFiltteri(this);
     filtteri_->setSourceModel(lajitteluProxy_);
-    asetaModel( kp()->tilit());
-
+    asetaModel(kp()->tilit());
 
     ui->view->setModel(filtteri_);
     ui->view->setColumnHidden(TiliModel::NRONIMI, true);
 
-    ui->view->setColumnHidden(TiliModel::ALV, ! kp()->asetukset()->onko("AlvVelvollinen"));
+    ui->view->setColumnHidden(TiliModel::ALV, !kp()->asetukset()->onko("AlvVelvollinen"));
 
     ui->view->horizontalHeader()->setSectionResizeMode(TiliModel::NIMI, QHeaderView::Stretch);
 
     ui->infoMerkki->setVisible(false);
     ui->ohjeLabel->setVisible(false);
 
-    connect( ui->suosikitNappi, &QPushButton::clicked,
-             this, &TilinValintaDialogi::suodataSuosikit);
-    connect( ui->kaikkiNappi, &QPushButton::clicked,
-             this, &TilinValintaDialogi::naytaKaikki);
-    connect( ui->suodatusEdit, &QLineEdit::textChanged,
-             this, &TilinValintaDialogi::teeSuodatus);
-    connect( ui->view, SIGNAL(clicked(QModelIndex)),
-             this, SLOT(klikattu(QModelIndex)));
-    connect( ui->view->selectionModel(), SIGNAL(currentChanged(QModelIndex,QModelIndex)),
-             this, SLOT(valintaMuuttui(QModelIndex)));
-    connect( ui->view, &QTableView::entered,
-             this, &TilinValintaDialogi::naytaOhje);
-    connect( ui->saldoButton, &QPushButton::clicked, this, &TilinValintaDialogi::naytaSaldolliset);
-    connect( ui->otsikotButton, &QPushButton::toggled, filtteri_, &TilivalintaDialogiFiltteri::naytaOtsikot);
+    connect(ui->suosikitNappi, &QPushButton::clicked,
+        this, &TilinValintaDialogi::suodataSuosikit);
+    connect(ui->kaikkiNappi, &QPushButton::clicked,
+        this, &TilinValintaDialogi::naytaKaikki);
+    connect(ui->suodatusEdit, &QLineEdit::textChanged,
+        this, &TilinValintaDialogi::teeSuodatus);
+    connect(ui->view, SIGNAL(clicked(QModelIndex)),
+        this, SLOT(klikattu(QModelIndex)));
+    connect(ui->view->selectionModel(), SIGNAL(currentChanged(QModelIndex, QModelIndex)),
+        this, SLOT(valintaMuuttui(QModelIndex)));
+    connect(ui->view, &QTableView::entered,
+        this, &TilinValintaDialogi::naytaOhje);
+    connect(ui->saldoButton, &QPushButton::clicked, this, &TilinValintaDialogi::naytaSaldolliset);
+    connect(ui->otsikotButton, &QPushButton::toggled, filtteri_, &TilivalintaDialogiFiltteri::naytaOtsikot);
 
     int viimetila = kp()->settings()->value("TilinvalintaTila").toInt();
-    if( viimetila == TilivalintaDialogiFiltteri::SUOSIKIT)
+    if (viimetila == TilivalintaDialogiFiltteri::SUOSIKIT)
         ui->suosikitNappi->setChecked(true);
-    else if(viimetila == TilivalintaDialogiFiltteri::KAIKKI)
+    else if (viimetila == TilivalintaDialogiFiltteri::KAIKKI)
         ui->kaikkiNappi->setChecked(true);
-    else if(viimetila == TilivalintaDialogiFiltteri::KIRJATTU)
+    else if (viimetila == TilivalintaDialogiFiltteri::KIRJATTU)
         ui->saldoButton->setChecked(true);
 
     filtteri_->suodataTilalla(viimetila);
@@ -76,7 +75,7 @@ TilinValintaDialogi::TilinValintaDialogi(QWidget *parent) :
     ui->view->setMouseTracking(true);
 
     ui->suodatusEdit->installEventFilter(this);
-    restoreGeometry( kp()->settings()->value("TilinValintaDlg").toByteArray());
+    restoreGeometry(kp()->settings()->value("TilinValintaDlg").toByteArray());
 
     kp()->tilit()->haeSaldot();
 }
@@ -104,21 +103,20 @@ void TilinValintaDialogi::accept()
     QDialog::accept();
 }
 
-void TilinValintaDialogi::suodata(const QString &alku)
+void TilinValintaDialogi::suodata(const QString& alku)
 {
     ui->suodatusEdit->setText(alku);
 }
 
-
-void TilinValintaDialogi::teeSuodatus(const QString &alku)
-{    
+void TilinValintaDialogi::teeSuodatus(const QString& alku)
+{
     filtteri_->suodataTekstilla(alku);
-    if( ui->view->selectionModel()->selectedIndexes().isEmpty())
-        ui->view->setCurrentIndex( ui->view->model()->index(0,0) );
+    if (ui->view->selectionModel()->selectedIndexes().isEmpty())
+        ui->view->setCurrentIndex(ui->view->model()->index(0, 0));
     alaValitseOtsikoita(1);
 }
 
-void TilinValintaDialogi::suodataTyyppi(const QString &regexp)
+void TilinValintaDialogi::suodataTyyppi(const QString& regexp)
 {
     alkuperainenTyyppiSuodatin = regexp;
     filtteri_->suodataTyypilla(regexp);
@@ -127,19 +125,17 @@ void TilinValintaDialogi::suodataTyyppi(const QString &regexp)
 
 void TilinValintaDialogi::suodataSuosikit(bool suodatetaanko)
 {
-    if( suodatetaanko)
-    {
+    if (suodatetaanko) {
         ui->kaikkiNappi->setChecked(false);
         ui->saldoButton->setChecked(false);
         filtteri_->suodataTilalla(TilivalintaDialogiFiltteri::SUOSIKIT);
-    }
-    else
+    } else
         filtteri_->suodataTilalla(TilivalintaDialogiFiltteri::KAYTOSSA);
 }
 
 void TilinValintaDialogi::naytaKaikki(bool naytetaanko)
 {
-    if( naytetaanko) {
+    if (naytetaanko) {
         ui->suosikitNappi->setChecked(false);
         ui->saldoButton->setChecked(false);
         filtteri_->suodataTilalla(TilivalintaDialogiFiltteri::KAIKKI);
@@ -150,18 +146,17 @@ void TilinValintaDialogi::naytaKaikki(bool naytetaanko)
     }
 }
 
-void TilinValintaDialogi::asetaModel(TiliModel *model)
+void TilinValintaDialogi::asetaModel(TiliModel* model)
 {
     tiliModel = model;
-    lajitteluProxy_->setSourceModel( model );
+    lajitteluProxy_->setSourceModel(model);
 }
 
 void TilinValintaDialogi::valitse(int tilinumero)
 {
     QString tilistr = QString::number(tilinumero);
-    for(int i=0; i < ui->view->model()->rowCount(); i++)
-    {
-        if( ui->view->model()->data( ui->view->model()->index(i,0), TiliModel::NroRooli ).toString() >= tilistr) {
+    for (int i = 0; i < ui->view->model()->rowCount(); i++) {
+        if (ui->view->model()->data(ui->view->model()->index(i, 0), TiliModel::NroRooli).toString() >= tilistr) {
 
             ui->view->selectRow(i);
             break;
@@ -169,25 +164,24 @@ void TilinValintaDialogi::valitse(int tilinumero)
     }
 }
 
-void TilinValintaDialogi::klikattu(const QModelIndex &index)
+void TilinValintaDialogi::klikattu(const QModelIndex& index)
 {
-    if(index.data(TiliModel::OtsikkotasoRooli).toInt() == 0 && index.data(TiliModel::TyyppiRooli).toString() != "T")
-    {
+    if (index.data(TiliModel::OtsikkotasoRooli).toInt() == 0 && index.data(TiliModel::TyyppiRooli).toString() != "T") {
         // Valittu tili eikä otsikkoa
         accept();
     }
 }
 
-void TilinValintaDialogi::valintaMuuttui(const QModelIndex &index)
+void TilinValintaDialogi::valintaMuuttui(const QModelIndex& index)
 {
-    ui->valitseNappi->setEnabled( index.isValid() && index.data( TiliModel::OtsikkotasoRooli ).toInt() == 0
-                                  && index.data(TiliModel::TyyppiRooli).toString() != "T");
-    naytaOhje( index );
+    ui->valitseNappi->setEnabled(index.isValid() && index.data(TiliModel::OtsikkotasoRooli).toInt() == 0
+        && index.data(TiliModel::TyyppiRooli).toString() != "T");
+    naytaOhje(index);
 }
 
 void TilinValintaDialogi::naytaSaldolliset(bool naytetaanko)
 {
-    if( naytetaanko) {
+    if (naytetaanko) {
         ui->suosikitNappi->setChecked(false);
         ui->kaikkiNappi->setChecked(false);
         filtteri_->suodataTilalla(TilivalintaDialogiFiltteri::KIRJATTU);
@@ -198,79 +192,62 @@ void TilinValintaDialogi::naytaSaldolliset(bool naytetaanko)
     }
 }
 
-
-void TilinValintaDialogi::naytaOhje(const QModelIndex &index)
+void TilinValintaDialogi::naytaOhje(const QModelIndex& index)
 {
     QString ohje = index.data(TiliModel::OhjeRooli).toString();
 
-    ui->infoMerkki->setVisible( !ohje.isEmpty() );
-    ui->ohjeLabel->setVisible( !ohje.isEmpty() );
-    ui->ohjeLabel->setText( ohje );
+    ui->infoMerkki->setVisible(!ohje.isEmpty());
+    ui->ohjeLabel->setVisible(!ohje.isEmpty());
+    ui->ohjeLabel->setText(ohje);
 }
 
 void TilinValintaDialogi::alaValitseOtsikoita(int suunta)
 {
-    if( suunta > 0 )
-    {
-        while( ui->view->currentIndex().row() < ui->view->model()->rowCount(QModelIndex()) - 1 &&
-               ( ui->view->currentIndex().data( TiliModel::OtsikkotasoRooli).toInt() > 0
-                || ui->view->currentIndex().data(TiliModel::TyyppiRooli).toString() == "T" ) )
-            ui->view->selectRow( ui->view->currentIndex().row() + 1 );            
-    }
-    else
-    {
-        while( ui->view->currentIndex().row() > 1 &&
-               ( ui->view->currentIndex().data( TiliModel::OtsikkotasoRooli).toInt() > 0
-               || ui->view->currentIndex().data(TiliModel::TyyppiRooli).toString() == "T" ))
-            ui->view->selectRow( ui->view->currentIndex().row() - 1 );
+    if (suunta > 0) {
+        while (ui->view->currentIndex().row() < ui->view->model()->rowCount(QModelIndex()) - 1 && (ui->view->currentIndex().data(TiliModel::OtsikkotasoRooli).toInt() > 0 || ui->view->currentIndex().data(TiliModel::TyyppiRooli).toString() == "T"))
+            ui->view->selectRow(ui->view->currentIndex().row() + 1);
+    } else {
+        while (ui->view->currentIndex().row() > 1 && (ui->view->currentIndex().data(TiliModel::OtsikkotasoRooli).toInt() > 0 || ui->view->currentIndex().data(TiliModel::TyyppiRooli).toString() == "T"))
+            ui->view->selectRow(ui->view->currentIndex().row() - 1);
     }
 }
 
-bool TilinValintaDialogi::eventFilter(QObject *object, QEvent *event)
+bool TilinValintaDialogi::eventFilter(QObject* object, QEvent* event)
 {
-    if( object == ui->suodatusEdit &&            event->type() == QEvent::KeyPress )
-    {
-        QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
-        if( keyEvent->key() == Qt::Key_Down )
-        {
-            ui->view->selectRow( ui->view->currentIndex().row()+1 );
+    if (object == ui->suodatusEdit && event->type() == QEvent::KeyPress) {
+        QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
+        if (keyEvent->key() == Qt::Key_Down) {
+            ui->view->selectRow(ui->view->currentIndex().row() + 1);
             alaValitseOtsikoita(1);
             return true;
-        }
-        else if( keyEvent->key() == Qt::Key_Up )
-        {
-            ui->view->selectRow( ui->view->currentIndex().row()-1 );
+        } else if (keyEvent->key() == Qt::Key_Up) {
+            ui->view->selectRow(ui->view->currentIndex().row() - 1);
             alaValitseOtsikoita(-1);
             return true;
         }
-
-
     }
     return QDialog::eventFilter(object, event);
 }
 
-Tili TilinValintaDialogi::valitseTili(const QString &alku, const QString &tyyppiSuodatin, TiliModel *model)
+Tili TilinValintaDialogi::valitseTili(const QString& alku, const QString& tyyppiSuodatin, TiliModel* model)
 {
 
     TilinValintaDialogi dlg;
-    if( model )
-        dlg.asetaModel( model );
+    if (model)
+        dlg.asetaModel(model);
 
-    if( alku.left(1) == '*' || alku.left(1) == ' ' )
-    {
+    if (alku.left(1) == '*' || alku.left(1) == ' ') {
         // Jos alku on * + numero, etsitään tili kyseisellä numerolla
-        dlg.valitse( alku.mid(1).toInt());
+        dlg.valitse(alku.mid(1).toInt());
     } else {
         dlg.ui->suodatusEdit->setText(alku);
     }
     dlg.suodataTyyppi(tyyppiSuodatin);
 
-    if( dlg.exec())
-    {
+    if (dlg.exec()) {
         return dlg.valittu();
-    } else if(alku.left(1) == "*"  ){
-        return model ? model->tiliNumerolla( alku.mid(1).toInt() ) : kp()->tilit()->tiliNumerolla( alku.mid(1).toInt()) ;
+    } else if (alku.left(1) == "*") {
+        return model ? model->tiliNumerolla(alku.mid(1).toInt()) : kp()->tilit()->tiliNumerolla(alku.mid(1).toInt());
     }
     return Tili();
 }
-

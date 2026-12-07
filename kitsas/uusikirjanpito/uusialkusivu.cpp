@@ -23,58 +23,55 @@
 
 #include "tilaus/tilauswizard.h"
 
-UusiAlkuSivu::UusiAlkuSivu() :
-    ui( new Ui::UusiAloitus)
+UusiAlkuSivu::UusiAlkuSivu()
+    : ui(new Ui::UusiAloitus)
 {
     ui->setupUi(this);
 
-    setTitle( tr("Tervetuloa!"));
+    setTitle(tr("Tervetuloa!"));
 
     registerField("pilveen", ui->pilveenRadio);
     registerField("postgres", ui->postgresRadio);
 
-    connect( kp()->pilvi(), &PilviModel::kirjauduttu,
-             this, &UusiAlkuSivu::paivitaKirjautuminen);
+    connect(kp()->pilvi(), &PilviModel::kirjauduttu,
+        this, &UusiAlkuSivu::paivitaKirjautuminen);
 
-    connect( ui->tilausNappi, &QPushButton::clicked, this,
-             []() { TilausWizard *tilaus = new TilausWizard();
-                    tilaus->nayta();} );
-
+    connect(ui->tilausNappi, &QPushButton::clicked, this,
+        []() { TilausWizard *tilaus = new TilausWizard();
+                    tilaus->nayta(); });
 }
 
 void UusiAlkuSivu::paivitaKirjautuminen()
 {
-    if( wizard()->currentPage() == this && wizard()->isVisible())
+    if (wizard()->currentPage() == this && wizard()->isVisible())
         initializePage();
 }
 
 void UusiAlkuSivu::initializePage()
 {
     // Voidaanko tallentaa pilveen
-    ui->pilveenRadio->setEnabled( kp()->pilvi()->kayttajaPilvessa() &&
-                               ( kp()->pilvi()->kayttaja().planId() ||   kp()->pilvi()->kayttaja().cloudCount() < kp()->pilvi()->kayttaja().capacity() ) );
+    ui->pilveenRadio->setEnabled(kp()->pilvi()->kayttajaPilvessa() && (kp()->pilvi()->kayttaja().planId() || kp()->pilvi()->kayttaja().cloudCount() < kp()->pilvi()->kayttaja().capacity()));
 
-
-    if( !kp()->pilvi()->kayttajaPilvessa())
-        ui->pilviInfo->setText( tr("Käyttääksesi pilveä luo ensin käyttäjätunnus "
-                                   "tai kirjaudu sisään."));
-    else if( kp()->pilvi()->kayttaja().cloudCount() >= kp()->pilvi()->kayttaja().capacity()) {
-        if( kp()->pilvi()->kayttaja().planId() ) {
-            ui->pilviInfo->setText( tr("Kirjanpidon tallentamisesta pilveen veloitetaan %1/kk").arg(kp()->pilvi()->kayttaja().extraMonthly().display()));
+    if (!kp()->pilvi()->kayttajaPilvessa())
+        ui->pilviInfo->setText(tr("Käyttääksesi pilveä luo ensin käyttäjätunnus "
+                                  "tai kirjaudu sisään."));
+    else if (kp()->pilvi()->kayttaja().cloudCount() >= kp()->pilvi()->kayttaja().capacity()) {
+        if (kp()->pilvi()->kayttaja().planId()) {
+            ui->pilviInfo->setText(tr("Kirjanpidon tallentamisesta pilveen veloitetaan %1/kk").arg(kp()->pilvi()->kayttaja().extraMonthly().display()));
         } else {
-            ui->pilviInfo->setText( tr("Luodaksesi enemmän kirjanpitoja pilveen sinun "
-                                   "on ensin tehtävä Kitsaan tilaus."));
+            ui->pilviInfo->setText(tr("Luodaksesi enemmän kirjanpitoja pilveen sinun "
+                                      "on ensin tehtävä Kitsaan tilaus."));
         }
-    } else if( !kp()->pilvi()->kayttaja().planId() && kp()->pilvi()->kayttaja().trialActive())
-        ui->pilviInfo->setText( tr("Maksuttoman kokeilujaksosi ajan sinulla voi olla yksi pilveen tallennettu kirjanpito. Ellet tee maksullista tilausta, poistetaan tämä kirjanpito kokeilujaksosi päätyttyä."));
+    } else if (!kp()->pilvi()->kayttaja().planId() && kp()->pilvi()->kayttaja().trialActive())
+        ui->pilviInfo->setText(tr("Maksuttoman kokeilujaksosi ajan sinulla voi olla yksi pilveen tallennettu kirjanpito. Ellet tee maksullista tilausta, poistetaan tämä kirjanpito kokeilujaksosi päätyttyä."));
 
-    if( kp()->pilvi()->kayttaja().planId())
-        ui->tilausNappi->setText( tr("Päivitä tilauksesi"));
+    if (kp()->pilvi()->kayttaja().planId())
+        ui->tilausNappi->setText(tr("Päivitä tilauksesi"));
 
-    if( ui->pilveenRadio->isEnabled())
+    if (ui->pilveenRadio->isEnabled())
         ui->pilveenRadio->setChecked(true);
     else
         ui->koneelleRadio->setChecked(true);
 
-    ui->tilausNappi->setVisible( kp()->pilvi()->kayttajaPilvessa() );
+    ui->tilausNappi->setVisible(kp()->pilvi()->kayttajaPilvessa());
 }

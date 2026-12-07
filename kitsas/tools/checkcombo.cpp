@@ -28,46 +28,43 @@
 #include "db/kirjanpito.h"
 #include "rekisteri/ryhmatmodel.h"
 
-CheckCombo::CheckCombo(QWidget *parent) :
-    QComboBox (parent),
-    model_( new QStandardItemModel(this))
+CheckCombo::CheckCombo(QWidget* parent)
+    : QComboBox(parent)
+    , model_(new QStandardItemModel(this))
 {
     setEditable(true);
     lineEdit()->setReadOnly(true);
     lineEdit()->installEventFilter(this);
-    setItemDelegate( new CheckCombo::CheckComboStyledItemDelegate(this) );
+    setItemDelegate(new CheckCombo::CheckComboStyledItemDelegate(this));
 
     view()->installEventFilter(this);
 
-    connect( lineEdit(), &QLineEdit::selectionChanged, lineEdit(), &QLineEdit::deselect);
+    connect(lineEdit(), &QLineEdit::selectionChanged, lineEdit(), &QLineEdit::deselect);
     connect(view(), SIGNAL(pressed(QModelIndex)), this, SLOT(onItemPressed(QModelIndex)));
     connect(model_, SIGNAL(dataChanged(QModelIndex, QModelIndex, QVector<int>)), this, SLOT(updateText()));
 
-    setModel( model_);
+    setModel(model_);
 }
 
-QStandardItem *CheckCombo::addItem(const QString &label, const QVariant &data, const Qt::CheckState checkState)
+QStandardItem* CheckCombo::addItem(const QString& label, const QVariant& data, const Qt::CheckState checkState)
 {
-   QStandardItem* item = new QStandardItem(label);
-   item->setCheckState(checkState);
-   item->setData( data );
-   item->setFlags( Qt::ItemIsUserCheckable | Qt::ItemIsEnabled);
+    QStandardItem* item = new QStandardItem(label);
+    item->setCheckState(checkState);
+    item->setData(data);
+    item->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled);
 
+    model_->appendRow(item);
+    updateText();
 
-   model_->appendRow(item);
-   updateText();
-
-   return item;
+    return item;
 }
 
 QVariantList CheckCombo::selectedDatas() const
 {
     QVariantList selected;
-    for (int i = 0; i < model_->rowCount(); i++)
-    {
-        if (model_->item(i)->checkState() == Qt::Checked)
-        {
-            selected.append( model_->item(i)->data() );
+    for (int i = 0; i < model_->rowCount(); i++) {
+        if (model_->item(i)->checkState() == Qt::Checked) {
+            selected.append(model_->item(i)->data());
         }
     }
     return selected;
@@ -76,78 +73,73 @@ QVariantList CheckCombo::selectedDatas() const
 QList<int> CheckCombo::selectedInts() const
 {
     QList<int> selected;
-    for (int i = 0; i < model_->rowCount(); i++)
-    {
-        if (model_->item(i)->checkState() == Qt::Checked)
-        {
-            selected.append( model_->item(i)->data().toInt() );
+    for (int i = 0; i < model_->rowCount(); i++) {
+        if (model_->item(i)->checkState() == Qt::Checked) {
+            selected.append(model_->item(i)->data().toInt());
         }
     }
     return selected;
 }
 
-void CheckCombo::setPlaceholderText(const QString &text)
+void CheckCombo::setPlaceholderText(const QString& text)
 {
     lineEdit()->setPlaceholderText(text);
 }
 
-void CheckCombo::haeMerkkaukset(const QDate &paivalle)
+void CheckCombo::haeMerkkaukset(const QDate& paivalle)
 {
     KohdennusProxyModel merkkaukset(this, paivalle, -1, KohdennusProxyModel::MERKKAUKSET);
     QVariantList lista = selectedDatas();
 
     clear();
-    for(int i=0; i < merkkaukset.rowCount(); i++) {
-        int koodi = merkkaukset.data( merkkaukset.index(i,0), KohdennusModel::IdRooli ).toInt();
-        QString nimi = merkkaukset.data( merkkaukset.index(i,0), KohdennusModel::NimiRooli ).toString();
+    for (int i = 0; i < merkkaukset.rowCount(); i++) {
+        int koodi = merkkaukset.data(merkkaukset.index(i, 0), KohdennusModel::IdRooli).toInt();
+        QString nimi = merkkaukset.data(merkkaukset.index(i, 0), KohdennusModel::NimiRooli).toString();
         addItem(nimi, koodi, Qt::Unchecked);
     }
 
-    setSelectedItems( lista );
+    setSelectedItems(lista);
     updateText();
 }
 
 void CheckCombo::updateText()
-{    
+{
     QString text;
-    for (int i = 0; i < model_->rowCount(); i++)
-    {
-        if (model_->item(i)->checkState() == Qt::Checked)
-        {
-            if (!text.isEmpty())
-            {
-                text+= ", ";
+    for (int i = 0; i < model_->rowCount(); i++) {
+        if (model_->item(i)->checkState() == Qt::Checked) {
+            if (!text.isEmpty()) {
+                text += ", ";
             }
 
-            text+= model_->item(i)->text();
+            text += model_->item(i)->text();
         }
     }
     setEditText(text);
     lineEdit()->setText(text);
 }
 
-void CheckCombo::setSelectedItems(const QList<int> &list)
+void CheckCombo::setSelectedItems(const QList<int>& list)
 {
-    for(int i=0; i < model_->rowCount(); i++) {
+    for (int i = 0; i < model_->rowCount(); i++) {
         QStandardItem* item = model_->item(i);
 
-        if( list.contains( model_->item(i)->data().toInt() ) )
-            item->setCheckState( Qt::Checked );
+        if (list.contains(model_->item(i)->data().toInt()))
+            item->setCheckState(Qt::Checked);
         else
-            item->setCheckState( Qt::Unchecked );
+            item->setCheckState(Qt::Unchecked);
     }
     updateText();
 }
 
-void CheckCombo::setSelectedItems(const QVariantList &list)
+void CheckCombo::setSelectedItems(const QVariantList& list)
 {
-    for(int i=0; i < model_->rowCount(); i++) {
+    for (int i = 0; i < model_->rowCount(); i++) {
         QStandardItem* item = model_->item(i);
 
-        if( list.contains( model_->item(i)->data() ) )
-            item->setCheckState( Qt::Checked );
+        if (list.contains(model_->item(i)->data()))
+            item->setCheckState(Qt::Checked);
         else
-            item->setCheckState( Qt::Unchecked );
+            item->setCheckState(Qt::Unchecked);
     }
     updateText();
 }
@@ -157,13 +149,13 @@ void CheckCombo::haeRyhmat()
     QVariantList lista = selectedDatas();
 
     clear();
-    for(int i=0; i < kp()->ryhmat()->rowCount(); i++ ) {
-        int koodi =  kp()->ryhmat()->index(i).data(RyhmatModel::IdRooli).toInt();
+    for (int i = 0; i < kp()->ryhmat()->rowCount(); i++) {
+        int koodi = kp()->ryhmat()->index(i).data(RyhmatModel::IdRooli).toInt();
         QString nimi = kp()->ryhmat()->index(i).data(Qt::DisplayRole).toString();
         addItem(nimi, koodi, Qt::Unchecked);
     }
 
-    setSelectedItems( lista );
+    setSelectedItems(lista);
     updateText();
 }
 
@@ -172,10 +164,10 @@ void CheckCombo::onModelDataChanged()
     updateText();
 }
 
-void CheckCombo::onItemPressed(const QModelIndex &index)
+void CheckCombo::onItemPressed(const QModelIndex& index)
 {
     QStandardItem* item = model_->itemFromIndex(index);
-    if( item->checkState() == Qt::Checked)
+    if (item->checkState() == Qt::Checked)
         item->setCheckState(Qt::Unchecked);
     else
         item->setCheckState(Qt::Checked);
@@ -183,19 +175,15 @@ void CheckCombo::onItemPressed(const QModelIndex &index)
     emit valintaMuuttui();
 }
 
-bool CheckCombo::eventFilter(QObject *object, QEvent *event)
+bool CheckCombo::eventFilter(QObject* object, QEvent* event)
 {
-    if( object == lineEdit() && event->type() == QEvent::MouseButtonPress )
-    {
+    if (object == lineEdit() && event->type() == QEvent::MouseButtonPress) {
         showPopup();
         return true;
     }
-    if( object == view() && event->type() == QEvent::KeyPress)
-    {
-        QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
-        if( keyEvent->key() == Qt::Key_Enter ||
-            keyEvent->key() == Qt::Key_Return)
-        {
+    if (object == view() && event->type() == QEvent::KeyPress) {
+        QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
+        if (keyEvent->key() == Qt::Key_Enter || keyEvent->key() == Qt::Key_Return) {
             focusNextChild();
             return true;
         }
@@ -204,32 +192,30 @@ bool CheckCombo::eventFilter(QObject *object, QEvent *event)
     return false;
 }
 
-void CheckCombo::focusOutEvent(QFocusEvent * event)
+void CheckCombo::focusOutEvent(QFocusEvent* event)
 {
     QComboBox::focusOutEvent(event);
     updateText();
 }
 
-void CheckCombo::keyPressEvent(QKeyEvent *event)
+void CheckCombo::keyPressEvent(QKeyEvent* event)
 {
-    if( (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter
-         || event->key() == Qt::Key_Up || event->key() == Qt::Key_Down )
-            && lineEdit()->hasFocus())
+    if ((event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter
+            || event->key() == Qt::Key_Up || event->key() == Qt::Key_Down)
+        && lineEdit()->hasFocus())
         showPopup();
     else
         QComboBox::keyPressEvent(event);
 }
 
-
-CheckCombo::CheckComboStyledItemDelegate::CheckComboStyledItemDelegate(QObject *parent) :
-    QStyledItemDelegate (parent)
+CheckCombo::CheckComboStyledItemDelegate::CheckComboStyledItemDelegate(QObject* parent)
+    : QStyledItemDelegate(parent)
 {
-
 }
 
-void CheckCombo::CheckComboStyledItemDelegate::paint(QPainter *painter_, const QStyleOptionViewItem &option_, const QModelIndex &index_) const
+void CheckCombo::CheckComboStyledItemDelegate::paint(QPainter* painter_, const QStyleOptionViewItem& option_, const QModelIndex& index_) const
 {
-    QStyleOptionViewItem & refToNonConstOption = const_cast<QStyleOptionViewItem &>(option_);
+    QStyleOptionViewItem& refToNonConstOption = const_cast<QStyleOptionViewItem&>(option_);
     refToNonConstOption.showDecorationSelected = false;
     QStyledItemDelegate::paint(painter_, refToNonConstOption, index_);
 }

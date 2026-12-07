@@ -24,39 +24,40 @@
 class Tili;
 class Tosite;
 
-class ApuriRivit : public QAbstractTableModel
-{
+class ApuriRivit : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit ApuriRivit(QObject *parent = nullptr);
+    explicit ApuriRivit(QObject* parent = nullptr);
 
     enum Sarakkeet {
-        TILI, ALV, EUROA
+        TILI,
+        ALV,
+        EUROA
     };
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void lisaa(const QVariantMap& map);
 
-    int lisaaRivi(int tili=0, const QDate& pvm = QDate());
+    int lisaaRivi(int tili = 0, const QDate& pvm = QDate());
     void lisaaRivi(const ApuriRivi& rivi);
     void poistaRivi(int rivi);
-    
+
     ApuriRivi* rivi(int indeksi);
     ApuriRivi at(int indeksi) const;
     ApuriRivi eka() const;
 
     void clear();
 
-    QVariantList viennit(Tosite *tosite);
+    QVariantList viennit(Tosite* tosite);
 
     void asetaTyyppi(TositeVienti::VientiTyyppi tyyppi, bool plusOnKredit = true);
     void asetaRivit(const QList<ApuriRivi>& rivit);
@@ -64,12 +65,12 @@ public:
     Euro summa() const;
     QList<ApuriRivi> rivit() const;
 
-    TositeVienti::VientiTyyppi tyyppi() const { return tyyppi_;}
+    TositeVienti::VientiTyyppi tyyppi() const { return tyyppi_; }
     bool plusOnKredit() const { return plusOnKredit_; }
 
 private:
     TositeVienti::VientiTyyppi tyyppi_ = TositeVienti::VientiTyyppi::TUNTEMATON;
-    bool plusOnKredit_ = true;  // Näin tulolla!
+    bool plusOnKredit_ = true; // Näin tulolla!
 
     QList<ApuriRivi> rivit_;
 };

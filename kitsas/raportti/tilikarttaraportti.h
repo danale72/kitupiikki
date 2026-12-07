@@ -28,11 +28,9 @@
 /**
  * @brief Tilikartan tulostava raportti
  */
-class TilikarttaRaportti : public RaporttiWidget
-{
+class TilikarttaRaportti : public RaporttiWidget {
     Q_OBJECT
 public:
-
     TilikarttaRaportti();
     ~TilikarttaRaportti() override;
 
@@ -45,9 +43,8 @@ protected slots:
      */
     void paivitaPaiva();
 
-
 protected:
-    Ui::TilikarttaRaportti *ui;
+    Ui::TilikarttaRaportti* ui;
 };
 
 #endif // TILIKARTTARAPORTTI_H

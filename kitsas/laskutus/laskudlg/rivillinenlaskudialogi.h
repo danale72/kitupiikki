@@ -22,8 +22,7 @@
 #include "../tositerivialv.h"
 #include "model/lasku.h"
 
-class RivillinenLaskuDialogi : public YksittainenLaskuDialogi
-{
+class RivillinenLaskuDialogi : public YksittainenLaskuDialogi {
     Q_OBJECT
 public:
     RivillinenLaskuDialogi(Tosite* tosite, QWidget* parent);
@@ -31,7 +30,7 @@ public:
 
     Lasku::Rivityyppi rivityyppi() const;
 
-    static void alustaRivityyppiCombo(QComboBox *combo);
+    static void alustaRivityyppiCombo(QComboBox* combo);
 
 protected:
     void tuotteidenKonteksiValikko(QPoint pos);
@@ -42,12 +41,12 @@ protected:
 
     void valmisteleTallennus() override;
 
-    TositeriviAlv* alvTaulu() { return &alv_;}
+    TositeriviAlv* alvTaulu() { return &alv_; }
 
     bool tarkasta() override;
     virtual void lisaaTuote(const QModelIndex& index);
 
-    void vaihdaRivilajia(const QString& asiakkaanAlvTunnus );
+    void vaihdaRivilajia(const QString& asiakkaanAlvTunnus);
     void riviTyyppiVaihtui();
 
     void tarkastaJakso();
@@ -55,11 +54,10 @@ protected:
 private:
     void alustaRiviTab();
     void alustaRiviTyypit();
-    void paivitaSumma();    
+    void paivitaSumma();
 
 private:
     TositeriviAlv alv_;
-
 };
 
 #endif // RIVILLINENLASKUDIALOGI_H

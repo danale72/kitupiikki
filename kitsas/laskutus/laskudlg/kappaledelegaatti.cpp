@@ -18,25 +18,24 @@
 
 #include "tools/kpkpledit.h"
 
-KappaleDelegaatti::KappaleDelegaatti(QWidget *parent) :
-    QItemDelegate(parent)
+KappaleDelegaatti::KappaleDelegaatti(QWidget* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *KappaleDelegaatti::createEditor(QWidget * parent, const QStyleOptionViewItem & /* option */, const QModelIndex & /* index */) const
+QWidget* KappaleDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /* option */, const QModelIndex& /* index */) const
 {
     KpKplEdit* edit = new KpKplEdit(parent);
     return edit;
 }
 
-void KappaleDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void KappaleDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
     KpKplEdit* edit = qobject_cast<KpKplEdit*>(editor);
-    edit->setText( index.data(Qt::EditRole).toString() );
+    edit->setText(index.data(Qt::EditRole).toString());
 }
 
-void KappaleDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void KappaleDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
     KpKplEdit* edit = qobject_cast<KpKplEdit*>(editor);
     model->setData(index, edit->text());

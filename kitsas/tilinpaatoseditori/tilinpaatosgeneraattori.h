@@ -4,17 +4,20 @@
 #include <QObject>
 #include "db/tilikausi.h"
 
-class TilinpaatosGeneraattori : public QObject
-{
+class TilinpaatosGeneraattori : public QObject {
     Q_OBJECT
 public:
-    explicit TilinpaatosGeneraattori(const Tilikausi& tilikausi, QObject *parent = nullptr);
+    explicit TilinpaatosGeneraattori(const Tilikausi& tilikausi, QObject* parent = nullptr);
     void generoi();
 
     QString html() const;
     QStringList raportit() const;
 
-    enum SaldoTyyppi { Nykyinen, NykyinenAlku, Edellinen, EdellinenAlku};
+    enum SaldoTyyppi { Nykyinen,
+        NykyinenAlku,
+        Edellinen,
+        EdellinenAlku };
+
 protected:
     void tilaaSaldot();
     void tilaaSaldo(SaldoTyyppi tyyppi);
@@ -31,7 +34,6 @@ protected:
 
 signals:
     void valmis();
-
 
 protected:
     class TilinSaldot {

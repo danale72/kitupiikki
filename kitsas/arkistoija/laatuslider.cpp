@@ -23,7 +23,8 @@
 
 #include "db/kirjanpito.h"
 
-LaatuSlider::LaatuSlider(QWidget *parent) : QWidget(parent)
+LaatuSlider::LaatuSlider(QWidget* parent)
+    : QWidget(parent)
 {
     slider = new QSlider();
     label = new QLabel();
@@ -41,9 +42,9 @@ LaatuSlider::LaatuSlider(QWidget *parent) : QWidget(parent)
     dpi_ = kp()->settings()->value("AineistoLaatu", 175).toInt();
     slider->setValue(dpi_ / 25);
     updateLabel();
-    connect( slider, &QSlider::valueChanged, this, &LaatuSlider::update);
+    connect(slider, &QSlider::valueChanged, this, &LaatuSlider::update);
 
-    QHBoxLayout *leiska = new QHBoxLayout;
+    QHBoxLayout* leiska = new QHBoxLayout;
     leiska->addWidget(slider);
     leiska->addWidget(label);
     setLayout(leiska);
@@ -63,7 +64,7 @@ void LaatuSlider::setValue(int dpi)
 void LaatuSlider::update()
 {
     int dpi = slider->value() * 25;
-    if( dpi != dpi_) {
+    if (dpi != dpi_) {
         dpi_ = dpi;
         kp()->settings()->setValue("AineistoLaatu", dpi);
         updateLabel();

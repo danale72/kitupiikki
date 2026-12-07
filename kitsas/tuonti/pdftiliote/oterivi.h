@@ -24,9 +24,7 @@
 
 namespace Tuonti {
 
-
-class OteRivi
-{
+class OteRivi {
 public:
     OteRivi();
 
@@ -37,24 +35,24 @@ public:
     void setSaajaMaksaja(const QString& nimi, int rivi);
     void setSelite(const QString& selite, int rivi);
 
-    void setKTO(int kto) { kto_ = kto;}
+    void setKTO(int kto) { kto_ = kto; }
     void setViite(QString viite);
     void setIban(const Iban& iban);
-    void setPvm(const QDate& pvm) { pvm_ = pvm;}
+    void setPvm(const QDate& pvm) { pvm_ = pvm; }
     void setPvm(const QString& str,
-                const QDate &loppupvm);
+        const QDate& loppupvm);
 
-    Euro euro() const { return euro_;}
-    QString arkistotunnus() const { return arkistotunnus_;}
+    Euro euro() const { return euro_; }
+    QString arkistotunnus() const { return arkistotunnus_; }
     bool valmis();
 
-    void kasitteleTuntematon(const QString& teksti, int rivi, const QDate &loppupvm);
+    void kasitteleTuntematon(const QString& teksti, int rivi, const QDate& loppupvm);
 
     void lisaaYleinen(const QString& teksti, int rivi);
 
     static int ktoKoodi(const QString& teksti);
     static QDate strPvm(const QString& str,
-                       const QDate &loppupvm);
+        const QDate& loppupvm);
 
     void tyhjenna();
     QVariantMap map(const QDate& kirjauspvm) const;
@@ -62,7 +60,11 @@ public:
 protected:
     void lisaaOstoPvm(const QString& teksti);
 
-    enum Tila { NORMAALI, MAKSAJANVIITE, VIESTI, OSTOPVM, OHITALOPPUUN};
+    enum Tila { NORMAALI,
+        MAKSAJANVIITE,
+        VIESTI,
+        OSTOPVM,
+        OHITALOPPUUN };
 
     Tila tila = NORMAALI;
     Euro euro_;
@@ -79,7 +81,7 @@ protected:
     int saajaMaksajaRivi_ = -1;
     QString yleinenTeksti_;
 
-    static std::vector<QString> ohitettavat__;    
+    static std::vector<QString> ohitettavat__;
     static QRegularExpression ibanRe__;
     static QRegularExpression nroRe__;
     static QRegularExpression emailRe__;
@@ -87,7 +89,6 @@ protected:
     static QRegularExpression ktoRe__;
     static QRegularExpression pcRe__;
 };
-
 
 }
 #endif // OTERIVI_H

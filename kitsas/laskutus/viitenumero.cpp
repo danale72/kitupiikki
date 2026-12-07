@@ -20,41 +20,40 @@
 
 ViiteNumero::ViiteNumero()
 {
-
 }
 
-ViiteNumero::ViiteNumero(const QString &viite) :
-    viitenumero_(viite)
+ViiteNumero::ViiteNumero(const QString& viite)
+    : viitenumero_(viite)
 {
-    if( viite.length() > 2 ) {
+    if (viite.length() > 2) {
 
         QString siivottu = viite;
         siivottu.remove(" ");
 
         const QString pohja = siivottu.startsWith("RF")
-                  ? siivottu.mid(4, siivottu.length()-5)
-                  : siivottu.left(siivottu.length() - 1);
+            ? siivottu.mid(4, siivottu.length() - 5)
+            : siivottu.left(siivottu.length() - 1);
 
-        if( pohja.length() < 6 ) {
+        if (pohja.length() < 6) {
             // Lyhyt vakioviite
             tyyppi_ = VAKIOVIITE;
             kanta_ = pohja;
-        } else if( pohja.endsWith("000")) {
+        } else if (pohja.endsWith("000")) {
             // Vanha viite
             tyyppi_ = LASKU;
-            kanta_ = pohja.left( pohja.length() - 3 );
-        } else if(pohja.endsWith('9')) {
+            kanta_ = pohja.left(pohja.length() - 3);
+        } else if (pohja.endsWith('9')) {
             // Lyhyt viite
-            tyyppi_ = tyyppiMerkista( pohja.at(0) );
-            for(int i=1; i < pohja.length(); i++) {
-                if( pohja.at(i) != '0') {
+            tyyppi_ = tyyppiMerkista(pohja.at(0));
+            for (int i = 1; i < pohja.length(); i++) {
+                if (pohja.at(i) != '0') {
                     kanta_ = pohja.mid(i, pohja.length() - i - 1);
                     break;
                 }
             }
         } else {
             tyyppi_ = tyyppiMerkista(pohja.right(1));
-            kanta_ = pohja.left( pohja.length() - 1);
+            kanta_ = pohja.left(pohja.length() - 1);
         }
     }
 }
@@ -62,17 +61,17 @@ ViiteNumero::ViiteNumero(const QString &viite) :
 ViiteNumero::ViiteNumero(ViiteNumero::ViiteNumeroTyyppi tyyppi, qlonglong kanta)
     : ViiteNumero(tyyppi, QString::number(kanta))
 {
-
 }
 
-ViiteNumero::ViiteNumero(ViiteNumero::ViiteNumeroTyyppi tyyppi, const QString &kanta) :
-    tyyppi_(tyyppi), kanta_(kanta)
+ViiteNumero::ViiteNumero(ViiteNumero::ViiteNumeroTyyppi tyyppi, const QString& kanta)
+    : tyyppi_(tyyppi)
+    , kanta_(kanta)
 {
 
-    if( tyyppi == VAKIOVIITE && kanta.length() < 6) {
+    if (tyyppi == VAKIOVIITE && kanta.length() < 6) {
         // Lyhyt vakioviite
         viitenumero_ = kanta + laskeTarkaste(kanta);
-    } else if(kanta.length() < 5) {
+    } else if (kanta.length() < 5) {
         QString nollat;
         nollat.fill('0', 4 - kanta.length());
 
@@ -89,9 +88,9 @@ QString ViiteNumero::valeilla() const
     QString palautettava;
     const int pituus = viitenumero_.length();
 
-    for(int i=0; i < pituus; i++) {
+    for (int i = 0; i < pituus; i++) {
         palautettava.append(viitenumero_.at(i));
-        if( (pituus - i - 1) % 5 == 0 && i < pituus - 1)
+        if ((pituus - i - 1) % 5 == 0 && i < pituus - 1)
             palautettava.append(" ");
     }
     return palautettava;
@@ -100,8 +99,8 @@ QString ViiteNumero::valeilla() const
 QString ViiteNumero::rfviite() const
 {
     QString raaka = "RF00" + viitenumero_;
-    int tarkiste = 98 - Iban::ibanModulo( raaka );
-    QString tarkasteella =  QString("RF%1%2").arg(tarkiste,2,10,QChar('0')).arg(raaka.mid(4));
+    int tarkiste = 98 - Iban::ibanModulo(raaka);
+    QString tarkasteella = QString("RF%1%2").arg(tarkiste, 2, 10, QChar('0')).arg(raaka.mid(4));
 
     return Iban::lisaaValit(tarkasteella);
 }
@@ -118,44 +117,41 @@ qlonglong ViiteNumero::numero() const
 
 int ViiteNumero::eraId() const
 {
-    if( tyyppi() == ASIAKAS || tyyppi() == HUONEISTO)
-        return 0 - ( kanta().toInt() * 10 + tyyppi());
+    if (tyyppi() == ASIAKAS || tyyppi() == HUONEISTO)
+        return 0 - (kanta().toInt() * 10 + tyyppi());
     return VIRHEELLINEN;
 }
 
-QString ViiteNumero::laskeTarkaste(const QString &pohja)
+QString ViiteNumero::laskeTarkaste(const QString& pohja)
 {
     int summa = 0;
     int indeksi = 0;
-    for( int i = pohja.length() - 1; i > -1; i--) {
+    for (int i = pohja.length() - 1; i > -1; i--) {
         QChar ch = pohja.at(i);
         int numero = ch.digitValue();
 
-        if( indeksi % 3 == 0)
+        if (indeksi % 3 == 0)
             summa += 7 * numero;
-        else if( indeksi % 3 == 1)
+        else if (indeksi % 3 == 1)
             summa += 3 * numero;
         else
             summa += numero;
 
         indeksi++;
     }
-    return QString::number(( 10 - summa % 10) % 10);
+    return QString::number((10 - summa % 10) % 10);
 }
 
-
-ViiteNumero::ViiteNumeroTyyppi ViiteNumero::tyyppiMerkista(const QString &merkki)
+ViiteNumero::ViiteNumeroTyyppi ViiteNumero::tyyppiMerkista(const QString& merkki)
 {
-    if( merkki == "1")
+    if (merkki == "1")
         return LASKU;
-    else if( merkki == "2")
+    else if (merkki == "2")
         return VAKIOVIITE;
-    else if( merkki == "3")
+    else if (merkki == "3")
         return ASIAKAS;
-    else if( merkki == "4")
+    else if (merkki == "4")
         return HUONEISTO;
     else
         return VIRHEELLINEN;
 }
-
-

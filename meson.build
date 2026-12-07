@@ -139,3 +139,25 @@ if host_machine.system() == 'darwin'
 endif
 
 subdir('unittest')
+
+# Style: WebKit via /.clang-format. Prefer clang-format-18 so CI and local match.
+# `meson test --suite format` / `meson compile -C build clang-format-check` fail on drift.
+clang_format = find_program(
+  'clang-format-18',
+  'clang-format',
+  required: get_option('format_check'),
+)
+if clang_format.found()
+  test(
+    'clang-format',
+    py,
+    args: [files('tools/check_clang_format.py'), '--clang-format', clang_format.full_path()],
+    workdir: meson.project_source_root(),
+    suite: 'format',
+    timeout: 120,
+  )
+  run_target(
+    'clang-format-check',
+    command: [py, files('tools/check_clang_format.py'), '--clang-format', clang_format.full_path()],
+  )
+endif

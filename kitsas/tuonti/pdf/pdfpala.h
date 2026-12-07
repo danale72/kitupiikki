@@ -6,37 +6,36 @@
 
 namespace Tuonti {
 
-class PdfPala
-{
+class PdfPala {
 public:
-    PdfPala();    
+    PdfPala();
     PdfPala(PdfPala* kopioitava);
     PdfPala(const QPdfSelection& selection);
 
     ~PdfPala();
 
-    int yla() const  { return yla_;}
-    int ala() const { return ala_;}
-    int vasen() const { return vasen_;}
-    int oikea() const { return oikea_;}
-    int kirjainLeveys() const { return kirjainLeveys_;}
-    int korkeus() const { return ala_ - yla_;}
-    int leveys() const { return oikea_ - vasen_;}
+    int yla() const { return yla_; }
+    int ala() const { return ala_; }
+    int vasen() const { return vasen_; }
+    int oikea() const { return oikea_; }
+    int kirjainLeveys() const { return kirjainLeveys_; }
+    int korkeus() const { return ala_ - yla_; }
+    int leveys() const { return oikea_ - vasen_; }
 
-    QString teksti() const { return teksti_;}
+    QString teksti() const { return teksti_; }
 
     bool sisaltaako(const QStringList& tekstit) const;
     QRect rect() const;
 
     PdfPala* seuraava() { return seuraava_; }
-    PdfPala* osapala() { return osapala_;}
-    PdfPala* alapala() { return alla_;}
+    PdfPala* osapala() { return osapala_; }
+    PdfPala* alapala() { return alla_; }
 
-    void lisaaJalkeen( PdfPala* lisattava );
+    void lisaaJalkeen(PdfPala* lisattava);
     void yhdistaEdelliseen(PdfPala* edellinen);
-    void asetaSeuraava( PdfPala* seuraava);
+    void asetaSeuraava(PdfPala* seuraava);
 
-    void etsiAlapala( PdfPala* ehdokas);
+    void etsiAlapala(PdfPala* ehdokas);
 
 protected:
     int yla_;

@@ -7,10 +7,8 @@
 #include "model/euro.h"
 #include <QVariantMap>
 
-class MaksatusItem
-{
+class MaksatusItem {
 public:
-
     enum MaksatusTila {
         UNKNOWN,
         PENDING,
@@ -33,14 +31,14 @@ public:
 
     void lataa(const QVariant& variant);
 
-    QString id() const { return id_;}
-    MaksatusTila tila() const { return tila_;}
-    Euro euro() const { return euro_;}
-    QDate pvm() const { return pvm_;}
-    QString viite() const {return viite_;}
-    QString viesti() const {return viesti_;}
-    Iban iban() const { return iban_;}
-    IbanEvaluation evaluation() const { return evaluation_;}
+    QString id() const { return id_; }
+    MaksatusTila tila() const { return tila_; }
+    Euro euro() const { return euro_; }
+    QDate pvm() const { return pvm_; }
+    QString viite() const { return viite_; }
+    QString viesti() const { return viesti_; }
+    Iban iban() const { return iban_; }
+    IbanEvaluation evaluation() const { return evaluation_; }
 
     QString viiteTaiViesti() const;
 
@@ -57,6 +55,5 @@ private:
     Iban iban_;
     IbanEvaluation evaluation_;
 };
-
 
 #endif // MAKSATUSITEM_H

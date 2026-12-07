@@ -24,11 +24,10 @@
 /**
  * @brief Syntaksivärjää tilinpäätöksen kaavan muokkaimen
  */
-class KaavanKorostin : public QSyntaxHighlighter
-{
+class KaavanKorostin : public QSyntaxHighlighter {
     Q_OBJECT
 public:
-    KaavanKorostin( QTextDocument *parent = 0);
+    KaavanKorostin(QTextDocument* parent = 0);
 
 protected:
     void highlightBlock(const QString& text) override;

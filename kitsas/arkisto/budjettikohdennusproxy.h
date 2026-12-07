@@ -27,16 +27,15 @@
  * tällä tilikaudella
  *
  */
-class BudjettiKohdennusProxy : public QSortFilterProxyModel
-{
+class BudjettiKohdennusProxy : public QSortFilterProxyModel {
     Q_OBJECT
 public:
     BudjettiKohdennusProxy(QObject* parent = nullptr);
 
-    void asetaKausi(const QDate& alkaa, const QDate &paattyy);
+    void asetaKausi(const QDate& alkaa, const QDate& paattyy);
 
 protected:
-    virtual bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
+    virtual bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override;
 
 private:
     QDate alkaa_;

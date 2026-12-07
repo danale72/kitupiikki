@@ -21,8 +21,7 @@
 
 class AbstraktiKielet;
 
-class KieliCombo : public QComboBox
-{
+class KieliCombo : public QComboBox {
     Q_OBJECT
 public:
     KieliCombo(QWidget* parent = nullptr);

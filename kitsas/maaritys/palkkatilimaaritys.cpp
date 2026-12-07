@@ -29,14 +29,14 @@ PalkkatiliMaaritys::PalkkatiliMaaritys()
 
 bool PalkkatiliMaaritys::nollaa()
 {
-    QVariantMap palkkatilit = QJsonDocument::fromJson( kp()->asetukset()->asetus(AsetusModel::Palkkatilit).toUtf8() ).toVariant().toMap();
+    QVariantMap palkkatilit = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::Palkkatilit).toUtf8()).toVariant().toMap();
 
-    for( TiliCombo* tcombo : findChildren<TiliCombo*>() )  {
+    for (TiliCombo* tcombo : findChildren<TiliCombo*>()) {
         QString koodi = tcombo->property("pkoodi").toString();
         int tili = palkkatilit.value(koodi).toInt();
-        tcombo->suodataTyypilla("[ABCD].*",true);
+        tcombo->suodataTyypilla("[ABCD].*", true);
         tcombo->valitseTili(tili);
-        connect( tcombo, &TiliCombo::tiliValittu, this, &PalkkatiliMaaritys::ilmoitaMuokattu);
+        connect(tcombo, &TiliCombo::tiliValittu, this, &PalkkatiliMaaritys::ilmoitaMuokattu);
     }
     return true;
 }
@@ -59,7 +59,7 @@ bool PalkkatiliMaaritys::onkoMuokattu()
 QVariantMap PalkkatiliMaaritys::taulu() const
 {
     QVariantMap tilit;
-    for( TiliCombo* tcombo : findChildren<TiliCombo*>() )  {
+    for (TiliCombo* tcombo : findChildren<TiliCombo*>()) {
         QString koodi = tcombo->property("pkoodi").toString();
         tilit.insert(koodi, tcombo->valittuTilinumero());
     }

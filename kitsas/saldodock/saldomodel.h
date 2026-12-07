@@ -21,12 +21,11 @@
 #include <QVariantList>
 #include <QDate>
 
-class SaldoModel : public QAbstractTableModel
-{
+class SaldoModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit SaldoModel(QObject *parent = nullptr);
+    explicit SaldoModel(QObject* parent = nullptr);
 
     enum {
         NUMERO,
@@ -42,15 +41,15 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;    
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     void paivitaSaldot();
 
 private:
     void saldotSaapuu(QVariant* data);
-    QList<QPair<int,double>> data_;
+    QList<QPair<int, double>> data_;
 };
 
 #endif // SALDOMODEL_H

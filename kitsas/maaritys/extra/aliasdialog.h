@@ -7,12 +7,11 @@ namespace Ui {
 class AliasDialog;
 }
 
-class AliasDialog : public QDialog
-{
+class AliasDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit AliasDialog(QWidget *parent = nullptr);
+    explicit AliasDialog(QWidget* parent = nullptr);
     ~AliasDialog();
 
     void asetaAlias(const QString& alias);
@@ -25,9 +24,8 @@ protected:
     void tieto(QVariant* data);
     void tallennettu();
 
-
 private:
-    Ui::AliasDialog *ui;
+    Ui::AliasDialog* ui;
 };
 
 #endif // ALIASDIALOG_H

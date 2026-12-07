@@ -31,11 +31,10 @@
  * Jos tallentamattomalta sivulta poistutaan, kysytään ensin varmennus
  *
  */
-class MaaritysWidget : public QWidget
-{
+class MaaritysWidget : public QWidget {
     Q_OBJECT
 public:
-    MaaritysWidget(QWidget *parent = nullptr);
+    MaaritysWidget(QWidget* parent = nullptr);
     ~MaaritysWidget();
 
 signals:
@@ -50,12 +49,12 @@ public:
      * @brief Lataa näytettävälle sivulle tallennetut tiedot
      * @return onnistuiko
      */
-    virtual bool nollaa() {return false;}
+    virtual bool nollaa() { return false; }
     /**
      * @brief Tallettaa tehdyt asetukset
      * @return onnistuiko
      */
-    virtual bool tallenna() {return false;}
+    virtual bool tallenna() { return false; }
     /**
      * @brief Onko sivulla tallentamattomia muokkauksia
      * @return tosi jos tallentamttomia muutoksia
@@ -66,7 +65,7 @@ public:
      * @brief Näytetäänkö tällä sivulla Vie tilikartta -nappi
      * @return
      */
-    virtual bool naytetaankoVienti() { return false;}
+    virtual bool naytetaankoVienti() { return false; }
 
     /**
      * @brief Näytetäänkö tällä sivulla Tallennus- ja Peru-napit

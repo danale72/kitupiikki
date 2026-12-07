@@ -27,12 +27,11 @@ namespace Ui {
 class TilikausiMuokkausDlg;
 }
 
-class TilikausiMuokkausDlg : public QDialog
-{
+class TilikausiMuokkausDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit TilikausiMuokkausDlg(QWidget *parent = nullptr);
+    explicit TilikausiMuokkausDlg(QWidget* parent = nullptr);
     ~TilikausiMuokkausDlg();
 
     void muokkaa(Tilikausi kausi);
@@ -44,17 +43,16 @@ protected:
     void puralukko();
     void poistaTilinavaus();
     void muutaAvaus();
-    void poista();    
+    void poista();
     void tilinavausId(QVariant* data);
 
 private:
-    Ui::TilikausiMuokkausDlg *ui;
+    Ui::TilikausiMuokkausDlg* ui;
     QPushButton* pbtn;
 
     Tilikausi kausi_;
     QDate alkuperainenAlkupaiva_;
     int tilinavausId_ = 0;
-
 };
 
 #endif // TILIKAUSIMUOKKAUSDLG_H

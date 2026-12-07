@@ -19,22 +19,20 @@
 
 #include "../sqliteroute.h"
 
-class LiitteetRoute : public SQLiteRoute
-{
+class LiitteetRoute : public SQLiteRoute {
 public:
-    LiitteetRoute(SqlModel *model);
+    LiitteetRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 
-    QPair<const QVariant,int> byteArray(SQLiteKysely *kysely, const QByteArray &ba, const QMap<QString,QString> &meta) override;
+    QPair<const QVariant, int> byteArray(SQLiteKysely* kysely, const QByteArray& ba, const QMap<QString, QString>& meta) override;
 
-    QVariant doDelete(const QString &polku) override;
+    QVariant doDelete(const QString& polku) override;
 
     static QString hash(const QByteArray& ba);
 
 protected:
-    int kirjanpidonLiite(const QString& roolinimi, const QByteArray& ba, const QMap<QString,QString>& meta);
-
+    int kirjanpidonLiite(const QString& roolinimi, const QByteArray& ba, const QMap<QString, QString>& meta);
 };
 
 #endif // LIITTEETROUTE_H

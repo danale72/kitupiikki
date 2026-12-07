@@ -26,15 +26,14 @@
 #include <QPainter>
 #include <QPrinter>
 
-
-Naytin::SceneNaytin::SceneNaytin(AbstraktiView *view, QObject *parent)
-    : AbstraktiNaytin (parent),
-      view_(view)
+Naytin::SceneNaytin::SceneNaytin(AbstraktiView* view, QObject* parent)
+    : AbstraktiNaytin(parent)
+    , view_(view)
 {
-    connect( view, &AbstraktiView::tiedostoPudotettu, this, &AbstraktiNaytin::tiedostoPudotettu );
+    connect(view, &AbstraktiView::tiedostoPudotettu, this, &AbstraktiNaytin::tiedostoPudotettu);
 }
 
-QWidget *Naytin::SceneNaytin::widget()
+QWidget* Naytin::SceneNaytin::widget()
 {
     return view_;
 }
@@ -64,7 +63,7 @@ void Naytin::SceneNaytin::paivita() const
     view_->paivita();
 }
 
-void Naytin::SceneNaytin::tulosta(QPrinter *printer) const
+void Naytin::SceneNaytin::tulosta(QPrinter* printer) const
 {
     view_->tulosta(printer);
 }
@@ -83,4 +82,3 @@ void Naytin::SceneNaytin::zoomIn()
 {
     view_->zoomIn();
 }
-

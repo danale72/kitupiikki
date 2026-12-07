@@ -9,15 +9,14 @@
 #include "liite/liitteetmodel.h"
 #include <QSettings>
 
-
-YksityistilienPaattaja::YksityistilienPaattaja(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::YksityistilienPaattaja)
+YksityistilienPaattaja::YksityistilienPaattaja(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::YksityistilienPaattaja)
 {
     ui->setupUi(this);
 
     setAttribute(Qt::WA_DeleteOnClose);
-    restoreGeometry( kp()->settings()->value("YksityistilienPaattajaDialog").toByteArray() );
+    restoreGeometry(kp()->settings()->value("YksityistilienPaattajaDialog").toByteArray());
 }
 
 YksityistilienPaattaja::~YksityistilienPaattaja()
@@ -26,16 +25,17 @@ YksityistilienPaattaja::~YksityistilienPaattaja()
     delete ui;
 }
 
-void YksityistilienPaattaja::alusta(const Tilikausi &kausi, const QVariantMap &data)
+void YksityistilienPaattaja::alusta(const Tilikausi& kausi, const QVariantMap& data)
 {
     kausi_ = kausi;
     data_ = data;
 
-    ui->browser->setHtml( selvitys().html() );
+    ui->browser->setHtml(selvitys().html());
     ui->tiliCombo->suodataTyypilla("B");
 
     int oletusTili = kp()->asetukset()->luku("Yksityistilit/Peruspaaoma");
-    if(oletusTili) ui->tiliCombo->valitseTili(oletusTili);
+    if (oletusTili)
+        ui->tiliCombo->valitseTili(oletusTili);
 }
 
 void YksityistilienPaattaja::accept()
@@ -44,20 +44,21 @@ void YksityistilienPaattaja::accept()
 
     Tosite* tosite = new Tosite(this);
     tosite->asetaTyyppi(TositeTyyppi::YKSITYISTILIEN_PAATTAMINEN);
-    tosite->asetaPvm( kausi_.paattyy().addDays(1) );
-    tosite->asetaOtsikko( tr("Yksityistilien %1 päättäminen").arg(kausi_.kausivaliTekstina()));
-    tosite->asetaSarja(kp()->tositeTyypit()->sarja( TositeTyyppi::YKSITYISTILIEN_PAATTAMINEN ) );;
+    tosite->asetaPvm(kausi_.paattyy().addDays(1));
+    tosite->asetaOtsikko(tr("Yksityistilien %1 päättäminen").arg(kausi_.kausivaliTekstina()));
+    tosite->asetaSarja(kp()->tositeTyypit()->sarja(TositeTyyppi::YKSITYISTILIEN_PAATTAMINEN));
+    ;
 
-    if( ui->paataTilit->isChecked()) {
+    if (ui->paataTilit->isChecked()) {
         Euro summa;
 
         QMapIterator<QString, QVariant> i(data_.value("tilit").toMap());
-        while( i.hasNext()) {
+        while (i.hasNext()) {
             i.next();
             TositeVienti tiliVienti;
-            tiliVienti.setPvm( tosite->pvm() );
-            tiliVienti.setTili( i.key().toInt());
-            tiliVienti.setSelite( tosite->otsikko());
+            tiliVienti.setPvm(tosite->pvm());
+            tiliVienti.setTili(i.key().toInt());
+            tiliVienti.setSelite(tosite->otsikko());
             Euro saldo = Euro::fromString(i.value().toString());
             tiliVienti.setDebet(saldo);
             summa += saldo;
@@ -65,41 +66,41 @@ void YksityistilienPaattaja::accept()
             tosite->viennit()->lisaa(tiliVienti);
         }
         TositeVienti vastaVienti;
-        vastaVienti.setPvm( tosite->pvm());
-        vastaVienti.setTili( ui->tiliCombo->valittuTilinumero());
-        vastaVienti.setSelite( tosite->otsikko());
+        vastaVienti.setPvm(tosite->pvm());
+        vastaVienti.setTili(ui->tiliCombo->valittuTilinumero());
+        vastaVienti.setSelite(tosite->otsikko());
         vastaVienti.setKredit(summa);
         tosite->viennit()->lisaa(vastaVienti);
     }
 
-    if( ui->paataTulos->isChecked()) {
+    if (ui->paataTulos->isChecked()) {
         QString selite = tr("Tilikauden %1 tuloksen päättäminen peruspääomaan").arg(kausi_.kausivaliTekstina());
         Euro tulos = data_.value("tulos").toString();
 
         TositeVienti tulosVienti;
-        tulosVienti.setPvm( tosite->pvm() );
-        tulosVienti.setTili( kp()->tilit()->tiliTyypilla(TiliLaji::EDELLISTENTULOS).numero() );
-        tulosVienti.setSelite( selite );
-        tulosVienti.setDebet( tulos );
+        tulosVienti.setPvm(tosite->pvm());
+        tulosVienti.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::EDELLISTENTULOS).numero());
+        tulosVienti.setSelite(selite);
+        tulosVienti.setDebet(tulos);
         tosite->viennit()->lisaa(tulosVienti);
 
         TositeVienti vastaVienti;
-        vastaVienti.setPvm( tosite->pvm());
-        vastaVienti.setTili( ui->tiliCombo->valittuTilinumero());
-        vastaVienti.setSelite( selite);
+        vastaVienti.setPvm(tosite->pvm());
+        vastaVienti.setTili(ui->tiliCombo->valittuTilinumero());
+        vastaVienti.setSelite(selite);
         vastaVienti.setKredit(tulos);
         tosite->viennit()->lisaa(vastaVienti);
     }
 
-    tosite->liitteet()->lisaa( selvitys().pdf(false, true), "yksityistilit.pdf", "yksityistilit");
-    connect( tosite, &Tosite::talletettu, this, &YksityistilienPaattaja::kirjattu);
+    tosite->liitteet()->lisaa(selvitys().pdf(false, true), "yksityistilit.pdf", "yksityistilit");
+    connect(tosite, &Tosite::talletettu, this, &YksityistilienPaattaja::kirjattu);
     tosite->tallenna();
 }
 
 RaportinKirjoittaja YksityistilienPaattaja::selvitys()
 {
     RaportinKirjoittaja rk;
-    rk.asetaKausiteksti( kausi_.kausivaliTekstina());
+    rk.asetaKausiteksti(kausi_.kausivaliTekstina());
     rk.asetaOtsikko(tr("Yksityistilien päättäminen"));
 
     rk.lisaaVenyvaSarake();
@@ -114,7 +115,7 @@ RaportinKirjoittaja YksityistilienPaattaja::selvitys()
     rk.lisaaRivi(orivi);
 
     QMapIterator<QString, QVariant> i(data_.value("tilit").toMap());
-    while( i.hasNext()) {
+    while (i.hasNext()) {
         i.next();
         RaporttiRivi rivi;
         Tili* tili = kp()->tilit()->tili(i.key().toInt());

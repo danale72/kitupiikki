@@ -8,23 +8,23 @@
 */
 #include "saldocache.h"
 
-bool SaldoCache::onkoValimuistissa(const QString &polku)
+bool SaldoCache::onkoValimuistissa(const QString& polku)
 {
     return polku == QLatin1String("/saldot");
 }
 
-bool SaldoCache::hae(const QString &avain, QVariant *tulos) const
+bool SaldoCache::hae(const QString& avain, QVariant* tulos) const
 {
     auto iter = valimuisti_.constFind(avain);
-    if( iter == valimuisti_.constEnd())
+    if (iter == valimuisti_.constEnd())
         return false;
     *tulos = iter.value();
     return true;
 }
 
-void SaldoCache::tallenna(const QString &avain, const QVariant &tulos)
+void SaldoCache::tallenna(const QString& avain, const QVariant& tulos)
 {
-    if( valimuisti_.size() >= MAKSIMIKOKO )
+    if (valimuisti_.size() >= MAKSIMIKOKO)
         valimuisti_.clear();
     valimuisti_.insert(avain, tulos);
 }
@@ -34,7 +34,7 @@ void SaldoCache::tyhjenna()
     valimuisti_.clear();
 }
 
-QString SaldoCache::avain(const QString &polku, const QString &kysely)
+QString SaldoCache::avain(const QString& polku, const QString& kysely)
 {
     return polku + QLatin1Char('?') + kysely;
 }

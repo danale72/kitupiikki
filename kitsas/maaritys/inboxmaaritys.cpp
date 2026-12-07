@@ -21,15 +21,15 @@
 #include <QFileDialog>
 #include <QSettings>
 
-InboxMaaritys::InboxMaaritys() :
-    ui_(new Ui::InboxMaaritys)
+InboxMaaritys::InboxMaaritys()
+    : ui_(new Ui::InboxMaaritys)
 {
     ui_->setupUi(this);
-    connect( ui_->valitseNappi, &QPushButton::clicked, this, &InboxMaaritys::valitseKansio);
-    connect( ui_->poistaNappi, &QPushButton::clicked, this,  [this] { emit this->tallennaKaytossa(this->onkoMuokattu()); });
-    connect( ui_->kopioNappi, &QPushButton::clicked, this, &InboxMaaritys::valitseKopioKansio);
-    connect( ui_->kopioRadio, &QPushButton::clicked, this, [this] { emit this->tallennaKaytossa(this->onkoMuokattu()); });
-    connect( ui_->poistaRadio , &QPushButton::clicked, this, [this] { this->ui_->kopioEdit->clear(); emit this->tallennaKaytossa(this->onkoMuokattu());});
+    connect(ui_->valitseNappi, &QPushButton::clicked, this, &InboxMaaritys::valitseKansio);
+    connect(ui_->poistaNappi, &QPushButton::clicked, this, [this] { emit this->tallennaKaytossa(this->onkoMuokattu()); });
+    connect(ui_->kopioNappi, &QPushButton::clicked, this, &InboxMaaritys::valitseKopioKansio);
+    connect(ui_->kopioRadio, &QPushButton::clicked, this, [this] { emit this->tallennaKaytossa(this->onkoMuokattu()); });
+    connect(ui_->poistaRadio, &QPushButton::clicked, this, [this] { this->ui_->kopioEdit->clear(); emit this->tallennaKaytossa(this->onkoMuokattu()); });
 }
 
 InboxMaaritys::~InboxMaaritys()
@@ -44,11 +44,10 @@ bool InboxMaaritys::tallenna()
 
     kp()->settings()->setValue("KirjattavienKansio", ui_->kansioEdit->text());
     kp()->settings()->setValue("KirjattavienSiirtoKansio", ui_->kopioEdit->text());
-    kp()->settings()->setValue("KirjattavienSiirto", !ui_->poistaRadio->isChecked() );
+    kp()->settings()->setValue("KirjattavienSiirto", !ui_->poistaRadio->isChecked());
     kp()->settings()->endGroup();
 
-
-    emit kp()->inboxMuuttui();
+    emit kp() -> inboxMuuttui();
     return true;
 }
 
@@ -56,11 +55,11 @@ bool InboxMaaritys::nollaa()
 {
     QString uid = kp()->asetukset()->asetus(AsetusModel::UID);
     kp()->settings()->beginGroup(uid);
-    ui_->kansioEdit->setText( kp()->settings()->value("KirjattavienKansio").toString() );
-    ui_->kopioEdit->setText( kp()->settings()->value("KirjattavienSiirtoKansio").toString());
+    ui_->kansioEdit->setText(kp()->settings()->value("KirjattavienKansio").toString());
+    ui_->kopioEdit->setText(kp()->settings()->value("KirjattavienSiirtoKansio").toString());
     bool poista = !kp()->settings()->value("KirjattavienSiirto").toBool();
-    ui_->poistaRadio->setChecked( poista );
-    ui_->kopioRadio->setChecked( !poista );
+    ui_->poistaRadio->setChecked(poista);
+    ui_->kopioRadio->setChecked(!poista);
     kp()->settings()->endGroup();
     return true;
 }
@@ -69,41 +68,34 @@ bool InboxMaaritys::onkoMuokattu()
 {
     QString uid = kp()->asetukset()->asetus(AsetusModel::UID);
     kp()->settings()->beginGroup(uid);
-    QString kirjattavat = ( kp()->settings()->value("KirjattavienKansio").toString() );
-    QString siirto = ( kp()->settings()->value("KirjattavienSiirtoKansio").toString());
+    QString kirjattavat = (kp()->settings()->value("KirjattavienKansio").toString());
+    QString siirto = (kp()->settings()->value("KirjattavienSiirtoKansio").toString());
     bool poista = !kp()->settings()->value("KirjattavienSiirto").toBool();
     kp()->settings()->endGroup();
 
-
-    return
-        ui_->kansioEdit->text() != kirjattavat ||
-        ui_->kopioEdit->text() != siirto ||
-        ui_->poistaRadio->isChecked() != poista;
-
+    return ui_->kansioEdit->text() != kirjattavat || ui_->kopioEdit->text() != siirto || ui_->poistaRadio->isChecked() != poista;
 }
 
 void InboxMaaritys::valitseKansio()
 {
     QString kansio = QFileDialog::getExistingDirectory(this, tr("Valitse kirjattavien tositteiden kansio"),
-                                                       QDir::homePath());
-    if( !kansio.isEmpty())
+        QDir::homePath());
+    if (!kansio.isEmpty())
         ui_->kansioEdit->setText(kansio);
 
-    ui_->kopioRadio->setEnabled(!kp()->asetukset()->asetus("KirjattavienKansio").isEmpty() );
+    ui_->kopioRadio->setEnabled(!kp()->asetukset()->asetus("KirjattavienKansio").isEmpty());
     emit tallennaKaytossa(onkoMuokattu());
 }
 
 void InboxMaaritys::valitseKopioKansio()
 {
     QString kansio = QFileDialog::getExistingDirectory(this, tr("Valitse kansio, jonne kirjatut siirretään"),
-                                                       QDir::homePath());
-    if( !kansio.isEmpty())
-    {
+        QDir::homePath());
+    if (!kansio.isEmpty()) {
         ui_->kopioEdit->setText(kansio);
         ui_->kopioRadio->setEnabled(true);
         ui_->kopioRadio->setChecked(true);
-    }
-    else {
+    } else {
         ui_->kopioRadio->setEnabled(false);
         ui_->poistaRadio->setChecked(true);
     }

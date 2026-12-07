@@ -19,9 +19,9 @@
 #include "tilikausisivu.h"
 #include <QDate>
 
-TilikausiSivu::TilikausiSivu(UusiVelho* wizard) :
-    ui( new Ui::TilikausiSivu),
-    velho( wizard)
+TilikausiSivu::TilikausiSivu(UusiVelho* wizard)
+    : ui(new Ui::TilikausiSivu)
+    , velho(wizard)
 {
     setTitle(tr("Tilikauden tiedot"));
 
@@ -30,18 +30,17 @@ TilikausiSivu::TilikausiSivu(UusiVelho* wizard) :
 
     int tamavuosi = QDate::currentDate().year();
 
-    connect( ui->ekaAlkaa, SIGNAL(dateChanged(QDate)),
-             this, SLOT(alkuPaivaMuuttui(QDate)));
+    connect(ui->ekaAlkaa, SIGNAL(dateChanged(QDate)),
+        this, SLOT(alkuPaivaMuuttui(QDate)));
 
-    connect( ui->ekaPaattyy, &QDateEdit::dateChanged, this, &TilikausiSivu::loppuPaivaMuuttui);
-    connect( ui->edellinenAlkoi, &QDateEdit::dateChanged, this, &TilikausiSivu::loppuPaivaMuuttui);
+    connect(ui->ekaPaattyy, &QDateEdit::dateChanged, this, &TilikausiSivu::loppuPaivaMuuttui);
+    connect(ui->edellinenAlkoi, &QDateEdit::dateChanged, this, &TilikausiSivu::loppuPaivaMuuttui);
 
-    ui->ekaAlkaa->setDate(QDate(tamavuosi,1,1));
-    ui->ekaPaattyy->setDate(QDate(tamavuosi,12,31));
+    ui->ekaAlkaa->setDate(QDate(tamavuosi, 1, 1));
+    ui->ekaPaattyy->setDate(QDate(tamavuosi, 12, 31));
 
-    ui->edellinenAlkoi->setDate(QDate(tamavuosi-1,1,1));
-        ui->edellinenPaattyi->setDate(QDate(tamavuosi-1,12,31));
-
+    ui->edellinenAlkoi->setDate(QDate(tamavuosi - 1, 1, 1));
+    ui->edellinenPaattyi->setDate(QDate(tamavuosi - 1, 12, 31));
 }
 
 TilikausiSivu::~TilikausiSivu()
@@ -51,21 +50,19 @@ TilikausiSivu::~TilikausiSivu()
 
 bool TilikausiSivu::isComplete() const
 {
-    return( ui->ekaAlkaa->date() < ui->ekaPaattyy->date() && ui->ekaPaattyy->date() <= ui->ekaAlkaa->date().addMonths(18) &&
-            ui->edellinenAlkoi->date() <= ui->edellinenPaattyi->date() && ui->edellinenPaattyi->date() <= ui->edellinenAlkoi->date().addMonths(18));
+    return (ui->ekaAlkaa->date() < ui->ekaPaattyy->date() && ui->ekaPaattyy->date() <= ui->ekaAlkaa->date().addMonths(18) && ui->edellinenAlkoi->date() <= ui->edellinenPaattyi->date() && ui->edellinenPaattyi->date() <= ui->edellinenAlkoi->date().addMonths(18));
 }
 
 bool TilikausiSivu::validatePage()
 {
     velho->tilikaudet_.clear();
 
-    if( !ui->aloittavaTilikausiCheck->isChecked())
-    {
+    if (!ui->aloittavaTilikausiCheck->isChecked()) {
         QVariantMap vanha;
         vanha.insert("alkaa", ui->edellinenAlkoi->date().toString(Qt::ISODate));
         vanha.insert("loppuu", ui->edellinenPaattyi->date().toString(Qt::ISODate));
         velho->tilikaudet_.append(vanha);
-        velho->asetukset_.insert("Tilinavaus",2);
+        velho->asetukset_.insert("Tilinavaus", 2);
         velho->asetukset_.insert("TilinavausPvm", ui->edellinenPaattyi->date());
     } else {
         velho->asetukset_.remove("Tilinavaus");
@@ -78,18 +75,18 @@ bool TilikausiSivu::validatePage()
     velho->tilikaudet_.append(uusi);
 
     velho->asetukset_.insert("TilitPaatetty",
-                             ui->ekaAlkaa->date().addDays(-1).toString(Qt::ISODate));
+        ui->ekaAlkaa->date().addDays(-1).toString(Qt::ISODate));
     velho->asetukset_.insert("AlvAlkaa", ui->ekaAlkaa->date());
 
     return true;
 }
 
-void TilikausiSivu::alkuPaivaMuuttui(const QDate &date)
+void TilikausiSivu::alkuPaivaMuuttui(const QDate& date)
 {
-    ui->ekaPaattyy->setDate( date.addYears(1).addDays(-1)  );
+    ui->ekaPaattyy->setDate(date.addYears(1).addDays(-1));
 
-    ui->edellinenPaattyi->setDate( date.addDays(-1));
-    ui->edellinenAlkoi->setDate( date.addYears(-1));
+    ui->edellinenPaattyi->setDate(date.addDays(-1));
+    ui->edellinenAlkoi->setDate(date.addYears(-1));
 
     loppuPaivaMuuttui();
 }
@@ -97,16 +94,15 @@ void TilikausiSivu::alkuPaivaMuuttui(const QDate &date)
 void TilikausiSivu::loppuPaivaMuuttui()
 {
 
-    if( ui->ekaAlkaa->date() < ui->ekaPaattyy->date() && ui->ekaPaattyy->date() <= ui->ekaAlkaa->date().addMonths(18)  )
+    if (ui->ekaAlkaa->date() < ui->ekaPaattyy->date() && ui->ekaPaattyy->date() <= ui->ekaAlkaa->date().addMonths(18))
         ui->ekaPaattyy->setStyleSheet("color: black;");
     else
         ui->ekaPaattyy->setStyleSheet("color: red;");
 
-    if( ui->edellinenAlkoi->date() <= ui->edellinenPaattyi->date() && ui->edellinenPaattyi->date() <= ui->edellinenAlkoi->date().addMonths(18) )
+    if (ui->edellinenAlkoi->date() <= ui->edellinenPaattyi->date() && ui->edellinenPaattyi->date() <= ui->edellinenAlkoi->date().addMonths(18))
         ui->edellinenAlkoi->setStyleSheet("color: black;");
     else
         ui->edellinenAlkoi->setStyleSheet("color: red");
-
 
     emit completeChanged();
 }

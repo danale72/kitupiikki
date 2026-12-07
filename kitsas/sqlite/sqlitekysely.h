@@ -22,15 +22,14 @@
 #include <QSqlDatabase>
 #include <exception>
 
-
-class SQLiteVirhe : public std::exception
-{
+class SQLiteVirhe : public std::exception {
 public:
     SQLiteVirhe(const QString& selitys = QString(), int virhekoodi = 400);
     SQLiteVirhe(const QSqlQuery& kysely);
 
     QString selitys() const;
     int koodi() const;
+
 private:
     QString selitys_;
     int koodi_;
@@ -38,18 +37,16 @@ private:
 
 class SqlModel;
 
-class SQLiteKysely : public KpKysely
-{
+class SQLiteKysely : public KpKysely {
     Q_OBJECT
 public:
-    SQLiteKysely(SqlModel* parent, Metodi metodi=GET, QString polku = QString());
+    SQLiteKysely(SqlModel* parent, Metodi metodi = GET, QString polku = QString());
     void vastaa(const QVariant& tulos);
-    void vastaaLisayksesta(const QPair<const QVariant,int>& tulos);
+    void vastaaLisayksesta(const QPair<const QVariant, int>& tulos);
 
 public slots:
     void kysy(const QVariant& data = QVariant()) override;
-    virtual void lahetaTiedosto(const QByteArray &ba, const QMap<QString, QString> &meta = QMap<QString,QString>()) override;
-
+    virtual void lahetaTiedosto(const QByteArray& ba, const QMap<QString, QString>& meta = QMap<QString, QString>()) override;
 };
 
 #endif // SQLITEKYSELY_H

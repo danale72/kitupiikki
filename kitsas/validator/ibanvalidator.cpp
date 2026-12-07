@@ -20,53 +20,49 @@
 
 #include <sstream>
 
-IbanValidator::IbanValidator(QObject *parent) :
-    QValidator (parent)
+IbanValidator::IbanValidator(QObject* parent)
+    : QValidator(parent)
 {
-
 }
 
-QValidator::State IbanValidator::validate(QString &input, int & /* pos */) const
+QValidator::State IbanValidator::validate(QString& input, int& /* pos */) const
 {
     return kelpo(input);
 }
 
-QValidator::State IbanValidator::kelpo(const QString &input)
+QValidator::State IbanValidator::kelpo(const QString& input)
 {
     QString str = input.simplified();
     str.remove(' ');
 
-    for(int i=0; i < str.length(); i++)
-    {
+    for (int i = 0; i < str.length(); i++) {
         QChar ch = str.at(i);
-        if( i < 2 && !ch.isUpper())
+        if (i < 2 && !ch.isUpper())
             return Invalid;
-        if( i > 1 && !ch.isDigit() && str.startsWith("FI"))
+        if (i > 1 && !ch.isDigit() && str.startsWith("FI"))
             return Invalid;
-        if( i > 1 && i < 4 && !ch.isDigit())
+        if (i > 1 && i < 4 && !ch.isDigit())
             return Invalid;
     }
-    if( str.length() < 10)
+    if (str.length() < 10)
         return Intermediate;
 
-    if( str.startsWith("FI") && str.length() > 18)
+    if (str.startsWith("FI") && str.length() > 18)
         return Invalid;
-    if( str.startsWith("FI") && str.length() < 18)
+    if (str.startsWith("FI") && str.length() < 18)
         return Intermediate;
-    if( str.length() > 32)
+    if (str.length() > 32)
         return Invalid;
 
-    if( Iban::ibanModulo( str ) == 1)
+    if (Iban::ibanModulo(str) == 1)
         return Acceptable;
-    else if( input.startsWith("FI"))
-        return Invalid;         // Suomalainen IBAN täsmälleen 18 merkkiä
+    else if (input.startsWith("FI"))
+        return Invalid; // Suomalainen IBAN täsmälleen 18 merkkiä
     else
         return Intermediate;
 }
 
-bool IbanValidator::kelpaako(const QString &input)
+bool IbanValidator::kelpaako(const QString& input)
 {
     return kelpo(input) == Acceptable;
 }
-
-

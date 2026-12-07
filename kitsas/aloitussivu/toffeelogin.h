@@ -10,12 +10,11 @@ class ToffeeLogin;
 
 class LoginService;
 
-class ToffeeLogin : public QDialog
-{
+class ToffeeLogin : public QDialog {
     Q_OBJECT
 
 public:
-    explicit ToffeeLogin(QWidget *parent = nullptr);
+    explicit ToffeeLogin(QWidget* parent = nullptr);
     ~ToffeeLogin();
 
     int exec() override;
@@ -26,11 +25,12 @@ private:
     void vaihdaKieli();
     void logged(PilviKayttaja kayttaja);
 
-    Ui::ToffeeLogin *ui;    
+    Ui::ToffeeLogin* ui;
     LoginService* loginService;
 
-    enum { FI, SV, EN };
-
+    enum { FI,
+        SV,
+        EN };
 };
 
 #endif // TOFFEELOGIN_H

@@ -30,17 +30,17 @@ bool Asetukset::kokonainen() const
     return !varmenne.isEmpty() && !avain.isEmpty() && !ohjelmaId.isEmpty() && !ohjelmaAvain.isEmpty();
 }
 
-Ymparisto Asetukset::valittuYmparisto(QSettings *settings)
+Ymparisto Asetukset::valittuYmparisto(QSettings* settings)
 {
     return ymparistoAvaimesta(settings->value(QStringLiteral("Vero/Ymparisto")).toString());
 }
 
-void Asetukset::asetaYmparisto(QSettings *settings, Ymparisto ymparisto)
+void Asetukset::asetaYmparisto(QSettings* settings, Ymparisto ymparisto)
 {
     settings->setValue(QStringLiteral("Vero/Ymparisto"), ymparistoAvain(ymparisto));
 }
 
-Asetukset Asetukset::lataa(QSettings *settings, Ymparisto ymparisto)
+Asetukset Asetukset::lataa(QSettings* settings, Ymparisto ymparisto)
 {
     Asetukset asetukset;
     asetukset.ymparisto = ymparisto;
@@ -52,7 +52,7 @@ Asetukset Asetukset::lataa(QSettings *settings, Ymparisto ymparisto)
     return asetukset;
 }
 
-void Asetukset::tallenna(QSettings *settings) const
+void Asetukset::tallenna(QSettings* settings) const
 {
     settings->setValue(asetusAvain(ymparisto, QStringLiteral("Varmenne")), varmenne);
     settings->setValue(asetusAvain(ymparisto, QStringLiteral("Avain")), this->avain);
@@ -61,4 +61,4 @@ void Asetukset::tallenna(QSettings *settings) const
     settings->setValue(asetusAvain(ymparisto, QStringLiteral("Tilitoimisto")), tilitoimisto);
 }
 
-}   // namespace Vero
+} // namespace Vero

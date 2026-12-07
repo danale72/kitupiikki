@@ -1,17 +1,15 @@
 #ifndef RAPORTINLAATIJA_H
 #define RAPORTINLAATIJA_H
 
-
 #include <QObject>
 #include "raporttivalinnat.h"
 #include "raportinkirjoittaja.h"
 
 class LaatijanRaportti;
-class RaportinLaatija : public QObject
-{
+class RaportinLaatija : public QObject {
     Q_OBJECT
 public:
-    RaportinLaatija(QObject *parent = nullptr);
+    RaportinLaatija(QObject* parent = nullptr);
 
     void laadi(const RaporttiValinnat& valinnat);
 
@@ -21,7 +19,6 @@ public:
 signals:
     void raporttiValmis(const RaportinKirjoittaja& kirjoittaja, const RaporttiValinnat& valinnat);
     void tyhjaRaportti(const RaporttiValinnat& valinnat);
-
 };
 
 #endif // RAPORTINLAATIJA_H

@@ -5,13 +5,13 @@
 
 class QWebEngineView;
 
-class HubToimistoSivu : public KitupiikkiSivu
-{
+class HubToimistoSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
-    enum Jarjestelma { ADMIN, MAJAVA};
+    enum Jarjestelma { ADMIN,
+        MAJAVA };
 
-    HubToimistoSivu(QWidget *parent, Jarjestelma jarjestelma = ADMIN);
+    HubToimistoSivu(QWidget* parent, Jarjestelma jarjestelma = ADMIN);
 
     void siirrySivulle() override;
 

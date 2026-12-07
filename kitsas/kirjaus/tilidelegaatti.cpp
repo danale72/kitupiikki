@@ -23,37 +23,36 @@
 
 #include "db/tilinvalintadialogi.h"
 
-TiliDelegaatti::TiliDelegaatti(QObject *parent) :
-    QItemDelegate(parent)
+TiliDelegaatti::TiliDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *TiliDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /* option */, const QModelIndex & /* index */) const
+QWidget* TiliDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /* option */, const QModelIndex& /* index */) const
 {
-    TilinvalintaLineDelegaatille *editor = new TilinvalintaLineDelegaatille(parent);
+    TilinvalintaLineDelegaatille* editor = new TilinvalintaLineDelegaatille(parent);
     editor->etsiKayttoon(etsiKaytossa_);
-    if(naytaKaikki_) editor->naytaKaikki();
+    if (naytaKaikki_)
+        editor->naytaKaikki();
     return editor;
 }
 
-void TiliDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void TiliDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    TilinvalintaLineDelegaatille *tilinvalinta = qobject_cast<TilinvalintaLineDelegaatille*>(editor);
-    tilinvalinta->valitseTiliNumerolla( index.data(TositeViennit::TiliNumeroRooli).toInt() );
-
+    TilinvalintaLineDelegaatille* tilinvalinta = qobject_cast<TilinvalintaLineDelegaatille*>(editor);
+    tilinvalinta->valitseTiliNumerolla(index.data(TositeViennit::TiliNumeroRooli).toInt());
 }
 
-void TiliDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void TiliDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    TilinvalintaLineDelegaatille *tilieditor = qobject_cast<TilinvalintaLineDelegaatille*>(editor);
+    TilinvalintaLineDelegaatille* tilieditor = qobject_cast<TilinvalintaLineDelegaatille*>(editor);
 
     QString alku = tilieditor->tilinimiAlkaa();
 
-    if( !alku.isEmpty() && etsiKaytossa_) {
+    if (!alku.isEmpty() && etsiKaytossa_) {
 
         TilinValintaDialogi* dlg = new TilinValintaDialogi();
-        if( alku.startsWith("*")) {
+        if (alku.startsWith("*")) {
             dlg->valitse(alku.mid(1).toInt());
         } else {
             dlg->suodata(alku);
@@ -62,15 +61,13 @@ void TiliDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, co
         int rivi = index.row();
         int sarake = index.column();
         connect(dlg, &TilinValintaDialogi::tiliValittu, this,
-                [model, rivi, sarake] (int tilinumero) { model->setData( model->index(rivi, sarake), tilinumero);} );
+            [model, rivi, sarake](int tilinumero) { model->setData(model->index(rivi, sarake), tilinumero); });
 
         dlg->show();
 
         // model->setData(index, tilieditor->tilinimiAlkaa() );
-    }
-    else
+    } else
         model->setData(index, tilieditor->valittuTilinumero());
-
 }
 
 void TiliDelegaatti::etsiKayttoon(bool onko)
@@ -82,8 +79,3 @@ void TiliDelegaatti::naytaKaikki()
 {
     naytaKaikki_ = true;
 }
-
-
-
-
-

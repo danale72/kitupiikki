@@ -29,12 +29,11 @@ class VastikeLaskutus;
 
 class QProgressDialog;
 
-class VastikeLaskutus : public QDialog
-{
+class VastikeLaskutus : public QDialog {
     Q_OBJECT
 
 public:
-    explicit VastikeLaskutus(QWidget *parent = nullptr);
+    explicit VastikeLaskutus(QWidget* parent = nullptr);
     void laskuta(const QList<int>& huoneistot);
     ~VastikeLaskutus();
 
@@ -49,7 +48,7 @@ protected:
     void tallennettu(QVariant* data);
 
 private:
-    Ui::VastikeLaskutus *ui;
+    Ui::VastikeLaskutus* ui;
 
     QQueue<int> jono_;
 

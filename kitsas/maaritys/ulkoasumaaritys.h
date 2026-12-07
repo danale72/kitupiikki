@@ -22,11 +22,10 @@
 #include <QFont>
 
 namespace Ui {
-    class Ulkoasu;
+class Ulkoasu;
 }
 
-class UlkoasuMaaritys : public MaaritysWidget
-{
+class UlkoasuMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     UlkoasuMaaritys();
@@ -35,14 +34,15 @@ public:
     bool nollaa() override;
     bool naytetaankoTallennus() override { return false; }
 
-protected slots:    
+protected slots:
     void asetaFontti();
     void naytaSaldot(bool naytetaanko);
     void vaihdaKieli();
     void vaihdaTilikarttaKieli();
 
 private:
-    Ui::Ulkoasu *ui;
+    Ui::Ulkoasu* ui;
+
 public:
     static QFont oletusfontti__;
 };

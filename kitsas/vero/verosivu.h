@@ -36,11 +36,10 @@ class VeroPalvelu;
  * Sivulta haetaan asiakkaalle osoitetut kirjeet ja alv-ilmoitukset sekä
  * lähetetään alv-ilmoitus. Vaihdetut sanomat tallentuvat tositteiksi.
  */
-class VeroSivu : public KitupiikkiSivu
-{
+class VeroSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
-    explicit VeroSivu(QWidget *parent = nullptr);
+    explicit VeroSivu(QWidget* parent = nullptr);
 
     void siirrySivulle() override;
     QString ohjeSivunNimi() override { return "vero"; }
@@ -63,7 +62,7 @@ private:
     int valittuRivi() const;
     void kirjaa(const QString& teksti);
     void varmistaJaLaheta(int alvTositeId, const QDate& loppuu, bool korvaava, const QString& syy,
-                          Vero::LahetysTila vahvistettuTila, const QString& vahvistus);
+        Vero::LahetysTila vahvistettuTila, const QString& vahvistus);
 
     QLabel* otsikko_;
     QTableWidget* taulu_;
@@ -76,7 +75,7 @@ private:
 
     VeroPalvelu* palvelu_;
     bool kaynnissa_ = false;
-    quint64 sukupolvi_ = 0;     ///< Kasvaa kirjanpidon vaihtuessa, jolloin vanhat vastaukset hylätään
+    quint64 sukupolvi_ = 0; ///< Kasvaa kirjanpidon vaihtuessa, jolloin vanhat vastaukset hylätään
 };
 
 #endif // VEROSIVU_H

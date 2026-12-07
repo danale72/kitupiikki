@@ -6,14 +6,14 @@
 
 class QFormLayout;
 
-class ExtraDialog : public QDialog
-{
+class ExtraDialog : public QDialog {
     Q_OBJECT
 public:
     ExtraDialog(QWidget* parent = nullptr);
     void init(const QString& title, const QVariantMap& map, const QVariantMap& values = QVariantMap());
 
     QVariantMap values();
+
 protected:
     QFormLayout* initFields(const QVariantList& fields, const QVariantMap& values);
 };

@@ -26,9 +26,9 @@ Postinumerot::Postinumerot()
 {
 }
 
-QString Postinumerot::toimipaikka(const QString &postinumero)
+QString Postinumerot::toimipaikka(const QString& postinumero)
 {
-    if( numerot__.toimipaikat_.isEmpty())
+    if (numerot__.toimipaikat_.isEmpty())
         numerot__.alusta();
 
     return numerot__.toimipaikat_.value(postinumero);
@@ -39,10 +39,10 @@ void Postinumerot::alusta()
     QFile in(":/lasku/postcode.json");
     in.open(QFile::ReadOnly | QFile::Text);
 
-    QJsonDocument doc = QJsonDocument::fromJson( in.readAll() );
+    QJsonDocument doc = QJsonDocument::fromJson(in.readAll());
     QJsonObject obj = doc.object(); // Thanks asmolero (#1242)
-    for( auto i = obj.constBegin(); i != obj.constEnd(); ++i  )
-        toimipaikat_.insert( i.key(), i.value().toString() );
+    for (auto i = obj.constBegin(); i != obj.constEnd(); ++i)
+        toimipaikat_.insert(i.key(), i.value().toString());
 }
 
 Postinumerot Postinumerot::numerot__;

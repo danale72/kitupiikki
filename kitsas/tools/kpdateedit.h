@@ -32,11 +32,10 @@ class QCalendarWidget;
  * Kirjanpidon päivämäärien syöttöwidget. Osittain yhteensopiva QDateEditin kanssa.
  *
  */
-class KpDateEdit : public QLineEdit
-{
+class KpDateEdit : public QLineEdit {
     Q_OBJECT
 public:
-    KpDateEdit(QWidget *parent = nullptr);
+    KpDateEdit(QWidget* parent = nullptr);
     ~KpDateEdit() override;
 
     QSize sizeHint() const override;
@@ -74,7 +73,6 @@ signals:
      */
     void dateChanged(const QDate& date);
 
-
 public slots:
     /**
      * @brief Näyttää kalenterin
@@ -102,23 +100,22 @@ public slots:
      */
     void setEnabled(bool enabled);
 
-
 protected:
     void setDateInternal(const QDate& date);
 
-protected slots:    
+protected slots:
     void setDateFromPopUp(const QDate& date);
-    void editMuuttui(const QString &uusipvm);
+    void editMuuttui(const QString& uusipvm);
 
 protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void focusInEvent(QFocusEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
 
-    QCalendarWidget *kalenteri_;
+    QCalendarWidget* kalenteri_;
 
     QDate date_;
     QDate minDate_;
@@ -128,14 +125,13 @@ protected:
     bool nullMahdollinen_;
     qint64 suljettu_;
     QDate oletuspaiva_;
-
-
 };
 
 class KpDateEditDelegaatille : public KpDateEdit {
     Q_OBJECT
 public:
-    KpDateEditDelegaatille(QWidget *parent = nullptr);
+    KpDateEditDelegaatille(QWidget* parent = nullptr);
+
 protected:
     void keyPressEvent(QKeyEvent* event) override;
 };

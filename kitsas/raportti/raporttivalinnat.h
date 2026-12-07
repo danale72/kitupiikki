@@ -5,8 +5,7 @@
 #include <QVariantMap>
 #include <QDate>
 
-class RaporttiValintaSarake
-{
+class RaporttiValintaSarake {
 public:
     enum SarakeTyyppi {
         Toteutunut,
@@ -19,11 +18,10 @@ public:
     RaporttiValintaSarake(const QDate& loppuPvm);
     RaporttiValintaSarake(const QDate& alkuPvm, const QDate& loppuPvm, SarakeTyyppi tyyppi = Toteutunut);
 
-    QDate alkuPvm() const { return alkuPvm_;}
-    QDate loppuPvm() const { return loppuPvm_;}
-    QDate pvm() const { return loppuPvm_;}
-    SarakeTyyppi tyyppi() const { return tyyppi_;}
-
+    QDate alkuPvm() const { return alkuPvm_; }
+    QDate loppuPvm() const { return loppuPvm_; }
+    QDate pvm() const { return loppuPvm_; }
+    SarakeTyyppi tyyppi() const { return tyyppi_; }
 
 protected:
     QDate alkuPvm_;
@@ -31,11 +29,8 @@ protected:
     SarakeTyyppi tyyppi_;
 };
 
-
-class RaporttiValinnat
-{
+class RaporttiValinnat {
 public:
-
     enum Valinta {
         Tyyppi,
         Kieli,
@@ -82,21 +77,20 @@ public:
 
     void aseta(Valinta valinta, QVariant arvo = true);
 
-    QVariant arvo(Valinta valinta) const { return valinnat_.value(valinta);};
-    bool onko(Valinta valinta) const { return valinnat_.value(valinta, QVariant(false)).toBool();}
+    QVariant arvo(Valinta valinta) const { return valinnat_.value(valinta); };
+    bool onko(Valinta valinta) const { return valinnat_.value(valinta, QVariant(false)).toBool(); }
 
     void tyhjennaSarakkeet();
     void lisaaSarake(const RaporttiValintaSarake& sarake);
     void asetaSarakkeet(QList<RaporttiValintaSarake> sarakkeet);
-    QList<RaporttiValintaSarake> sarakkeet() const { return sarakkeet_;}
+    QList<RaporttiValintaSarake> sarakkeet() const { return sarakkeet_; }
 
-    void nollaa();    
+    void nollaa();
     QString nimi() const;
 
 protected:
-    QMap<Valinta,QVariant> valinnat_;
+    QMap<Valinta, QVariant> valinnat_;
     QList<RaporttiValintaSarake> sarakkeet_;
-
 };
 
 #endif // RAPORTTIVALINNAT_H

@@ -22,20 +22,19 @@
 
 class KitsasInterface;
 
-class TaydennysViennit
-{
+class TaydennysViennit {
 public:
-    TaydennysViennit(KitsasInterface *interface);
+    TaydennysViennit(KitsasInterface* interface);
 
     void asetaEra(int eraId, QVariantList alkuperaisviennit);
-    int eraId() const { return eraId_;}
+    int eraId() const { return eraId_; }
 
-    QList<TositeVienti> viennit(const QVariantList &omatViennit) const;
+    QList<TositeVienti> viennit(const QVariantList& omatViennit) const;
 
     static void asetaKitsas(KitsasInterface* interface);
 
-    void asetaDebetId(int id) { taydennysDebetId_ = id;}
-    void asetaKreditId(int id) { taydennysKreditId_ = id;}
+    void asetaDebetId(int id) { taydennysDebetId_ = id; }
+    void asetaKreditId(int id) { taydennysKreditId_ = id; }
 
 private:
     QList<TositeVienti> alkuperaiset_;

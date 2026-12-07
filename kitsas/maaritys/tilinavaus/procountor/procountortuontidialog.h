@@ -10,12 +10,11 @@ namespace Ui {
 class ProcountorTuontiDialog;
 }
 
-class ProcountorTuontiDialog : public QDialog
-{
+class ProcountorTuontiDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit ProcountorTuontiDialog(QWidget *parent, TilinavausModel* tilinavaus);
+    explicit ProcountorTuontiDialog(QWidget* parent, TilinavausModel* tilinavaus);
     ~ProcountorTuontiDialog();
 
 protected:
@@ -25,17 +24,16 @@ protected:
 
     void paivitaRuksit();
 
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dragMoveEvent(QDragMoveEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dragMoveEvent(QDragMoveEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
 
     void accept() override;
 
-
 private:
-    Ui::ProcountorTuontiDialog *ui;
+    Ui::ProcountorTuontiDialog* ui;
 
-    TilinavausModel *tilinavaus_;
+    TilinavausModel* tilinavaus_;
 
     ProcountorTuontiTiedosto taseEdellinen_;
     ProcountorTuontiTiedosto tulosEdellinen_;

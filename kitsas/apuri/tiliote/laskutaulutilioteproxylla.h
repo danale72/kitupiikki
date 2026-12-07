@@ -21,13 +21,12 @@
 #include "model/euro.h"
 class TilioteModel;
 
-class LaskuTauluTilioteProxylla : public LaskuTauluModel
-{
+class LaskuTauluTilioteProxylla : public LaskuTauluModel {
     Q_OBJECT
 public:
-    LaskuTauluTilioteProxylla(QObject *parent, TilioteModel *tiliote);
+    LaskuTauluTilioteProxylla(QObject* parent, TilioteModel* tiliote);
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void paivitaSuoritukset();
 
@@ -35,7 +34,7 @@ protected:
     void tietoSaapuu(QVariant* var) override;
 
     TilioteModel* tiliote_;
-    QMap<int,Euro> suoritukset_;
+    QMap<int, Euro> suoritukset_;
 };
 
 #endif // LASKUTAULUTILIOTEPROXYLLA_H

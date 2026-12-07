@@ -25,8 +25,7 @@
  * Opens a real Kitsas bookkeeping on SQLite and PostgreSQL through
  * Kirjanpito / SQLiteModel / PostgresModel (one backend at a time).
  */
-class TestDb
-{
+class TestDb {
 public:
     static const QStringList kTables;
 
@@ -43,16 +42,16 @@ public:
     bool postgresKaytossa() const { return postgresKaytossa_; }
     QString postgresVirhe() const { return postgresVirhe_; }
 
-    SqlModel *sqlModel() const;
+    SqlModel* sqlModel() const;
     QSqlDatabase sql() const;
 
     QVariant kysy(const QString& polku,
-                  KpKysely::Metodi metodi = KpKysely::GET,
-                  const QVariant& data = QVariant());
+        KpKysely::Metodi metodi = KpKysely::GET,
+        const QVariant& data = QVariant());
     QVariant lahetaTiedosto(const QString& polku,
-                            const QByteArray& data,
-                            const QMap<QString, QString>& meta = {},
-                            KpKysely::Metodi metodi = KpKysely::POST);
+        const QByteArray& data,
+        const QMap<QString, QString>& meta = {},
+        KpKysely::Metodi metodi = KpKysely::POST);
 
     static QVariantMap initials();
     static PostgresYhteys postgresYhteys();

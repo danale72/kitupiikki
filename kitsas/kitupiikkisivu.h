@@ -23,11 +23,10 @@
 /**
  * @brief Kantaluokka pääikkunassa näytettäville sivuille
  */
-class KitupiikkiSivu : public QWidget
-{
+class KitupiikkiSivu : public QWidget {
     Q_OBJECT
 public:
-    explicit KitupiikkiSivu(QWidget *parent = nullptr);
+    explicit KitupiikkiSivu(QWidget* parent = nullptr);
 
     /**
      * @brief Kutsutaan, kun ollaan siirtymässä toiselle sivulle
@@ -38,7 +37,7 @@ public:
     /**
      * @brief Kutsutaan, kun tälle sivulle ollaan siirtymässä
      */
-    virtual void siirrySivulle() {}
+    virtual void siirrySivulle() { }
 
     /**
      * @brief Sivu, jonne ohje ohjaa ;)
@@ -47,7 +46,6 @@ public:
     virtual QString ohjeSivunNimi() { return ""; }
 
 signals:
-
 
 public slots:
 };

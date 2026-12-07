@@ -25,12 +25,11 @@ namespace Ui {
 class VakioViiteDlg;
 }
 
-class VakioViiteDlg : public QDialog
-{
+class VakioViiteDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit VakioViiteDlg(VakioViiteModel* model, QWidget *parent = nullptr);
+    explicit VakioViiteDlg(VakioViiteModel* model, QWidget* parent = nullptr);
     ~VakioViiteDlg() override;
 
     void muokkaa(const QVariantMap& map);
@@ -45,7 +44,7 @@ private:
 
     VakioViiteModel* model_;
 
-    Ui::VakioViiteDlg *ui;
+    Ui::VakioViiteDlg* ui;
 };
 
 #endif // VAKIOVIITEDLG_H

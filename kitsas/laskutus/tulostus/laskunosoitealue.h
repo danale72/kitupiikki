@@ -26,28 +26,30 @@ class KitsasInterface;
 class QPainter;
 class QPagedPaintDevice;
 
-class LaskunOsoiteAlue
-{
+class LaskunOsoiteAlue {
 public:
-    LaskunOsoiteAlue( KitsasInterface* kitsas);
+    LaskunOsoiteAlue(KitsasInterface* kitsas);
     void lataa(const Tosite& tosite, bool tulostaFinland);
 
     qreal laske(QPainter* painter, QPagedPaintDevice* device);
     void piirra(QPainter* painter);
 
-    qreal korkeus() const { return korkeus_;}
-    qreal leveys() const { return  leveys_;}
+    qreal korkeus() const { return korkeus_; }
+    qreal leveys() const { return leveys_; }
 
-    QString vastaanottaja() const { return vastaanottaja_;}
+    QString vastaanottaja() const { return vastaanottaja_; }
 
 protected:
-    QRect kuorenIkkuna(QPagedPaintDevice *device) const;
+    QRect kuorenIkkuna(QPagedPaintDevice* device) const;
 
     bool isoIkkuna() const;
 
 private:
-    enum LogoSijainti { EILOGOA, VIERESSA, YLLA, VAINLOGO };
-    KitsasInterface *kitsas_;
+    enum LogoSijainti { EILOGOA,
+        VIERESSA,
+        YLLA,
+        VAINLOGO };
+    KitsasInterface* kitsas_;
 
     const int fonttikoko_ = 10;
 

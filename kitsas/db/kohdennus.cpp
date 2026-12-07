@@ -21,21 +21,19 @@
 
 #include "kohdennus.h"
 
-
-
 Kohdennus::Kohdennus(int tyyppi)
-    : KantaVariantti(), tyyppi_(tyyppi)
+    : KantaVariantti()
+    , tyyppi_(tyyppi)
 {
-
 }
 
-Kohdennus::Kohdennus(QVariantMap &data) :
-    KantaVariantti(data)
+Kohdennus::Kohdennus(QVariantMap& data)
+    : KantaVariantti(data)
 {
     id_ = data_.take("id").toInt();
 
     tyyppi_ = data_.take("tyyppi").toInt();
-    nimi_.aseta( data_.take("nimi"));
+    nimi_.aseta(data_.take("nimi"));
     kuuluu_ = data.take("kuuluu").toInt();
     vienteja_ = data.take("lkm").toInt();
     vienteja_ += data.take("mlkm").toInt();
@@ -43,23 +41,22 @@ Kohdennus::Kohdennus(QVariantMap &data) :
 
 QIcon Kohdennus::tyyppiKuvake() const
 {
-    if( tyyppi() == KUSTANNUSPAIKKA)
+    if (tyyppi() == KUSTANNUSPAIKKA)
         return QIcon(":/pic/kohdennus.png");
-    else if( tyyppi() == PROJEKTI )
+    else if (tyyppi() == PROJEKTI)
         return QIcon(":/pic/projekti.png");
-    else if( tyyppi() == MERKKAUS )
+    else if (tyyppi() == MERKKAUS)
         return QIcon(":/pic/tag.png");
     else
         return QIcon(":/pic/tyhja.png");
 }
-
 
 void Kohdennus::asetaId(int id)
 {
     id_ = id;
 }
 
-void Kohdennus::asetaNimi(const QString &nimi, const QString &kieli)
+void Kohdennus::asetaNimi(const QString& nimi, const QString& kieli)
 {
     nimi_.aseta(nimi, kieli);
 }
@@ -67,7 +64,7 @@ void Kohdennus::asetaNimi(const QString &nimi, const QString &kieli)
 void Kohdennus::asetaTyyppi(Kohdennus::KohdennusTyyppi tyyppi)
 {
     tyyppi_ = tyyppi;
-    if( tyyppi != PROJEKTI)
+    if (tyyppi != PROJEKTI)
         kuuluu_ = 0;
 }
 
@@ -80,12 +77,11 @@ QVariantMap Kohdennus::data() const
 {
     QVariantMap map(KantaVariantti::data());
 
-    if(id())
+    if (id())
         map.insert("id", id());
     map.insert("nimi", nimi_.map());
     map.insert("tyyppi", tyyppi());
-    if( tyyppi() == PROJEKTI)
+    if (tyyppi() == PROJEKTI)
         map.insert("kuuluu", kuuluu());
     return map;
 }
-

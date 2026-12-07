@@ -19,31 +19,30 @@
 
 #include "avauserakantamodel.h"
 
-class AvausKohdennusModel : public AvausEraKantaModel
-{
+class AvausKohdennusModel : public AvausEraKantaModel {
     Q_OBJECT
 public:
-    enum { KOHDENNUS, SALDO};
+    enum { KOHDENNUS,
+        SALDO };
 
-    AvausKohdennusModel(QObject *parent = nullptr);
+    AvausKohdennusModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     // Editable:
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
 protected:
     QList<Kohdennus> kohdennukset_;
-
 };
 
 #endif // AVAUSKOHDENNUSMODEL_H

@@ -30,8 +30,7 @@ class Perusvalinnat;
 /**
  * @brief Määrityswidget perusvalinnoille (nimi, y-tunnus, logo)
  */
-class Perusvalinnat : public TallentavaMaaritysWidget
-{
+class Perusvalinnat : public TallentavaMaaritysWidget {
     Q_OBJECT
 
 public:
@@ -39,7 +38,7 @@ public:
     ~Perusvalinnat() override;
 
 public:
-    QString ohjesivu() override { return "asetukset/perusvalinnat";}
+    QString ohjesivu() override { return "asetukset/perusvalinnat"; }
 
     bool nollaa() override;
     bool onkoMuokattu() override;
@@ -60,7 +59,7 @@ private:
     void kokoSaapuu(QVariant* data);
 
 private:
-    Ui::Perusvalinnat *ui;
+    Ui::Perusvalinnat* ui;
 };
 
 #endif // PERUSVALINNAT_H

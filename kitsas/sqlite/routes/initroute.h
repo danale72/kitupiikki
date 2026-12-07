@@ -19,19 +19,18 @@
 
 #include "../sqliteroute.h"
 
-class InitRoute : public SQLiteRoute
-{
+class InitRoute : public SQLiteRoute {
 public:
-    InitRoute(SqlModel *model);
+    InitRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery& urlquery = QUrlQuery()) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 
-    QVariant patch(const QString &polku, const QVariant &data) override;
+    QVariant patch(const QString& polku, const QVariant& data) override;
 
 protected:
     /** @return onnistuivatko kaikki kirjoitukset */
     bool paivitaAsetukset(const QVariantMap& map);
-    bool paivitaTilit(const QVariantList &list);
+    bool paivitaTilit(const QVariantList& list);
 };
 
 #endif // INITROUTE_H

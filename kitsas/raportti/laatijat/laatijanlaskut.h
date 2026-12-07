@@ -3,13 +3,13 @@
 
 #include "laatijanraportti.h"
 
-class LaatijanLaskut : public LaatijanRaportti
-{
+class LaatijanLaskut : public LaatijanRaportti {
     Q_OBJECT
 public:
-    LaatijanLaskut(RaportinLaatija *laatija, const RaporttiValinnat& valinnat);
+    LaatijanLaskut(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
 
     void laadi() override;
+
 private:
     void dataSaapuu(QVariant* data);
     bool lajitteluVertailu(const QVariant& eka, const QVariant& toka);

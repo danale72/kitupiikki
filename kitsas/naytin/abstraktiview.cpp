@@ -23,22 +23,21 @@
 
 #include <QDebug>
 
-Naytin::AbstraktiView::AbstraktiView() :
-    QGraphicsView(),
-    skene_(new NaytinScene(this))
-{    
+Naytin::AbstraktiView::AbstraktiView()
+    : QGraphicsView()
+    , skene_(new NaytinScene(this))
+{
     setScene(skene_);
-    connect( skene_, &Naytin::NaytinScene::tiedostoPudotettu, this, &AbstraktiView::tiedostoPudotettu);
+    connect(skene_, &Naytin::NaytinScene::tiedostoPudotettu, this, &AbstraktiView::tiedostoPudotettu);
 
     setDragMode(QGraphicsView::ScrollHandDrag);
     setBackgroundBrush(QBrush(Qt::darkGray));
 
-    zoomaus_ = kp()->settings()->value("LiiteZoom",100).toInt() / 100.0;
+    zoomaus_ = kp()->settings()->value("LiiteZoom", 100).toInt() / 100.0;
 }
 
 Naytin::AbstraktiView::~AbstraktiView()
 {
-
 }
 
 void Naytin::AbstraktiView::zoomOut()
@@ -58,7 +57,7 @@ void Naytin::AbstraktiView::salliPudotus(bool sallittu)
     skene_->salliPudotus(sallittu);
 }
 
-void Naytin::AbstraktiView::resizeEvent(QResizeEvent * /* event */)
+void Naytin::AbstraktiView::resizeEvent(QResizeEvent* /* event */)
 {
     paivita();
 }

@@ -23,13 +23,11 @@
 /**
  * @brief Budjettivertailujen tulostaminen tulosraporteista
  */
-class Budjettivertailu : public RaporttiWidget
-{
+class Budjettivertailu : public RaporttiWidget {
     Q_OBJECT
 public:
     Budjettivertailu();
     ~Budjettivertailu() override;
-
 
 protected slots:
     void paivitaMuodot();
@@ -41,7 +39,7 @@ protected:
     void tallenna() override;
 
 protected:
-    Ui::Budjettivertailu *ui;
+    Ui::Budjettivertailu* ui;
     QString kaava_;
 };
 

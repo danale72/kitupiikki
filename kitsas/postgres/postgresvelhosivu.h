@@ -15,21 +15,20 @@
 class QLineEdit;
 class QSpinBox;
 
-class PostgresVelhoSivu : public QWizardPage
-{
+class PostgresVelhoSivu : public QWizardPage {
     Q_OBJECT
 public:
-    explicit PostgresVelhoSivu(QWidget *parent = nullptr);
+    explicit PostgresVelhoSivu(QWidget* parent = nullptr);
 
     PostgresYhteys yhteys() const;
     bool validatePage() override;
 
 private:
-    QLineEdit *hostEdit_;
-    QSpinBox *portSpin_;
-    QLineEdit *databaseEdit_;
-    QLineEdit *usernameEdit_;
-    QLineEdit *passwordEdit_;
+    QLineEdit* hostEdit_;
+    QSpinBox* portSpin_;
+    QLineEdit* databaseEdit_;
+    QLineEdit* usernameEdit_;
+    QLineEdit* passwordEdit_;
 };
 
 #endif // POSTGRESVELHOSIVU_H

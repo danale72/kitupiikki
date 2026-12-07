@@ -25,24 +25,21 @@
 
 #include "kohdennus.h"
 
-
 /**
  * @brief Kohdennusten luettelo
  *
  *
  */
-class KohdennusModel : public QAbstractTableModel
-{
+class KohdennusModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-
-    enum Sarake
-    {
-        NIMI, ALKAA, PAATTYY
+    enum Sarake {
+        NIMI,
+        ALKAA,
+        PAATTYY
     };
 
-    enum
-    {
+    enum {
         IdRooli = Qt::UserRole + 1,
         TyyppiRooli = Qt::UserRole + 2,
         NimiRooli = Qt::UserRole + 3,
@@ -52,22 +49,21 @@ public:
         KuuluuRooli = Qt::UserRole + 7
     };
 
-    KohdennusModel(QObject *parent = nullptr);
+    KohdennusModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent) const;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const;
+    int columnCount(const QModelIndex& parent) const;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
-
+    QVariant data(const QModelIndex& index, int role) const;
 
     QString nimi(int id) const;
 
-    Kohdennus* pkohdennus(int indeksi) { return &kohdennukset_[indeksi];}
+    Kohdennus* pkohdennus(int indeksi) { return &kohdennukset_[indeksi]; }
 
     Kohdennus kohdennus(const int id) const;
     Kohdennus kohdennus(const QString& nimi) const;
     QList<Kohdennus> kohdennukset() const;
-    QList<Kohdennus> vainKohdennukset(const QDate &pvm) const;
+    QList<Kohdennus> vainKohdennukset(const QDate& pvm) const;
 
     /**
      * @brief Onko määritelty kustannuspaikkoja tai projekteja
@@ -100,13 +96,11 @@ public slots:
     void paivita();
 
 protected slots:
-    void lataaData(const QVariant* lista);    
+    void lataaData(const QVariant* lista);
 
 protected:
     QList<Kohdennus> kohdennukset_;
     QList<int> poistetutIdt_;
-
-
 };
 
 #endif // KOHDENNUSMODEL_H

@@ -22,24 +22,21 @@
 #include <QSet>
 
 namespace Ui {
-    class KayttoOikeudet;
-    class OikeusWidget;
+class KayttoOikeudet;
+class OikeusWidget;
 }
 
-
-
-class KayttoOikeusSivu : public MaaritysWidget
-{
+class KayttoOikeusSivu : public MaaritysWidget {
     Q_OBJECT
 public:
     KayttoOikeusSivu();
     ~KayttoOikeusSivu() override;
 
     bool nollaa() override;
-    bool naytetaankoTallennus() override { return false;}
+    bool naytetaankoTallennus() override { return false; }
 
 private:
-    void naytaValittu(const QModelIndex &index);
+    void naytaValittu(const QModelIndex& index);
     void malliNollattu();
     void tarkastaNimi();
     void lisaaKayttaja();
@@ -53,11 +50,11 @@ private:
 
 private:
     Ui::KayttoOikeudet* ui;
-    Ui::OikeusWidget *oikeusUi;
+    Ui::OikeusWidget* oikeusUi;
     KayttooikeusModel* model;
 
     QString nykyisenEmail_;
-    QString haettuNimi_;    
+    QString haettuNimi_;
     bool omistaja_;
 };
 

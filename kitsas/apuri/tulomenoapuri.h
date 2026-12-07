@@ -32,12 +32,11 @@ namespace Ui {
 class TuloMenoApuri;
 }
 
-class TuloMenoApuri : public ApuriWidget
-{
-    Q_OBJECT    
+class TuloMenoApuri : public ApuriWidget {
+    Q_OBJECT
 
 public:
-    TuloMenoApuri(QWidget *parent = nullptr, Tosite* tosite = nullptr);
+    TuloMenoApuri(QWidget* parent = nullptr, Tosite* tosite = nullptr);
     virtual ~TuloMenoApuri() override;
 
     void otaFokus() override;
@@ -59,7 +58,7 @@ protected slots:
     void veroprossaMuuttui();
     void alvVahennettavaMuuttui();
     void seliteMuuttui();
-    void maksutapaMuuttui();    
+    void maksutapaMuuttui();
     void vastatiliMuuttui();
     void kohdennusMuuttui();
     void merkkausMuuttui();
@@ -81,7 +80,7 @@ protected:
 
     void alusta(bool meno);
     int rivilla() const;
-    ApuriRivi *rivi();
+    ApuriRivi* rivi();
 
     void setAlvProssa(double prosentti);
     double alvProssa() const;
@@ -89,28 +88,27 @@ protected:
     void vastaSaldoSaapuu(QVariant* data);
     void haeVastatilinSaldo();
 
-    bool eventFilter(QObject *target, QEvent* event) override;
+    bool eventFilter(QObject* target, QEvent* event) override;
     void showEvent(QShowEvent* event) override;
 
 private:
-    Ui::TuloMenoApuri *ui;
+    Ui::TuloMenoApuri* ui;
     ApuriRivit* rivit_;
 
     bool menoa_ = false;
     bool tuonnissa_ = false;
 
     QSortFilterProxyModel* veroFiltteri_;
-    MaksutapaModel *maksutapaModel_;
+    MaksutapaModel* maksutapaModel_;
 
     QString viimeMaksutapa_;
     QString arkistotunnus_;
 
-    int vastatili_ = 0;    
+    int vastatili_ = 0;
     QDateTime vastatiliSaldoPaivitetty_;
     int saldoTili_ = 0;
     bool saldoHakematta_ = false;
-    QMap<int,EraMap> valitutErat_;
-
+    QMap<int, EraMap> valitutErat_;
 };
 
 #endif // TULOMENOAPURI_H

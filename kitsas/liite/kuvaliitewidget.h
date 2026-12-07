@@ -11,13 +11,12 @@
 
 class QPrinter;
 
-class KuvaLiiteWidget : public QScrollArea
-{
+class KuvaLiiteWidget : public QScrollArea {
     Q_OBJECT
 public:
     KuvaLiiteWidget(QWidget* parent = nullptr);
 
-//    QGraphicsScene* scene_;
+    //    QGraphicsScene* scene_;
     QImage kuva_;
     QLabel* label;
 
@@ -29,7 +28,6 @@ public:
 
     QPdfView::ZoomMode zoomMode_ = QPdfView::ZoomMode::FitToWidth;
     qreal zoomFactor_ = 1.00;
-
 };
 
 #endif // KUVALIITEWIDGET_H

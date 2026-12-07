@@ -19,11 +19,10 @@
 
 #include <QObject>
 
-class IlmoitinTuottaja : public QObject
-{
+class IlmoitinTuottaja : public QObject {
     Q_OBJECT
 public:
-    explicit IlmoitinTuottaja(QObject *parent = nullptr);
+    explicit IlmoitinTuottaja(QObject* parent = nullptr);
 
     void tallennaAineisto(int ilmoitusId);
     bool voikoMuodostaa(const QVariantMap& map);
@@ -36,7 +35,6 @@ protected:
      */
     QVariantList kausiTieto(const QVariantMap& map);
 
-
     void tositeSaapuu(QVariant* data);
 
     bool muodosta(const QVariantMap& data);
@@ -46,7 +44,6 @@ protected:
 
     QString txt_;
 signals:
-
 };
 
 #endif // ILMOITINTUOTTAJA_H

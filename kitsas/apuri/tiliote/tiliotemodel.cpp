@@ -27,18 +27,16 @@
 
 #include <QSortFilterProxyModel>
 
-TilioteModel::TilioteModel(QObject *parent, KitsasInterface *kitsasInterface)
-    : QAbstractTableModel(parent),
-      kitsasInterface_(kitsasInterface)    
+TilioteModel::TilioteModel(QObject* parent, KitsasInterface* kitsasInterface)
+    : QAbstractTableModel(parent)
+    , kitsasInterface_(kitsasInterface)
 {
 }
 
 QVariant TilioteModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal)
-    {
-        switch (section)
-        {
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+        switch (section) {
         case TilioteRivi::PVM:
             return tr("Pvm");
         case TilioteRivi::EURO:
@@ -53,28 +51,26 @@ QVariant TilioteModel::headerData(int section, Qt::Orientation orientation, int 
             return tr("Saaja/Maksaja");
         case TilioteRivi::SELITE:
             return tr("Selite");
-
         }
     }
     return QVariant();
 }
 
-
-int TilioteModel::rowCount(const QModelIndex &parent) const
+int TilioteModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
     return kirjausRivit_.count() + harmaatRivit_.count();
 }
 
-int TilioteModel::columnCount(const QModelIndex &parent) const
+int TilioteModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
     return 7;
 }
 
-QVariant TilioteModel::data(const QModelIndex &index, int role) const
+QVariant TilioteModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -82,7 +78,7 @@ QVariant TilioteModel::data(const QModelIndex &index, int role) const
     int rivi = index.row();
     int kirjausriveja = kirjausRivit_.count();
 
-    if( rivi < kirjausriveja )
+    if (rivi < kirjausriveja)
         return kirjausRivit_.at(rivi).riviData(index.column(), role, alkuPvm_, loppuPvm_);
     else {
         const bool alternate = role == Qt::BackgroundRole ? proxy_->mapFromSource(index).row() % 2 == 1 : false;
@@ -90,40 +86,39 @@ QVariant TilioteModel::data(const QModelIndex &index, int role) const
     }
 }
 
-bool TilioteModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool TilioteModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
-    if( index.isValid() && index.row() < kirjausRivit_.count()) {
-        if( kirjausRivit_[index.row()].setRiviData(index.column(), value)) {
+    if (index.isValid() && index.row() < kirjausRivit_.count()) {
+        if (kirjausRivit_[index.row()].setRiviData(index.column(), value)) {
             emit dataChanged(
-                        index.sibling(index.row(), TilioteRivi::PVM),
-                        index.sibling(index.row(), TilioteRivi::EURO),
-                        QVector<int>() << role);
+                index.sibling(index.row(), TilioteRivi::PVM),
+                index.sibling(index.row(), TilioteRivi::EURO),
+                QVector<int>() << role);
             return true;
         }
     }
     return false;
 }
 
-Qt::ItemFlags TilioteModel::flags(const QModelIndex &index) const
+Qt::ItemFlags TilioteModel::flags(const QModelIndex& index) const
 {
     if (!index.isValid() || !muokkausSallittu_)
-        return Qt::NoItemFlags;    
+        return Qt::NoItemFlags;
 
-    if( index.row() < kirjausRivit_.count())
+    if (index.row() < kirjausRivit_.count())
         return kirjausRivit_.at(index.row()).riviFlags(index.column());
 
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
-bool TilioteModel::insertRows(int row, int count, const QModelIndex & /* parent */)
+bool TilioteModel::insertRows(int row, int count, const QModelIndex& /* parent */)
 {
-    beginInsertRows(QModelIndex(),row, row + count - 1);
+    beginInsertRows(QModelIndex(), row, row + count - 1);
     QDate pvm = kirjausRivit_.isEmpty() ? alkuPvm_ : kirjausRivit_.last().pvm();
 
-
-    for(int i=0; i < count; i++) {
-        if(kirjausRivit_.count() >= row && row) {
-            kirjausRivit_.insert(row+i, TilioteKirjausRivi(pvm,this));
+    for (int i = 0; i < count; i++) {
+        if (kirjausRivit_.count() >= row && row) {
+            kirjausRivit_.insert(row + i, TilioteKirjausRivi(pvm, this));
         } else {
             kirjausRivit_.append(TilioteKirjausRivi(pvm, this));
         }
@@ -133,7 +128,7 @@ bool TilioteModel::insertRows(int row, int count, const QModelIndex & /* parent 
     return true;
 }
 
-int TilioteModel::lisaaRivi(const QDate &pvm)
+int TilioteModel::lisaaRivi(const QDate& pvm)
 {
     return lisaaRivi(TilioteKirjausRivi(pvm, this));
 }
@@ -142,9 +137,9 @@ int TilioteModel::lisaaRivi(TilioteKirjausRivi rivi)
 {
     int indeksi = kirjausRivit_.count();
     beginInsertRows(QModelIndex(), indeksi, indeksi);
-    kirjausRivit_.append( rivi );
+    kirjausRivit_.append(rivi);
     endInsertRows();
-    if( rivi.tyyppi() == TositeVienti::SUORITUS || rivi.tyyppi() == TositeVienti::SIIRTO) {
+    if (rivi.tyyppi() == TositeVienti::SUORITUS || rivi.tyyppi() == TositeVienti::SIIRTO) {
         kirjausRivit_[indeksi].paivitaErikoisrivit();
     }
     return indeksi;
@@ -160,13 +155,12 @@ void TilioteModel::poistaRivi(const int indeksi)
 void TilioteModel::asetaRivi(int indeksi, const TilioteKirjausRivi& rivi)
 {
     kirjausRivit_[indeksi] = rivi;
-    emit dataChanged( index(indeksi, TilioteRivi::PVM),
-                      index(indeksi, TilioteRivi::EURO),
-                      QVector<int>() << Qt::EditRole);
-    if( rivi.tyyppi() == TositeVienti::SUORITUS || rivi.tyyppi() == TositeVienti::SIIRTO) {
+    emit dataChanged(index(indeksi, TilioteRivi::PVM),
+        index(indeksi, TilioteRivi::EURO),
+        QVector<int>() << Qt::EditRole);
+    if (rivi.tyyppi() == TositeVienti::SUORITUS || rivi.tyyppi() == TositeVienti::SIIRTO) {
         kirjausRivit_[indeksi].paivitaErikoisrivit();
     }
-
 }
 
 TilioteKirjausRivi TilioteModel::rivi(const int indeksi) const
@@ -174,28 +168,27 @@ TilioteKirjausRivi TilioteModel::rivi(const int indeksi) const
     return kirjausRivit_.at(indeksi);
 }
 
-void TilioteModel::lataa(const QVariantList &lista)
+void TilioteModel::lataa(const QVariantList& lista)
 {
     beginResetModel();
     kirjausRivit_.clear();
 
     QVariantList rivinlista;
-    for(auto const& listanrivi : lista) {
+    for (auto const& listanrivi : lista) {
         const QVariantMap& rivimap = listanrivi.toMap();
         int rivintili = rivimap.value("tili").toInt();
         int rivinTyyppi = rivimap.value("tyyppi").toInt();
-        if( ((rivintili == tilinumero() && rivintili && rivinTyyppi % 100 != TositeVienti::VientiTyyppi::KIRJAUS) || rivinTyyppi % 100 == TositeVienti::VientiTyyppi::VASTAKIRJAUS ) && !rivinlista.isEmpty()) {
+        if (((rivintili == tilinumero() && rivintili && rivinTyyppi % 100 != TositeVienti::VientiTyyppi::KIRJAUS) || rivinTyyppi % 100 == TositeVienti::VientiTyyppi::VASTAKIRJAUS) && !rivinlista.isEmpty()) {
             kirjausRivit_.append(TilioteKirjausRivi(rivinlista, this));
             rivinlista.clear();
         }
         rivinlista.append(listanrivi);
     }
-    if( !rivinlista.isEmpty()) {
+    if (!rivinlista.isEmpty()) {
         kirjausRivit_.append(TilioteKirjausRivi(rivinlista, this));
     }
     endResetModel();
 }
-
 
 void TilioteModel::asetaTilinumero(int tilinumero)
 {
@@ -210,10 +203,10 @@ int TilioteModel::lisaysIndeksi()
 
 void TilioteModel::tilaaAlkuperaisTosite(int rivinLisaysIndeksi, int eraId)
 {
-    KpKysely *kysely = kitsas()->yhteysModel()->kysely("/tositteet");
+    KpKysely* kysely = kitsas()->yhteysModel()->kysely("/tositteet");
     kysely->lisaaAttribuutti("vienti", eraId);
-    connect( kysely, &KpKysely::vastaus, this,
-             [this, rivinLisaysIndeksi, eraId] (QVariant* data) { this->alkuperaisTositeSaapuu(rivinLisaysIndeksi, data, eraId); } );
+    connect(kysely, &KpKysely::vastaus, this,
+        [this, rivinLisaysIndeksi, eraId](QVariant* data) { this->alkuperaisTositeSaapuu(rivinLisaysIndeksi, data, eraId); });
     kysely->kysy();
 }
 
@@ -227,20 +220,21 @@ int TilioteModel::tositeId() const
     return tositeId_;
 }
 
-QSortFilterProxyModel *TilioteModel::initProxy()
+QSortFilterProxyModel* TilioteModel::initProxy()
 {
     proxy_ = new QSortFilterProxyModel(this);
     proxy_->setSourceModel(this);
     return proxy_;
 }
 
-void TilioteModel::lataaHarmaat(const QDate &mista, const QDate &mihin)
+void TilioteModel::lataaHarmaat(const QDate& mista, const QDate& mihin)
 {
     alkuPvm_ = mista;
     loppuPvm_ = mihin;
 
-    KpKysely *kysely = kitsas()->yhteysModel()->kysely("/viennit");
-    if( !kysely ) return;
+    KpKysely* kysely = kitsas()->yhteysModel()->kysely("/viennit");
+    if (!kysely)
+        return;
 
     kysely->lisaaAttribuutti("tili", tilinumero());
     kysely->lisaaAttribuutti("alkupvm", mista);
@@ -256,9 +250,9 @@ void TilioteModel::lataaHarmaat(const QDate &mista, const QDate &mihin)
 QVariantList TilioteModel::viennit() const
 {
     QVariantList ulos;
-    for(const auto& rivi : kirjausRivit_) {
-        if( !rivi.peitetty() && rivi.summa()) {
-           ulos << rivi.viennit(tili_);
+    for (const auto& rivi : kirjausRivit_) {
+        if (!rivi.peitetty() && rivi.summa()) {
+            ulos << rivi.viennit(tili_);
         }
     }
     return ulos;
@@ -266,18 +260,18 @@ QVariantList TilioteModel::viennit() const
 
 void TilioteModel::tuo(const QVariantList tuotavat)
 {
-    if( kirjausRivit_.count() == 1 && kirjausRivit_.first().summa() == Euro::Zero ) {
+    if (kirjausRivit_.count() == 1 && kirjausRivit_.first().summa() == Euro::Zero) {
         beginResetModel();
         kirjausRivit_.clear();
         endResetModel();
     }
 
-    if( tuotavat.isEmpty())
+    if (tuotavat.isEmpty())
         return;
 
     const int ekaUusi = kirjausRivit_.count();
     beginInsertRows(QModelIndex(), ekaUusi, ekaUusi + tuotavat.count() - 1);
-    for(const auto& tuotava : tuotavat) {
+    for (const auto& tuotava : tuotavat) {
         kirjausRivit_.append(TilioteKirjausRivi(tuotava.toMap(), this));
     }
     endInsertRows();
@@ -286,17 +280,18 @@ void TilioteModel::tuo(const QVariantList tuotavat)
 QPair<qlonglong, qlonglong> TilioteModel::summat() const
 {
     Euro panot, otot;
-    for(const auto& rivi : kirjausRivit_) {
-        if( rivi.peitetty()) continue;
+    for (const auto& rivi : kirjausRivit_) {
+        if (rivi.peitetty())
+            continue;
         const Euro summa = rivi.summa();
-        if( summa > Euro::Zero)
+        if (summa > Euro::Zero)
             panot += summa;
         else
             otot += summa.abs();
     }
-    for(const auto& rivi : harmaatRivit_) {
+    for (const auto& rivi : harmaatRivit_) {
         panot += rivi.vienti().debetEuro();
-        otot +=  rivi.vienti().kreditEuro();
+        otot += rivi.vienti().kreditEuro();
     }
     return qMakePair(panot, otot);
 }
@@ -306,10 +301,10 @@ void TilioteModel::salliMuokkaus(bool sallittu)
     muokkausSallittu_ = sallittu;
 }
 
-void TilioteModel::harmaatSaapuu(QVariant *data)
+void TilioteModel::harmaatSaapuu(QVariant* data)
 {
     harmaaLaskuri_--;
-    if( harmaaLaskuri_)
+    if (harmaaLaskuri_)
         return;
 
     beginResetModel();
@@ -319,7 +314,7 @@ void TilioteModel::harmaatSaapuu(QVariant *data)
 
     for (const auto& vienti : lista) {
         QVariantMap map = vienti.toMap();
-        if(map.value("tosite").toMap().value("id").toInt() == tositeId())
+        if (map.value("tosite").toMap().value("id").toInt() == tositeId())
             continue;
         harmaatRivit_.append(TilioteHarmaaRivi(map, this));
     }
@@ -342,11 +337,12 @@ void TilioteModel::peitaHarmailla(int harmaaIndeksi)
     const QString& arkistotunnus = harmaa.arkistotunnus();
 
     // Ensin etsitään arkistotunnuksella
-    if( !arkistotunnus.isEmpty()) {
-        for(int ki=0; ki < kirjausRivit_.count(); ki++) {
+    if (!arkistotunnus.isEmpty()) {
+        for (int ki = 0; ki < kirjausRivit_.count(); ki++) {
             const TilioteKirjausRivi& rivi = kirjausRivit_.at(ki);
-            if( rivi.peitetty()) continue;
-            if( rivi.arkistotunnus() == arkistotunnus) {
+            if (rivi.peitetty())
+                continue;
+            if (rivi.arkistotunnus() == arkistotunnus) {
                 peita(harmaaIndeksi, ki);
                 return;
             }
@@ -355,34 +351,34 @@ void TilioteModel::peitaHarmailla(int harmaaIndeksi)
     // Sitten päiväyksen ja määrän yhdistelmällä
     QList<int> sopivat;
 
-    for(int ki=0; ki < kirjausRivit_.count(); ki++) {
+    for (int ki = 0; ki < kirjausRivit_.count(); ki++) {
         const TilioteKirjausRivi& rivi = kirjausRivit_.at(ki);
-        if( rivi.peitetty()  || !rivi.tuotu() ) continue;        
-        if( rivi.pvm() == harmaa.pvm() &&
-            rivi.summa() == harmaaSumma ){
+        if (rivi.peitetty() || !rivi.tuotu())
+            continue;
+        if (rivi.pvm() == harmaa.pvm() && rivi.summa() == harmaaSumma) {
             sopivat.append(ki);
         }
     }
 
-    if( sopivat.isEmpty()) {
+    if (sopivat.isEmpty()) {
         // Kokeillaan ostopäivää
-        if( !harmaa.ostopvm().isValid()) {
+        if (!harmaa.ostopvm().isValid()) {
             return;
         }
-        for(int ki=0; ki < kirjausRivit_.count(); ki++) {
+        for (int ki = 0; ki < kirjausRivit_.count(); ki++) {
             const TilioteKirjausRivi& rivi = kirjausRivit_.at(ki);
-            if( rivi.peitetty()  || !rivi.tuotu() ) continue;            
-            if( rivi.pvm() == harmaa.ostopvm() &&
-                rivi.summa() == harmaaSumma ) {
+            if (rivi.peitetty() || !rivi.tuotu())
+                continue;
+            if (rivi.pvm() == harmaa.ostopvm() && rivi.summa() == harmaaSumma) {
                 sopivat.append(ki);
             }
         }
     }
-    if( sopivat.isEmpty()) {
+    if (sopivat.isEmpty()) {
         return;
     }
 
-    if( sopivat.count() == 1 ) {
+    if (sopivat.count() == 1) {
         peita(harmaaIndeksi, sopivat.first());
         return;
     }
@@ -390,13 +386,13 @@ void TilioteModel::peitaHarmailla(int harmaaIndeksi)
     // Sitten sopivalla kumppanilla
     QList<int> kumppaniSopivat;
 
-    for(int sopiva : sopivat) {
+    for (int sopiva : sopivat) {
         const TilioteKirjausRivi& rivi = kirjausRivit_.at(sopiva);
-        if(rivi.kumppani().value("id").toInt() == harmaa.kumppaniId())
+        if (rivi.kumppani().value("id").toInt() == harmaa.kumppaniId())
             kumppaniSopivat.append(sopiva);
     }
 
-    if( kumppaniSopivat.count() == 1) {
+    if (kumppaniSopivat.count() == 1) {
         peita(harmaaIndeksi, kumppaniSopivat.first());
         return;
     }
@@ -404,32 +400,32 @@ void TilioteModel::peitaHarmailla(int harmaaIndeksi)
     // Ja viimeiseksi selitteellä
     QList<int> seliteSopivat;
 
-    for(int sopiva : sopivat) {
+    for (int sopiva : sopivat) {
         const TilioteKirjausRivi& rivi = kirjausRivit_.at(sopiva);
-        if(rivi.otsikko().toLower() == harmaa.selite().toLower())
+        if (rivi.otsikko().toLower() == harmaa.selite().toLower())
             seliteSopivat.append(sopiva);
     }
 
-    if( seliteSopivat.count() == 1)
+    if (seliteSopivat.count() == 1)
         peita(harmaaIndeksi, seliteSopivat.first());
 }
 
 void TilioteModel::peitaHarmailla()
 {
-    for(int ki=0; ki < kirjausRivit_.count(); ki++) {
+    for (int ki = 0; ki < kirjausRivit_.count(); ki++) {
         kirjausRivit_[ki].peita(false);
     }
-    for(int hi=0; hi < harmaatRivit_.count(); hi++) {
+    for (int hi = 0; hi < harmaatRivit_.count(); hi++) {
         peitaHarmailla(hi);
     }
 }
 
-void TilioteModel::alkuperaisTositeSaapuu(int lisaysIndeksi, QVariant *data, int eraId)
+void TilioteModel::alkuperaisTositeSaapuu(int lisaysIndeksi, QVariant* data, int eraId)
 {
     beginResetModel();
-    for(int i=0; i < kirjausRivit_.count(); i++) {
+    for (int i = 0; i < kirjausRivit_.count(); i++) {
         const int indeksi = kirjausRivit_.at(i).lisaysIndeksi();
-        if( indeksi == lisaysIndeksi) {
+        if (indeksi == lisaysIndeksi) {
             kirjausRivit_[i].alkuperaistositeSaapuu(data, eraId);
             break;
         }

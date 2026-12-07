@@ -11,15 +11,14 @@ class LiitteetModel;
 class QGraphicsPixmapItem;
 class QTimer;
 
-class PdfRenderView : public QGraphicsView
-{
+class PdfRenderView : public QGraphicsView {
     Q_OBJECT
 public:
     PdfRenderView(QWidget* parent = nullptr);
-    QPdfDocument *document();    
+    QPdfDocument* document();
 
     void setZoom(QPdfView::ZoomMode mode, qreal factor);
-    void setDocument(QPdfDocument *document);
+    void setDocument(QPdfDocument* document);
 
 protected:
     void statusChanged(QPdfDocument::Status status);
@@ -28,9 +27,9 @@ protected:
     void asettele();
     void renderoiNakyvat();
 
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dragMoveEvent(QDragMoveEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dragMoveEvent(QDragMoveEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
 
     void resizeEvent(QResizeEvent* event) override;
 

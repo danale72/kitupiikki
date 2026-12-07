@@ -20,33 +20,33 @@
 #include <QSortFilterProxyModel>
 #include <QDebug>
 
-TiliCombo::TiliCombo(QWidget *parent) :
-    QComboBox (parent)
+TiliCombo::TiliCombo(QWidget* parent)
+    : QComboBox(parent)
 {
     proxyTila_ = new QSortFilterProxyModel(this);
-    proxyTila_->setSourceModel( kp()->tilit() );
+    proxyTila_->setSourceModel(kp()->tilit());
     proxyTila_->setFilterRole(TiliModel::TilaRooli);
     proxyTila_->setFilterRegularExpression(QRegularExpression("[12]"));
 
     proxyTyyppi_ = new QSortFilterProxyModel(this);
-    proxyTyyppi_->setSourceModel( proxyTila_);
+    proxyTyyppi_->setSourceModel(proxyTila_);
     proxyTyyppi_->setFilterRole(TiliModel::TyyppiRooli);
     proxyTyyppi_->setFilterRegularExpression(QRegularExpression("[ABCD].*"));
 
-    setModel( proxyTyyppi_ );
+    setModel(proxyTyyppi_);
 
-    connect( this, &TiliCombo::currentTextChanged, this, &TiliCombo::vaihtui);
-    connect( proxyTyyppi_, &QSortFilterProxyModel::modelReset, this, &TiliCombo::valitseEka);
+    connect(this, &TiliCombo::currentTextChanged, this, &TiliCombo::vaihtui);
+    connect(proxyTyyppi_, &QSortFilterProxyModel::modelReset, this, &TiliCombo::valitseEka);
 }
 
-void TiliCombo::suodataTyypilla(const QString &regexp, bool naytaKaikki)
+void TiliCombo::suodataTyypilla(const QString& regexp, bool naytaKaikki)
 {
-    if(naytaKaikki)
+    if (naytaKaikki)
         proxyTila_->setFilterFixedString("");
 
     proxyTyyppi_->setFilterRole(TiliModel::TyyppiRooli);
     proxyTyyppi_->setFilterRegularExpression(QRegularExpression(regexp));
-    if( currentIndex() < 0 )
+    if (currentIndex() < 0)
         setCurrentIndex(0);
 }
 
@@ -58,12 +58,12 @@ int TiliCombo::valittuTilinumero() const
 void TiliCombo::valitseTili(int tilinumero)
 {
     int indeksi = findData(tilinumero, TiliModel::NroRooli);
-    setCurrentIndex( indeksi );
+    setCurrentIndex(indeksi);
 }
 
 void TiliCombo::vaihtui()
 {
-    emit tiliValittu( valittuTilinumero() );
+    emit tiliValittu(valittuTilinumero());
 }
 
 void TiliCombo::valitseEka()

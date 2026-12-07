@@ -24,19 +24,18 @@ class QPrinter;
 
 namespace Naytin {
 
-class AbstraktiView : public QGraphicsView
-{
+class AbstraktiView : public QGraphicsView {
     Q_OBJECT
 public:
     AbstraktiView();
     virtual ~AbstraktiView() override;
-    double zoomaus() const { return zoomaus_;}
+    double zoomaus() const { return zoomaus_; }
 
     virtual QString tiedostonMuoto() const = 0;
     virtual QString tiedostonPaate() const = 0;
     virtual QString otsikko() const { return QString(); }
 
-    virtual QByteArray data() const  = 0;
+    virtual QByteArray data() const = 0;
 
 public slots:
     virtual void paivita() const = 0;
@@ -52,16 +51,13 @@ signals:
     void tiedostoPudotettu(const QString polku);
 
 protected:
-    void resizeEvent(QResizeEvent *event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 protected:
     double zoomaus_;
     NaytinScene* skene_;
-
 };
 
-
 }
-
 
 #endif // ABSTRAKTIVIEW_H

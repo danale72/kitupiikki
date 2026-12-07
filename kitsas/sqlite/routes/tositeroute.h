@@ -19,24 +19,23 @@
 
 #include "../sqliteroute.h"
 
-class TositeRoute : public SQLiteRoute
-{
+class TositeRoute : public SQLiteRoute {
 public:
-    TositeRoute(SqlModel *model);
+    TositeRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery) override;
-    QVariant post(const QString &polku, const QVariant &data) override;
-    QVariant put(const QString &polku, const QVariant &data) override;
-    QVariant patch(const QString &polku, const QVariant &data) override;
-    QVariant doDelete(const QString &polku) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery) override;
+    QVariant post(const QString& polku, const QVariant& data) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
+    QVariant patch(const QString& polku, const QVariant& data) override;
+    QVariant doDelete(const QString& polku) override;
 
-    static QString kysymys(const QUrlQuery &urlquery, QVariantList *arvot = nullptr);
+    static QString kysymys(const QUrlQuery& urlquery, QVariantList* arvot = nullptr);
 
     void tyhjennaValimuisti() override { kumppaniCache_.clear(); }
 
 protected:
     int lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanTositeId = 0);
-    QVariantList lokinpurku(QSqlQuery &kysely) const;
+    QVariantList lokinpurku(QSqlQuery& kysely) const;
 
     /**
      * @param vainViennit Palautetaan vain tositteen perustiedot ja viennit
@@ -61,8 +60,8 @@ protected:
      * @param map
      * @return kumppanin id
      */
-    int kumppaniMapista(QVariantMap &map);
-    QHash<QString,int> kumppaniCache_;
+    int kumppaniMapista(QVariantMap& map);
+    QHash<QString, int> kumppaniCache_;
 };
 
 #endif // TOSITEROUTE_H

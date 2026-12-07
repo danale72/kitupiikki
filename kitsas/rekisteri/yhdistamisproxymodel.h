@@ -19,8 +19,7 @@
 
 #include <QSortFilterProxyModel>
 
-class YhdistamisProxyModel : public QSortFilterProxyModel
-{
+class YhdistamisProxyModel : public QSortFilterProxyModel {
 public:
     YhdistamisProxyModel(QObject* parent = nullptr);
 
@@ -28,7 +27,7 @@ public:
     void suodataNimella(const QString& nimi = QString());
 
 protected:
-    bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const;
+    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const;
 
     int id_ = 0;
     QStringList nimiPalat_;

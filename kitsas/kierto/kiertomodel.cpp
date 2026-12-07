@@ -21,12 +21,12 @@
 #include <QIcon>
 #include <QDebug>
 
-KiertoModel::KiertoModel(QObject *parent)
+KiertoModel::KiertoModel(QObject* parent)
     : QAbstractListModel(parent)
-{    
+{
 }
 
-int KiertoModel::rowCount(const QModelIndex &parent) const
+int KiertoModel::rowCount(const QModelIndex& parent) const
 {
     // For list models only the root node (an invalid parent) should return the list's size. For all
     // other (valid) parents, rowCount() should return 0 so that it does not become a tree model.
@@ -36,18 +36,18 @@ int KiertoModel::rowCount(const QModelIndex &parent) const
     return lista_.count();
 }
 
-QVariant KiertoModel::data(const QModelIndex &index, int role) const
+QVariant KiertoModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    QVariantMap item = lista_.value(index.row()).toMap();    
+    QVariantMap item = lista_.value(index.row()).toMap();
 
-    if( role == Qt::DisplayRole || role == Qt::EditRole) {
+    if (role == Qt::DisplayRole || role == Qt::EditRole) {
         return item.value("nimi");
-    } else if( role == IdRooli) {
+    } else if (role == IdRooli) {
         return item.value("id");
-    } else if( role == Qt::DecorationRole) {
+    } else if (role == Qt::DecorationRole) {
         int tositetyyppi = item.value("tyyppi").toInt();
         return kp()->tositeTyypit()->kuvake(tositetyyppi);
     }
@@ -57,36 +57,36 @@ QVariant KiertoModel::data(const QModelIndex &index, int role) const
 
 QString KiertoModel::nimi(int id) const
 {
-    for(auto& item : lista_) {
-        if( item.toMap().value("id") == id)
+    for (auto& item : lista_) {
+        if (item.toMap().value("id") == id)
             return item.toMap().value("nimi").toString();
     }
     return QString();
 }
 
-void KiertoModel::lataaData(QVariant *lista)
+void KiertoModel::lataaData(QVariant* lista)
 {
     lataa(lista->toList());
 }
 
-void KiertoModel::lataa(const QVariantList &lista)
+void KiertoModel::lataa(const QVariantList& lista)
 {
     beginResetModel();
-    lista_ = lista;    
+    lista_ = lista;
     endResetModel();
 
     int portaalissa = 0;
-    for(const auto& item : qAsConst(lista_)) {
-        const QVariantMap &map = item.toMap();
-            if( map.value("portaalissa").toBool())
-                portaalissa++;
+    for (const auto& item : qAsConst(lista_)) {
+        const QVariantMap& map = item.toMap();
+        if (map.value("portaalissa").toBool())
+            portaalissa++;
     }
     emit kiertojaPortaalissa(portaalissa > 0);
 }
 
 void KiertoModel::paivita()
 {
-    KpKysely *kysely = kpk("/kierrot");
+    KpKysely* kysely = kpk("/kierrot");
     connect(kysely, &KpKysely::vastaus, this, &KiertoModel::lataaData);
     kysely->kysy();
 }

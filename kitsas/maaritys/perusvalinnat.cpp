@@ -36,20 +36,19 @@
 #include "kieli/kielet.h"
 #include "extra/aliasdialog.h"
 
-Perusvalinnat::Perusvalinnat() :
-    TallentavaMaaritysWidget(nullptr),
-    ui(new Ui::Perusvalinnat)
+Perusvalinnat::Perusvalinnat()
+    : TallentavaMaaritysWidget(nullptr)
+    , ui(new Ui::Perusvalinnat)
 {
-    ui->setupUi(this);    
+    ui->setupUi(this);
 
-    connect( ui->hakemistoNappi, &QPushButton::clicked, this, &Perusvalinnat::avaaHakemisto );
-    connect( ui->avaaArkistoNappi, &QPushButton::clicked, this, [this] { kp()->avaaUrl( QUrl("file://" + ui->arkistoEdit->text(), QUrl::TolerantMode) ); });
-    connect( ui->vaihdaArkistoNappi, &QPushButton::clicked, this, &Perusvalinnat::vaihdaArkistoHakemisto);
-    connect( ui->harjoitusCheck, &QPushButton::clicked, this, &Perusvalinnat::naytaVastuu);
-    connect( ui->aliasButton, &QPushButton::clicked, this, &Perusvalinnat::vaihdaAlias);
+    connect(ui->hakemistoNappi, &QPushButton::clicked, this, &Perusvalinnat::avaaHakemisto);
+    connect(ui->avaaArkistoNappi, &QPushButton::clicked, this, [this] { kp()->avaaUrl(QUrl("file://" + ui->arkistoEdit->text(), QUrl::TolerantMode)); });
+    connect(ui->vaihdaArkistoNappi, &QPushButton::clicked, this, &Perusvalinnat::vaihdaArkistoHakemisto);
+    connect(ui->harjoitusCheck, &QPushButton::clicked, this, &Perusvalinnat::naytaVastuu);
+    connect(ui->aliasButton, &QPushButton::clicked, this, &Perusvalinnat::vaihdaAlias);
 
     ui->ytunnusEdit->setValidator(new YTunnusValidator());
-
 }
 
 Perusvalinnat::~Perusvalinnat()
@@ -61,11 +60,11 @@ bool Perusvalinnat::nollaa()
 {
     TallentavaMaaritysWidget::nollaa();
 
-    connect( ui->laajuusCombo, &QComboBox::currentTextChanged, this, &Perusvalinnat::alvilaajuudesta);
+    connect(ui->laajuusCombo, &QComboBox::currentTextChanged, this, &Perusvalinnat::alvilaajuudesta);
 
-    SQLiteModel *sqlite = qobject_cast<SQLiteModel*>( kp()->yhteysModel() );
-    if( sqlite ) {
-        ui->sijaintiLabel->setText( sqlite->tiedostopolku() );
+    SQLiteModel* sqlite = qobject_cast<SQLiteModel*>(kp()->yhteysModel());
+    if (sqlite) {
+        ui->sijaintiLabel->setText(sqlite->tiedostopolku());
 
         ui->aliasLabel->hide();
         ui->aliasEdit->hide();
@@ -81,14 +80,14 @@ bool Perusvalinnat::nollaa()
 
         // Alias toistaiseksi poissa käytöstä
         // ui->aliasEdit->setText( kp()->pilvi()->pilvi().alias() );
-    }    
+    }
 
-    ui->karttaInfo->setText( QString("%1 %2")
-                             .arg(kp()->asetukset()->asetus(AsetusModel::Tilikartta), kp()->asetukset()->pvm(AsetusModel::TilikarttaPvm).toString("dd.MM.yyyy")));
-    ui->alvAlkaaEdit->setEnabled( ui->alvCheck->isChecked());
+    ui->karttaInfo->setText(QString("%1 %2")
+                                .arg(kp()->asetukset()->asetus(AsetusModel::Tilikartta), kp()->asetukset()->pvm(AsetusModel::TilikarttaPvm).toString("dd.MM.yyyy")));
+    ui->alvAlkaaEdit->setEnabled(ui->alvCheck->isChecked());
 
     ui->arkistoEdit->setText(kp()->settings()->value("arkistopolku/" + kp()->asetukset()->uid()).toString());
-    ui->avaaArkistoNappi->setEnabled( !ui->arkistoEdit->text().isEmpty() );
+    ui->avaaArkistoNappi->setEnabled(!ui->arkistoEdit->text().isEmpty());
 
     KpKysely* kokokysely = kpk("/info");
     connect(kokokysely, &KpKysely::vastaus, this, &Perusvalinnat::kokoSaapuu);
@@ -97,27 +96,24 @@ bool Perusvalinnat::nollaa()
     ui->alvAlkaaEdit->setNullable(false);
     ui->alvPaattyyEdit->setNullable(true);
 
-    ui->alvCheck->setEnabled(qobject_cast<PilviModel*>(kp()->yhteysModel()) == nullptr || kp()->pilvi()->pilvi().vat() ||
-                             kp()->asetukset()->onko(AsetusModel::AlvVelvollinen));
-
+    ui->alvCheck->setEnabled(qobject_cast<PilviModel*>(kp()->yhteysModel()) == nullptr || kp()->pilvi()->pilvi().vat() || kp()->asetukset()->onko(AsetusModel::AlvVelvollinen));
 
     return true;
 }
 
 bool Perusvalinnat::onkoMuokattu()
 {
-    return TallentavaMaaritysWidget::onkoMuokattu() ;
+    return TallentavaMaaritysWidget::onkoMuokattu();
 }
-
 
 bool Perusvalinnat::tallenna()
 {
-    ui->ytunnusEdit->setText(ui->ytunnusEdit->text().simplified());    
+    ui->ytunnusEdit->setText(ui->ytunnusEdit->text().simplified());
 
     // Jos muoto tai laajuus vaihtuu, vaikuttaa se tilikarttaan ja ehkä myös alviin
     TallentavaMaaritysWidget::tallenna();
-    emit kp()->perusAsetusMuuttui();     // Uusi lataus, koska nimi tai kuva saattoi vaihtua!    
-    kp()->tilit()->paivitaTilat();        
+    emit kp() -> perusAsetusMuuttui(); // Uusi lataus, koska nimi tai kuva saattoi vaihtua!
+    kp()->tilit()->paivitaTilat();
 
     return true;
 }
@@ -126,19 +122,17 @@ void Perusvalinnat::alvilaajuudesta()
 {
     int laajuus = ui->laajuusCombo->currentData().toInt();
     int alvlaajuus = kp()->asetukset()->luku("alvlaajuus");
-    ui->alvCheck->setChecked( laajuus >= alvlaajuus );
+    ui->alvCheck->setChecked(laajuus >= alvlaajuus);
 }
-
-
 
 void Perusvalinnat::naytaVastuu(bool harjoitus)
 {
-    if( !harjoitus) {
+    if (!harjoitus) {
         QMessageBox::warning(this,
-                             tr("Vastuu kirjanpidosta"),
-                             tr("Olet itse vastuussa kirjanpitosi oikeellisuudesta ja laillisuudesta sekä siitä, että kaikki verot maksetaan asianmukaisesti.\n\n"
-                                "Ohjelmalla ei ole mitään takuuta. Tämä muokattu versio ei anna oikeudellista neuvontaa kirjanpidosta tai verotuksesta.\n\n"
-                                "Käänny tarvittaessa kirjanpidon ammattilaisen puoleen"));
+            tr("Vastuu kirjanpidosta"),
+            tr("Olet itse vastuussa kirjanpitosi oikeellisuudesta ja laillisuudesta sekä siitä, että kaikki verot maksetaan asianmukaisesti.\n\n"
+               "Ohjelmalla ei ole mitään takuuta. Tämä muokattu versio ei anna oikeudellista neuvontaa kirjanpidosta tai verotuksesta.\n\n"
+               "Käänny tarvittaessa kirjanpidon ammattilaisen puoleen"));
     }
 }
 
@@ -146,7 +140,7 @@ void Perusvalinnat::vaihdaAlias()
 {
     AliasDialog dlg(this);
     dlg.asetaAlias(kp()->pilvi()->pilvi().alias());
-    if( dlg.exec() == QDialog::Accepted) {
+    if (dlg.exec() == QDialog::Accepted) {
         const QString& alias = dlg.alias();
         kp()->pilvi()->asetaAlias(alias);
         ui->aliasEdit->setText(alias);
@@ -155,21 +149,20 @@ void Perusvalinnat::vaihdaAlias()
 
 void Perusvalinnat::avaaHakemisto()
 {
-    QFileInfo info( ui->sijaintiLabel->text() );
-    kp()->avaaUrl( QUrl("file://" + info.dir().absolutePath(), QUrl::TolerantMode));
+    QFileInfo info(ui->sijaintiLabel->text());
+    kp()->avaaUrl(QUrl("file://" + info.dir().absolutePath(), QUrl::TolerantMode));
 }
 
 void Perusvalinnat::vaihdaArkistoHakemisto()
 {
-    ui->arkistoEdit->setText( ArkistohakemistoDialogi::valitseArkistoHakemisto(this) );
-    ui->avaaArkistoNappi->setEnabled( !ui->arkistoEdit->text().isEmpty());
+    ui->arkistoEdit->setText(ArkistohakemistoDialogi::valitseArkistoHakemisto(this));
+    ui->avaaArkistoNappi->setEnabled(!ui->arkistoEdit->text().isEmpty());
 }
 
-void Perusvalinnat::kokoSaapuu(QVariant *data)
+void Perusvalinnat::kokoSaapuu(QVariant* data)
 {
     QVariantMap map = data->toMap();
     long koko = map.value("koko").toInt();
     double megaa = koko / 1e6;
-    ui->kokoEdit->setText(tr("%L1 Mt").arg(megaa,0,'f',1));
-
+    ui->kokoEdit->setText(tr("%L1 Mt").arg(megaa, 0, 'f', 1));
 }

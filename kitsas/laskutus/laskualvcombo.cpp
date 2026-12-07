@@ -20,60 +20,58 @@
 #include "db/kirjanpito.h"
 #include "model/lasku.h"
 
-LaskuAlvCombo::LaskuAlvCombo(QWidget *parent) :
-    QComboBox (parent)
+LaskuAlvCombo::LaskuAlvCombo(QWidget* parent)
+    : QComboBox(parent)
 {
-
 }
 
-void LaskuAlvCombo::alusta(LaskuAlvCombo::AsiakasVeroLaji asiakasVerolaji, int alvkoodi, bool ennakkolasku, const QDate &pvm)
+void LaskuAlvCombo::alusta(LaskuAlvCombo::AsiakasVeroLaji asiakasVerolaji, int alvkoodi, bool ennakkolasku, const QDate& pvm)
 {
-    addItem(QIcon(":/pic/netto-m.svg"),"10%", QVariant(AlvKoodi::MYYNNIT_NETTO + 10 * 10000 ));
-    addItem(QIcon(":/pic/netto-m.svg"),"13,5%", QVariant(AlvKoodi::MYYNNIT_NETTO + 135000 ));
-    addItem(QIcon(":/pic/netto-m.svg"),"14%", QVariant(AlvKoodi::MYYNNIT_NETTO + 14 * 10000));
-    addItem(QIcon(":/pic/netto-m.svg"),"24%", QVariant(AlvKoodi::MYYNNIT_NETTO + 24 * 10000 ));
-    addItem(QIcon(":/pic/netto-m.svg"),"25,5%", QVariant(AlvKoodi::MYYNNIT_NETTO + 255000 ));
-    addItem(QIcon(":/pic/tyhja.png"),tr("Veroton"), QVariant(AlvKoodi::EIALV ));
-    addItem(QIcon(":/pic/0pros.png"),"Nollaverokannan alainen myynti", QVariant(AlvKoodi::ALV0));
+    addItem(QIcon(":/pic/netto-m.svg"), "10%", QVariant(AlvKoodi::MYYNNIT_NETTO + 10 * 10000));
+    addItem(QIcon(":/pic/netto-m.svg"), "13,5%", QVariant(AlvKoodi::MYYNNIT_NETTO + 135000));
+    addItem(QIcon(":/pic/netto-m.svg"), "14%", QVariant(AlvKoodi::MYYNNIT_NETTO + 14 * 10000));
+    addItem(QIcon(":/pic/netto-m.svg"), "24%", QVariant(AlvKoodi::MYYNNIT_NETTO + 24 * 10000));
+    addItem(QIcon(":/pic/netto-m.svg"), "25,5%", QVariant(AlvKoodi::MYYNNIT_NETTO + 255000));
+    addItem(QIcon(":/pic/tyhja.png"), tr("Veroton"), QVariant(AlvKoodi::EIALV));
+    addItem(QIcon(":/pic/0pros.png"), "Nollaverokannan alainen myynti", QVariant(AlvKoodi::ALV0));
 
-    if( asiakasVerolaji == KAIKKI || asiakasVerolaji == EU || asiakasVerolaji == KOTIMAA || alvkoodi == AlvKoodi::RAKENNUSPALVELU_MYYNTI)
-        addItem(QIcon(":/pic/vasara.png"), tr("Rakennuspalvelut"), QVariant( AlvKoodi::RAKENNUSPALVELU_MYYNTI ));
+    if (asiakasVerolaji == KAIKKI || asiakasVerolaji == EU || asiakasVerolaji == KOTIMAA || alvkoodi == AlvKoodi::RAKENNUSPALVELU_MYYNTI)
+        addItem(QIcon(":/pic/vasara.png"), tr("Rakennuspalvelut"), QVariant(AlvKoodi::RAKENNUSPALVELU_MYYNTI));
 
-    if( asiakasVerolaji == EU || alvkoodi == AlvKoodi::YHTEISOMYYNTI_TAVARAT || alvkoodi == AlvKoodi::YHTEISOMYYNTI_PALVELUT) {
-        addItem(QIcon(":/pic/eu.png"), tr("Tavaramyynti"), QVariant( AlvKoodi::YHTEISOMYYNTI_TAVARAT ));
-        addItem(QIcon(":/pic/eu.png"), tr("Palvelumyynti"), QVariant( AlvKoodi::YHTEISOMYYNTI_PALVELUT ));
+    if (asiakasVerolaji == EU || alvkoodi == AlvKoodi::YHTEISOMYYNTI_TAVARAT || alvkoodi == AlvKoodi::YHTEISOMYYNTI_PALVELUT) {
+        addItem(QIcon(":/pic/eu.png"), tr("Tavaramyynti"), QVariant(AlvKoodi::YHTEISOMYYNTI_TAVARAT));
+        addItem(QIcon(":/pic/eu.png"), tr("Palvelumyynti"), QVariant(AlvKoodi::YHTEISOMYYNTI_PALVELUT));
     }
 
-    if( !kp()->onkoMaksuperusteinenAlv(pvm) && !ennakkolasku)
-    {
-        addItem(QIcon(":/pic/marginaali.png"),tr("Voittomarginaalimenettely - käytetyt tavarat"), QVariant(Lasku::KAYTETYT));
-        addItem(QIcon(":/pic/marginaali.png"),tr("Voittomarginaalimenettely - taide-esineet"), QVariant(Lasku::TAIDE));
-        addItem(QIcon(":/pic/marginaali.png"),tr("Voittomarginaalimenettely - keräily- ja antiikkiesineet"), QVariant(Lasku::ANTIIKKI));
+    if (!kp()->onkoMaksuperusteinenAlv(pvm) && !ennakkolasku) {
+        addItem(QIcon(":/pic/marginaali.png"), tr("Voittomarginaalimenettely - käytetyt tavarat"), QVariant(Lasku::KAYTETYT));
+        addItem(QIcon(":/pic/marginaali.png"), tr("Voittomarginaalimenettely - taide-esineet"), QVariant(Lasku::TAIDE));
+        addItem(QIcon(":/pic/marginaali.png"), tr("Voittomarginaalimenettely - keräily- ja antiikkiesineet"), QVariant(Lasku::ANTIIKKI));
     }
 
-    if( kp()->onkoAlvVelvollinen(pvm) ) {
+    if (kp()->onkoAlvVelvollinen(pvm)) {
         setCurrentIndex(4); // Alv 25,5
     } else {
-        setCurrentIndex(5);  // Veroton
+        setCurrentIndex(5); // Veroton
     }
 }
 
 void LaskuAlvCombo::aseta(int alvkoodi, double alvprosentti)
 {
     int koodi = alvkoodi + qRound(alvprosentti * 10000);
-    int indeksi = findData( koodi );
-    if(indeksi > -1)
-        setCurrentIndex( indeksi );
+    int indeksi = findData(koodi);
+    if (indeksi > -1)
+        setCurrentIndex(indeksi);
 }
 
 int LaskuAlvCombo::veroKoodi() const
-{   
+{
     return currentData().toInt() % 100;
 }
 
 double LaskuAlvCombo::veroProsentti() const
 {
-    if( veroKoodi() == AlvKoodi::MYYNNIT_NETTO)
+    if (veroKoodi() == AlvKoodi::MYYNNIT_NETTO)
         return (currentData().toInt() / 100) / 100.0;
     else
         return 0.0;

@@ -22,17 +22,14 @@
 #include <QVariant>
 #include <QUrlQuery>
 
-
 class YhteysModel;
 
 /**
  * @brief Taustajärjestelmälle tehtävät kyselyt
  */
-class KpKysely : public QObject
-{
+class KpKysely : public QObject {
     Q_OBJECT
 public:
-
     enum Metodi {
         GET,
         POST,
@@ -47,20 +44,20 @@ public:
         VIRHE
     };
 
-    KpKysely(YhteysModel *parent, Metodi metodi = GET, QString polku = QString());
+    KpKysely(YhteysModel* parent, Metodi metodi = GET, QString polku = QString());
 
     void asetaUrl(const QString& kysely);
 
-    QString polku() const { return polku_;}
+    QString polku() const { return polku_; }
 
     void lisaaAttribuutti(const QString& avain, const QString& arvo = QString());
     void lisaaAttribuutti(const QString& avain, const QDate& paiva);
     void lisaaAttribuutti(const QString& avain, int arvo);
 
     QString attribuutti(const QString& avain) const;
-    Metodi metodi() const { return metodi_;}
-    Tila tila() const { return tila_;}
-    QUrlQuery urlKysely() const { return kysely_;}
+    Metodi metodi() const { return metodi_; }
+    Tila tila() const { return tila_; }
+    QUrlQuery urlKysely() const { return kysely_; }
 
     static QString tiedostotyyppi(const QByteArray& ba);
 
@@ -80,8 +77,7 @@ signals:
 
 public slots:
     virtual void kysy(const QVariant& data = QVariant()) = 0;
-    virtual void lahetaTiedosto(const QByteArray& ba, const QMap<QString,QString> &meta = QMap<QString,QString>()) = 0;
-
+    virtual void lahetaTiedosto(const QByteArray& ba, const QMap<QString, QString>& meta = QMap<QString, QString>()) = 0;
 
 protected:
     Metodi metodi_;
@@ -89,7 +85,6 @@ protected:
     QUrlQuery kysely_;
     QVariant vastaus_;
     Tila tila_;
-
 };
 
 #endif // KPKYSELY_H

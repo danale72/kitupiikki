@@ -18,15 +18,15 @@
 #include <QTextEdit>
 #include <QPrinter>
 
-Naytin::TekstiNaytin::TekstiNaytin(const QString &teksti, QObject *parent)
-    : AbstraktiNaytin (parent),
-      editori_( new QTextEdit )
+Naytin::TekstiNaytin::TekstiNaytin(const QString& teksti, QObject* parent)
+    : AbstraktiNaytin(parent)
+    , editori_(new QTextEdit)
 {
     editori_->setReadOnly(true);
     editori_->setPlainText(teksti);
 }
 
-QWidget *Naytin::TekstiNaytin::widget()
+QWidget* Naytin::TekstiNaytin::widget()
 {
     return editori_;
 }
@@ -46,7 +46,7 @@ void Naytin::TekstiNaytin::paivita() const
     ;
 }
 
-void Naytin::TekstiNaytin::tulosta(QPrinter *printer) const
+void Naytin::TekstiNaytin::tulosta(QPrinter* printer) const
 {
     editori_->print(printer);
 }

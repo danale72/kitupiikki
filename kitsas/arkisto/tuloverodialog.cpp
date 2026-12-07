@@ -27,30 +27,29 @@
 #include <QMessageBox>
 #include <QSettings>
 
-TuloveroDialog::TuloveroDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::TuloveroDialog)
+TuloveroDialog::TuloveroDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::TuloveroDialog)
 {
-    ui->setupUi(this);   
+    ui->setupUi(this);
 
+    connect(ui->tuloEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaTulos);
+    connect(ui->vahennysEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaTulos);
+    connect(ui->puoliVahennysEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaTulos);
 
-    connect( ui->tuloEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaTulos);
-    connect( ui->vahennysEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaTulos);
-    connect( ui->puoliVahennysEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaTulos);
+    connect(ui->tulosEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaLopullinenTulos);
+    connect(ui->tappioEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaLopullinenTulos);
 
-    connect( ui->tulosEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaLopullinenTulos);
-    connect( ui->tappioEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaLopullinenTulos);
+    connect(ui->loppuTulosEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaVero);
 
-    connect( ui->loppuTulosEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaVero);
+    connect(ui->veroEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaJaannos);
+    connect(ui->maksetutEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaJaannos);
 
-    connect( ui->veroEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaJaannos);
-    connect( ui->maksetutEdit, &KpEuroEdit::textEdited, this, &TuloveroDialog::paivitaJaannos);
-
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("tilikaudet/tilinpaatos/tulovero/");});
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("tilikaudet/tilinpaatos/tulovero/"); });
 
     setAttribute(Qt::WA_DeleteOnClose);
 
-    restoreGeometry( kp()->settings()->value("TuloveroDialog").toByteArray() );
+    restoreGeometry(kp()->settings()->value("TuloveroDialog").toByteArray());
 }
 
 TuloveroDialog::~TuloveroDialog()
@@ -60,28 +59,27 @@ TuloveroDialog::~TuloveroDialog()
     delete ui;
 }
 
-void TuloveroDialog::alusta(const QVariantMap &verolaskelma, const Tilikausi &tilikausi)
+void TuloveroDialog::alusta(const QVariantMap& verolaskelma, const Tilikausi& tilikausi)
 {
     tilikausi_ = tilikausi;
 
-    ui->tuloEdit->setEuro( verolaskelma.value("tulo").toString());
+    ui->tuloEdit->setEuro(verolaskelma.value("tulo").toString());
 
-    ui->vahennysEdit->setEuro(  verolaskelma.value("taysivahennys").toString() );
-    ui->puoliVahennysEdit->setEuro( verolaskelma.value("puolivahennys").toString());
-    ui->maksetutEdit->setEuro( verolaskelma.value("ennakko").toString());
+    ui->vahennysEdit->setEuro(verolaskelma.value("taysivahennys").toString());
+    ui->puoliVahennysEdit->setEuro(verolaskelma.value("puolivahennys").toString());
+    ui->maksetutEdit->setEuro(verolaskelma.value("ennakko").toString());
 
     paivitaTulos();
-
 }
 
 void TuloveroDialog::accept()
 {
-    if( !ui->jaaveroaEdit->asCents()) {
+    if (!ui->jaaveroaEdit->asCents()) {
 
         QMessageBox::information(this, tr("Tuloveron kirjaaminen"),
-                                 tr("Ennakkovero täsmää täysin tuloveroon, eikä tuloveroa jää "
-                                    "myöhemmin tilitettäväksi.\n"
-                                    "Tallenna veroilmoituksesi osaksi kirjanpitoa."));
+            tr("Ennakkovero täsmää täysin tuloveroon, eikä tuloveroa jää "
+               "myöhemmin tilitettäväksi.\n"
+               "Tallenna veroilmoituksesi osaksi kirjanpitoa."));
         QDialog::accept();
         return;
     }
@@ -90,29 +88,29 @@ void TuloveroDialog::accept()
 
     Tosite* tosite = new Tosite(this);
     tosite->asetaTyyppi(TositeTyyppi::TULOVERO);
-    tosite->asetaPvm( tilikausi_.paattyy());
+    tosite->asetaPvm(tilikausi_.paattyy());
     tosite->asetaOtsikko(tr("Tuloveron jaksotus tilikaudelta %1").arg(tilikausi_.kausivaliTekstina()));
-    tosite->asetaSarja( kp()->tositeTyypit()->sarja( TositeTyyppi::TULOVERO ) ) ;
+    tosite->asetaSarja(kp()->tositeTyypit()->sarja(TositeTyyppi::TULOVERO));
 
     QString selite = tr("Tuloveron jaksotus tilikaudelta %1").arg(tilikausi_.kausivaliTekstina());
 
     TositeVienti jaksovienti;
     jaksovienti.setPvm(tilikausi_.paattyy());
     jaksovienti.setTili(kp()->asetukset()->luku("Tuloverojaksotustili", 9940));
-    if( ui->jaaveroaEdit->asCents() > 0)
+    if (ui->jaaveroaEdit->asCents() > 0)
         jaksovienti.setDebet(ui->jaaveroaEdit->asCents());
     else
         jaksovienti.setKredit(0 - ui->jaaveroaEdit->asCents());
-    jaksovienti.setJaksoalkaa( tilikausi_.alkaa() );
-    jaksovienti.setJaksoloppuu( tilikausi_.paattyy());
-    jaksovienti.setJaksotustili( kp()->asetukset()->luku("Tuloverojaksotasetili", 2981) );
+    jaksovienti.setJaksoalkaa(tilikausi_.alkaa());
+    jaksovienti.setJaksoloppuu(tilikausi_.paattyy());
+    jaksovienti.setJaksotustili(kp()->asetukset()->luku("Tuloverojaksotasetili", 2981));
     jaksovienti.setSelite(selite);
     tosite->viennit()->lisaa(jaksovienti);
 
     TositeVienti siirtovienti;
     siirtovienti.setPvm(tilikausi_.paattyy());
-    siirtovienti.setEra(-1);        // Oma tase-eränsä
-    if( ui->jaaveroaEdit->asCents() > 0) {
+    siirtovienti.setEra(-1); // Oma tase-eränsä
+    if (ui->jaaveroaEdit->asCents() > 0) {
         siirtovienti.setTili(kp()->asetukset()->luku("Tuloverosiirtovelat", 2968));
         siirtovienti.setKredit(ui->jaaveroaEdit->asCents());
     } else {
@@ -121,51 +119,47 @@ void TuloveroDialog::accept()
     }
     siirtovienti.setSelite(selite);
     tosite->viennit()->lisaa(siirtovienti);
-    tosite->liitteet()->lisaa( liite(), "verolaskelma.pdf", "verolaskelma" );
+    tosite->liitteet()->lisaa(liite(), "verolaskelma.pdf", "verolaskelma");
 
-
-    connect( tosite, &Tosite::talletettu, this, &TuloveroDialog::kirjattu);
+    connect(tosite, &Tosite::talletettu, this, &TuloveroDialog::kirjattu);
     tosite->tallenna();
 }
 
-
 void TuloveroDialog::paivitaTulos()
 {
-    ui->tulosEdit->setCents( ui->tuloEdit->asCents() - ui->vahennysEdit->asCents() - ui->puoliVahennysEdit->asCents() / 2 );
+    ui->tulosEdit->setCents(ui->tuloEdit->asCents() - ui->vahennysEdit->asCents() - ui->puoliVahennysEdit->asCents() / 2);
     paivitaLopullinenTulos();
 }
-
 
 void TuloveroDialog::paivitaLopullinenTulos()
 {
     ui->loppuTulosEdit->setEuro(ui->tulosEdit->euro() - ui->tappioEdit->euro());
-    paivitaVero();    
+    paivitaVero();
 }
 
-
 void TuloveroDialog::paivitaVero()
-{    
+{
 
     Euro tulos = ui->loppuTulosEdit->euro();
 
-    if( tulos > Euro::Zero)
-        ui->veroEdit->setCents( (tulos / 5).cents() );    // 20 % vero
+    if (tulos > Euro::Zero)
+        ui->veroEdit->setCents((tulos / 5).cents()); // 20 % vero
     else
-        ui->veroEdit->setEuro( Euro::Zero);
+        ui->veroEdit->setEuro(Euro::Zero);
     paivitaJaannos();
 }
 
 void TuloveroDialog::paivitaJaannos()
 {
-    ui->jaaveroaEdit->setValue( ui->veroEdit->value() - ui->maksetutEdit->value());
+    ui->jaaveroaEdit->setValue(ui->veroEdit->value() - ui->maksetutEdit->value());
 }
 
 void TuloveroDialog::kirjattu()
 {
     QMessageBox::information(this, tr("Tuloveron kirjaus tallennettu"),
-                             tr("Tuloverot on kirjattu.\n"
-                                "Säilytä veroilmoitus ja mahdolliset verolaskelmasi "
-                                "kirjanpitosi yhteydessä."));
+        tr("Tuloverot on kirjattu.\n"
+           "Säilytä veroilmoitus ja mahdolliset verolaskelmasi "
+           "kirjanpitosi yhteydessä."));
     emit tallennettu();
     QDialog::accept();
 }
@@ -173,8 +167,8 @@ void TuloveroDialog::kirjattu()
 QByteArray TuloveroDialog::liite() const
 {
     RaportinKirjoittaja rk;
-    rk.asetaOtsikko( tr("Tuloverolaskelma") );
-    rk.asetaKausiteksti( tilikausi_.kausivaliTekstina() );
+    rk.asetaOtsikko(tr("Tuloverolaskelma"));
+    rk.asetaKausiteksti(tilikausi_.kausivaliTekstina());
 
     rk.lisaaVenyvaSarake();
     rk.lisaaEurosarake();
@@ -184,7 +178,7 @@ QByteArray TuloveroDialog::liite() const
     rk.lisaaTyhjaRivi();
     rivi(rk, tr("Kokonaan vähennyskelpoiset kulut"), ui->vahennysEdit->euro());
     rivi(rk, tr("Puoleksi vähennyskelpoiset kulut"), ui->puoliVahennysEdit->euro());
-    rivi(rk, tr("Vähennyskelpoiset kulut yhteensä"), ui->vahennysEdit->euro() + ui->puoliVahennysEdit->euro()/2);
+    rivi(rk, tr("Vähennyskelpoiset kulut yhteensä"), ui->vahennysEdit->euro() + ui->puoliVahennysEdit->euro() / 2);
     rk.lisaaTyhjaRivi();
     rivi(rk, tr("Verotettava tulos"), ui->tulosEdit->euro());
     rivi(rk, tr("Vähennettävä aiempi tappio"), ui->tappioEdit->euro());
@@ -198,10 +192,10 @@ QByteArray TuloveroDialog::liite() const
     return rk.pdf(false, true);
 }
 
-void TuloveroDialog::rivi(RaportinKirjoittaja &rk, const QString &teksti, const Euro &maara)
+void TuloveroDialog::rivi(RaportinKirjoittaja& rk, const QString& teksti, const Euro& maara)
 {
     RaporttiRivi rivi;
-    rivi.lisaa( teksti );
-    rivi.lisaa( maara, true);
+    rivi.lisaa(teksti);
+    rivi.lisaa(maara, true);
     rk.lisaaRivi(rivi);
 }

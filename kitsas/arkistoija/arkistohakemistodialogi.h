@@ -26,25 +26,24 @@ class ArkistohakemistoDialogi;
 /**
  * @brief Dialogi arkistohakemiston valitsemiseen
  */
-class ArkistohakemistoDialogi : public QDialog
-{
+class ArkistohakemistoDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit ArkistohakemistoDialogi(QWidget *parent = nullptr);
+    explicit ArkistohakemistoDialogi(QWidget* parent = nullptr);
     ~ArkistohakemistoDialogi() override;
 
     static QString valitseArkistoHakemisto(QWidget* parent = nullptr);
 
     void accept() override;
-    QString polku() const { return polku_;}
+    QString polku() const { return polku_; }
 
 private:
     void valitseHakemisto();
     void tarkistaKelpo();
 
 private:
-    Ui::ArkistohakemistoDialogi *ui;
+    Ui::ArkistohakemistoDialogi* ui;
     QString polku_;
 };
 

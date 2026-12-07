@@ -20,16 +20,15 @@
 
 /* [1] Constructors and Destructors */
 
-EmailAddress::EmailAddress(const QString & address, const QString & name)
-    : address(address), name(name)
+EmailAddress::EmailAddress(const QString& address, const QString& name)
+    : address(address)
+    , name(name)
 {
 }
 
 /* [1] --- */
 
-
 /* [2] Getters and Setters */
-
 
 QString EmailAddress::getName() const
 {
@@ -42,4 +41,3 @@ QString EmailAddress::getAddress() const
 }
 
 /* [2] --- */
-

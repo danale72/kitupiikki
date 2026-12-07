@@ -19,8 +19,7 @@
 
 #include <QSortFilterProxyModel>
 
-class LaskuProxyModel : public QSortFilterProxyModel
-{
+class LaskuProxyModel : public QSortFilterProxyModel {
 public:
     LaskuProxyModel(QObject* parent = nullptr);
 
@@ -33,7 +32,7 @@ public:
     void nollaaSuodatus();
 
 protected:
-    bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
+    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override;
 
     int kumppani_ = 0;
     QString numero_;
@@ -41,8 +40,6 @@ protected:
     QString viite_;
     bool vainLaskut_ = false;
     int viitetyyppi_ = 0;
-
-
 };
 
 #endif // LASKUPROXYMODEL_H

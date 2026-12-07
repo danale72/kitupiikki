@@ -8,11 +8,10 @@
 /**
  * @brief Pieni widget, joka näyttää hetken aikaa viestiä onnistumisesta
  */
-class OnniWidget : public QWidget
-{
+class OnniWidget : public QWidget {
     Q_OBJECT
 public:
-    explicit OnniWidget(QWidget *parent = nullptr);
+    explicit OnniWidget(QWidget* parent = nullptr);
 
 signals:
 
@@ -21,10 +20,10 @@ public slots:
     void aikakului();
 
 protected:
-    void mousePressEvent(QMouseEvent *event);
+    void mousePressEvent(QMouseEvent* event);
 
 private:
-    Ui::onniWidget *ui;
+    Ui::onniWidget* ui;
     int ikkunat = 0;
 };
 

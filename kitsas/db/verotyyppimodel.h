@@ -26,11 +26,9 @@
 /**
  * @brief Alv-verolajit
  */
-struct VeroTyyppi
-{
-    VeroTyyppi() {}
-    VeroTyyppi( AlvKoodi::Koodi uKoodi, const QString& uSelite, const QString& uKuvake = "", bool uNollalaji = false);
-
+struct VeroTyyppi {
+    VeroTyyppi() { }
+    VeroTyyppi(AlvKoodi::Koodi uKoodi, const QString& uSelite, const QString& uKuvake = "", bool uNollalaji = false);
 
     AlvKoodi::Koodi koodi;
     QString selite;
@@ -38,26 +36,23 @@ struct VeroTyyppi
     bool nollalaji;
 };
 
-
 /**
  * @brief Käytettävien verotyyppien model
  */
-class VerotyyppiModel : public QAbstractListModel
-{
+class VerotyyppiModel : public QAbstractListModel {
     Q_OBJECT
 public:
-    enum
-    {
+    enum {
         KoodiRooli = Qt::UserRole,
         SeliteRooli = Qt::UserRole + 1,
         KoodiTekstiRooli = Qt::UserRole + 2,
         NollaLajiRooli = Qt::UserRole + 3
     };
 
-    VerotyyppiModel(QObject *parent = nullptr);
+    VerotyyppiModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent) const;
-    QVariant data(const QModelIndex &index, int role) const;
+    int rowCount(const QModelIndex& parent) const;
+    QVariant data(const QModelIndex& index, int role) const;
 
     QString seliteKoodilla(int koodi, const QString& kieli = QString()) const;
     QString yhdistelmaSeliteKoodilla(int koodi, const QString& kieli = QString()) const;

@@ -1,22 +1,23 @@
 #include "emailkentankorostin.h"
 
-EmailKentanKorostin::EmailKentanKorostin(QTextDocument *parent) : QSyntaxHighlighter(parent)
+EmailKentanKorostin::EmailKentanKorostin(QTextDocument* parent)
+    : QSyntaxHighlighter(parent)
 {
     korostettavat_ << "{{erapvm}}"
-        << "{{numero}}"
-        << "{{summa}}"
-        << "{{viite}}"
-        << "{{iban}}"
-        << "{{virtuaali}}"
-        << "{{yritys}}";
+                   << "{{numero}}"
+                   << "{{summa}}"
+                   << "{{viite}}"
+                   << "{{iban}}"
+                   << "{{virtuaali}}"
+                   << "{{yritys}}";
 }
 
-void EmailKentanKorostin::highlightBlock(const QString &text)
+void EmailKentanKorostin::highlightBlock(const QString& text)
 {
-    for(int i=0; i < text.length() - 3; i++) {
-        if( text.at(i) == '{' && text.at(i+1) == '{' ) {
-            for( const QString& korostettava : korostettavat_) {
-                if( text.mid(i, korostettava.length()).toLower() == korostettava) {
+    for (int i = 0; i < text.length() - 3; i++) {
+        if (text.at(i) == '{' && text.at(i + 1) == '{') {
+            for (const QString& korostettava : korostettavat_) {
+                if (text.mid(i, korostettava.length()).toLower() == korostettava) {
                     setFormat(i, korostettava.length(), QColor(Qt::darkGreen));
                 }
             }

@@ -19,8 +19,7 @@ class QSqlQuery;
 /**
  * @brief Yhteiset SQL-taustajärjestelmän alustustoiminnot
  */
-class SqlAlustaja
-{
+class SqlAlustaja {
 public:
     static bool suoritaSqlResurssi(QSqlDatabase db, const QString& resurssi);
     /**
@@ -28,17 +27,17 @@ public:
      * @return false heti ensimmäisestä epäonnistuneesta lisäyksestä; syy
      *         virhetekstiin. Kutsujan on peruttava tapahtuma.
      */
-    static bool kirjoitaInit(QSqlDatabase db, const QVariantMap& initMap, QProgressDialog *progress = nullptr,
-                             QString *virheteksti = nullptr);
+    static bool kirjoitaInit(QSqlDatabase db, const QVariantMap& initMap, QProgressDialog* progress = nullptr,
+        QString* virheteksti = nullptr);
 
 private:
     static QString json(const QVariant& var);
-    static bool virhe(const QSqlQuery& kysely, const QString& kohde, QString *virheteksti);
-    static bool aseta(QSqlDatabase db, const QString& avain, const QVariant& arvo, QString *virheteksti);
-    static bool kirjoitaAsetukset(QSqlDatabase db, const QVariantMap& asetukset, QString *virheteksti);
-    static bool kirjoitaTilit(QSqlDatabase db, const QVariantList& tililista, QString *virheteksti);
-    static bool kirjoitaTilikaudet(QSqlDatabase db, const QVariantList& kausilista, QString *virheteksti);
-    static bool kirjoitaAvausTosite(QSqlDatabase db, const QDate& tilinavauspaiva, QString *virheteksti);
+    static bool virhe(const QSqlQuery& kysely, const QString& kohde, QString* virheteksti);
+    static bool aseta(QSqlDatabase db, const QString& avain, const QVariant& arvo, QString* virheteksti);
+    static bool kirjoitaAsetukset(QSqlDatabase db, const QVariantMap& asetukset, QString* virheteksti);
+    static bool kirjoitaTilit(QSqlDatabase db, const QVariantList& tililista, QString* virheteksti);
+    static bool kirjoitaTilikaudet(QSqlDatabase db, const QVariantList& kausilista, QString* virheteksti);
+    static bool kirjoitaAvausTosite(QSqlDatabase db, const QDate& tilinavauspaiva, QString* virheteksti);
 };
 
 #endif // SQLALUSTAJA_H

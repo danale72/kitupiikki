@@ -21,76 +21,77 @@
 
 #include <QDate>
 
-KpKysely::KpKysely(YhteysModel *parent, KpKysely::Metodi metodi, QString polku) :
-    QObject (parent), metodi_(metodi)
+KpKysely::KpKysely(YhteysModel* parent, KpKysely::Metodi metodi, QString polku)
+    : QObject(parent)
+    , metodi_(metodi)
 {
     asetaUrl(polku);
 }
 
-void KpKysely::asetaUrl(const QString &kysely)
+void KpKysely::asetaUrl(const QString& kysely)
 {
     int kyssari = kysely.indexOf("?");
-    if( kyssari < 0) {
+    if (kyssari < 0) {
         polku_ = kysely;
     } else {
         polku_ = kysely.left(kyssari);
-        kysely_ = QUrlQuery(kysely.mid(kyssari+1));
+        kysely_ = QUrlQuery(kysely.mid(kyssari + 1));
     }
 }
 
-void KpKysely::lisaaAttribuutti(const QString &avain, const QString &arvo)
+void KpKysely::lisaaAttribuutti(const QString& avain, const QString& arvo)
 {
     kysely_.addQueryItem(avain, arvo);
 }
 
-void KpKysely::lisaaAttribuutti(const QString &avain, const QDate &paiva)
+void KpKysely::lisaaAttribuutti(const QString& avain, const QDate& paiva)
 {
     lisaaAttribuutti(avain, paiva.toString(Qt::ISODate));
 }
 
-void KpKysely::lisaaAttribuutti(const QString &avain, int arvo)
+void KpKysely::lisaaAttribuutti(const QString& avain, int arvo)
 {
     lisaaAttribuutti(avain, QString::number(arvo));
 }
 
-QString KpKysely::attribuutti(const QString &avain) const
+QString KpKysely::attribuutti(const QString& avain) const
 {
     return kysely_.queryItemValue(avain);
 }
 
-QString KpKysely::tiedostotyyppi(const QByteArray &ba)
+QString KpKysely::tiedostotyyppi(const QByteArray& ba)
 {
-    QByteArray png ;
+    QByteArray png;
     png.resize(4);
-    png[0] = static_cast<char>( 0x89 );
-    png[1] = static_cast<char>(0x50 );
-    png[2] = static_cast<char>(0x4e );
+    png[0] = static_cast<char>(0x89);
+    png[1] = static_cast<char>(0x50);
+    png[2] = static_cast<char>(0x4e);
     png[3] = static_cast<char>(0x47);
 
     QByteArray jpg;
     jpg.resize(3);
-    jpg[0] =  static_cast<char>( 0xff );
-    jpg[1] = static_cast<char>( 0xd8 );
-    jpg[2] = static_cast<char>( 0xff );
+    jpg[0] = static_cast<char>(0xff);
+    jpg[1] = static_cast<char>(0xd8);
+    jpg[2] = static_cast<char>(0xff);
 
-    if( ba.startsWith("%PDF"))
+    if (ba.startsWith("%PDF"))
         return ("application/pdf");
-    else if(  ba.startsWith(png) )
-        return("image/png");
-    else if( ba.startsWith(jpg))
-        return("image/jpeg");
-    else if( ba.startsWith(QByteArray("<?xml")) ||  ba.startsWith(QByteArray("<SOAP-ENV")))
-        return("application/xml");    
-    else if( Tuonti::CsvTuonti::onkoCsv(ba))
-        return("text/csv");
-    else if( ba.startsWith("T00322100"))
-        return("text/plain");
+    else if (ba.startsWith(png))
+        return ("image/png");
+    else if (ba.startsWith(jpg))
+        return ("image/jpeg");
+    else if (ba.startsWith(QByteArray("<?xml")) || ba.startsWith(QByteArray("<SOAP-ENV")))
+        return ("application/xml");
+    else if (Tuonti::CsvTuonti::onkoCsv(ba))
+        return ("text/csv");
+    else if (ba.startsWith("T00322100"))
+        return ("text/plain");
 
     // Tunnistetaan tekstitiedosto
-    if( ba.length() < 1024 * 100) {
+    if (ba.length() < 1024 * 100) {
         QString string = QString::fromUtf8(ba);
-        for(const QChar& ch : string) {
-            if( !ch.isPrint() && !ch.isSpace()) {
+        for (const QChar& ch : string) {
+            if (!ch.isPrint() && !ch.isSpace()) {
                 return "application/octet-stream";
             }
         }
@@ -99,4 +100,3 @@ QString KpKysely::tiedostotyyppi(const QByteArray &ba)
 
     return "application/octet-stream";
 }
-

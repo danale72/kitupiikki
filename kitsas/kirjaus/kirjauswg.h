@@ -25,7 +25,6 @@
 #include "model/tosite.h"
 #include "ui_kirjaus.h"
 
-
 class Kirjanpito;
 class QAction;
 class SelausWg;
@@ -45,28 +44,32 @@ class MaksatusWidget;
  * Tietoja käsitellän TositeModel:in kautta.
  *
  */
-class KirjausWg : public QWidget
-{
+class KirjausWg : public QWidget {
     Q_OBJECT
 public:
-    KirjausWg(KirjausSivu *parent=nullptr, QList<int> selauslista = QList<int>());
+    KirjausWg(KirjausSivu* parent = nullptr, QList<int> selauslista = QList<int>());
     ~KirjausWg();
 
-    enum Valilehdet { VIENNIT, MUISTIINPANOT, LIITTEET, VARASTO, LOKI } ;
+    enum Valilehdet { VIENNIT,
+        MUISTIINPANOT,
+        LIITTEET,
+        VARASTO,
+        LOKI };
 
-    Tosite* tosite() { return tosite_;}
-    ApuriWidget* apuri() { return apuri_;}
+    Tosite* tosite() { return tosite_; }
+    ApuriWidget* apuri() { return apuri_; }
 
 public slots:
     void lataaTosite(int id);
     void lisaaUusiLiite();
-    void lisaaLiite(const QString &polku);
+    void lisaaLiite(const QString& polku);
     void lisaaLiiteDatasta(const QByteArray& data, const QString& nimi);
 
     void tyhjenna();
 
 private:
-    enum MuokkausSallinta { Lukittu = 0, Sallittu = 2};
+    enum MuokkausSallinta { Lukittu = 0,
+        Sallittu = 2 };
 
 private slots:
 
@@ -81,7 +84,7 @@ private slots:
     void uusiVienti();
     void muokkaaVientia();
 
-    void paivitaKommentti(const QString& kommentti);    
+    void paivitaKommentti(const QString& kommentti);
 
     void salliMuokkaus(KirjausWg::MuokkausSallinta sallitaanko);
 
@@ -97,7 +100,6 @@ private slots:
      * @param selected
      */
     void poistaLiite();
-
 
     /**
      * @brief Tositteen tulostaminen
@@ -118,20 +120,19 @@ private slots:
     void siirryEdelliseen(bool tallennuksesta = false);
     void siirrySeuraavaan(bool tallennuksesta = false);
 
-
-private slots:    
+private slots:
     void paivita(bool muokattu, int virheet, const Euro& debet, const Euro& kredit);
     void tallenna(int tilaan);
     void tallennettu(int id, int tunniste, const QDate& pvm, const QString& sarja = QString(), int tila = Tosite::KIRJANPIDOSSA);
     void tallennusEpaonnistui(int virhe);
 
-    void tuonti(const QVariantMap &map);
+    void tuonti(const QVariantMap& map);
 
     void naytaKommenttimerkki(bool onko);
     void vaihdaTunniste();
 
 public:
-    Ui::KirjausWg* gui() { return ui;}
+    Ui::KirjausWg* gui() { return ui; }
 
     /**
      * @brief Vientilistauksen nykyinen indeksi
@@ -141,7 +142,6 @@ public:
 
     void paivitaSelausLista(QList<int> lista);
     void nollaaTietokannanvaihtuessa();
-
 
 signals:
     void liiteValittu(const QByteArray& pdf, bool salliPudotus);
@@ -163,9 +163,8 @@ protected:
      * @param event
      * @return
      */
-    bool eventFilter(QObject *watched, QEvent *event);
+    bool eventFilter(QObject* watched, QEvent* event);
     void paivitaLiiteNapit();
-
 
     void tarkastaTuplatJaTallenna(int tila);
     void tuplaTietoSaapuu(QVariant* data, int tila = Tosite::KIRJANPIDOSSA);
@@ -176,16 +175,18 @@ protected:
     KirjausSivu* kirjausSivu();
 
 protected:
-    enum Selauksesta { EI_SELAUKSESTA, EDELLISEEN, SEURAAVAAN };
+    enum Selauksesta { EI_SELAUKSESTA,
+        EDELLISEEN,
+        SEURAAVAAN };
 
-    Ui::KirjausWg *ui;    
+    Ui::KirjausWg* ui;
 
-    QAction *poistaAktio_;
-    QAction *uudeksiAktio_;
-    QAction *tyhjennaViennitAktio_;
-    QAction *mallipohjaksiAktio_;
+    QAction* poistaAktio_;
+    QAction* uudeksiAktio_;
+    QAction* tyhjennaViennitAktio_;
+    QAction* mallipohjaksiAktio_;
 
-    QSortFilterProxyModel *tyyppiProxy_;
+    QSortFilterProxyModel* tyyppiProxy_;
 
     Tosite* tosite_;
     ApuriWidget* apuri_;

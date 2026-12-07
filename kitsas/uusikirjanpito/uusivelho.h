@@ -23,29 +23,39 @@
 #include "postgres/postgresyhteys.h"
 
 namespace Ui {
-    class Varmista;
-    class UusiHarjoitus;
-    class Uusivastuu;
-    class UusiAlustus;
-    class UusiTilikartta;
-    class UusiTilikausi;
-    class UusiNumerointi;
-    class UusiLoppu;
+class Varmista;
+class UusiHarjoitus;
+class Uusivastuu;
+class UusiAlustus;
+class UusiTilikartta;
+class UusiTilikausi;
+class UusiNumerointi;
+class UusiLoppu;
 }
 
 class GroupData;
 
-class UusiVelho : public QWizard
-{
+class UusiVelho : public QWizard {
     Q_OBJECT
 public:
-    UusiVelho(QWidget *parent = nullptr);
-    enum Sivut { ALOITUS, VARMISTA, HARJOITUS, VASTUU, ALUSTUS, TILIKARTTA, TIEDOT, TILIKAUSI, NUMEROINTI, SIJAINTI, POSTGRES, LOPPU };
+    UusiVelho(QWidget* parent = nullptr);
+    enum Sivut { ALOITUS,
+        VARMISTA,
+        HARJOITUS,
+        VASTUU,
+        ALUSTUS,
+        TILIKARTTA,
+        TIEDOT,
+        TILIKAUSI,
+        NUMEROINTI,
+        SIJAINTI,
+        POSTGRES,
+        LOPPU };
     bool lataaKartta(const QString& polku);
     static QVariantMap kartta(const QString& polku);
     /** @brief Otsikkorivien (tyyppi H1, H2, ...) määrä tilikartan tileissä */
     static int otsikoidenMaara(const QVariantList& tilit);
-    bool ladattu() const { return !tilit_.isEmpty();}
+    bool ladattu() const { return !tilit_.isEmpty(); }
 
     QVariantMap data() const;
     QString polku() const;
@@ -59,7 +69,7 @@ public:
     QVariantList tilikaudet_;
     QString sqliteTuontiPolku_;
 
-    static QVariantMap asetukset( const QString& polku);
+    static QVariantMap asetukset(const QString& polku);
 
     QVariantMap alustusVelho(const QString& ytunnus, const QString& nimi, bool harjoitus);
     bool uusiPostgresAsiakas(const PostgresYhteys& yhteys);
@@ -70,70 +80,73 @@ protected:
     void help();
 
 protected:
-
-
     class VarmistaSivu : public QWizardPage {
     public:
         VarmistaSivu();
-    protected:
-        Ui::Varmista *ui;
-    };
 
+    protected:
+        Ui::Varmista* ui;
+    };
 
     class Harjoitussivu : public QWizardPage {
     public:
-        Harjoitussivu(UusiVelho *wizard);
-        void cleanupPage() override {;}
-    protected:        
-        Ui::UusiHarjoitus *ui;
-        UusiVelho *velho;
+        Harjoitussivu(UusiVelho* wizard);
+        void cleanupPage() override { ; }
+
+    protected:
+        Ui::UusiHarjoitus* ui;
+        UusiVelho* velho;
     };
 
     class VastuuSivu : public QWizardPage {
     public:
         VastuuSivu();
+
     protected:
-        Ui::Uusivastuu *ui;
+        Ui::Uusivastuu* ui;
     };
 
     class UusiAlustus : public QWizardPage {
     public:
         UusiAlustus();
         void initializePage() override;
+
     protected:
-        Ui::UusiAlustus *ui;
+        Ui::UusiAlustus* ui;
     };
 
     class Tilikarttasivu : public QWizardPage {
     public:
-        Tilikarttasivu(UusiVelho *wizard);
+        Tilikarttasivu(UusiVelho* wizard);
         bool validatePage() override;
         void initializePage() override;
-        void cleanupPage() override {;}
+        void cleanupPage() override { ; }
+
     protected:
         void tiedostosta();
         void tuoSqlitesta();
-        Ui::UusiTilikartta *ui;
-        UusiVelho *velho;
+        Ui::UusiTilikartta* ui;
+        UusiVelho* velho;
         bool karttaLadattu_ = false;
     };
 
     class NumerointiSivu : public QWizardPage {
     public:
         NumerointiSivu();
-        void cleanupPage() override {;}
+        void cleanupPage() override { ; }
+
     protected:
-        Ui::UusiNumerointi *ui;
+        Ui::UusiNumerointi* ui;
     };
 
     class LoppuSivu : public QWizardPage {
     public:
         LoppuSivu();
         void initializePage() override;
+
     protected:
         Ui::UusiLoppu* ui;
     };
-
 };
 
 #endif // UUSIVELHO_H

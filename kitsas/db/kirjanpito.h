@@ -15,7 +15,6 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
-
 /**
  * @dir db
  * @brief Tietokantaan (kirjanpidon hakemistoon) liittyvät luokat
@@ -78,15 +77,18 @@ class LiiteCache;
  *
  *
  */
-class Kirjanpito : public QObject, public KitsasInterface
-{
+class Kirjanpito : public QObject, public KitsasInterface {
     Q_OBJECT
 
 public:
     Kirjanpito(const QString& portableDir = QString());
     ~Kirjanpito();
 
-    enum Onni { Onnistui = 0, Verkkovirhe = 2, Stop=3, Haetaan = 4, Ladattu = 5 };
+    enum Onni { Onnistui = 0,
+        Verkkovirhe = 2,
+        Stop = 3,
+        Haetaan = 4,
+        Ladattu = 5 };
 
     /**
      * @brief Polku kirjanpitotiedostoon
@@ -115,60 +117,60 @@ public:
      */
     QDate tilitpaatetty() const override { return asetukset()->pvm("TilitPaatetty"); }
 
-    Tilikausi tilikausiPaivalle(const QDate &paiva) const;
+    Tilikausi tilikausiPaivalle(const QDate& paiva) const;
 
     /**
      * @brief Asetusten model
      * @return
      */
-    AsetusModel *asetukset() const override { return asetusModel_; }
+    AsetusModel* asetukset() const override { return asetusModel_; }
 
     /**
      * @brief Tilien model
      * @return
      */
-    TiliModel *tilit() const override { return tiliModel_; }
+    TiliModel* tilit() const override { return tiliModel_; }
 
     /**
      * @brief Tilikausien model
      * @return
      */
-    TilikausiModel *tilikaudet() const override { return tilikaudetModel_; }
+    TilikausiModel* tilikaudet() const override { return tilikaudetModel_; }
 
     /**
      * @brief Kohdennusten eli kustannuspaikkojen ja projektien model
      * @return
      */
-    KohdennusModel *kohdennukset() const override { return kohdennukset_; }
+    KohdennusModel* kohdennukset() const override { return kohdennukset_; }
 
     /**
      * @brief Palauttaa alv-kirjauksen tyypit sisältävän modelin
      * @return
      */
-    VerotyyppiModel *alvTyypit() const override { return veroTyypit_; }
+    VerotyyppiModel* alvTyypit() const override { return veroTyypit_; }
 
     /**
      * @brief Tositteiden tyyppien model
      * @return
      */
-    virtual TositeTyyppiModel *tositeTyypit() const override { return  tositeTyypit_;}
+    virtual TositeTyyppiModel* tositeTyypit() const override { return tositeTyypit_; }
 
     /**
      * @brief Palauttaa tilityypit sisältävän modelin
      * @return
      */
-    TilityyppiModel *tiliTyypit() const { return tiliTyypit_;}
+    TilityyppiModel* tiliTyypit() const { return tiliTyypit_; }
 
     /**
      * @brief Palauttaa toiminimien modelin
      * @return
      */
-    ToiminimiModel* toiminimet() const override { return toiminimiModel_;}
+    ToiminimiModel* toiminimet() const override { return toiminimiModel_; }
 
-    BannerModel * bannerit() const override { return bannerit_;}
+    BannerModel* bannerit() const override { return bannerit_; }
 
-    LiiteCache* liiteCache() const override { return liiteCache_;}
-    Tuonti::TuontiInfo& tuontiInfo() { return tuontiInfo_;}
+    LiiteCache* liiteCache() const override { return liiteCache_; }
+    Tuonti::TuontiInfo& tuontiInfo() { return tuontiInfo_; }
 
     /**
      * @brief Palauttaa tuoteluettelon sisältävän modelin
@@ -183,10 +185,14 @@ public:
      */
     void asetaInitLisa(const QString& avain, const QVariant& arvo);
 
-    TuoteModel *tuotteet() const override { tuotteet_->varmistaLadattu(); return tuotteet_; }
-    RyhmatModel *ryhmat() const override;
-    AlvIlmoitustenModel *alvIlmoitukset() const override { return alvIlmoitukset_;}
-    KiertoModel *kierrot() const override { return kiertoModel_; }
+    TuoteModel* tuotteet() const override
+    {
+        tuotteet_->varmistaLadattu();
+        return tuotteet_;
+    }
+    RyhmatModel* ryhmat() const override;
+    AlvIlmoitustenModel* alvIlmoitukset() const override { return alvIlmoitukset_; }
+    KiertoModel* kierrot() const override { return kiertoModel_; }
 
     /**
      * @brief Sql-tietokanta
@@ -196,13 +202,13 @@ public:
      *
      * @return
      */
-    [[deprecated]] QSqlDatabase *tietokanta()  { return &tietokanta_; }
+    [[deprecated]] QSqlDatabase* tietokanta() { return &tietokanta_; }
 
     /**
      * @brief QPrinter kaikenlaiseen tulosteluun
      * @return
      */
-    QPrinter *printer() { return printer_;}
+    QPrinter* printer() { return printer_; }
 
     /**
      * @brief Näyttää halutun ohjesivun selaimessa
@@ -220,7 +226,7 @@ public:
      *
      * @param url QUrl sijaintiin
      */
-    static void avaaUrl(const QUrl &url);
+    static void avaaUrl(const QUrl& url);
 
     /**
      * @brief Tilapäistiedoston polku
@@ -228,7 +234,6 @@ public:
      * @return
      */
     QString tilapainen(QString nimi) const;
-
 
     bool onkoAlvVelvollinen(const QDate& paiva) const override;
 
@@ -243,7 +248,7 @@ public:
      * @brief Palauttaa logon
      * @return
      */
-    QImage logo() const override { return logo_;}
+    QImage logo() const override { return logo_; }
 
     /**
      * @brief Asettaa kirjanpidon logon
@@ -255,8 +260,7 @@ public:
      * @brief QSettings käyttäjäkohtaisille asetuksille
      * @return
      */
-    QSettings* settings() const override { return settings_;}
-
+    QSettings* settings() const override { return settings_; }
 
     /**
      * @brief Yhteys taustajärjestelmään
@@ -273,10 +277,9 @@ public:
      * @param pvm
      * @return
      */
-    [[deprecated]]  QString tositeTunnus(int tunniste, const QDate& pvm, bool vertailu = false);
+    [[deprecated]] QString tositeTunnus(int tunniste, const QDate& pvm, bool vertailu = false);
 
     QString tositeTunnus(int tunniste, const QDate& pvm, const QString& sarja, bool samakausi = false, bool vertailu = false) const override;
-
 
     /**
      * @brief Kirjanpito on avattu
@@ -284,7 +287,7 @@ public:
      *
      * Vaihtaa avatun kirjanpidon näkymään
      */
-    void yhteysAvattu(YhteysModel *model);
+    void yhteysAvattu(YhteysModel* model);
 
     /**
      * @brief Kääntää tekstin tulkki.json-tiedoston avulla
@@ -294,12 +297,12 @@ public:
      */
     QString kaanna(const QString& teksti, const QString& kieli = QString()) const override;
 
-    void asetaTositeSarjat(const QStringList& sarjat) { tositesarjat_=sarjat;}
-    QStringList tositeSarjat() const { return tositesarjat_;}
+    void asetaTositeSarjat(const QStringList& sarjat) { tositesarjat_ = sarjat; }
+    QStringList tositeSarjat() const { return tositesarjat_; }
 
     VakioViiteModel* vakioViitteet() const override { return vakioviitteet_; }
-    HuoneistoModel* huoneistot() const override { return huoneistot_;}
-    RaporttiValinnat* raporttiValinnat() const override { return raporttiValinnat_;}
+    HuoneistoModel* huoneistot() const override { return huoneistot_; }
+    RaporttiValinnat* raporttiValinnat() const override { return raporttiValinnat_; }
 
     void odotusKursori(bool on);
 signals:
@@ -358,10 +361,9 @@ signals:
      * @brief Tietokantavirhe on tapahtunut
      * @param virheilmoitus
      */
-    void tietokantavirhe(QString virheilmoitus);  
+    void tietokantavirhe(QString virheilmoitus);
 
     void logoMuuttui();
-
 
 public slots:
     /**
@@ -390,50 +392,48 @@ public slots:
      */
     void asetaHarjoitteluPvm(const QDate& pvm);
 
-    void logoSaapui(QVariant *reply);
-
+    void logoSaapui(QVariant* reply);
 
 protected:
     QString polkuTiedostoon_;
     QSqlDatabase tietokanta_;
-    QMap<QString,QString> viimetiedostot;
+    QMap<QString, QString> viimetiedostot;
     QDate harjoitusPvm;
 
-
-    AsetusModel *asetusModel_;
-    TiliModel *tiliModel_;
-    TilikausiModel *tilikaudetModel_;
-    KohdennusModel *kohdennukset_;
-    VerotyyppiModel *veroTyypit_;
-    TilityyppiModel *tiliTyypit_;
-    TuoteModel *tuotteet_;
-    RyhmatModel *ryhmat_;
-    AlvIlmoitustenModel *alvIlmoitukset_;
-    VakioViiteModel *vakioviitteet_;
+    AsetusModel* asetusModel_;
+    TiliModel* tiliModel_;
+    TilikausiModel* tilikaudetModel_;
+    KohdennusModel* kohdennukset_;
+    VerotyyppiModel* veroTyypit_;
+    TilityyppiModel* tiliTyypit_;
+    TuoteModel* tuotteet_;
+    RyhmatModel* ryhmat_;
+    AlvIlmoitustenModel* alvIlmoitukset_;
+    VakioViiteModel* vakioviitteet_;
     QVariantMap initLisat_;
     QTimer* muokkausAjastin_ = nullptr;
-    HuoneistoModel *huoneistot_;
-    RaporttiValinnat *raporttiValinnat_;
-    LiiteCache *liiteCache_ = nullptr;
+    HuoneistoModel* huoneistot_;
+    RaporttiValinnat* raporttiValinnat_;
+    LiiteCache* liiteCache_ = nullptr;
 
-    QPrinter *printer_;
+    QPrinter* printer_;
 
-    QTemporaryDir *tempDir_;
+    QTemporaryDir* tempDir_;
     QImage logo_;
 
     QSettings* settings_ = nullptr;
-    QString portableDir_;      // Portable-ohjelman käynnistyshakemisto
+    QString portableDir_; // Portable-ohjelman käynnistyshakemisto
 
     QStringList virheloki_;
 
     QNetworkAccessManager* networkManager_;
 
-    PilviModel *pilviModel_;
-    SQLiteModel *sqliteModel_;
-    PostgresModel *postgresModel_;
+    PilviModel* pilviModel_;
+    SQLiteModel* sqliteModel_;
+    PostgresModel* postgresModel_;
 
-    YhteysModel *yhteysModel_;
-    TositeTyyppiModel *tositeTyypit_;
+    YhteysModel* yhteysModel_;
+    TositeTyyppiModel* tositeTyypit_;
     KiertoModel* kiertoModel_;
     ToiminimiModel* toiminimiModel_;
     BannerModel* bannerit_;
@@ -441,9 +441,7 @@ protected:
     QStringList tositesarjat_;
     Tuonti::TuontiInfo tuontiInfo_;
 
-
     bool waitCursor_ = false;
-
 
 public:
     /**
@@ -453,7 +451,7 @@ public:
      *
      * @return
      */
-    static Kirjanpito *db();
+    static Kirjanpito* db();
 
     /**
      * @brief Asetetaan pääohjelmassa ainokaisen instanssi
@@ -482,7 +480,7 @@ public:
      * @brief Portable-ohjelman käynnistyshakemisto
      * @return Tyhjä, jos ei portable
      */
-    QString portableDir() const { return portableDir_;}
+    QString portableDir() const { return portableDir_; }
 
     /**
      * @brief QNetworkAccessManager verkkoyhteyksiä varten
@@ -495,7 +493,7 @@ public:
     PostgresModel* postgres() { return postgresModel_; }
 
 private:
-    static Kirjanpito *instanssi__;
+    static Kirjanpito* instanssi__;
     static QString ohjeOsoite__;
 
     /**
@@ -520,8 +518,7 @@ Kirjanpito* kp();
  * @param metodi
  * @return
  */
-KpKysely *kpk(const QString& polku = QString(), KpKysely::Metodi metodi = KpKysely::GET);
-
+KpKysely* kpk(const QString& polku = QString(), KpKysely::Metodi metodi = KpKysely::GET);
 
 /**
  * @brief Globaali funktio kielen/maan lippuun

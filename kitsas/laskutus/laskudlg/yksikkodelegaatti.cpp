@@ -21,44 +21,41 @@
 
 #include <QDebug>
 
-YksikkoDelegaatti::YksikkoDelegaatti(QObject *parent)
+YksikkoDelegaatti::YksikkoDelegaatti(QObject* parent)
     : QItemDelegate(parent)
 {
-
 }
 
-QWidget *YksikkoDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /*option*/, const QModelIndex &index) const
+QWidget* YksikkoDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& index) const
 {
-    YksikkoCombo *combo = new YksikkoCombo(parent,
-                                           index.data( TositeRivit::UNkoodiRooli ).toString().isEmpty());
+    YksikkoCombo* combo = new YksikkoCombo(parent,
+        index.data(TositeRivit::UNkoodiRooli).toString().isEmpty());
     return combo;
 }
 
-void YksikkoDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void YksikkoDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    YksikkoCombo *combo = qobject_cast<YksikkoCombo*>(editor);
+    YksikkoCombo* combo = qobject_cast<YksikkoCombo*>(editor);
 
     const QString unKoodi = index.data(TositeRivit::UNkoodiRooli).toString();
     const QString yksikko = index.data(Qt::EditRole).toString();
 
-
-    if( unKoodi.isEmpty() ) {
-        combo->setYksikko( yksikko);
+    if (unKoodi.isEmpty()) {
+        combo->setYksikko(yksikko);
     } else {
         combo->setUNkoodi(unKoodi);
     }
-
 }
 
-void YksikkoDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void YksikkoDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    YksikkoCombo *combo = qobject_cast<YksikkoCombo*>(editor);
+    YksikkoCombo* combo = qobject_cast<YksikkoCombo*>(editor);
 
     const QString unKoodi = combo->unKoodi();
     const QString yksikko = combo->yksikko();
 
-    if( unKoodi.isEmpty()) {
-        model->setData(index, yksikko, Qt::EditRole );
+    if (unKoodi.isEmpty()) {
+        model->setData(index, yksikko, Qt::EditRole);
     } else {
         model->setData(index, unKoodi, TositeRivit::UNkoodiRooli);
     }

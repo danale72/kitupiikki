@@ -23,14 +23,13 @@ class QSortFilterProxyModel;
 
 class Tosite;
 
-class ApuriWidget : public QWidget
-{
+class ApuriWidget : public QWidget {
     Q_OBJECT
 public:
-    ApuriWidget(QWidget *parent, Tosite *pTosite);
+    ApuriWidget(QWidget* parent, Tosite* pTosite);
 
-    Tosite* tosite() { return pTosite_;}
-    virtual void otaFokus() {;}
+    Tosite* tosite() { return pTosite_; }
+    virtual void otaFokus() { ; }
 
     virtual void tuo(QVariantMap map);
 
@@ -40,7 +39,7 @@ public:
 public slots:
     virtual void reset();
     virtual bool tositteelle();
-    virtual void salliMuokkaus(bool sallitaanko=true);
+    virtual void salliMuokkaus(bool sallitaanko = true);
 
 protected:
     void aloitaResetointi();
@@ -49,13 +48,11 @@ protected:
     virtual void teeReset() = 0;
     virtual bool teeTositteelle() = 0;
 
-
 protected:
     Tosite* pTosite_;
 
 protected:
     bool resetointiKaynnissa_ = false;
-
 };
 
 #endif // APURIWIDGET_H

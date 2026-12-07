@@ -18,22 +18,21 @@
 
 #include <QSqlQuery>
 
-TilitRoute::TilitRoute(SqlModel *model) :
-    SQLiteRoute(model, "/tilit")
+TilitRoute::TilitRoute(SqlModel* model)
+    : SQLiteRoute(model, "/tilit")
 {
-
 }
 
-QVariant TilitRoute::put(const QString &osoite, const QVariant &data)
+QVariant TilitRoute::put(const QString& osoite, const QVariant& data)
 {
     QVariantMap map = data.toMap();
-    QSqlQuery query( db());
+    QSqlQuery query(db());
     QString tyyppi = map.take("tyyppi").toString();
 
-    if( osoite.contains('/')) {
+    if (osoite.contains('/')) {
         int kautta = osoite.indexOf('/');
         int numero = osoite.left(kautta).toInt();
-        int taso = osoite.mid(kautta+1).toInt();
+        int taso = osoite.mid(kautta + 1).toInt();
 
         map.take("numero");
         map.take("tyyppi");
@@ -43,8 +42,8 @@ QVariant TilitRoute::put(const QString &osoite, const QVariant &data)
                       "ON CONFLICT(numero,taso) DO UPDATE SET "
                       "json=EXCLUDED.json, muokattu=CURRENT_TIMESTAMP");
         query.addBindValue(numero);
-        query.addBindValue( taso );
-        query.addBindValue( mapToJson(map) );
+        query.addBindValue(taso);
+        query.addBindValue(mapToJson(map));
     } else {
         int numero = map.take("numero").toInt();
         query.prepare("INSERT INTO Tili (numero, tyyppi, iban, json, muokattu) VALUES "
@@ -54,20 +53,20 @@ QVariant TilitRoute::put(const QString &osoite, const QVariant &data)
         query.addBindValue(numero);
         query.addBindValue(tyyppi);
         query.addBindValue(map.take("iban"));
-        query.addBindValue( mapToJson(map) );
+        query.addBindValue(mapToJson(map));
     }
     query.exec();
 
     return QVariant();
 }
 
-QVariant TilitRoute::doDelete(const QString &polku)
+QVariant TilitRoute::doDelete(const QString& polku)
 {
-    QSqlQuery kysely( db() );
-    if( polku.contains('/')) {
+    QSqlQuery kysely(db());
+    if (polku.contains('/')) {
         kysely.prepare(QStringLiteral("DELETE FROM Otsikko WHERE numero=? AND taso=?"));
         kysely.addBindValue(polku.left(polku.indexOf('/')).toInt());
-        kysely.addBindValue(polku.mid(polku.indexOf('/')+1).toInt());
+        kysely.addBindValue(polku.mid(polku.indexOf('/') + 1).toInt());
         kysely.exec();
     } else {
         kysely.prepare(QStringLiteral("DELETE FROM Tili WHERE numero=?"));

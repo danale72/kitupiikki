@@ -23,14 +23,14 @@
 
 #include <QDialog>
 
-LiitetietokaavaMuokkaus::LiitetietokaavaMuokkaus() :
-    ui( new Ui::Kaavaeditori)
+LiitetietokaavaMuokkaus::LiitetietokaavaMuokkaus()
+    : ui(new Ui::Kaavaeditori)
 {
     ui->setupUi(this);
-    new KaavanKorostin(  ui->editori->document());
-    connect( ui->editori, SIGNAL(textChanged()), this, SLOT(ilmoitaOnkoMuokattu()));
-    connect( ui->raporttiNappi, SIGNAL(clicked(bool)), this, SLOT(lisaaRaportti()));
-    connect( ui->kieliCombo, &QComboBox::currentTextChanged, this, &LiitetietokaavaMuokkaus::lataa);
+    new KaavanKorostin(ui->editori->document());
+    connect(ui->editori, SIGNAL(textChanged()), this, SLOT(ilmoitaOnkoMuokattu()));
+    connect(ui->raporttiNappi, SIGNAL(clicked(bool)), this, SLOT(lisaaRaportti()));
+    connect(ui->kieliCombo, &QComboBox::currentTextChanged, this, &LiitetietokaavaMuokkaus::lataa);
 }
 
 LiitetietokaavaMuokkaus::~LiitetietokaavaMuokkaus()
@@ -47,7 +47,7 @@ bool LiitetietokaavaMuokkaus::nollaa()
 bool LiitetietokaavaMuokkaus::tallenna()
 {
     QString kieli = ui->kieliCombo->kieli();
-    kp()->asetukset()->aseta("tppohja/" + kieli, ui->editori->toPlainText() );
+    kp()->asetukset()->aseta("tppohja/" + kieli, ui->editori->toPlainText());
     ui->editori->document()->setModified(false);
     ilmoitaOnkoMuokattu();
     return true;
@@ -61,7 +61,7 @@ bool LiitetietokaavaMuokkaus::onkoMuokattu()
 void LiitetietokaavaMuokkaus::lataa()
 {
     QString kieli = ui->kieliCombo->kieli();
-    ui->editori->setPlainText( kp()->asetukset()->asetus("tppohja/" + kieli) );
+    ui->editori->setPlainText(kp()->asetukset()->asetus("tppohja/" + kieli));
 }
 
 void LiitetietokaavaMuokkaus::ilmoitaOnkoMuokattu()
@@ -74,32 +74,30 @@ void LiitetietokaavaMuokkaus::lisaaRaportti()
     QDialog dlg;
     Ui::LisaaRaportti dlgUi;
     dlgUi.setupUi(&dlg);
-    connect(dlgUi.buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/tilinpaatos");});
+    connect(dlgUi.buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/tilinpaatos"); });
 
     // Lisätään raportit dialogiin
-    foreach (QString nimi, kp()->asetukset()->avaimet("tase/") )
-    {
-        dlgUi.rapottiCombo->addItem( nimi );
+    foreach (QString nimi, kp()->asetukset()->avaimet("tase/")) {
+        dlgUi.rapottiCombo->addItem(nimi);
     }
-    for( const auto& nimi : kp()->asetukset()->avaimet("tulos/"))
-        dlgUi.rapottiCombo->addItem( nimi );
+    for (const auto& nimi : kp()->asetukset()->avaimet("tulos/"))
+        dlgUi.rapottiCombo->addItem(nimi);
 
-    connect( dlgUi.rapottiCombo, &QComboBox::currentTextChanged, [dlgUi] (const QString& raportti) { dlgUi.groupBox->setEnabled(raportti.startsWith("tulos")); } );
+    connect(dlgUi.rapottiCombo, &QComboBox::currentTextChanged, [dlgUi](const QString& raportti) { dlgUi.groupBox->setEnabled(raportti.startsWith("tulos")); });
 
-    if( dlg.exec() )        
-    {
+    if (dlg.exec()) {
         QString optiot;
-        if( dlgUi.erittelyCheck->isChecked())
+        if (dlgUi.erittelyCheck->isChecked())
             optiot.append("E");
-        if( dlgUi.rapottiCombo->currentText().startsWith("tulos")) {
-            if( dlgUi.kustannuspaikatRadio->isChecked())
+        if (dlgUi.rapottiCombo->currentText().startsWith("tulos")) {
+            if (dlgUi.kustannuspaikatRadio->isChecked())
                 optiot.append("K");
-            else if( dlgUi.projektitRadio->isChecked())
+            else if (dlgUi.projektitRadio->isChecked())
                 optiot.append("P");
-            if( dlgUi.budjettiCheck->isChecked())
+            if (dlgUi.budjettiCheck->isChecked())
                 optiot.append("B");
         }
         ui->editori->insertPlainText(QString("@%1:%2!%3@")
-                                     .arg(dlgUi.rapottiCombo->currentText(), optiot, dlgUi.otsikkoLine->text()));
+                                         .arg(dlgUi.rapottiCombo->currentText(), optiot, dlgUi.otsikkoLine->text()));
     }
 }

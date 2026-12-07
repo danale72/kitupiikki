@@ -23,16 +23,15 @@
 /**
  * @brief Validoi suomalaisen ja RF-viitenumeron
  */
-class ViiteValidator : public QValidator
-{
+class ViiteValidator : public QValidator {
     Q_OBJECT
 public:
     ViiteValidator(QObject* parent = nullptr);
 
-    State validate(QString &input, int &pos) const override;
+    State validate(QString& input, int& pos) const override;
 
     static State kelpo(const QString& input);
-    static bool kelpaako(const QString &input);
+    static bool kelpaako(const QString& input);
 };
 
 #endif // VIITEVALIDATOR_H

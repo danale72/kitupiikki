@@ -19,14 +19,12 @@
 
 #include <QObject>
 
-
 namespace Tuonti {
 
-class TesserActTuonti : public QObject
-{
+class TesserActTuonti : public QObject {
     Q_OBJECT
 public:
-    explicit TesserActTuonti(QObject *parent = nullptr);
+    explicit TesserActTuonti(QObject* parent = nullptr);
 
     void tuo(const QByteArray& data);
 
@@ -43,7 +41,6 @@ protected:
 
 protected:
 };
-
 
 }
 #endif // TESSERACTTUONTI_H

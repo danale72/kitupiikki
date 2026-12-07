@@ -1,7 +1,6 @@
 #ifndef SMTPMIME_GLOBAL_H
 #define SMTPMIME_GLOBAL_H
 
-
 /*
 
   Kitsaassa linkitetään staattisesti

@@ -4,17 +4,17 @@
 #include "raporttiwidget.h"
 
 namespace Ui {
-    class Paivakirja;
+class Paivakirja;
 }
 
-class PvmRaporttiWidget : public RaporttiWidget
-{
+class PvmRaporttiWidget : public RaporttiWidget {
     Q_OBJECT
 public:
     PvmRaporttiWidget(const QString& tyyppi);
-    virtual ~PvmRaporttiWidget();    
+    virtual ~PvmRaporttiWidget();
 
-    QString tyyppi() const { return tyyppi_;}
+    QString tyyppi() const { return tyyppi_; }
+
 protected:
     void lataa();
     void paivita();
@@ -25,7 +25,7 @@ protected:
     virtual void tallenna() override;
 
 private:
-    void tiliListaSaapuu(QVariant *data);
+    void tiliListaSaapuu(QVariant* data);
 
 protected:
     Ui::Paivakirja* ui;

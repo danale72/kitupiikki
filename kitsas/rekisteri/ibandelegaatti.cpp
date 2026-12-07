@@ -22,19 +22,18 @@
 
 #include <QPainter>
 
-IbanDelegaatti::IbanDelegaatti(QObject *parent) :
-    QItemDelegate (parent)
+IbanDelegaatti::IbanDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-void IbanDelegaatti::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
+void IbanDelegaatti::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     painter->save();
 
     QString teksti = index.data(Qt::EditRole).toString();
 
-    if( teksti.isEmpty()) {
+    if (teksti.isEmpty()) {
         teksti = tr("Napsauta lisätäksesi tili");
     } else {
         teksti = Iban(teksti).valeilla();
@@ -42,34 +41,31 @@ void IbanDelegaatti::paint(QPainter *painter, const QStyleOptionViewItem &option
     drawDisplay(painter, option, option.rect, teksti);
     drawFocus(painter, option, option.rect);
     painter->restore();
-
 }
 
-QWidget *IbanDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /*option*/, const QModelIndex & /*index*/) const
+QWidget* IbanDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 {
-    QLineEdit *edit = new QLineEdit(parent);
-    IbanValidator *validator = new IbanValidator(parent);
+    QLineEdit* edit = new QLineEdit(parent);
+    IbanValidator* validator = new IbanValidator(parent);
     edit->setValidator(validator);
     edit->setPlaceholderText("IBAN-tilinumero");
     return edit;
 }
 
-void IbanDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void IbanDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    QLineEdit *edit = qobject_cast<QLineEdit*>(editor);
+    QLineEdit* edit = qobject_cast<QLineEdit*>(editor);
 
     QString sisalto = index.data(Qt::EditRole).toString();
-    if( IbanValidator::kelpaako(sisalto))
-        edit->setText( sisalto );
+    if (IbanValidator::kelpaako(sisalto))
+        edit->setText(sisalto);
 }
 
-void IbanDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void IbanDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    QLineEdit *edit = qobject_cast<QLineEdit*>(editor);
-    if( IbanValidator::kelpaako( edit->text() ))
+    QLineEdit* edit = qobject_cast<QLineEdit*>(editor);
+    if (IbanValidator::kelpaako(edit->text()))
         model->setData(index, edit->text());
     else
         model->setData(index, QString());
 }
-
-

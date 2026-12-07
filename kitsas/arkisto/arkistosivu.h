@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir arkisto
-  * @brief Tilikaudet, tilinpäätös ja arkistointi
-  */
+ * @dir arkisto
+ * @brief Tilikaudet, tilinpäätös ja arkistointi
+ */
 
 #ifndef ARKISTO_H
 #define ARKISTO_H
@@ -36,8 +36,7 @@
  * tilinpäätöstä
  *
  */
-class ArkistoSivu : public KitupiikkiSivu
-{
+class ArkistoSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
     ArkistoSivu();
@@ -52,19 +51,19 @@ public slots:
 
     void aineisto();
     void arkisto();
-    void vieArkisto();    
+    void vieArkisto();
     void tilinpaatos();
     void tilinpaatosKasky();
     void nykyinenVaihtuuPaivitaNapit();
     void teeArkisto(Tilikausi kausi);
     void muokkaa();
-    void budjetti();    
+    void budjetti();
     void uudellenNumerointi();
 
 private:
-    Ui::TilikausiMaaritykset *ui;
+    Ui::TilikausiMaaritykset* ui;
 
-    void jatkaVientia(const QString &polku);
+    void jatkaVientia(const QString& polku);
 #ifdef USE_ZIPLIB
     bool teeZip(const QString& polku);
 #endif

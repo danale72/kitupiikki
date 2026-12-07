@@ -9,11 +9,10 @@ class KitsasInterface;
 class CacheLiite;
 class QTimer;
 
-class LiiteCache : public QObject
-{
+class LiiteCache : public QObject {
     Q_OBJECT
 public:
-    explicit LiiteCache(QObject *parent, KitsasInterface* kitsas);
+    explicit LiiteCache(QObject* parent, KitsasInterface* kitsas);
     ~LiiteCache();
 
     CacheLiite* liite(int liiteId);
@@ -68,7 +67,7 @@ protected:
     void karkeen(CacheLiite* liite);
     void irrotaListasta(CacheLiite* liite);
 
-    QHash<int,CacheLiite*> liitteet_;
+    QHash<int, CacheLiite*> liitteet_;
     KitsasInterface* kitsas_;
 
     CacheLiite* uusin_ = nullptr;
@@ -78,13 +77,12 @@ protected:
 
     qsizetype rajaKoko_ = 1024L * 1024L * 80L; // 80 Mt
 
-    QHash<int,QVariantMap> tositteet_;
+    QHash<int, QVariantMap> tositteet_;
     QList<int> odottavatTositteet_;
     QTimer* tositeAjastin_ = nullptr;
     // Kasvaa, kun tositteet unohdetaan: ennen sitä aloitetun haun vastaus hylätään
     int tositeSukupolvi_ = 0;
     static constexpr int TOSITTEITA_ENINTAAN = 6;
-
 };
 
 #endif // LIITECACHE_H

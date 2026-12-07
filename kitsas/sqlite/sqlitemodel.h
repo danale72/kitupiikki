@@ -19,18 +19,18 @@
 
 #include "sql/sqlmodel.h"
 
-class SQLiteModel : public SqlModel
-{
+class SQLiteModel : public SqlModel {
     Q_OBJECT
 
 public:
-    enum { PolkuRooli = Qt::UserRole, NimiRooli = Qt::UserRole + 2};
+    enum { PolkuRooli = Qt::UserRole,
+        NimiRooli = Qt::UserRole + 2 };
 
-    SQLiteModel(QObject *parent = nullptr);
+    SQLiteModel(QObject* parent = nullptr);
     ~SQLiteModel() override = default;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     bool avaaTiedosto(const QString& polku, bool ilmoitavirheestaAvattaessa = true, bool asetaAktiiviseksi = true);
     void lataaViimeiset();

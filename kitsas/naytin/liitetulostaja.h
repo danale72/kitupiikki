@@ -25,26 +25,20 @@ class QPainter;
 
 class LiiteTulostaja {
 public:
-
     static bool tulostaMuistiinpanot(QPainter* painter,
-                                     const QVariantMap& tosite, int sivu, const QString& kieli = QString());
+        const QVariantMap& tosite, int sivu, const QString& kieli = QString());
 
-    static int tulostaTiedot(QPagedPaintDevice *printer, QPainter* painter, const QVariantMap& tosite, int sivu, const QString& kieli = "fi",
-                             bool naytaInfo=true, bool naytaViennit=true);
+    static int tulostaTiedot(QPagedPaintDevice* printer, QPainter* painter, const QVariantMap& tosite, int sivu, const QString& kieli = "fi",
+        bool naytaInfo = true, bool naytaViennit = true);
 
-
-    static int tulostaKuvaLiite(QPagedPaintDevice *printer, QPainter* painter,
-                        const QByteArray& data,
-                        const QVariantMap& tosite, bool ensisivu, int sivu, const QString& kieli = QString());
-
-
+    static int tulostaKuvaLiite(QPagedPaintDevice* printer, QPainter* painter,
+        const QByteArray& data,
+        const QVariantMap& tosite, bool ensisivu, int sivu, const QString& kieli = QString());
 
     static void tulostaYlatunniste(QPainter* painter, const QVariantMap& tosite, int sivu, const QString& kieli = QString());
     static void tulostaAlatunniste(QPainter* painter, const QVariantMap& tosite, const QString& kieli = QString());
     static void tulostaViennit(QPainter* painter, const QVariantList& viennit, const QString& kieli = QString());
-    static void tulostaKasittelijat(QPainter *painter, const QVariantList& loki);
-
-
+    static void tulostaKasittelijat(QPainter* painter, const QVariantList& loki);
 };
 
 #endif // LIITETULOSTAJA_H

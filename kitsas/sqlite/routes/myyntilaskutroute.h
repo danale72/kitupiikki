@@ -19,14 +19,13 @@
 
 #include "../sqliteroute.h"
 
-class MyyntilaskutRoute : public SQLiteRoute
-{
+class MyyntilaskutRoute : public SQLiteRoute {
 public:
-    MyyntilaskutRoute(SqlModel *model);
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    MyyntilaskutRoute(SqlModel* model);
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 
 protected:
-    QString sqlKysymys(const QUrlQuery& urlquery, const QString& ehdot, bool hyvitys = false, QVariantList *arvot = nullptr) const;
+    QString sqlKysymys(const QUrlQuery& urlquery, const QString& ehdot, bool hyvitys = false, QVariantList* arvot = nullptr) const;
 };
 
 #endif // MYYNTILASKUTROUTE_H

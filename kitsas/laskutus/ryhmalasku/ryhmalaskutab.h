@@ -26,13 +26,12 @@ class QComboBox;
 class QPushButton;
 class QMenu;
 
-class RyhmalaskuTab : public QSplitter
-{
+class RyhmalaskuTab : public QSplitter {
     Q_OBJECT
 public:
-    RyhmalaskuTab(QWidget *parent = nullptr);
+    RyhmalaskuTab(QWidget* parent = nullptr);
 
-    LaskutettavatModel* model() { return laskutettavat_;}
+    LaskutettavatModel* model() { return laskutettavat_; }
 
 protected slots:
     void lisaaKaikki();
@@ -44,14 +43,13 @@ protected:
     void luoUi();
 
 private:
-    LaskutettavatModel *laskutettavat_;
-    QComboBox *ryhmaCombo_;
+    LaskutettavatModel* laskutettavat_;
+    QComboBox* ryhmaCombo_;
     QListView* asiakasView_;
     QTableView* laskutettavatView_;
     QPushButton* poistaNappi_;
     QPushButton* tapaNappi_;
     QMenu* tapaMenu_;
-
 };
 
 #endif // RYHMALASKUTAB_H

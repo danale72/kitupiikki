@@ -19,27 +19,24 @@
 
 #include "abstraktimonikielinen.h"
 
-class Monikielinen : public AbstraktiMonikielinen
-{
+class Monikielinen : public AbstraktiMonikielinen {
 public:
     Monikielinen();
     Monikielinen(const QVariant& var);
     Monikielinen(const QString& str);
 
 public:
-    virtual void aseta(const QVariant &var) override;
-    virtual void aseta(const QString &nimi, const QString &kieli) override;
+    virtual void aseta(const QVariant& var) override;
+    virtual void aseta(const QString& nimi, const QString& kieli) override;
     void aseta(const Monikielinen& kielinen);
     void aseta(const QString& str);
-    virtual QString teksti(const QString &kieli = QString()) const override;
-    virtual QString kaannos(const QString &kieli) const override;
+    virtual QString teksti(const QString& kieli = QString()) const override;
+    virtual QString kaannos(const QString& kieli) const override;
     virtual QVariantMap map() const override;
     QString toString() const;
 
-
 protected:
-    QMap<QString,QString> tekstit_;
-
+    QMap<QString, QString> tekstit_;
 };
 
 #endif // MONIKIELINEN_H

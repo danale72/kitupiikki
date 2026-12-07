@@ -30,42 +30,40 @@ class Tosite;
 /**
  * @brief Yksi apurilla kirjattava rivi
  */
-class ApuriRivi
-{
+class ApuriRivi {
 public:
-    ApuriRivi(int tili=0, const QDate& pvm = QDate());
+    ApuriRivi(int tili = 0, const QDate& pvm = QDate());
     ApuriRivi(const TositeVienti& vienti, bool plusOnKredit = true);
 
     int tilinumero() const { return tilinumero_; }
     int alvkoodi() const;
     double alvprosentti() const { return veroprosentti_; }
     bool alvvahennys() const { return alvvahennys_; }
-    QString selite() const { return selite_;}
+    QString selite() const { return selite_; }
 
     int kohdennus() const { return kohdennus_; }
     QVariantList merkkaukset() const { return merkkaukset_; }
 
-    QDate jaksoalkaa() const { return jaksoalkaa_;}
-    QDate jaksopaattyy() const { return jaksoloppuu_;}
+    QDate jaksoalkaa() const { return jaksoalkaa_; }
+    QDate jaksopaattyy() const { return jaksoloppuu_; }
 
     void setEra(const EraMap& era);
-    EraMap era() const  { return era_;}
-    int eraId() const { return era_.id();}
+    EraMap era() const { return era_; }
+    int eraId() const { return era_.id(); }
 
     int poistoaika() const;
 
-    void setTili(int numero) { tilinumero_=numero;}
+    void setTili(int numero) { tilinumero_ = numero; }
     void setAlvkoodi(int koodi);
     void setAlvprosentti(double prosentti);
     void setAlvvahennys(bool vahennys, int vahennysvientiId = 0);
-    void setSelite(const QString& selite) { selite_ = selite;}
-    void setKohdennus(int kohdennus) { kohdennus_ = kohdennus;}
-    void setMerkkaukset(const QVariantList& merkkaukset) { merkkaukset_=merkkaukset;}
-    void setJaksoalkaa(const QDate& pvm) { jaksoalkaa_ = pvm;}
-    void setJaksopaattyy(const QDate& pvm) { jaksoloppuu_=pvm;}
-    void setPoistoaika(int kk) { poistoaika_ = kk;}
-    void setVientiId(int id) { vientiId_ = id;}
-
+    void setSelite(const QString& selite) { selite_ = selite; }
+    void setKohdennus(int kohdennus) { kohdennus_ = kohdennus; }
+    void setMerkkaukset(const QVariantList& merkkaukset) { merkkaukset_ = merkkaukset; }
+    void setJaksoalkaa(const QDate& pvm) { jaksoalkaa_ = pvm; }
+    void setJaksopaattyy(const QDate& pvm) { jaksoloppuu_ = pvm; }
+    void setPoistoaika(int kk) { poistoaika_ = kk; }
+    void setVientiId(int id) { vientiId_ = id; }
 
     Euro brutto() const;
     Euro netto() const;
@@ -82,8 +80,8 @@ public:
     bool naytaNetto() const;
     bool naytaVahennysvalinta() const;
 
-    QVariantList viennit(const TositeVienti::VientiTyyppi tyyppi, const bool plusOnKredit, const QString &otsikko = QString(),
-                         const QVariantMap &kumppani = QVariantMap(), const QDate &pvm = QDate()) const;
+    QVariantList viennit(const TositeVienti::VientiTyyppi tyyppi, const bool plusOnKredit, const QString& otsikko = QString(),
+        const QVariantMap& kumppani = QVariantMap(), const QDate& pvm = QDate()) const;
 
     void setMaahantuonninAlv(int vientiId);
     void setVahentamaton(int vientiId);
@@ -91,7 +89,7 @@ public:
     void vaihdaEtumerkki();
 
 protected:
-    int vientiId() const { return vientiId_;}
+    int vientiId() const { return vientiId_; }
 
     int tilinumero_ = 0;
 
@@ -120,8 +118,6 @@ protected:
     int vahentamatonVientiId_ = 0;
 
     int poistoaika_ = 0;
-
-
 };
 
 #endif // APURIRIVI_H

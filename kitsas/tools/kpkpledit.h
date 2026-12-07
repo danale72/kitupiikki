@@ -34,8 +34,7 @@
  * - +/- merkit vaihtavat etumerkkiä
  *
  */
-class KpKplEdit : public QLineEdit
-{
+class KpKplEdit : public QLineEdit {
     Q_OBJECT
 public:
     KpKplEdit(QWidget* parent = nullptr);

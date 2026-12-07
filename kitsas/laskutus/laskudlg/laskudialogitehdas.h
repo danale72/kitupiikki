@@ -25,15 +25,14 @@ class KitsasInterface;
 class KantaLaskuDialogi;
 class Tosite;
 
-class LaskuDialogiTehdas : public QObject
-{
+class LaskuDialogiTehdas : public QObject {
     Q_OBJECT
 
 protected:
-    LaskuDialogiTehdas(KitsasInterface* kitsas= nullptr, QObject* parent = nullptr);
+    LaskuDialogiTehdas(KitsasInterface* kitsas = nullptr, QObject* parent = nullptr);
 
 public:
-    static void kaynnista(KitsasInterface* interface, QObject *parent);
+    static void kaynnista(KitsasInterface* interface, QObject* parent);
 
     static void naytaLasku(int tositeId);
     static KantaLaskuDialogi* myyntilasku(int asiakasId = 0);
@@ -56,7 +55,6 @@ protected:
     static QDate paivamaara();
 
 signals:
-
 };
 
 #endif // LASKUDIALOGITEHDAS_H

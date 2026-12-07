@@ -16,19 +16,18 @@
 */
 #include "tositeselausproxymodel.h"
 
-
-
-TositeSelausProxyModel::TositeSelausProxyModel(TositeSelausModel *model, QObject* parent)
-    : QSortFilterProxyModel(parent), model_(model)
+TositeSelausProxyModel::TositeSelausProxyModel(TositeSelausModel* model, QObject* parent)
+    : QSortFilterProxyModel(parent)
+    , model_(model)
 {
     setSourceModel(model);
     setSortCaseSensitivity(Qt::CaseInsensitive);
     setSortRole(Qt::EditRole);
 }
 
-void TositeSelausProxyModel::etsi(const QString &teksti)
+void TositeSelausProxyModel::etsi(const QString& teksti)
 {
-    if( teksti != etsiSuodatus_) {
+    if (teksti != etsiSuodatus_) {
         etsiSuodatus_ = teksti;
         invalidateFilter();
     }
@@ -36,19 +35,19 @@ void TositeSelausProxyModel::etsi(const QString &teksti)
 
 void TositeSelausProxyModel::suodataTositetyyppi(int tyyppi)
 {
-    if( tyyppi != tyyppiSuodatus_) {
+    if (tyyppi != tyyppiSuodatus_) {
         tyyppiSuodatus_ = tyyppi;
         sarjaSuodatus_.clear();
         invalidateFilter();
-    } else if( tyyppi == -1 && !sarjaSuodatus_.isEmpty()) {
+    } else if (tyyppi == -1 && !sarjaSuodatus_.isEmpty()) {
         sarjaSuodatus_.clear();
         invalidateFilter();
     }
 }
 
-void TositeSelausProxyModel::suodataTositesarja(const QString &sarja)
+void TositeSelausProxyModel::suodataTositesarja(const QString& sarja)
 {
-    if( sarja != sarjaSuodatus_) {
+    if (sarja != sarjaSuodatus_) {
         sarjaSuodatus_ = sarja;
         tyyppiSuodatus_ = -1;
         invalidateFilter();
@@ -63,19 +62,19 @@ void TositeSelausProxyModel::suodataHuomio(bool onko)
 
 bool TositeSelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex& /*source_parent */) const
 {
-    if( tyyppiSuodatus_ > -1) {
-        if(model_->tyyppi(source_row) != tyyppiSuodatus_)
+    if (tyyppiSuodatus_ > -1) {
+        if (model_->tyyppi(source_row) != tyyppiSuodatus_)
             return false;
     }
-    if( !sarjaSuodatus_.isEmpty() ) {
-        if( model_->sarja(source_row) != sarjaSuodatus_)
+    if (!sarjaSuodatus_.isEmpty()) {
+        if (model_->sarja(source_row) != sarjaSuodatus_)
             return false;
     }
-    if( !etsiSuodatus_.isEmpty()) {
-        if( !model_->etsiTeksti(source_row).contains(etsiSuodatus_, Qt::CaseInsensitive))
+    if (!etsiSuodatus_.isEmpty()) {
+        if (!model_->etsiTeksti(source_row).contains(etsiSuodatus_, Qt::CaseInsensitive))
             return false;
     }
-    if( huomioSuodatus_ && !model_->huomio(source_row))
+    if (huomioSuodatus_ && !model_->huomio(source_row))
         return false;
 
     return true;

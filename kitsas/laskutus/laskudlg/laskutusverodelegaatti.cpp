@@ -24,43 +24,39 @@
 #include "model/tositerivit.h"
 #include "kantalaskudialogi.h"
 
-LaskutusVeroDelegaatti::LaskutusVeroDelegaatti(KantaLaskuDialogi *dialogi) :
-    QItemDelegate(dialogi)
+LaskutusVeroDelegaatti::LaskutusVeroDelegaatti(KantaLaskuDialogi* dialogi)
+    : QItemDelegate(dialogi)
 {
-
 }
 
-QWidget *LaskutusVeroDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/, const QModelIndex &index) const
+QWidget* LaskutusVeroDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& index) const
 {
     LaskuAlvCombo::AsiakasVeroLaji aslaji = LaskuAlvCombo::EU;
     KantaLaskuDialogi* dlg = qobject_cast<KantaLaskuDialogi*>(this->parent());
-    if( dlg->asiakkaanAlvTunnus().isEmpty())
+    if (dlg->asiakkaanAlvTunnus().isEmpty())
         aslaji = LaskuAlvCombo::YKSITYINEN;
-    else if(dlg->asiakkaanAlvTunnus().startsWith("FI"))
+    else if (dlg->asiakkaanAlvTunnus().startsWith("FI"))
         aslaji = LaskuAlvCombo::KOTIMAA;
     bool ennakkolasku = dlg->maksutapa() == Lasku::ENNAKKOLASKU;
 
-    LaskuAlvCombo *cbox = new LaskuAlvCombo(parent);
+    LaskuAlvCombo* cbox = new LaskuAlvCombo(parent);
     cbox->alusta(aslaji, index.data(TositeRivit::AlvKoodiRooli).toInt(), ennakkolasku);
     return cbox;
 }
 
-void LaskutusVeroDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void LaskutusVeroDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
     int koodi = index.data(TositeRivit::AlvKoodiRooli).toInt();
     double prosentti = index.data(TositeRivit::AlvProsenttiRooli).toDouble();
 
-    LaskuAlvCombo *cbox = qobject_cast<LaskuAlvCombo*>(editor);
+    LaskuAlvCombo* cbox = qobject_cast<LaskuAlvCombo*>(editor);
     cbox->aseta(koodi, prosentti);
 }
 
-void LaskutusVeroDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void LaskutusVeroDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    LaskuAlvCombo *cbox = qobject_cast<LaskuAlvCombo*>(editor);    
+    LaskuAlvCombo* cbox = qobject_cast<LaskuAlvCombo*>(editor);
 
-    model->setData(index, cbox->veroProsentti() , TositeRivit::AlvProsenttiRooli);
+    model->setData(index, cbox->veroProsentti(), TositeRivit::AlvProsenttiRooli);
     model->setData(index, cbox->veroKoodi(), TositeRivit::AlvKoodiRooli);
-
 }
-
-

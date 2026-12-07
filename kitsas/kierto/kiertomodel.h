@@ -19,26 +19,27 @@
 
 #include <QAbstractListModel>
 
-class KiertoModel : public QAbstractListModel
-{
+class KiertoModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
-    explicit KiertoModel(QObject *parent = nullptr);
+    explicit KiertoModel(QObject* parent = nullptr);
 
     enum {
         NimiRooli = Qt::DisplayRole,
         IdRooli = Qt::UserRole
     };
 
-    enum { ID, NIMI, TYYPPI};
+    enum { ID,
+        NIMI,
+        TYYPPI };
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     QString nimi(int id) const;
     void lataaData(QVariant* lista);
-    void lataa(const QVariantList &lista);
+    void lataa(const QVariantList& lista);
     void paivita();
 
 signals:

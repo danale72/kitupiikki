@@ -18,8 +18,7 @@
 
 #include "model/euro.h"
 
-class EuroTest : public QObject
-{
+class EuroTest : public QObject {
     Q_OBJECT
 
 public:
@@ -45,17 +44,14 @@ private slots:
 
 EuroTest::EuroTest()
 {
-
 }
 
 EuroTest::~EuroTest()
 {
-
 }
 
 void EuroTest::initTestCase()
 {
-
 }
 
 void EuroTest::string_to_euro()
@@ -106,7 +102,7 @@ void EuroTest::less1string_to_euro()
 void EuroTest::qlonglong_to_string()
 {
     Euro euro1(12345);
-    QCOMPARE(euro1.toString(),"123.45");
+    QCOMPARE(euro1.toString(), "123.45");
 
     Euro euro2(-12304);
     QCOMPARE(euro2.toString(), "-123.04");
@@ -136,16 +132,15 @@ void EuroTest::qvariant_to_euro()
 void EuroTest::neq_double_to_euro()
 {
     Euro euro = Euro::fromDouble(-123.45);
-    QCOMPARE( euro.cents(), -12345);
-    QCOMPARE( euro, Euro("-123.45"));
+    QCOMPARE(euro.cents(), -12345);
+    QCOMPARE(euro, Euro("-123.45"));
 }
 
 void EuroTest::euro_to_dbl()
 {
     Euro euro("12345.67");
-    QVERIFY( qAbs(euro.toDouble() - 12345.67) < 1e-5 );
+    QVERIFY(qAbs(euro.toDouble() - 12345.67) < 1e-5);
 }
-
 
 void EuroTest::euroSumma()
 {
@@ -183,7 +178,7 @@ void EuroTest::str2()
 void EuroTest::neg_to_str()
 {
     Euro euro = Euro(-65);
-    QCOMPARE(euro.toString(),"-0.65");
+    QCOMPARE(euro.toString(), "-0.65");
 }
 
 void EuroTest::euro_eq_euro()
@@ -193,12 +188,10 @@ void EuroTest::euro_eq_euro()
     Euro c("-1.12");
     Euro d("0.12");
 
-    QVERIFY( a == b );
+    QVERIFY(a == b);
     QVERIFY(a != c);
     QVERIFY(c != d);
 }
-
-
 
 QTEST_APPLESS_MAIN(EuroTest)
 

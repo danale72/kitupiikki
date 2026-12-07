@@ -27,12 +27,11 @@
 class QPainter;
 class KitsasInterface;
 
-class LaskuRuudukonTayttaja
-{
+class LaskuRuudukonTayttaja {
 public:
     LaskuRuudukonTayttaja(KitsasInterface* kitsas);
 
-    TulostusRuudukko tayta(Tosite &tosite);
+    TulostusRuudukko tayta(Tosite& tosite);
     TulostusRuudukko alvRuudukko(QPainter* painter);
     TulostusRuudukko kuukausiRuudukko(const Lasku& lasku, QPainter* painter);
 
@@ -48,8 +47,8 @@ private:
     QString nimikesarake(const TositeRivi& rivi);
 
     void taytaSummat();
-private:
 
+private:
     KitsasInterface* kitsas_;
 
     TositeriviAlv alv_;
@@ -64,7 +63,5 @@ private:
     TulostusRuudukko ruudukko_;
     QString kieli_;
 };
-
-
 
 #endif // LASKURUUDUKONTAYTTAJA_H

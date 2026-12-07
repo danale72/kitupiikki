@@ -23,21 +23,18 @@
 #include <QDebug>
 #include <QSqlError>
 
-EraRoute::EraRoute(SqlModel *model) :
-    SQLiteRoute(model, "/erat")
+EraRoute::EraRoute(SqlModel* model)
+    : SQLiteRoute(model, "/erat")
 {
-
 }
 
-QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
+QVariant EraRoute::get(const QString& polku, const QUrlQuery& urlquery)
 {
-    if(polku == "erittely")
-        return erittely( QDate::fromString(urlquery.queryItemValue("alkaa"),Qt::ISODate),
-                         QDate::fromString(urlquery.queryItemValue("loppuu"),Qt::ISODate) );
+    if (polku == "erittely")
+        return erittely(QDate::fromString(urlquery.queryItemValue("alkaa"), Qt::ISODate),
+            QDate::fromString(urlquery.queryItemValue("loppuu"), Qt::ISODate));
 
-
-
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
     QVariantList lista;
     QVariantList arvot;
 
@@ -49,11 +46,11 @@ QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
                     "LEFT OUTER JOIN Kumppani ON a.kumppani=Kumppani.id "
                     "WHERE Tosite.tila >= 100 AND t.tila >= 100 ");
 
-    if( urlquery.hasQueryItem("tili")) {
+    if (urlquery.hasQueryItem("tili")) {
         kysymys.append(QStringLiteral("AND a.tili=? "));
         arvot.append(urlquery.queryItemValue("tili").toInt());
     }
-    if( urlquery.hasQueryItem("asiakas")) {
+    if (urlquery.hasQueryItem("asiakas")) {
         kysymys.append(QStringLiteral("AND a.kumppani=? "));
         arvot.append(urlquery.queryItemValue("asiakas").toInt());
     }
@@ -62,20 +59,18 @@ QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
     // mutta PostgreSQL vaatii ne silti eksplisiittisesti GROUP BY:hin (SQLite sallii ilman)
     kysymys.append("GROUP BY vienti.eraid, a.selite, tosite.pvm, a.tili, tosite.tunniste, tosite.sarja, "
                    "tosite.tyyppi, a.kumppani, kumppani.nimi ");
-    if( !urlquery.hasQueryItem("kaikki") )
-                   kysymys.append("HAVING sum(vienti.debetsnt) <> sum(vienti.kreditsnt) OR sum(vienti.debetsnt) IS NULL OR sum(vienti.kreditsnt) IS NULL");
+    if (!urlquery.hasQueryItem("kaikki"))
+        kysymys.append("HAVING sum(vienti.debetsnt) <> sum(vienti.kreditsnt) OR sum(vienti.debetsnt) IS NULL OR sum(vienti.kreditsnt) IS NULL");
 
     kysely.prepare(kysymys);
-    for( const QVariant& arvo : arvot )
+    for (const QVariant& arvo : arvot)
         kysely.addBindValue(arvo);
     kysely.exec();
-    while( kysely.next()) {
+    while (kysely.next()) {
         QString tili = kysely.value("tili").toString();
         double debet = kysely.value(1).toLongLong() / 100.0;
         double kredit = kysely.value(2).toLongLong() / 100.0;
-        double avoin = tili.startsWith('1') ?
-                    debet - kredit :
-                    kredit - debet;
+        double avoin = tili.startsWith('1') ? debet - kredit : kredit - debet;
 
         QVariantMap map;
         map.insert("id", kysely.value(0).toInt());
@@ -84,39 +79,40 @@ QVariant EraRoute::get(const QString &polku, const QUrlQuery &urlquery)
         map.insert("selite", kysely.value("selite"));
         map.insert("pvm", kysely.value("pvm").toDate());
         map.insert("tunniste", kysely.value("tunniste"));
-        if( !kysely.value("sarja").toString().isEmpty())
+        if (!kysely.value("sarja").toString().isEmpty())
             map.insert("sarja", kysely.value("sarja"));
-        if( kysely.value("kumppani").toInt()) {
-           QVariantMap kumppaniMap;
-           kumppaniMap.insert("nimi", kysely.value("nimi"));
-           kumppaniMap.insert("id", kysely.value("kumppani"));
-           map.insert("kumppani", kumppaniMap);
+        if (kysely.value("kumppani").toInt()) {
+            QVariantMap kumppaniMap;
+            kumppaniMap.insert("nimi", kysely.value("nimi"));
+            kumppaniMap.insert("id", kysely.value("kumppani"));
+            map.insert("kumppani", kumppaniMap);
         }
         lista.append(map);
     }
     return lista;
 }
 
-QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
+QVariant EraRoute::erittely(const QDate& mista, const QDate& pvm)
 {
-    QMap<QString,Euro> alkusaldot;
-    QMap<QString,Euro> loppusaldot;
+    QMap<QString, Euro> alkusaldot;
+    QMap<QString, Euro> loppusaldot;
 
     // Haetaan loppusaldot
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("SELECT tili, SUM(debetsnt), SUM(kreditsnt) FROM vienti "
                                   "JOIN Tosite ON Vienti.tosite=Tosite.id WHERE "
                                   "Vienti.pvm <= ? AND Tosite.tila >= 100 "
                                   "AND CAST (tili AS text) < '3' GROUP BY tili"));
     kysely.addBindValue(pvm);
     kysely.exec();
-    while( kysely.next()) {
+    while (kysely.next()) {
         QString tilinro = kysely.value(0).toString();
-        Tili* tili = kp()->tilit()->tili( tilinro.toInt() );
-        if( !tili) continue;
-        Euro debet = Euro( kysely.value(1).toLongLong() );
-        Euro kredit = Euro( kysely.value(2).toLongLong());
-        if( tilinro.startsWith('1'))
+        Tili* tili = kp()->tilit()->tili(tilinro.toInt());
+        if (!tili)
+            continue;
+        Euro debet = Euro(kysely.value(1).toLongLong());
+        Euro kredit = Euro(kysely.value(2).toLongLong());
+        if (tilinro.startsWith('1'))
             loppusaldot.insert(tilinro, debet - kredit);
         else
             loppusaldot.insert(tilinro, kredit - debet);
@@ -129,13 +125,14 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
                                   "AND CAST (tili AS text) < '3' GROUP BY tili"));
     kysely.addBindValue(mista);
     kysely.exec();
-    while( kysely.next()) {
+    while (kysely.next()) {
         QString tilinro = kysely.value(0).toString();
-        Tili* tili = kp()->tilit()->tili( tilinro.toInt() );
-        if( !tili) continue;
-        Euro debet = Euro( kysely.value(1).toLongLong() );
-        Euro kredit = Euro( kysely.value(2).toLongLong());
-        if( tilinro.startsWith('1'))
+        Tili* tili = kp()->tilit()->tili(tilinro.toInt());
+        if (!tili)
+            continue;
+        Euro debet = Euro(kysely.value(1).toLongLong());
+        Euro kredit = Euro(kysely.value(2).toLongLong());
+        if (tilinro.startsWith('1'))
             alkusaldot.insert(tilinro, debet - kredit);
         else
             alkusaldot.insert(tilinro, kredit - debet);
@@ -144,24 +141,24 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
     // Sitten muodostetaan tase-erittely asetusten mukaisia erittelytapoja käyttäen
     QVariantMap ulos;
 
-    QMapIterator<QString,Euro> iter(loppusaldot);
-    while(iter.hasNext()) {
+    QMapIterator<QString, Euro> iter(loppusaldot);
+    while (iter.hasNext()) {
         iter.next();
         QString tiliStr = iter.key();
         Tili* tili = kp()->tilit()->tili(tiliStr.toInt());
-        if( !tili) continue;
+        if (!tili)
+            continue;
         Euro loppusaldo = iter.value();
         Euro alkusaldo = alkusaldot.value(iter.key());
-        if( tili->taseErittelyTapa() == Tili::TASEERITTELY_TAYSI) {
-            ulos.insert( tiliStr + "T", taysiErittely(tili, mista, pvm, alkusaldo, loppusaldo) );
-        } else if( tili->taseErittelyTapa() == Tili::TASEERITTELY_LISTA) {
-            ulos.insert( tiliStr + "E", listaErittely(tili, mista, pvm, alkusaldo, loppusaldo));
-        } else if( tili->taseErittelyTapa() == Tili::TASEERITTELY_MUUTOKSET) {
-            ulos.insert( tiliStr + "M", muutosErittely(tili, mista, pvm, alkusaldo, loppusaldo));
+        if (tili->taseErittelyTapa() == Tili::TASEERITTELY_TAYSI) {
+            ulos.insert(tiliStr + "T", taysiErittely(tili, mista, pvm, alkusaldo, loppusaldo));
+        } else if (tili->taseErittelyTapa() == Tili::TASEERITTELY_LISTA) {
+            ulos.insert(tiliStr + "E", listaErittely(tili, mista, pvm, alkusaldo, loppusaldo));
+        } else if (tili->taseErittelyTapa() == Tili::TASEERITTELY_MUUTOKSET) {
+            ulos.insert(tiliStr + "M", muutosErittely(tili, mista, pvm, alkusaldo, loppusaldo));
         } else {
-            ulos.insert(tiliStr + "S", loppusaldo.toString());  // Pelkkä tilin loppusaldo
+            ulos.insert(tiliStr + "S", loppusaldo.toString()); // Pelkkä tilin loppusaldo
         }
-
     }
 
     // Tulokset
@@ -171,7 +168,7 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
                                   "WHERE vienti.pvm<? AND CAST (tili AS text) >= '3' AND Tosite.tila >= 100"));
     kysely.addBindValue(mista);
     kysely.exec();
-    if(kysely.next())
+    if (kysely.next())
         edelliset = kysely.value(0).toLongLong() - kysely.value(1).toLongLong();
 
     kysely.prepare(QStringLiteral("SELECT SUM(debetsnt), SUM(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
@@ -179,10 +176,10 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
     kysely.addBindValue(pvm);
     kysely.addBindValue(betili);
     kysely.exec();
-    if( kysely.next() )
+    if (kysely.next())
         edelliset += kysely.value(1).toLongLong() - kysely.value(0).toLongLong();
 
-    ulos.insert(QString("%1S").arg(betili), edelliset / 100.0 );
+    ulos.insert(QString("%1S").arg(betili), edelliset / 100.0);
 
     int ttili = kp()->tilit()->tiliTyypilla(TiliLaji::KAUDENTULOS).numero();
     kysely.prepare(QStringLiteral("SELECT SUM(kreditsnt), SUM(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
@@ -190,14 +187,13 @@ QVariant EraRoute::erittely(const QDate &mista, const QDate &pvm)
     kysely.addBindValue(mista);
     kysely.addBindValue(pvm);
     kysely.exec();
-    if(kysely.next())
-        ulos.insert(QString("%1S").arg(ttili), (kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0 );
-
+    if (kysely.next())
+        ulos.insert(QString("%1S").arg(ttili), (kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0);
 
     return ulos;
 }
 
-QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mihin, const Euro &alkusaldo, const Euro &loppusaldo)
+QVariant EraRoute::taysiErittely(Tili* tili, const QDate& mista, const QDate& mihin, const Euro& alkusaldo, const Euro& loppusaldo)
 {
     QVariantList erat;
     Euro erittellytAlussa;
@@ -205,7 +201,7 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
 
     const bool vastaavaa = tili->onko(TiliLaji::VASTAAVAA);
     const auto etumerkki = [vastaavaa](qlonglong debet, qlonglong kredit) {
-        return Euro::fromCents( vastaavaa ? debet - kredit : kredit - debet );
+        return Euro::fromCents(vastaavaa ? debet - kredit : kredit - debet);
     };
 
     // Erien saldot kauden alussa ja kauden muutokset: IN (SELECT …) sidotuilla parametreilla
@@ -216,19 +212,19 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
     QHash<int, QVariantList> eranMuutokset;
     QHash<int, Euro> eranMuutosSummat;
     {
-        QSqlQuery apukysely( db() );
+        QSqlQuery apukysely(db());
         apukysely.setForwardOnly(true);
 
         apukysely.prepare(QStringLiteral("SELECT Vienti.eraid, sum(debetsnt), sum(kreditsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
                                          "WHERE Vienti.eraid IN (%1) AND Vienti.pvm<? AND Tosite.tila >= 100 GROUP BY Vienti.eraid")
-                          .arg(tilinErat));
+                              .arg(tilinErat));
         apukysely.addBindValue(tili->numero());
         apukysely.addBindValue(mihin);
         apukysely.addBindValue(mista);
         apukysely.exec();
-        while( apukysely.next())
-            eratKaudenAlussa.insert( apukysely.value(0).toInt(),
-                                     etumerkki(apukysely.value(1).toLongLong(), apukysely.value(2).toLongLong()));
+        while (apukysely.next())
+            eratKaudenAlussa.insert(apukysely.value(0).toInt(),
+                etumerkki(apukysely.value(1).toLongLong(), apukysely.value(2).toLongLong()));
 
         apukysely.prepare(QStringLiteral("select Vienti.eraid, vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm as pvm, Tosite.sarja, "
                                          "Tosite.tunniste, tosite.id, Vienti.pvm as vientipvm, Kumppani.nimi AS kumppaninimi "
@@ -236,14 +232,13 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
                                          "LEFT OUTER JOIN Kumppani ON Vienti.kumppani = Kumppani.id "
                                          "WHERE Vienti.eraid IN (%1) AND Vienti.id<>Vienti.eraid "
                                          "AND Vienti.pvm BETWEEN ? AND ? AND Tosite.tila >= 100 ORDER BY Vienti.pvm, Vienti.id")
-                          .arg(tilinErat));
+                              .arg(tilinErat));
         apukysely.addBindValue(tili->numero());
         apukysely.addBindValue(mihin);
         apukysely.addBindValue(mista);
         apukysely.addBindValue(mihin);
         apukysely.exec();
-        while( apukysely.next() )
-        {
+        while (apukysely.next()) {
             const int eraid = apukysely.value(0).toInt();
             const Euro summa = etumerkki(apukysely.value(1).toLongLong(), apukysely.value(2).toLongLong());
 
@@ -272,7 +267,7 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
     erakysely.addBindValue(mihin);
     erakysely.exec();
 
-    while( erakysely.next()) {
+    while (erakysely.next()) {
         // Tässä haetaan erän aloittavat
         int eraid = erakysely.value(0).toInt();
         Euro alkuMaara = etumerkki(erakysely.value(1).toLongLong(), erakysely.value(2).toLongLong());
@@ -281,26 +276,26 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
         const QVariantList muutokset = eranMuutokset.value(eraid);
 
         // Jos erä alkaa tältä tilikaudelta, on erän aloitus osa muutosta
-        Euro eranMuutos = erakysely.value("vientipvm").toDate() < mista ? Euro::Zero : alkuMaara ;
+        Euro eranMuutos = erakysely.value("vientipvm").toDate() < mista ? Euro::Zero : alkuMaara;
         eranMuutos += eranMuutosSummat.value(eraid);
 
-        if( !eranMuutos && !eranKaudenAlussa )
+        if (!eranMuutos && !eranKaudenAlussa)
             continue;
         QVariantMap era;
         era.insert("id", erakysely.value(7).toInt());
         era.insert("vientipvm", erakysely.value(8).toDate());
         era.insert("pvm", erakysely.value(4).toDate());
-        era.insert("sarja",erakysely.value(5));
+        era.insert("sarja", erakysely.value(5));
         era.insert("tunniste", erakysely.value(6));
         era.insert("selite", erakysely.value("selite"));
         era.insert("kumppani", erakysely.value("kumppaninimi"));
-        era.insert("eur", alkuMaara.toString() );
+        era.insert("eur", alkuMaara.toString());
 
         QVariantMap emap;
         emap.insert("era", era);
         emap.insert("ennen", eranKaudenAlussa);
         emap.insert("kausi", muutokset);
-        emap.insert("saldo",  eranKaudenAlussa + eranMuutos);
+        emap.insert("saldo", eranKaudenAlussa + eranMuutos);
         erat.append(emap);
 
         erittellytAlussa += eranKaudenAlussa;
@@ -323,11 +318,9 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
     erakysely.exec();
 
     QVariantList erittelemattomienLista;
-    while(erakysely.next()) {
+    while (erakysely.next()) {
         QVariantMap map;
-        Euro summa = (tili->onko(TiliLaji::VASTAAVAA) ?
-                    erakysely.value(0).toLongLong() - erakysely.value(1).toLongLong() :
-                    erakysely.value(1).toLongLong() - erakysely.value(0).toLongLong()) ;
+        Euro summa = (tili->onko(TiliLaji::VASTAAVAA) ? erakysely.value(0).toLongLong() - erakysely.value(1).toLongLong() : erakysely.value(1).toLongLong() - erakysely.value(0).toLongLong());
         map.insert("pvm", erakysely.value(3).toDate());
         map.insert("sarja", erakysely.value(4));
         map.insert("tunniste", erakysely.value(5));
@@ -340,7 +333,7 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
         erittelemattomienLista.append(map);
     }
 
-    if( erittelematonAlussa || erittelematonLopussa || erittelematonKausiSumma) {
+    if (erittelematonAlussa || erittelematonLopussa || erittelematonKausiSumma) {
         QVariantMap emap;
         emap.insert("ennen", erittelematonAlussa);
         emap.insert("kausi", erittelemattomienLista);
@@ -350,9 +343,9 @@ QVariant EraRoute::taysiErittely(Tili *tili, const QDate &mista, const QDate &mi
     return erat;
 }
 
-QVariant EraRoute::listaErittely(Tili *tili, const QDate & /* mista */, const QDate &mihin, const Euro & /* alkusaldo */, const Euro &loppusaldo)
+QVariant EraRoute::listaErittely(Tili* tili, const QDate& /* mista */, const QDate& mihin, const Euro& /* alkusaldo */, const Euro& loppusaldo)
 {
-    QSqlQuery apukysely( db() );
+    QSqlQuery apukysely(db());
     QVariantList erat;
     Euro erittelematta = loppusaldo;
 
@@ -372,25 +365,23 @@ QVariant EraRoute::listaErittely(Tili *tili, const QDate & /* mista */, const QD
     apukysely.addBindValue(mihin);
     apukysely.exec();
 
-    while( apukysely.next()) {
+    while (apukysely.next()) {
         QVariantMap era;
         era.insert("id", apukysely.value(0).toInt());
-        era.insert("pvm", apukysely.value(4).toDate() );
+        era.insert("pvm", apukysely.value(4).toDate());
         era.insert("sarja", apukysely.value(5));
         era.insert("tunniste", apukysely.value(6));
         era.insert("vientipvm", apukysely.value(7).toDate());
         era.insert("selite", apukysely.value(3));
         era.insert("kumppani", apukysely.value("kumppani"));
-        Euro summa = Euro(tili->onko(TiliLaji::VASTAAVAA) ?
-                    apukysely.value(1).toLongLong() - apukysely.value(2).toLongLong() :
-                    apukysely.value(2).toLongLong() - apukysely.value(1).toLongLong() );
+        Euro summa = Euro(tili->onko(TiliLaji::VASTAAVAA) ? apukysely.value(1).toLongLong() - apukysely.value(2).toLongLong() : apukysely.value(2).toLongLong() - apukysely.value(1).toLongLong());
         era.insert("eur", summa);
         erat.append(era);
         erittelematta -= summa;
     }
 
     // Erittelemättömät loppuun
-    if( erittelematta ) {
+    if (erittelematta) {
         QVariantMap erittelematon;
         erittelematon.insert("eur", erittelematta);
         erat.append(erittelematon);
@@ -398,9 +389,9 @@ QVariant EraRoute::listaErittely(Tili *tili, const QDate & /* mista */, const QD
     return erat;
 }
 
-QVariant EraRoute::muutosErittely(Tili *tili, const QDate &mista, const QDate &mihin, const Euro &alkusaldo, const Euro &loppusaldo)
+QVariant EraRoute::muutosErittely(Tili* tili, const QDate& mista, const QDate& mihin, const Euro& alkusaldo, const Euro& loppusaldo)
 {
-    QSqlQuery apukysely( db());
+    QSqlQuery apukysely(db());
     apukysely.prepare(QStringLiteral("select vienti.debetsnt, vienti.kreditsnt, vienti.selite, Tosite.pvm, Tosite.sarja, "
                                      "Tosite.tunniste, Vienti.pvm, Kumppani.nimi AS Kumppani "
                                      "FROM Vienti JOIN Tosite ON Vienti.tosite = Tosite.id  "
@@ -413,12 +404,9 @@ QVariant EraRoute::muutosErittely(Tili *tili, const QDate &mista, const QDate &m
     apukysely.exec();
 
     QVariantList muutokset;
-    while( apukysely.next() )
-    {
+    while (apukysely.next()) {
         QVariantMap map;
-        Euro summa = Euro(tili->onko(TiliLaji::VASTAAVAA) ?
-                    apukysely.value(0).toLongLong() - apukysely.value(1).toLongLong() :
-                    apukysely.value(1).toLongLong() - apukysely.value(0).toLongLong()) ;
+        Euro summa = Euro(tili->onko(TiliLaji::VASTAAVAA) ? apukysely.value(0).toLongLong() - apukysely.value(1).toLongLong() : apukysely.value(1).toLongLong() - apukysely.value(0).toLongLong());
 
         map.insert("pvm", apukysely.value(3).toDate());
         map.insert("sarja", apukysely.value(4));

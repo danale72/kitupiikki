@@ -29,33 +29,30 @@
 
 #include <QColor>
 
-AlvIlmoitustenModel::AlvIlmoitustenModel(QObject *parent)
-    : QAbstractTableModel(parent),
-      varmenneTila_{new VeroVarmenneTila(this)},
-      kaudet_{new AlvKaudet(this)}
+AlvIlmoitustenModel::AlvIlmoitustenModel(QObject* parent)
+    : QAbstractTableModel(parent)
+    , varmenneTila_ { new VeroVarmenneTila(this) }
+    , kaudet_ { new AlvKaudet(this) }
 {
-    connect( varmenneTila_, &VeroVarmenneTila::kaytossa, kaudet_, &AlvKaudet::haeKaudet);
-    connect( kaudet_, &AlvKaudet::haettu, this, &AlvIlmoitustenModel::kaudetPaivitetetty);
+    connect(varmenneTila_, &VeroVarmenneTila::kaytossa, kaudet_, &AlvKaudet::haeKaudet);
+    connect(kaudet_, &AlvKaudet::haettu, this, &AlvIlmoitustenModel::kaudetPaivitetetty);
 }
 
-int AlvIlmoitustenModel::rowCount(const QModelIndex &/*parent*/) const
+int AlvIlmoitustenModel::rowCount(const QModelIndex& /*parent*/) const
 {
     return ilmoitukset_.count();
 }
 
-int AlvIlmoitustenModel::columnCount(const QModelIndex &/*parent*/) const
+int AlvIlmoitustenModel::columnCount(const QModelIndex& /*parent*/) const
 {
     return 5;
 }
 
 QVariant AlvIlmoitustenModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::TextAlignmentRole)
-    {
-            return QVariant( Qt::AlignCenter | Qt::AlignVCenter);
-    }
-    else if( orientation == Qt::Horizontal && role == Qt::DisplayRole)
-    {
+    if (role == Qt::TextAlignmentRole) {
+        return QVariant(Qt::AlignCenter | Qt::AlignVCenter);
+    } else if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         switch (section) {
         case ALKAA:
             return tr("Alkaa");
@@ -72,94 +69,92 @@ QVariant AlvIlmoitustenModel::headerData(int section, Qt::Orientation orientatio
     return QVariant();
 }
 
-QVariant AlvIlmoitustenModel::data(const QModelIndex &index, int role) const
+QVariant AlvIlmoitustenModel::data(const QModelIndex& index, int role) const
 {
-    if( !index.isValid())
-    {
+    if (!index.isValid()) {
         return QVariant();
     }
 
     const AlvIlmoitusTieto tieto = ilmoitukset_.at(index.row());
 
-
-    if( role == Qt::DisplayRole )
-    {
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
         case ALKAA:
             return tieto.alkaa();
         case PAATTYY:
             return tieto.paattyy();
         case ERAPVM:
-            return erapaiva( tieto.paattyy() );
+            return erapaiva(tieto.paattyy());
         case VERO:
             return tieto.maksettava().display();
         case TILA: {
-                if( tieto.muokattu())
-                    return tr("Muokattu");
-                AlvKausi kausi = kaudet_->kausi(tieto.paattyy());
-                if( kausi.tila() == AlvKausi::PUUTTUVA && tieto.ilmoitettu().isValid()) {
-                    return tr("Ilmoitettu %1").arg(tieto.ilmoitettu().toString("dd.MM.yyyy"));
-                } else {
-                    return kausi.tilaInfo();
-                }
+            if (tieto.muokattu())
+                return tr("Muokattu");
+            AlvKausi kausi = kaudet_->kausi(tieto.paattyy());
+            if (kausi.tila() == AlvKausi::PUUTTUVA && tieto.ilmoitettu().isValid()) {
+                return tr("Ilmoitettu %1").arg(tieto.ilmoitettu().toString("dd.MM.yyyy"));
+            } else {
+                return kausi.tilaInfo();
             }
         }
-    }
-    else if( role == Qt::TextAlignmentRole)
-    {
-        if( index.column()==VERO)
+        }
+    } else if (role == Qt::TextAlignmentRole) {
+        if (index.column() == VERO)
             return QVariant(Qt::AlignRight | Qt::AlignVCenter);
         else
-            return QVariant( Qt::AlignLeft | Qt::AlignVCenter);
+            return QVariant(Qt::AlignLeft | Qt::AlignVCenter);
 
-    }
-    else if( role == TositeIdRooli )
+    } else if (role == TositeIdRooli)
         return tieto.tositeId();
-    else if( role == PaattyyRooli)
-        return  tieto.paattyy();
-    else if( role == EraPvmRooli)
-        return erapaiva( tieto.paattyy() );
-    else if( role == AlkaaRooli)
+    else if (role == PaattyyRooli)
+        return tieto.paattyy();
+    else if (role == EraPvmRooli)
+        return erapaiva(tieto.paattyy());
+    else if (role == AlkaaRooli)
         return tieto.alkaa();
-    else if( role == MapRooli)
+    else if (role == MapRooli)
         return tieto.map();
-    else if( role == MuokattuRooli)
+    else if (role == MuokattuRooli)
         return tieto.muokattu();
-    else if( role == MaksettavaRooli)
+    else if (role == MaksettavaRooli)
         return tieto.maksettava().toString();
-    else if( role == Qt::BackgroundRole && tieto.muokattu())
-        return QColor(255, 214, 153);   // Vaalea oranssi: kauden alv-kirjauksia muokattu ilmoituksen jälkeen
-    else if( role == Qt::ForegroundRole && tieto.muokattu())
+    else if (role == Qt::BackgroundRole && tieto.muokattu())
+        return QColor(255, 214, 153); // Vaalea oranssi: kauden alv-kirjauksia muokattu ilmoituksen jälkeen
+    else if (role == Qt::ForegroundRole && tieto.muokattu())
         return QColor(Qt::black);
-    else if( role == Qt::DecorationRole && index.column() == TILA) {
+    else if (role == Qt::DecorationRole && index.column() == TILA) {
         AlvKausi kausi = kaudet_->kausi(tieto.paattyy());
 
-        if( kausi.tila() == AlvKausi::KASITELTY) return QIcon(":/pic/kaytossa.png");
-        else if( kausi.tila() == AlvKausi::KASITTELYSSA) return QIcon(":/pic/keltainen.png");
-        else if( kausi.tila() == AlvKausi::PUUTTUVA && tieto.ilmoitettu().isValid()) return QIcon(":/pic/keltainen.png");
-        else if( kausi.tila() == AlvKausi::PUUTTUVA && kausi.erapvm() < QDate::currentDate() ) return QIcon(":/pic/punainen.png");
-        else return QIcon(":/pic/tyhja.png");
+        if (kausi.tila() == AlvKausi::KASITELTY)
+            return QIcon(":/pic/kaytossa.png");
+        else if (kausi.tila() == AlvKausi::KASITTELYSSA)
+            return QIcon(":/pic/keltainen.png");
+        else if (kausi.tila() == AlvKausi::PUUTTUVA && tieto.ilmoitettu().isValid())
+            return QIcon(":/pic/keltainen.png");
+        else if (kausi.tila() == AlvKausi::PUUTTUVA && kausi.erapvm() < QDate::currentDate())
+            return QIcon(":/pic/punainen.png");
+        else
+            return QIcon(":/pic/tyhja.png");
     }
 
     return QVariant();
-
 }
 
-qlonglong AlvIlmoitustenModel::marginaalialijaama(const QDate &paiva, int kanta) const
+qlonglong AlvIlmoitustenModel::marginaalialijaama(const QDate& paiva, int kanta) const
 {
     for (const auto& item : qAsConst(ilmoitukset_)) {
-        if( item.paattyy() != paiva)
-            continue;        
-        const double aj = item.marginaaliAliJaama().value(QString::number(kanta/100.0,'f',2)).toDouble();
+        if (item.paattyy() != paiva)
+            continue;
+        const double aj = item.marginaaliAliJaama().value(QString::number(kanta / 100.0, 'f', 2)).toDouble();
         return qRound64(aj * 100.0);
     }
     return 0;
 }
 
-bool AlvIlmoitustenModel::onkoIlmoitettu(const QDate &paiva) const
+bool AlvIlmoitustenModel::onkoIlmoitettu(const QDate& paiva) const
 {
-    for( const auto& item : qAsConst(ilmoitukset_)) {
-        if( item.alkaa() <= paiva && item.paattyy() >= paiva)
+    for (const auto& item : qAsConst(ilmoitukset_)) {
+        if (item.alkaa() <= paiva && item.paattyy() >= paiva)
             return true;
     }
     return false;
@@ -168,27 +163,27 @@ bool AlvIlmoitustenModel::onkoIlmoitettu(const QDate &paiva) const
 QDate AlvIlmoitustenModel::viimeinenIlmoitus() const
 {
     QDate viimeinen = kp()->asetukset()->pvm("AlvAlkaa", kp()->tilitpaatetty()).addDays(-1);
-    for(const auto& item : qAsConst(ilmoitukset_)) {
-        if( item.paattyy() > viimeinen)
+    for (const auto& item : qAsConst(ilmoitukset_)) {
+        if (item.paattyy() > viimeinen)
             viimeinen = item.paattyy();
     }
     return viimeinen;
 }
 
-QDate AlvIlmoitustenModel::erapaiva(const QDate &loppupaiva) const
+QDate AlvIlmoitustenModel::erapaiva(const QDate& loppupaiva) const
 {
     // Haetaan ensisijaisesti verohallinnon ilmoituksen mukaisesti ;)
     AlvKausi alvkausi = kaudet_->kausi(loppupaiva);
-    if( alvkausi.erapvm().isValid())
+    if (alvkausi.erapvm().isValid())
         return alvkausi.erapvm();
 
     QDate erapvm = loppupaiva.addDays(1).addMonths(1).addDays(11);
 
-    if( kp()->asetukset()->luku("AlvKausi") == 12 )
+    if (kp()->asetukset()->luku("AlvKausi") == 12)
         erapvm = loppupaiva.addMonths(2);
 
     // Ei eräpäivää viikonloppuun
-    while( erapvm.dayOfWeek() > 5)
+    while (erapvm.dayOfWeek() > 5)
         erapvm = erapvm.addDays(1);
 
     return erapvm;
@@ -210,51 +205,49 @@ void AlvIlmoitustenModel::nollaa()
 
 void AlvIlmoitustenModel::lataa()
 {
-    KpKysely *kysely = kpk("/alv");
-    if( !kysely)
+    KpKysely* kysely = kpk("/alv");
+    if (!kysely)
         return;
-    if( tarkistetaan_ )
+    if (tarkistetaan_)
         kysely->lisaaAttribuutti("tarkista");
 
     kaudet_->tyhjenna();
-    connect( kysely, &KpKysely::vastaus, this, &AlvIlmoitustenModel::dataSaapuu);
+    connect(kysely, &KpKysely::vastaus, this, &AlvIlmoitustenModel::dataSaapuu);
     kysely->kysy();
 
-    if( qobject_cast<PilviModel*>(kp()->yhteysModel()) &&
-        kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET | YhteysModel::ALV_ILMOITUS)) {
+    if (qobject_cast<PilviModel*>(kp()->yhteysModel()) && kp()->yhteysModel()->onkoOikeutta(YhteysModel::ASETUKSET | YhteysModel::ALV_ILMOITUS)) {
         varmenneTila_->paivita();
     } else {
-        varmenneTila_->tyhjenna();        
+        varmenneTila_->tyhjenna();
     }
 }
 
-void AlvIlmoitustenModel::dataSaapuu(QVariant *data)
+void AlvIlmoitustenModel::dataSaapuu(QVariant* data)
 {
     QVariantList list = data->toList();
 
     beginResetModel();
     ilmoitukset_.clear();
 
-    for(const auto& item : qAsConst(list)) {
+    for (const auto& item : qAsConst(list)) {
         ilmoitukset_.append(AlvIlmoitusTieto(item.toMap()));
     }
 
     endResetModel();
 
-    if( tarkistetaan_ )
+    if (tarkistetaan_)
         tarkistaVanhat();
 }
 
 void AlvIlmoitustenModel::tarkistaVanhat()
 {
     // Tarkistus vain paikallisille kirjanpidoille: pilven /alv ei tunne sormenjälkiä
-    if( !tarkistettavat_.isEmpty() || !qobject_cast<SqlModel*>(kp()->yhteysModel()))
+    if (!tarkistettavat_.isEmpty() || !qobject_cast<SqlModel*>(kp()->yhteysModel()))
         return;
 
-    for(const auto& tieto : qAsConst(ilmoitukset_)) {
+    for (const auto& tieto : qAsConst(ilmoitukset_)) {
         // Lukitun tilikauden kirjauksia ei voi muuttaa, joten niitä ei tarvitse tarkistaa
-        if( !tieto.tarkistettu() && tieto.paattyy() > kp()->tilitpaatetty() &&
-            !tarkistusYritetty_.contains(tieto.tositeId())) {
+        if (!tieto.tarkistettu() && tieto.paattyy() > kp()->tilitpaatetty() && !tarkistusYritetty_.contains(tieto.tositeId())) {
             tarkistusYritetty_.insert(tieto.tositeId());
             tarkistettavat_.enqueue(tieto);
         }
@@ -265,8 +258,8 @@ void AlvIlmoitustenModel::tarkistaVanhat()
 
 void AlvIlmoitustenModel::tarkistaSeuraava()
 {
-    if( tarkistettavat_.isEmpty()) {
-        if( tarkistusTallennettu_ ) {
+    if (tarkistettavat_.isEmpty()) {
+        if (tarkistusTallennettu_) {
             tarkistusTallennettu_ = false;
             lataa();
         }
@@ -275,35 +268,35 @@ void AlvIlmoitustenModel::tarkistaSeuraava()
 
     const AlvIlmoitusTieto tieto = tarkistettavat_.head();
     AlvLaskelma* laskelma = new AlvLaskelma(this);
-    connect( laskelma, &AlvLaskelma::valmis, this, [this, laskelma, tieto] {
+    connect(laskelma, &AlvLaskelma::valmis, this, [this, laskelma, tieto] {
         const bool ok = samatKoodit(tieto.koodit(), laskelma->koodit());
         laskelma->deleteLater();
 
         KpKysely* kysely = kpk(QString("/alv/%1").arg(tieto.tositeId()), KpKysely::PUT);
-        connect( kysely, &KpKysely::vastaus, this, [this] {
+        connect(kysely, &KpKysely::vastaus, this, [this] {
             tarkistusTallennettu_ = true;
             tarkistettavat_.dequeue();
             tarkistaSeuraava();
         });
-        connect( kysely, &KpKysely::virhe, this, [this] {
+        connect(kysely, &KpKysely::virhe, this, [this] {
             tarkistettavat_.dequeue();
             tarkistaSeuraava();
         });
-        kysely->kysy(QVariantMap{{"tarkistus", ok ? "ok" : "muokattu"}});
+        kysely->kysy(QVariantMap { { "tarkistus", ok ? "ok" : "muokattu" } });
     });
     laskelma->laske(tieto.alkaa(), tieto.paattyy());
 }
 
-bool AlvIlmoitustenModel::samatKoodit(const QVariantMap &ilmoitetut, const QVariantMap &lasketut)
+bool AlvIlmoitustenModel::samatKoodit(const QVariantMap& ilmoitetut, const QVariantMap& lasketut)
 {
     // Huojennuksen koodit 315-317 riippuvat dialogiin syötetyistä luvuista ja
     // 337 on pelkkä maksuperusteisuuden merkintä, joten niitä ei verrata
-    static const QStringList ohitettavat = {"315", "316", "317", "337"};
+    static const QStringList ohitettavat = { "315", "316", "317", "337" };
     QStringList avaimet = ilmoitetut.keys() + lasketut.keys();
-    for(const QString& avain : qAsConst(avaimet)) {
-        if( ohitettavat.contains(avain))
+    for (const QString& avain : qAsConst(avaimet)) {
+        if (ohitettavat.contains(avain))
             continue;
-        if( ilmoitetut.value(avain).toLongLong() != lasketut.value(avain).toLongLong())
+        if (ilmoitetut.value(avain).toLongLong() != lasketut.value(avain).toLongLong())
             return false;
     }
     return true;
@@ -311,16 +304,14 @@ bool AlvIlmoitustenModel::samatKoodit(const QVariantMap &ilmoitetut, const QVari
 
 void AlvIlmoitustenModel::kaudetPaivitetetty()
 {
-    emit dataChanged( index(0,TILA), index(rowCount()-1, TILA));
+    emit dataChanged(index(0, TILA), index(rowCount() - 1, TILA));
 }
-
 
 AlvIlmoitustenModel::AlvIlmoitusTieto::AlvIlmoitusTieto()
 {
-
 }
 
-AlvIlmoitustenModel::AlvIlmoitusTieto::AlvIlmoitusTieto(const QVariantMap &data)
+AlvIlmoitustenModel::AlvIlmoitusTieto::AlvIlmoitusTieto(const QVariantMap& data)
 {
     tositeId_ = data.value("id").toInt();
     alkaa_ = data.value("kausialkaa").toDate();

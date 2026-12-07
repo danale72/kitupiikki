@@ -18,17 +18,17 @@
 #include "kirjaus/kohdennusproxymodel.h"
 #include "db/kirjanpito.h"
 
-KohdennusCombo::KohdennusCombo(QWidget *parent)
-    : QComboBox(parent),
-      proxy_( new KohdennusProxyModel(this))
+KohdennusCombo::KohdennusCombo(QWidget* parent)
+    : QComboBox(parent)
+    , proxy_(new KohdennusProxyModel(this))
 {
-    proxy_->setSourceModel( kp()->kohdennukset() );
-    setModel( proxy_ );
+    proxy_->setSourceModel(kp()->kohdennukset());
+    setModel(proxy_);
 
-    setModelColumn( KohdennusModel::NIMI);
-    connect( this, SIGNAL(currentIndexChanged(int)), this, SLOT(vaihtuu()) );
+    setModelColumn(KohdennusModel::NIMI);
+    connect(this, SIGNAL(currentIndexChanged(int)), this, SLOT(vaihtuu()));
 
-    setCurrentIndex( findData(0, KohdennusModel::IdRooli) );
+    setCurrentIndex(findData(0, KohdennusModel::IdRooli));
 }
 
 int KohdennusCombo::kohdennus() const
@@ -39,15 +39,15 @@ int KohdennusCombo::kohdennus() const
 void KohdennusCombo::valitseKohdennus(int kohdennus)
 {
     proxy_->asetaKohdennus(kohdennus);
-    setCurrentIndex( findData(kohdennus, KohdennusModel::IdRooli) );
+    setCurrentIndex(findData(kohdennus, KohdennusModel::IdRooli));
 }
 
-void KohdennusCombo::suodataPaivalla(const QDate &pvm)
+void KohdennusCombo::suodataPaivalla(const QDate& pvm)
 {
     proxy_->asetaPaiva(pvm);
 }
 
-void KohdennusCombo::suodataValilla(const QDate &alkaa, const QDate &paattyy)
+void KohdennusCombo::suodataValilla(const QDate& alkaa, const QDate& paattyy)
 {
     proxy_->asetaVali(alkaa, paattyy);
 }
@@ -59,5 +59,5 @@ void KohdennusCombo::valitseNaytettavat(KohdennusProxyModel::Naytettavat naytett
 
 void KohdennusCombo::vaihtuu()
 {
-    emit kohdennusVaihtui( kohdennus() );
+    emit kohdennusVaihtui(kohdennus());
 }

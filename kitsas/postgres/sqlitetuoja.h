@@ -20,8 +20,7 @@
  * (SqlModel::TIETOKANTAVERSIO) - vanhempi tiedosto pitää ensin avata ja
  * päivittää tavallisesti Kitsaassa.
  */
-class SqliteTuoja
-{
+class SqliteTuoja {
 public:
     static bool tuo(QSqlDatabase postgres, const QString& sqlitePolku, bool ilmoitaVirheesta = true);
 };

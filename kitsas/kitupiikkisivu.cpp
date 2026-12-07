@@ -17,9 +17,9 @@
 
 #include "kitupiikkisivu.h"
 
-KitupiikkiSivu::KitupiikkiSivu(QWidget *parent) : QWidget(parent)
+KitupiikkiSivu::KitupiikkiSivu(QWidget* parent)
+    : QWidget(parent)
 {
-
 }
 
 bool KitupiikkiSivu::poistuSivulta(int /* minne */)

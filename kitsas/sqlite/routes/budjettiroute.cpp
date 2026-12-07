@@ -18,18 +18,17 @@
 
 #include <QDebug>
 
-BudjettiRoute::BudjettiRoute(SqlModel *model)
+BudjettiRoute::BudjettiRoute(SqlModel* model)
     : SQLiteRoute(model, "/budjetti")
 {
-
 }
 
-QVariant BudjettiRoute::get(const QString &polku, const QUrlQuery &urlquery)
+QVariant BudjettiRoute::get(const QString& polku, const QUrlQuery& urlquery)
 {
     QSqlQuery kysely(db());
     QVariantMap vastaus;
 
-    if( urlquery.hasQueryItem("kohdennus")) {
+    if (urlquery.hasQueryItem("kohdennus")) {
         kysely.prepare(QStringLiteral("SELECT tili,sum(sentti) FROM Budjetti "
                                       "JOIN Kohdennus ON Budjetti.kohdennus=Kohdennus.id "
                                       "WHERE tilikausi=? AND (kohdennus=? OR kuuluu=?) "
@@ -39,17 +38,17 @@ QVariant BudjettiRoute::get(const QString &polku, const QUrlQuery &urlquery)
         kysely.addBindValue(kohdennus);
         kysely.addBindValue(kohdennus);
         kysely.exec();
-        while( kysely.next())
-            vastaus.insert( kysely.value(0).toString(), kysely.value(1).toInt() / 100.0 );
-    } else if( urlquery.hasQueryItem("kohdennukset")) {
+        while (kysely.next())
+            vastaus.insert(kysely.value(0).toString(), kysely.value(1).toInt() / 100.0);
+    } else if (urlquery.hasQueryItem("kohdennukset")) {
         kysely.prepare(QStringLiteral("SELECT kohdennus, tili, sentti FROM Budjetti WHERE tilikausi=? "
                                       "ORDER BY CAST(tili AS text) "));
         kysely.addBindValue(polku);
         kysely.exec();
-        while( kysely.next() ) {
+        while (kysely.next()) {
             QString kohdennus = kysely.value(0).toString();
             QVariantMap kmap = vastaus.value(kohdennus, QVariantMap()).toMap();
-            kmap.insert(kysely.value(1).toString(), kysely.value(2).toInt() / 100.0 );
+            kmap.insert(kysely.value(1).toString(), kysely.value(2).toInt() / 100.0);
             vastaus.insert(kohdennus, kmap);
         }
     } else {
@@ -57,13 +56,13 @@ QVariant BudjettiRoute::get(const QString &polku, const QUrlQuery &urlquery)
                                       "WHERE tilikausi=? GROUP BY tili ORDER BY CAST(tili as text)"));
         kysely.addBindValue(polku);
         kysely.exec();
-        while( kysely.next())
+        while (kysely.next())
             vastaus.insert(kysely.value(0).toString(), kysely.value(1).toInt() / 100.0);
     }
     return vastaus;
 }
 
-QVariant BudjettiRoute::put(const QString &polku, const QVariant &data)
+QVariant BudjettiRoute::put(const QString& polku, const QVariant& data)
 {
     QSqlQuery kysely(db());
     db().transaction();
@@ -72,37 +71,41 @@ QVariant BudjettiRoute::put(const QString &polku, const QVariant &data)
     kysely.addBindValue(polku);
     kysely.exec();
 
-    struct Rivi { int kohdennus; int tili; qlonglong sentti; };
+    struct Rivi {
+        int kohdennus;
+        int tili;
+        qlonglong sentti;
+    };
     QList<Rivi> rivit;
 
     QVariantMap map = data.toMap();
-    QMapIterator<QString,QVariant> paaIter(map);
+    QMapIterator<QString, QVariant> paaIter(map);
 
-    while( paaIter.hasNext()) {
+    while (paaIter.hasNext()) {
         paaIter.next();
         QVariantMap alimap = paaIter.value().toMap();
-        QMapIterator<QString,QVariant> aliIter( alimap );
-        while( aliIter.hasNext()) {
+        QMapIterator<QString, QVariant> aliIter(alimap);
+        while (aliIter.hasNext()) {
             aliIter.next();
-            rivit.append(Rivi{ paaIter.key().toInt(), aliIter.key().toInt(), qRound64(aliIter.value().toDouble()*100) });
+            rivit.append(Rivi { paaIter.key().toInt(), aliIter.key().toInt(), qRound64(aliIter.value().toDouble() * 100) });
         }
     }
 
     // Monirivisinä INSERTeinä; 200 riviä * 4 parametria pysyy SQLiten 999 parametrin rajan alla
     const int erakoko = 200;
-    for(int alku = 0; alku < rivit.count(); alku += erakoko) {
+    for (int alku = 0; alku < rivit.count(); alku += erakoko) {
         const int maara = qMin(erakoko, rivit.count() - alku);
         QStringList paikat;
-        for(int i = 0; i < maara; i++)
+        for (int i = 0; i < maara; i++)
             paikat << QStringLiteral("(?,?,?,?)");
         kysely.prepare("INSERT INTO Budjetti(tilikausi,kohdennus,tili, sentti) VALUES " + paikat.join(','));
-        for(int i = alku; i < alku + maara; i++) {
+        for (int i = alku; i < alku + maara; i++) {
             kysely.addBindValue(polku);
             kysely.addBindValue(rivit.at(i).kohdennus);
             kysely.addBindValue(rivit.at(i).tili);
             kysely.addBindValue(rivit.at(i).sentti);
         }
-        if( !kysely.exec() ) {
+        if (!kysely.exec()) {
             db().rollback();
             throw SQLiteVirhe(kysely);
         }

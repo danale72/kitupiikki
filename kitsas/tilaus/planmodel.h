@@ -19,23 +19,23 @@
 
 #include <QAbstractTableModel>
 
-class PlanModel : public QAbstractTableModel
-{
+class PlanModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    PlanModel( QObject *parent = nullptr);
+    PlanModel(QObject* parent = nullptr);
 
-    enum { NIMI, HINTA};
+    enum { NIMI,
+        HINTA };
 
     enum { PlanRooli = Qt::UserRole,
-           HintaRooli = Qt::UserRole +1,
-           NimiRooli = Qt::UserRole + 2,
-           PilviaRooli = Qt::UserRole + 3,
-           LisaPilviHinta  = Qt::UserRole + 4,
-           InfoRooli = Qt::UserRole + 5,
-           LisaPilviKkHinta = Qt::UserRole + 6
-         };
+        HintaRooli = Qt::UserRole + 1,
+        NimiRooli = Qt::UserRole + 2,
+        PilviaRooli = Qt::UserRole + 3,
+        LisaPilviHinta = Qt::UserRole + 4,
+        InfoRooli = Qt::UserRole + 5,
+        LisaPilviKkHinta = Qt::UserRole + 6
+    };
 
     enum { TILITOIMISTOPLAN = 50 };
 
@@ -43,16 +43,16 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     int rowForPlan(int plan) const;
 
-    void alusta(const QVariantList& plans, bool kuukausittain=false);        
+    void alusta(const QVariantList& plans, bool kuukausittain = false);
 
 public slots:
     void naytaPuolivuosittain(bool puolivuosittain);

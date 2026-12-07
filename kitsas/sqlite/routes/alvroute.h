@@ -19,13 +19,12 @@
 
 #include "../sqliteroute.h"
 
-class AlvRoute : public SQLiteRoute
-{
+class AlvRoute : public SQLiteRoute {
 public:
-    AlvRoute(SqlModel *model);
+    AlvRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
-    QVariant put(const QString &polku, const QVariant &data) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
 
     /**
      * @brief Kauden alv-kirjausten sormenjälki
@@ -37,7 +36,7 @@ public:
      */
     static QVariantMap sormenjalki(QSqlDatabase db, const QDate& alkaa, const QDate& paattyy);
     /** Sama kuin sormenjalki() usealle kaudelle yhdellä kyselyllä, kausien järjestyksessä */
-    static QList<QVariantMap> sormenjaljet(QSqlDatabase db, const QList<QPair<QDate,QDate>>& kaudet);
+    static QList<QVariantMap> sormenjaljet(QSqlDatabase db, const QList<QPair<QDate, QDate>>& kaudet);
     static bool samaSormenjalki(const QVariantMap& a, const QVariantMap& b);
 };
 

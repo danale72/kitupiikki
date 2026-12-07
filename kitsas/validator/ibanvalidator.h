@@ -23,15 +23,14 @@
 /**
  * @brief Validoi IBAN-tilinumeron
  */
-class IbanValidator : public QValidator
-{
+class IbanValidator : public QValidator {
     Q_OBJECT
 public:
-    IbanValidator(QObject *parent = nullptr);
+    IbanValidator(QObject* parent = nullptr);
 
-    State validate(QString &input, int &pos) const override;
+    State validate(QString& input, int& pos) const override;
 
-    static State kelpo(const QString &input);
+    static State kelpo(const QString& input);
 
     /**
      * @brief Onko kelvollinen IBAN-tilinumero
@@ -39,9 +38,6 @@ public:
      * @return
      */
     static bool kelpaako(const QString& input);
-
-
-
 };
 
 #endif // IBANVALIDATOR_H

@@ -21,19 +21,16 @@
 
 class EranValintaModel;
 
-class EraEranValintaDialog : public EranValintaDialog
-{
+class EraEranValintaDialog : public EranValintaDialog {
     Q_OBJECT
 public:
     EraEranValintaDialog(int tili, int asiakas, int nykyinen, QWidget* parent = nullptr);
 
-protected:    
+protected:
     void paivita();
 
-
-private:    
+private:
     EranValintaModel* model_;
-
 };
 
 #endif // ERAERANVALINTADIALOG_H

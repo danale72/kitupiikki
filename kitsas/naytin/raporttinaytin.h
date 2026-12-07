@@ -22,11 +22,10 @@
 
 namespace Naytin {
 
-class RaporttiNaytin : public PrintPreviewNaytin
-{
+class RaporttiNaytin : public PrintPreviewNaytin {
     Q_OBJECT
 public:
-    RaporttiNaytin(RaportinKirjoittaja raportti, QWidget *parent);
+    RaporttiNaytin(RaportinKirjoittaja raportti, QWidget* parent);
     virtual ~RaporttiNaytin() override;
 
     virtual QString otsikko() const override;
@@ -39,15 +38,13 @@ public:
     virtual bool htmlMuoto() const override { return true; }
     virtual QString html() const override;
 
-    virtual bool voikoRaidoittaa() const override { return false;}
-
+    virtual bool voikoRaidoittaa() const override { return false; }
 
 public slots:
     virtual void tulosta(QPrinter* printer) const override;
 
 protected:
     RaportinKirjoittaja raportti_;
-
 };
 
 }

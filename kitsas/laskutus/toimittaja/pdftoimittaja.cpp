@@ -21,24 +21,23 @@
 #include "db/kirjanpito.h"
 #include <QSettings>
 
-PdfToimittaja::PdfToimittaja(QObject *parent)
+PdfToimittaja::PdfToimittaja(QObject* parent)
     : AbstraktiToimittaja(parent)
 {
-
 }
 
 void PdfToimittaja::toimita()
 {
-    if( hakemisto_.isEmpty()) {
-        QWidget *grandParent = qobject_cast<QWidget*>( parent()->parent() );
+    if (hakemisto_.isEmpty()) {
+        QWidget* grandParent = qobject_cast<QWidget*>(parent()->parent());
         hakemisto_ = QFileDialog::getExistingDirectory(
-                    grandParent,
-                    tr("Valitse laskujen tallennushakemisto"),
-                    kp()->settings()->value("PdfLaskuTulostusHakemisto").toString());
+            grandParent,
+            tr("Valitse laskujen tallennushakemisto"),
+            kp()->settings()->value("PdfLaskuTulostusHakemisto").toString());
     }
 
-    if( hakemisto_.isEmpty()) {
-        virhe( tr("Laskun tallentaminen peruttiin"));
+    if (hakemisto_.isEmpty()) {
+        virhe(tr("Laskun tallentaminen peruttiin"));
         return;
     }
     kp()->settings()->setValue("PdfLaskuTulostusHakemisto", hakemisto_);
@@ -47,16 +46,14 @@ void PdfToimittaja::toimita()
 
     LaskunTulostaja tulostaja(kp());
 
-    QString tnimi = tulkkaa("laskuotsikko", tosite()->constLasku().kieli().toLower()) +
-            tosite()->constLasku().numero() +
-            ".pdf";
+    QString tnimi = tulkkaa("laskuotsikko", tosite()->constLasku().kieli().toLower()) + tosite()->constLasku().numero() + ".pdf";
 
-    QFile tiedosto ( hakemisto.absoluteFilePath(tnimi));
-    if( tiedosto.open( QFile::WriteOnly | QFile::Truncate)) {
-        tiedosto.write( tulostaja.pdf(*tosite()) );
+    QFile tiedosto(hakemisto.absoluteFilePath(tnimi));
+    if (tiedosto.open(QFile::WriteOnly | QFile::Truncate)) {
+        tiedosto.write(tulostaja.pdf(*tosite()));
         tiedosto.close();
         valmis();
     } else {
-        virhe( tr("Laskutiedoston kirjoittaminen epäonnistui"));
+        virhe(tr("Laskutiedoston kirjoittaminen epäonnistui"));
     }
 }

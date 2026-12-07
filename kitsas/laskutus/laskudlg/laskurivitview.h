@@ -1,13 +1,11 @@
 #ifndef LASKURIVITVIEW_H
 #define LASKURIVITVIEW_H
 
-
 #include <QTableView>
 
 class TositeRivit;
 
-class LaskuRivitView : public QTableView
-{
+class LaskuRivitView : public QTableView {
     Q_OBJECT
 public:
     LaskuRivitView(QWidget* parent = nullptr);
@@ -23,7 +21,7 @@ protected:
     QPoint startPos_;
     int sourceRow_ = -1;
 
-    TositeRivit *rivit();
+    TositeRivit* rivit();
 };
 
 #endif // LASKURIVITVIEW_H

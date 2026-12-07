@@ -24,12 +24,11 @@ namespace Ui {
 class RaportinmuokkausDialogi;
 }
 
-class RaportinmuokkausDialogi : public QDialog
-{
+class RaportinmuokkausDialogi : public QDialog {
     Q_OBJECT
 
 public:
-    explicit RaportinmuokkausDialogi(QWidget *parent = nullptr);
+    explicit RaportinmuokkausDialogi(QWidget* parent = nullptr);
     ~RaportinmuokkausDialogi();
 
     static QVariantMap muokkaa(const QVariantMap& data);
@@ -39,9 +38,8 @@ public:
     void alustaKielet();
     QVariantMap data() const;
 
-
 private:
-    Ui::RaportinmuokkausDialogi *ui;
+    Ui::RaportinmuokkausDialogi* ui;
 };
 
 #endif // RAPORTINMUOKKAUSDIALOGI_H

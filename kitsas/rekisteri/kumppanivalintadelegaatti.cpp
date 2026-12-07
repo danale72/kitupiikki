@@ -24,14 +24,13 @@
 
 #include "asiakastoimittajavalinta.h"
 
-KumppaniValintaDelegaatti::KumppaniValintaDelegaatti(QWidget *parent) :
-    QItemDelegate(parent)
+KumppaniValintaDelegaatti::KumppaniValintaDelegaatti(QWidget* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *KumppaniValintaDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem &/*option*/, const QModelIndex &/*index*/) const
-{    
+QWidget* KumppaniValintaDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
+{
     /*
     QComboBox *combo = new QComboBox(parent);
     combo->setEditable(true);
@@ -46,7 +45,7 @@ QWidget *KumppaniValintaDelegaatti::createEditor(QWidget *parent, const QStyleOp
     return valinta;
 }
 
-void KumppaniValintaDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void KumppaniValintaDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
     /*
 
@@ -60,13 +59,13 @@ void KumppaniValintaDelegaatti::setEditorData(QWidget *editor, const QModelIndex
     }
     */
 
-    AsiakasToimittajaValinta *valinta = qobject_cast<AsiakasToimittajaValinta*>(editor);
-    valinta->valitse( index.data(Qt::EditRole).toMap() );
+    AsiakasToimittajaValinta* valinta = qobject_cast<AsiakasToimittajaValinta*>(editor);
+    valinta->valitse(index.data(Qt::EditRole).toMap());
 }
 
-void KumppaniValintaDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void KumppaniValintaDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    AsiakasToimittajaValinta *valinta = qobject_cast<AsiakasToimittajaValinta*>(editor);
+    AsiakasToimittajaValinta* valinta = qobject_cast<AsiakasToimittajaValinta*>(editor);
     model->setData(index, valinta->map(), Qt::EditRole);
 
     /*

@@ -24,14 +24,13 @@
  * @brief Maksun viesti -kentän validointi: Unicode-kirjaimet, desimaalinumerot
  * (QChar::isDigit), välilyönti, väliviiva, piste ja pilkku. Enintään 140 merkkiä.
  */
-class MaksuViestiValidator : public QValidator
-{
+class MaksuViestiValidator : public QValidator {
     Q_OBJECT
 public:
-    explicit MaksuViestiValidator(QObject *parent = nullptr);
+    explicit MaksuViestiValidator(QObject* parent = nullptr);
 
-    State validate(QString &input, int &pos) const override;
-    void fixup(QString &input) const override;
+    State validate(QString& input, int& pos) const override;
+    void fixup(QString& input) const override;
 
     static constexpr int maxPituus() { return 140; }
 

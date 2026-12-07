@@ -24,35 +24,35 @@
 
 PalkkaFiTuonti::PalkkaFiTuonti()
 {
-    muunto_ = QJsonDocument::fromJson( kp()->asetukset()->asetus(AsetusModel::PalkkaFiTilit).toUtf8() ).toVariant().toMap();
+    muunto_ = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::PalkkaFiTilit).toUtf8()).toVariant().toMap();
 }
 
-QVariantMap PalkkaFiTuonti::tuo(const QByteArray &data)
+QVariantMap PalkkaFiTuonti::tuo(const QByteArray& data)
 {
     PalkkaFiTuonti tuonti;
 
     QString utf8 = QString::fromUtf8(data);
     QStringList rivit = utf8.split('\n');
 
-    if( rivit.length() < 2)
+    if (rivit.length() < 2)
         return QVariantMap();
 
     QStringList ekarivi = rivit.takeFirst().split(";");
-    if( ekarivi.length() < 9)
+    if (ekarivi.length() < 9)
         return QVariantMap();
 
     QDate pvm = QDate::fromString(ekarivi.at(6), "dd.MM.yyyy");
     QString otsikko = kp()->kaanna("Palkat %1 - %2", Kielet::instanssi()->nykyinen())
-            .arg(ekarivi.at(5))
-            .arg(ekarivi.at(6));
+                          .arg(ekarivi.at(5))
+                          .arg(ekarivi.at(6));
 
     QVariantMap map;
 
     QVariantList viennit;
 
-    while(rivit.length()) {
+    while (rivit.length()) {
         QVariantMap tuotu = tuonti.tuoRivi(rivit.takeFirst(), pvm, otsikko);
-        if(!tuotu.isEmpty())
+        if (!tuotu.isEmpty())
             viennit.append(tuotu);
     }
     map.insert("tyyppi", TositeTyyppi::TUONTI);
@@ -62,30 +62,30 @@ QVariantMap PalkkaFiTuonti::tuo(const QByteArray &data)
     return map;
 }
 
-const TositeVienti PalkkaFiTuonti::tuoRivi(const QString &rivi, const QDate& pvm, const QString& otsikko)
+const TositeVienti PalkkaFiTuonti::tuoRivi(const QString& rivi, const QDate& pvm, const QString& otsikko)
 {
     TositeVienti vienti;
 
     QStringList kentat = rivi.split(";");
 
-    if( kentat.length() < 5 || kentat.first() != "V")
+    if (kentat.length() < 5 || kentat.first() != "V")
         return QVariantMap();
 
     int vanhatili = kentat.at(1).toInt();
-    int uusitili = muunto_.value(QString::number(vanhatili),QString::number(vanhatili)).toInt();
+    int uusitili = muunto_.value(QString::number(vanhatili), QString::number(vanhatili)).toInt();
     vienti.setTili(uusitili);
 
     vienti.setPvm(pvm);
     vienti.setSelite(otsikko + " " + kentat.value(2));
 
     QString euro = kentat.at(3);
-    euro.replace(QChar(','),QChar('.'));
+    euro.replace(QChar(','), QChar('.'));
     double eurot = euro.toDouble();
 
-    if( eurot > 1e-5)
+    if (eurot > 1e-5)
         vienti.setDebet(eurot);
-    else if( eurot < -1e-5)
-        vienti.setKredit(0-eurot);
+    else if (eurot < -1e-5)
+        vienti.setKredit(0 - eurot);
 
     return vienti;
 }

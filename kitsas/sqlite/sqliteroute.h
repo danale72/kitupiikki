@@ -28,22 +28,20 @@
 #include <exception>
 #include <functional>
 
-class SQLiteRoute
-{
+class SQLiteRoute {
 public:
-    SQLiteRoute(SqlModel *model, const QString& polku);
+    SQLiteRoute(SqlModel* model, const QString& polku);
     virtual ~SQLiteRoute();
 
     QVariant route(SQLiteKysely* kysely, const QVariant& data);
-    virtual QPair<const QVariant,int> byteArray(SQLiteKysely* kysely, const QByteArray &ba, const QMap<QString,QString> &meta);
+    virtual QPair<const QVariant, int> byteArray(SQLiteKysely* kysely, const QByteArray& ba, const QMap<QString, QString>& meta);
 
-    QString polku() const { return polku_;}
+    QString polku() const { return polku_; }
 
     /** Tyhjentää reitin omat välimuistit (kirjanpito vaihtuu tai sitä muokataan) */
-    virtual void tyhjennaValimuisti() {}
+    virtual void tyhjennaValimuisti() { }
 
 protected:
-
     virtual QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery());
     virtual QVariant put(const QString& polku, const QVariant& data);
     virtual QVariant post(const QString& polku, const QVariant& data);
@@ -76,7 +74,7 @@ protected:
 
 protected:
     QSqlDatabase db();
-    SqlModel *model_;
+    SqlModel* model_;
     QString polku_;
     /** Käsiteltävän kyselyn parametrit myös muille kuin GET-pyynnöille */
     QUrlQuery urlKysely_;

@@ -30,26 +30,24 @@
 #include <QPagedPaintDevice>
 /**
  * @brief Tilinpäätöksen tulostus
-*/
-class TilinpaatosTulostaja : public QObject, public Esikatseltava
-{
+ */
+class TilinpaatosTulostaja : public QObject, public Esikatseltava {
     Q_OBJECT
 public:
     TilinpaatosTulostaja(Tilikausi tilikausi, const QString& teksti, const QStringList& raportit,
-                         const QString& kieli, bool naytaTulostusPvm = true, QObject* parent = nullptr);
+        const QString& kieli, bool naytaTulostusPvm = true, QObject* parent = nullptr);
     virtual ~TilinpaatosTulostaja() override;
 
     void nayta();
     void tallenna();
 
-
-    virtual void tulosta(QPagedPaintDevice *writer) const override;
+    virtual void tulosta(QPagedPaintDevice* writer) const override;
     virtual QString otsikko() const override;
 
     static QString kasitteleTaulukot(const QString& teksti);
 
-    static void tulostaKansilehti(QPainter *painter, const QString otsikko, Tilikausi kausi, const QString& kieli);
-    static void tulostaKansilehti(QPainter *painter, const QString& otsikko, const QString& alaotsikko, const QString& kieli, const QDate &kausiloppuu = QDate());
+    static void tulostaKansilehti(QPainter* painter, const QString otsikko, Tilikausi kausi, const QString& kieli);
+    static void tulostaKansilehti(QPainter* painter, const QString& otsikko, const QString& alaotsikko, const QString& kieli, const QDate& kausiloppuu = QDate());
 
 signals:
     void tallennettu();
@@ -57,14 +55,12 @@ signals:
 private:
     void tilaaRaportit();
 
-
 protected:
     bool tilaaRaportti(const QString& raportinnimi);
     void raporttiSaapuu(const RaportinKirjoittaja& kirjoittaja, const RaporttiValinnat& valinnat);
 
-//protected slots:
-//    void raporttiSaapuu(int raportti, RaportinKirjoittaja rk, const QString &otsikko);
-
+    // protected slots:
+    //     void raporttiSaapuu(int raportti, RaportinKirjoittaja rk, const QString &otsikko);
 
 protected:
     Tilikausi tilikausi_;
@@ -76,7 +72,6 @@ protected:
     bool tallenna_;
     QString kieli_;
     bool naytaTulostusPvm_;
-
 };
 
 #endif // TILINPAATOSTULOSTAJA_H

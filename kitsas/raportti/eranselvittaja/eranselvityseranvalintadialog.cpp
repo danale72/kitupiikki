@@ -1,8 +1,7 @@
 #include "eranselvityseranvalintadialog.h"
 #include "ui_eranvalintadialog.h"
 
-
-EranSelvitysEranValintaDialog::EranSelvitysEranValintaDialog(EranSelvitysEraModel *model, QWidget *parent)
+EranSelvitysEranValintaDialog::EranSelvitysEranValintaDialog(EranSelvitysEraModel* model, QWidget* parent)
     : EranValintaDialog(parent)
 {
     asetaModel(model);
@@ -13,7 +12,7 @@ EranSelvitysEranValintaDialog::EranSelvitysEranValintaDialog(EranSelvitysEraMode
 int EranSelvitysEranValintaDialog::valitseEra(int nykyinen)
 {
     asetaNykyinen(nykyinen);
-    if( exec() == QDialog::Accepted )
+    if (exec() == QDialog::Accepted)
         return valittu().value("id").toInt();
     return nykyinen;
 }

@@ -9,12 +9,11 @@ namespace Ui {
 class VarmenneDialog;
 }
 
-class VarmenneDialog : public QDialog
-{
+class VarmenneDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit VarmenneDialog(QWidget *parent = nullptr);
+    explicit VarmenneDialog(QWidget* parent = nullptr);
     ~VarmenneDialog();
 
     int pilviVarmenne();
@@ -26,7 +25,7 @@ protected:
     void check();
 
 private:
-    Ui::VarmenneDialog *ui;
+    Ui::VarmenneDialog* ui;
 };
 
 #endif // VARMENNEDIALOG_H

@@ -19,29 +19,29 @@
 #include "monikielinen.h"
 #include "kielet.h"
 
-KieliListWidget::KieliListWidget(QWidget *parent) :
-    QListWidget(parent)
+KieliListWidget::KieliListWidget(QWidget* parent)
+    : QListWidget(parent)
 {
     lataa(Monikielinen());
 }
 
-void KieliListWidget::lataa(const AbstraktiMonikielinen &monikielinen)
+void KieliListWidget::lataa(const AbstraktiMonikielinen& monikielinen)
 {
     clear();
-    for( const Kieli& kieli : Kielet::instanssi()->kielet()) {
+    for (const Kieli& kieli : Kielet::instanssi()->kielet()) {
         QString kaannos = monikielinen.kaannos(kieli.lyhenne());
-        QListWidgetItem* item = new QListWidgetItem( QIcon(kieli.lippu()), kaannos , this  );
+        QListWidgetItem* item = new QListWidgetItem(QIcon(kieli.lippu()), kaannos, this);
         item->setData(Qt::UserRole, kieli.lyhenne());
-        item->setFlags( Qt::ItemIsEnabled | Qt::ItemIsEditable);
+        item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsEditable);
     }
 }
 
 Monikielinen KieliListWidget::tekstit() const
 {
     Monikielinen data;
-    for(int i=0; i < count(); i++) {
-        QListWidgetItem *wi = item(i);
-        if( !wi->text().isEmpty() )
+    for (int i = 0; i < count(); i++) {
+        QListWidgetItem* wi = item(i);
+        if (!wi->text().isEmpty())
             data.aseta(wi->text(), wi->data(Qt::UserRole).toString());
     }
     return data;

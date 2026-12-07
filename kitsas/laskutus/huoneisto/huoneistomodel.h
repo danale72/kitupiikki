@@ -25,14 +25,15 @@
 
 #include "db/kitsasinterface.h"
 
-
-class HuoneistoModel : public QAbstractTableModel
-{
+class HuoneistoModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-
-    enum HuoneistoSarake { NIMI, ASIAKAS, LASKUT, MAKSUT, AVOIN };
+    enum HuoneistoSarake { NIMI,
+        ASIAKAS,
+        LASKUT,
+        MAKSUT,
+        AVOIN };
     enum {
         IdRooli = Qt::UserRole,
         ViiteRooli = Qt::UserRole + 1,
@@ -40,30 +41,29 @@ public:
         TekstiRooli = Qt::UserRole + 13
     };
 
-
-    explicit HuoneistoModel(QObject *parent = nullptr);
+    explicit HuoneistoModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void paivita();
     QString tunnus(int id) const;
 
 protected:
-    void lataa(QVariant* data);    
+    void lataa(QVariant* data);
 
 private:
     class HuoneistoTieto {
     public:
         HuoneistoTieto();
         HuoneistoTieto(int id, const QString& nimi, int asiakas,
-                       const Euro& laskutettu, const Euro& maksettu);
+            const Euro& laskutettu, const Euro& maksettu);
 
         int id() const;
         QString nimi() const;

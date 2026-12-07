@@ -24,13 +24,13 @@
 
 class QAbstractItemModel;
 
-class RekisterinVienti : public QObject
-{
+class RekisterinVienti : public QObject {
     Q_OBJECT
 public:
     static void vieRekisteri(QAbstractItemModel* model, const QString& tiedostonnimi);
+
 protected:
-    RekisterinVienti(QAbstractItemModel *model, const QString& tiedostonnimi);
+    RekisterinVienti(QAbstractItemModel* model, const QString& tiedostonnimi);
     void haeSeuraava();
     void kumppaniSaapuu(QVariant* data);
     void valmis();
@@ -40,9 +40,7 @@ private:
     QQueue<int> idt_;
     RaportinKirjoittaja rk_;
 
-
 signals:
-
 };
 
 #endif // REKISTERINVIENTI_H

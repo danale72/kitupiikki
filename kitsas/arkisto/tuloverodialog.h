@@ -26,12 +26,11 @@ namespace Ui {
 class TuloveroDialog;
 }
 
-class TuloveroDialog : public QDialog
-{
+class TuloveroDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit TuloveroDialog(QWidget *parent = nullptr);
+    explicit TuloveroDialog(QWidget* parent = nullptr);
     ~TuloveroDialog() override;
 
     void alusta(const QVariantMap& verolaskelma, const Tilikausi& tilikausi);
@@ -45,7 +44,7 @@ protected slots:
     void paivitaTulos();
     void paivitaLopullinenTulos();
     void paivitaVero();
-    void paivitaJaannos();    
+    void paivitaJaannos();
 
     void kirjattu();
 
@@ -53,9 +52,8 @@ protected:
     QByteArray liite() const;
     static void rivi(RaportinKirjoittaja& rk, const QString& teksti, const Euro& maara);
 
-
 private:
-    Ui::TuloveroDialog *ui;
+    Ui::TuloveroDialog* ui;
     Tilikausi tilikausi_;
 };
 

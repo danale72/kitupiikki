@@ -20,22 +20,21 @@
 #include "model/tosite.h"
 #include "db/kirjanpito.h"
 
-
 #include "laskutus/toimittaja/laskuntoimittaja.h"
 
 #include <QMessageBox>
 
-YksittainenLaskuDialogi::YksittainenLaskuDialogi(Tosite *tosite, QWidget *parent)
+YksittainenLaskuDialogi::YksittainenLaskuDialogi(Tosite* tosite, QWidget* parent)
     : KantaLaskuDialogi(tosite, parent)
 {
-    connect( tosite, &Tosite::laskuTallennettu, this, &YksittainenLaskuDialogi::tallennettu);
-    connect( tosite, &Tosite::tallennusvirhe, this, [this] () { QMessageBox::critical(this, tr("Tallennusvirhe"),
-                                                                                      tr("Laskun tallennus epäonnistui")); });
+    connect(tosite, &Tosite::laskuTallennettu, this, &YksittainenLaskuDialogi::tallennettu);
+    connect(tosite, &Tosite::tallennusvirhe, this, [this]() { QMessageBox::critical(this, tr("Tallennusvirhe"),
+                                                                  tr("Laskun tallennus epäonnistui")); });
 }
 
 void YksittainenLaskuDialogi::tallenna(int tilaan)
 {
-    if( tarkasta() ) {
+    if (tarkasta()) {
         ui->tallennaNappi->setEnabled(false);
         ui->valmisNappi->setEnabled(false);
         ui->luonnosNappi->setEnabled(false);
@@ -52,7 +51,7 @@ void YksittainenLaskuDialogi::tallennettu(QVariantMap tosite)
 
     int tila = tosite.value("tila").toInt();
 
-    if( tila == Tosite::LAHETETAAN) {
+    if (tila == Tosite::LAHETETAAN) {
         QList<int> lista = QList<int>() << tosite.value("id").toInt();
         LaskunToimittaja::toimita(lista);
     }
@@ -60,4 +59,3 @@ void YksittainenLaskuDialogi::tallennettu(QVariantMap tosite)
     kp()->muokattu();
     QDialog::accept();
 }
-

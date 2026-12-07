@@ -6,12 +6,10 @@
 
 class Kirjanpito;
 
-class ToiminimiModel : public QAbstractListModel
-{
-    Q_OBJECT    
+class ToiminimiModel : public QAbstractListModel {
+    Q_OBJECT
 
 public:
-
     enum ToiminimiRoolit {
         Nimi = Qt::DisplayRole,
         Katuosoite = Qt::UserRole + 2,
@@ -31,27 +29,22 @@ public:
         Indeksi = Qt::UserRole + 200,
     };
 
-
-
-
-    ToiminimiModel(Kirjanpito *parent = nullptr);
+    ToiminimiModel(Kirjanpito* parent = nullptr);
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
-
-
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     void lataa();
     void tallenna();
 
     int lisaaToiminimi(const QString& toiminimi);
 
-    QString tieto(int rooli = Nimi, int indeksi = 0, const QString &oletus = QString()) const;
+    QString tieto(int rooli = Nimi, int indeksi = 0, const QString& oletus = QString()) const;
     void aseta(int indeksi, int rooli, const QString& tieto);
-    QColor vari(int rooli = VariKehys, int indeksi=0, const QString &oletus="128,128,128");
+    QColor vari(int rooli = VariKehys, int indeksi = 0, const QString& oletus = "128,128,128");
 
     QImage logo(int indeksi = 0) const;
     void asetaLogo(int indeksi, const QImage& logo);
@@ -66,8 +59,7 @@ private:
     QVector<QImage> logo_;
     mutable QVector<bool> logoHaettu_;
 
-    static std::map<int,QString> avaimet__;
-
+    static std::map<int, QString> avaimet__;
 };
 
 #endif // TOIMINIMIMODEL_H

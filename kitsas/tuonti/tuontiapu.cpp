@@ -23,7 +23,6 @@
 
 TuontiApu::TuontiApu()
 {
-
 }
 
 qlonglong TuontiApu::sentteina(QString merkkijono)
@@ -41,19 +40,18 @@ qlonglong TuontiApu::sentteina(QString merkkijono)
 
     bool miinus = merkkijono.contains('-');
     qlonglong sentit = 0;
-    merkkijono.remove(  poistaja) ;
+    merkkijono.remove(poistaja);
 
     int pilkkuindeksi = merkkijono.lastIndexOf(',');
     int pisteindeksi = merkkijono.lastIndexOf('.');
 
     int desindeksi = pilkkuindeksi > pisteindeksi ? pilkkuindeksi : pisteindeksi;
 
-    if( desindeksi > -1 && ( desindeksi == merkkijono.length()-3 || desindeksi == merkkijono.length()-2) )
-    {
-        if( desindeksi == merkkijono.length()-3)
-            sentit = merkkijono.mid(desindeksi+1).toLongLong();
+    if (desindeksi > -1 && (desindeksi == merkkijono.length() - 3 || desindeksi == merkkijono.length() - 2)) {
+        if (desindeksi == merkkijono.length() - 3)
+            sentit = merkkijono.mid(desindeksi + 1).toLongLong();
         else
-            sentit = merkkijono.mid(desindeksi+1).toLongLong() * 10L;
+            sentit = merkkijono.mid(desindeksi + 1).toLongLong() * 10L;
 
         merkkijono.truncate(desindeksi);
     }
@@ -61,5 +59,5 @@ qlonglong TuontiApu::sentteina(QString merkkijono)
 
     sentit += merkkijono.toLongLong() * 100L;
 
-    return miinus ? -sentit : sentit ;
+    return miinus ? -sentit : sentit;
 }

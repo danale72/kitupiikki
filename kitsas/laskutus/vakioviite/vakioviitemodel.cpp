@@ -18,25 +18,29 @@
 
 #include "db/kirjanpito.h"
 
-VakioViiteModel::VakioViiteModel(QObject *parent)
+VakioViiteModel::VakioViiteModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant VakioViiteModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
         switch (section) {
-        case VIITE: return tr("Viite");
-        case TILI: return tr("Tili");
-        case KOHDENNUS: return tr("Kohdennus");
-        case OTSIKKO: return tr("Otsikko");
+        case VIITE:
+            return tr("Viite");
+        case TILI:
+            return tr("Tili");
+        case KOHDENNUS:
+            return tr("Kohdennus");
+        case OTSIKKO:
+            return tr("Otsikko");
         }
     }
     return QVariant();
 }
 
-int VakioViiteModel::rowCount(const QModelIndex &parent) const
+int VakioViiteModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -44,7 +48,7 @@ int VakioViiteModel::rowCount(const QModelIndex &parent) const
     return lista_.count();
 }
 
-int VakioViiteModel::columnCount(const QModelIndex &parent) const
+int VakioViiteModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -52,33 +56,34 @@ int VakioViiteModel::columnCount(const QModelIndex &parent) const
     return 4;
 }
 
-QVariant VakioViiteModel::data(const QModelIndex &index, int role) const
+QVariant VakioViiteModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     QVariantMap map = lista_.value(index.row()).toMap();
 
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
-        case VIITE: return map.value("viite");
+        case VIITE:
+            return map.value("viite");
         case TILI: {
-                Tili* tili = kp()->tilit()->tili(map.value("tili").toInt());
-                if(tili)
-                    return tili->nimiNumero();
-                return QString();
-            }
+            Tili* tili = kp()->tilit()->tili(map.value("tili").toInt());
+            if (tili)
+                return tili->nimiNumero();
+            return QString();
+        }
         case KOHDENNUS:
             return kp()->kohdennukset()->kohdennus(map.value("kohdennus").toInt()).nimi();
         case OTSIKKO:
             return map.value("otsikko");
         }
-    } else if( role == MapRooli) {
+    } else if (role == MapRooli) {
         return map;
-    } else if( role == ViiteRooli) {
+    } else if (role == ViiteRooli) {
         return map.value("viite");
-    } else if( role == TilinumeroRooli) {
-        return  map.value("tili");
+    } else if (role == TilinumeroRooli) {
+        return map.value("tili");
     }
 
     return QVariant();
@@ -87,17 +92,16 @@ QVariant VakioViiteModel::data(const QModelIndex &index, int role) const
 void VakioViiteModel::lataa()
 {
     KpKysely* kysely = kpk("/vakioviitteet");
-    if( kysely) {
-       connect(kysely, &KpKysely::vastaus, this, &VakioViiteModel::dataSaapuu);
-       kysely->kysy();
+    if (kysely) {
+        connect(kysely, &KpKysely::vastaus, this, &VakioViiteModel::dataSaapuu);
+        kysely->kysy();
     }
-
 }
 
-bool VakioViiteModel::onkoViitetta(const QString &viite) const
+bool VakioViiteModel::onkoViitetta(const QString& viite) const
 {
-    for(const auto& item : qAsConst( lista_ )) {
-        if(viite == item.toMap().value("viite").toString())
+    for (const auto& item : qAsConst(lista_)) {
+        if (viite == item.toMap().value("viite").toString())
             return true;
     }
     return false;
@@ -111,29 +115,29 @@ QString VakioViiteModel::seuraava() const
 
     int summa = 0;
     int indeksi = 0;
-    for( int i = numero.length() - 1; i > -1; i--) {
+    for (int i = numero.length() - 1; i > -1; i--) {
         QChar ch = numero.at(i);
         int numero = ch.digitValue();
 
-        if( indeksi % 3 == 0)
+        if (indeksi % 3 == 0)
             summa += 7 * numero;
-        else if( indeksi % 3 == 1)
+        else if (indeksi % 3 == 1)
             summa += 3 * numero;
         else
             summa += numero;
 
         indeksi++;
     }
-    int tarkaste = ( 10 - summa % 10) % 10;
+    int tarkaste = (10 - summa % 10) % 10;
     return numero + QString::number(tarkaste);
 }
 
-void VakioViiteModel::dataSaapuu(QVariant *data)
+void VakioViiteModel::dataSaapuu(QVariant* data)
 {
-    asetaLista( data->toList() );
+    asetaLista(data->toList());
 }
 
-void VakioViiteModel::asetaLista(const QVariantList &lista)
+void VakioViiteModel::asetaLista(const QVariantList& lista)
 {
     beginResetModel();
     lista_ = lista;

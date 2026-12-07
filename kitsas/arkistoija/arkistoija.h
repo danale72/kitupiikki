@@ -27,25 +27,22 @@
 #include <QMap>
 #include <QQueue>
 
-
 class QProgressDialog;
 
-class Arkistoija : public QObject
-{
+class Arkistoija : public QObject {
     Q_OBJECT
 public:
-    explicit Arkistoija(const Tilikausi& tilikausi, QObject *parent = nullptr);
+    explicit Arkistoija(const Tilikausi& tilikausi, QObject* parent = nullptr);
 
     void arkistoi();
     QByteArray tositeRunko(const QVariantMap& tosite, bool tuloste);
-    QByteArray tosite(const QVariantMap &tosite, int indeksi);
-
+    QByteArray tosite(const QVariantMap& tosite, int indeksi);
 
 signals:
     void arkistoValmis(QString hakemisto);
 
 protected:
-    bool luoHakemistot();    
+    bool luoHakemistot();
     void arkistoiTositteet();
     void arkistoiRaportit();
     void arkistoiTilinpaatos();
@@ -75,12 +72,13 @@ protected:
     public:
         explicit JonoTosite();
         JonoTosite(const QString& sarja, int tunniste, int id, const QDate& pvm);
-        JonoTosite(const QVariantMap &map);
-        QString sarja() const { return sarja_;}
-        int tunniste() const { return tunniste_;}
-        int id() const { return id_;}
-        QDate pvm() const { return pvm_;}
+        JonoTosite(const QVariantMap& map);
+        QString sarja() const { return sarja_; }
+        int tunniste() const { return tunniste_; }
+        int id() const { return id_; }
+        QDate pvm() const { return pvm_; }
         QString tiedostonnimi();
+
     protected:
         QString sarja_;
         int tunniste_;
@@ -92,22 +90,21 @@ private:
     Tilikausi tilikausi_;
     QString hakemistoPolku_;
 
-    QProgressDialog *progressDlg_ = nullptr;
+    QProgressDialog* progressDlg_ = nullptr;
 
     QList<JonoTosite> tositeJono_;
-    QHash<int,QString> liiteNimet_;
+    QHash<int, QString> liiteNimet_;
     QQueue<int> liiteJono_;
-    QList<QPair<QString,QString>> raporttiNimet_;
+    QList<QPair<QString, QString>> raporttiNimet_;
 
     QByteArray shaBytes;
 
     int arkistoitavaTosite_ = 0;
     bool logo_ = false;
-    int raporttilaskuri_=0;
+    int raporttilaskuri_ = 0;
     int liitelaskuri_ = 0;
     bool keskeytetty_ = false;
     bool tositeluetteloSaapunut_ = false;
-
 };
 
 #endif // ARKISTOIJA_H

@@ -16,16 +16,16 @@
 */
 #include "avauskohdennusmodel.h"
 
-AvausKohdennusModel::AvausKohdennusModel(QObject *parent)
+AvausKohdennusModel::AvausKohdennusModel(QObject* parent)
     : AvausEraKantaModel(parent)
 {
-    kohdennukset_ = kp()->kohdennukset()->vainKohdennukset( kp()->asetukset()->pvm("TilinavausPvm") );
+    kohdennukset_ = kp()->kohdennukset()->vainKohdennukset(kp()->asetukset()->pvm("TilinavausPvm"));
 }
 
 QVariant AvausKohdennusModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal) {
-        if(section == KOHDENNUS)
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+        if (section == KOHDENNUS)
             return tr("Kohdennus");
         else
             return tr("Saldo");
@@ -34,39 +34,39 @@ QVariant AvausKohdennusModel::headerData(int section, Qt::Orientation orientatio
     return QVariant();
 }
 
-int AvausKohdennusModel::rowCount(const QModelIndex &parent) const
+int AvausKohdennusModel::rowCount(const QModelIndex& parent) const
 {
-    if( parent.isValid() )
+    if (parent.isValid())
         return 0;
 
     return kohdennukset_.count();
 }
 
-int AvausKohdennusModel::columnCount(const QModelIndex &parent) const
+int AvausKohdennusModel::columnCount(const QModelIndex& parent) const
 {
-    if( parent.isValid() )
+    if (parent.isValid())
         return 0;
 
     return 2;
 }
 
-QVariant AvausKohdennusModel::data(const QModelIndex &index, int role) const
+QVariant AvausKohdennusModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
-    if( role == Qt::DisplayRole || role==Qt::EditRole) {
-        if( index.column() == KOHDENNUS)
+    if (role == Qt::DisplayRole || role == Qt::EditRole) {
+        if (index.column() == KOHDENNUS)
             return kohdennukset_.at(index.row()).nimi();
         else {
             int kohdid = kohdennukset_.at(index.row()).id();
             Euro saldo = Euro::Zero;
-            for( const auto& era : qAsConst( erat_ )) {
-                if( era.kohdennus() == kohdid) {
+            for (const auto& era : qAsConst(erat_)) {
+                if (era.kohdennus() == kohdid) {
                     saldo = era.saldo();
                     break;
                 }
             }
-            if( role == Qt::DisplayRole)
+            if (role == Qt::DisplayRole)
                 return saldo.display();
             else
                 return saldo.toString();
@@ -76,19 +76,19 @@ QVariant AvausKohdennusModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-bool AvausKohdennusModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool AvausKohdennusModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
-    if( role == Qt::EditRole && index.column() == SALDO) {
+    if (role == Qt::EditRole && index.column() == SALDO) {
         int kohid = kohdennukset_.at(index.row()).id();
-        for(int i=0; i < erat_.count(); i++) {
-            if( erat_.at(i).kohdennus() == kohid) {
+        for (int i = 0; i < erat_.count(); i++) {
+            if (erat_.at(i).kohdennus() == kohid) {
                 erat_.removeAt(i);
                 break;
             }
         }
         // Sitten lisätään jos saldoa
-        if( qAbs( value.toDouble() ) > 1e-5) {
-            AvausEra era( qRound64( value.toDouble() * 100 ), QDate(), QString(), kohid);
+        if (qAbs(value.toDouble()) > 1e-5) {
+            AvausEra era(qRound64(value.toDouble() * 100), QDate(), QString(), kohid);
             erat_.append(era);
         }
         emit dataChanged(index, index, QVector<int>() << role);
@@ -97,7 +97,7 @@ bool AvausKohdennusModel::setData(const QModelIndex &index, const QVariant &valu
     return false;
 }
 
-Qt::ItemFlags AvausKohdennusModel::flags(const QModelIndex &index) const
+Qt::ItemFlags AvausKohdennusModel::flags(const QModelIndex& index) const
 {
     if (!index.isValid() || index.column() == KOHDENNUS)
         return Qt::ItemIsEnabled;

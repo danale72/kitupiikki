@@ -25,20 +25,20 @@
 #include "db/kirjanpito.h"
 #include "pilvi/pilvimodel.h"
 
-LuoTunnusDialogi::LuoTunnusDialogi(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::LuoTunnusDialogi)
+LuoTunnusDialogi::LuoTunnusDialogi(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::LuoTunnusDialogi)
 {
     ui->setupUi(this);
 
     ui->ehtoBox->button(QDialogButtonBox::Ok)->setEnabled(false);
-    connect( ui->ehdotCheck, &QCheckBox::clicked, this, [this] (bool onko) { this->ui->ehtoBox->button(QDialogButtonBox::Ok)->setEnabled(onko);});
-    connect( ui->ehtoBox, &QDialogButtonBox::helpRequested, this, [] { kp()->ohje("aloittaminen/tilaus/tunnus/"); });
-    connect( ui->ehtoBox->button(QDialogButtonBox::Ok), &QPushButton::clicked, this, [this] { this->ui->stackedWidget->setCurrentIndex(OSOITE); });
+    connect(ui->ehdotCheck, &QCheckBox::clicked, this, [this](bool onko) { this->ui->ehtoBox->button(QDialogButtonBox::Ok)->setEnabled(onko); });
+    connect(ui->ehtoBox, &QDialogButtonBox::helpRequested, this, [] { kp()->ohje("aloittaminen/tilaus/tunnus/"); });
+    connect(ui->ehtoBox->button(QDialogButtonBox::Ok), &QPushButton::clicked, this, [this] { this->ui->stackedWidget->setCurrentIndex(OSOITE); });
 
     ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("aloittaminen/tilaus/tunnus/"); });
-    connect( ui->osoiteEdit, &QLineEdit::textEdited, this, &LuoTunnusDialogi::tarkastaEmail);
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("aloittaminen/tilaus/tunnus/"); });
+    connect(ui->osoiteEdit, &QLineEdit::textEdited, this, &LuoTunnusDialogi::tarkastaEmail);
 }
 
 LuoTunnusDialogi::~LuoTunnusDialogi()
@@ -52,15 +52,15 @@ void LuoTunnusDialogi::accept()
 
     map.insert("email", ui->osoiteEdit->text());
     map.insert("name", ui->nimiEdit->text());
-    QNetworkAccessManager *mng = kp()->networkManager();
+    QNetworkAccessManager* mng = kp()->networkManager();
 
-    QNetworkRequest request(QUrl( kp()->pilvi()->pilviLoginOsoite() + "/users") );
+    QNetworkRequest request(QUrl(kp()->pilvi()->pilviLoginOsoite() + "/users"));
 
-    request.setRawHeader("Content-Type","application/json");
+    request.setRawHeader("Content-Type", "application/json");
     request.setRawHeader("User-Agent", QString(qApp->applicationName() + " " + qApp->applicationVersion()).toUtf8());
 
-    QNetworkReply *reply = mng->post( request, QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact) );
-    connect( reply, &QNetworkReply::finished, this, &LuoTunnusDialogi::rekisterointiLahti);
+    QNetworkReply* reply = mng->post(request, QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, &LuoTunnusDialogi::rekisterointiLahti);
 
     ui->stackedWidget->setCurrentIndex(ODOTA);
 }
@@ -69,23 +69,23 @@ void LuoTunnusDialogi::tarkastaEmail()
 {
 
     QRegularExpression emailRe(R"(^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,64}$)");
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(emailRe.match( ui->osoiteEdit->text()).hasMatch());
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(emailRe.match(ui->osoiteEdit->text()).hasMatch());
 }
 
 void LuoTunnusDialogi::rekisterointiLahti()
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>( sender());
-    if( reply->error()) {
+    QNetworkReply* reply = qobject_cast<QNetworkReply*>(sender());
+    if (reply->error()) {
         ui->onniViesti->setText(
             tr("Rekisteröinnin lähettäminen palvelimelle epäonnistui "
                "tietoliikennevirheen %1 takia.\n\n"
-               "Yritä myöhemmin uudelleen").arg( reply->error() ));
+               "Yritä myöhemmin uudelleen")
+                .arg(reply->error()));
     } else {
-        ui->onniViesti->setText( tr("Sinulle on lähetetty osoitteeseen %1 sähköpostiviesti, "
-                                    "jossa olevalla linkillä pääset viimeistelemään käyttäjätunnuksen luomisen ja "
-                                    "asettamaan itsellesi salasanan.\n\n"
-                                    ).arg(ui->osoiteEdit->text()) );
-
+        ui->onniViesti->setText(tr("Sinulle on lähetetty osoitteeseen %1 sähköpostiviesti, "
+                                   "jossa olevalla linkillä pääset viimeistelemään käyttäjätunnuksen luomisen ja "
+                                   "asettamaan itsellesi salasanan.\n\n")
+                                    .arg(ui->osoiteEdit->text()));
     }
     ui->stackedWidget->setCurrentIndex(VALMIS);
 }

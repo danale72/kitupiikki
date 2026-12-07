@@ -21,15 +21,13 @@
 
 class QFileSystemWatcher;
 
-class InboxLista : public QListWidget
-{
+class InboxLista : public QListWidget {
     Q_OBJECT
 public:
     InboxLista();
 
     void alusta();
     void paivita();
-
 
 signals:
     void nayta(bool naytetaanko);
@@ -43,7 +41,7 @@ private:
 
 private:
     QString polku_;
-    QFileSystemWatcher *vahti_;
+    QFileSystemWatcher* vahti_;
     QPoint alkuPos_;
 };
 

@@ -23,8 +23,7 @@
 /**
  * @brief QVariant-pohjaisten luokkien kantaluokka
  */
-class KantaVariantti
-{
+class KantaVariantti {
 public:
     KantaVariantti(const QVariantMap& data = QVariantMap());
 
@@ -37,17 +36,17 @@ public:
 
     void clear();
 
-    void set(const QString& avain, const QVariant& arvo);    
+    void set(const QString& avain, const QVariant& arvo);
 
     void setEuro(const QString& avain, const Euro& arvo);
-    void setStr(const QString& avain,  const QString &arvo);
+    void setStr(const QString& avain, const QString& arvo);
     void setInt(const QString& avain, int arvo);
     void unset(const QString& avain);
 
-    QVariantMap data() const { return data_;}
+    QVariantMap data() const { return data_; }
 
 protected:
-     QVariantMap data_;
+    QVariantMap data_;
 };
 
 #endif // KANTAVARIANTTI_H

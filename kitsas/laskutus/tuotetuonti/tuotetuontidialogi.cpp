@@ -28,26 +28,24 @@
 #include <QCheckBox>
 #include <QHeaderView>
 
-TuoteTuontiDialogi::TuoteTuontiDialogi(const QString &tiedosto, QWidget *parent) :
-    QDialog(parent),
-    model_(new TuoteTuontiModel(this))
+TuoteTuontiDialogi::TuoteTuontiDialogi(const QString& tiedosto, QWidget* parent)
+    : QDialog(parent)
+    , model_(new TuoteTuontiModel(this))
 {
 
-
-    QVBoxLayout *leiska = new QVBoxLayout(this);
-    QTableView *view = new QTableView(this);
-
+    QVBoxLayout* leiska = new QVBoxLayout(this);
+    QTableView* view = new QTableView(this);
 
     view->setModel(model_);
     leiska->addWidget(view);
 
-    QCheckBox *otsikkoCheck = new QCheckBox(tr("Otsikot ensimmäisellä rivillä"));
+    QCheckBox* otsikkoCheck = new QCheckBox(tr("Otsikot ensimmäisellä rivillä"));
     leiska->addWidget(otsikkoCheck);
 
     bbox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::Help);
     leiska->addWidget(bbox);
 
-    connect( model_, &TuoteTuontiModel::otsikkorivit, otsikkoCheck, &QCheckBox::setChecked);
+    connect(model_, &TuoteTuontiModel::otsikkorivit, otsikkoCheck, &QCheckBox::setChecked);
     connect(otsikkoCheck, &QCheckBox::clicked, model_, &TuoteTuontiModel::asetaOtsikkorivi);
 
     model_->lataaCsv(tiedosto);
@@ -55,11 +53,9 @@ TuoteTuontiDialogi::TuoteTuontiDialogi(const QString &tiedosto, QWidget *parent)
     view->horizontalHeader()->setSectionResizeMode(TuoteTuontiModel::MALLI, QHeaderView::Stretch);
     view->setItemDelegateForColumn(TuoteTuontiModel::MUOTO, new TuoteTuontiDelegaatti(this));
 
-    connect( bbox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("/laskutus/tuotteet"); });
-    connect( bbox, &QDialogButtonBox::accepted, this, &TuoteTuontiDialogi::accept);
-    connect( bbox, &QDialogButtonBox::rejected, this, &TuoteTuontiDialogi::reject);
-
-
+    connect(bbox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("/laskutus/tuotteet"); });
+    connect(bbox, &QDialogButtonBox::accepted, this, &TuoteTuontiDialogi::accept);
+    connect(bbox, &QDialogButtonBox::rejected, this, &TuoteTuontiDialogi::reject);
 }
 
 void TuoteTuontiDialogi::accept()
@@ -71,14 +67,14 @@ void TuoteTuontiDialogi::accept()
 
 void TuoteTuontiDialogi::tallennaSeuraava()
 {
-    if( tallennusLista_.isEmpty()) {
+    if (tallennusLista_.isEmpty()) {
         QDialog::accept();
         kp()->tuotteet()->lataa();
         return;
     }
 
     QVariantMap map = tallennusLista_.takeFirst().toMap();
-    KpKysely *kysely = kpk("/tuotteet", KpKysely::POST);
+    KpKysely* kysely = kpk("/tuotteet", KpKysely::POST);
     connect(kysely, &KpKysely::vastaus, this, &TuoteTuontiDialogi::tallennaSeuraava);
     kysely->kysy(map);
 }

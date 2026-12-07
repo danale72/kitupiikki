@@ -21,12 +21,12 @@
 #include <QListWidgetItem>
 #include <QDirIterator>
 
-MaksutapaMuokkausDlg::MaksutapaMuokkausDlg(QWidget *parent) :
-    QDialog(parent),    
-    ui(new Ui::MaksutapaMuokkausDlg)
+MaksutapaMuokkausDlg::MaksutapaMuokkausDlg(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::MaksutapaMuokkausDlg)
 {
     ui->setupUi(this);
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/maksutavat");});
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/maksutavat"); });
 }
 
 MaksutapaMuokkausDlg::~MaksutapaMuokkausDlg()
@@ -39,31 +39,30 @@ Maksutapa MaksutapaMuokkausDlg::muokkaaMaksutapa(const Maksutapa& muokattava)
     ui->nimiLista->lataa(muokattava);
 
     ui->tiliCombo->suodataTyypilla("[AB]");
-    ui->tiliCombo->valitseTili( muokattava.tili() );
-    ui->eraCheck->setChecked( muokattava.uusiEra() );
+    ui->tiliCombo->valitseTili(muokattava.tili());
+    ui->eraCheck->setChecked(muokattava.uusiEra());
 
     QString kuva = muokattava.kuva();
 
     QDirIterator iter(":/maksutavat");
-    while( iter.hasNext() ) {
+    while (iter.hasNext()) {
         QString polku = iter.next();
-        QString nimi = polku.mid(polku.lastIndexOf("/")+1);
-        nimi = nimi.left( nimi.indexOf("."));
-        QListWidgetItem *item = new QListWidgetItem( QIcon(polku), QString(), ui->kuvakeLista  );
+        QString nimi = polku.mid(polku.lastIndexOf("/") + 1);
+        nimi = nimi.left(nimi.indexOf("."));
+        QListWidgetItem* item = new QListWidgetItem(QIcon(polku), QString(), ui->kuvakeLista);
         item->setData(Qt::UserRole, nimi);
         item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-        if( nimi == kuva)
+        if (nimi == kuva)
             item->setSelected(true);
     }
 
-    if( exec() == QDialog::Accepted ) {
+    if (exec() == QDialog::Accepted) {
         Maksutapa muokattu = ui->nimiLista->tekstit().map();
-        muokattu.asetaTili( ui->tiliCombo->valittuTilinumero() );
-        muokattu.asetaUusiEra( ui->eraCheck->isChecked() );
-        if( ui->kuvakeLista->selectedItems().count() )
+        muokattu.asetaTili(ui->tiliCombo->valittuTilinumero());
+        muokattu.asetaUusiEra(ui->eraCheck->isChecked());
+        if (ui->kuvakeLista->selectedItems().count())
             muokattu.asetaKuva(ui->kuvakeLista->selectedItems().first()->data(Qt::UserRole).toString());
         return muokattu;
     }
     return muokattava;
 }
-

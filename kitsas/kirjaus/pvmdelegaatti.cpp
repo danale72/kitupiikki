@@ -21,32 +21,29 @@
 
 #include "tools/kpdateedit.h"
 
-PvmDelegaatti::PvmDelegaatti(QObject *parent) :
-    QItemDelegate(parent)
+PvmDelegaatti::PvmDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *PvmDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /* option */, const QModelIndex & /* index */ ) const
+QWidget* PvmDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /* option */, const QModelIndex& /* index */) const
 {
-    KpDateEditDelegaatille *edit = new KpDateEditDelegaatille(parent);    
+    KpDateEditDelegaatille* edit = new KpDateEditDelegaatille(parent);
     return edit;
 }
 
-void PvmDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void PvmDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    KpDateEditDelegaatille *edit = qobject_cast<KpDateEditDelegaatille*>(editor);
+    KpDateEditDelegaatille* edit = qobject_cast<KpDateEditDelegaatille*>(editor);
     const QDate pvm = index.data(Qt::EditRole).toDate();
-    edit->setDate( pvm);
-    if( pvm > kp()->tilitpaatetty() && pvm <= kp()->tilikaudet()->kirjanpitoLoppuu() ) {
-        edit->setDateRange( kp()->tilitpaatetty().addDays(1), kp()->tilikaudet()->kirjanpitoLoppuu() );
+    edit->setDate(pvm);
+    if (pvm > kp()->tilitpaatetty() && pvm <= kp()->tilikaudet()->kirjanpitoLoppuu()) {
+        edit->setDateRange(kp()->tilitpaatetty().addDays(1), kp()->tilikaudet()->kirjanpitoLoppuu());
     }
 }
 
-void PvmDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void PvmDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    KpDateEditDelegaatille *edit = qobject_cast<KpDateEditDelegaatille*>(editor);
+    KpDateEditDelegaatille* edit = qobject_cast<KpDateEditDelegaatille*>(editor);
     model->setData(index, edit->date());
 }
-
-

@@ -3,8 +3,7 @@
 
 #include <QAbstractTableModel>
 
-class JarjestelmaTiedot : public QAbstractTableModel
-{
+class JarjestelmaTiedot : public QAbstractTableModel {
     Q_OBJECT
 
 protected:
@@ -13,8 +12,8 @@ protected:
         explicit Tieto();
         Tieto(const QString& avain, const QString& arvo);
 
-        QString avain() const { return avain_;}
-        QString arvo() const { return arvo_;}
+        QString avain() const { return avain_; }
+        QString arvo() const { return arvo_; }
 
     protected:
         QString avain_;
@@ -22,18 +21,19 @@ protected:
     };
 
 public:
-    explicit JarjestelmaTiedot(QObject *parent = nullptr);
+    explicit JarjestelmaTiedot(QObject* parent = nullptr);
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void lisaa(const QString& avain, const QString& arvo);
 
     void lataaSysteemiTiedot();
     QVariantList asList() const;
+
 protected:
     void pyydaInfo();
     void infoSaapuu(QVariant* info);

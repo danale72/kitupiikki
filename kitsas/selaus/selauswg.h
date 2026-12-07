@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir selaus
-  * @brief Tositteiden ja vientien selaaminen
-  */
+ * @dir selaus
+ * @brief Tositteiden ja vientien selaaminen
+ */
 
 #ifndef SELAUSWG_H
 #define SELAUSWG_H
@@ -45,13 +45,12 @@ class TositeSelausModel;
  * ajan ja tilin perusteella
  *
  */
-class SelausWg : public KitupiikkiSivu
-{
+class SelausWg : public KitupiikkiSivu {
     Q_OBJECT
 
 public:
     enum {
-        TOSITTEET = 0,        
+        TOSITTEET = 0,
         LUONNOKSET = 1,
         VIENNIT = 2,
         HUOMIO = 3,
@@ -59,7 +58,7 @@ public:
         SAAPUNEET = 5,
     };
 
-    SelausWg(QWidget *parent = nullptr);
+    SelausWg(QWidget* parent = nullptr);
     ~SelausWg() override;
 
 public slots:
@@ -70,8 +69,7 @@ public slots:
     void paivitaSummat(QVariant* data = nullptr);
     void naytaTositeRivilta(QModelIndex index);
 
-    void selaa(int tilinumero, const Tilikausi &tilikausi);
-
+    void selaa(int tilinumero, const Tilikausi& tilikausi);
 
     void naytaSaapuneet();
     void naytaHuomioitavat();
@@ -90,6 +88,7 @@ public slots:
      * @brief Kirjanpitoa on muokattu: päivitetään heti, jos sivu näkyy, muuten vasta näytettäessä
      */
     void kirjanpitoMuuttui();
+
 public:
     void siirrySivulle() override;
 
@@ -112,16 +111,15 @@ protected slots:
     void poistoValmis();
 
 protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 signals:
     void tositeValittu(int id, QList<int> selauslista, KirjausSivu::Takaisinpaluu paluu);
 
-
 private:
-    Ui::SelausWg *ui;
-    SelausModel *model;
-    TositeSelausModel *tositeModel;
+    Ui::SelausWg* ui;
+    SelausModel* model;
+    TositeSelausModel* tositeModel;
 
     TositeSelausProxyModel* tositeProxy_;
     SelausProxyModel* selausProxy_;

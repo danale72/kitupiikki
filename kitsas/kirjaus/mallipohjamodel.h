@@ -19,18 +19,17 @@
 
 #include <QAbstractListModel>
 
-class MallipohjaModel : public QAbstractListModel
-{
+class MallipohjaModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
-    explicit MallipohjaModel(QObject *parent = nullptr);
+    explicit MallipohjaModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    static MallipohjaModel *instanssi();
+    static MallipohjaModel* instanssi();
 
     /** Hakee mallipohjat, ellei niitä ole vielä haettu tähän kirjanpitoon */
     void varmistaLadattu();

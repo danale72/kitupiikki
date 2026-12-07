@@ -26,79 +26,70 @@
 #include <QDebug>
 #include <QSqlError>
 
-TuoteModel::TuoteModel(QObject *parent) :
-    QAbstractTableModel(parent)
+TuoteModel::TuoteModel(QObject* parent)
+    : QAbstractTableModel(parent)
 {
-
 }
 
-int TuoteModel::rowCount(const QModelIndex & /* parent */) const
+int TuoteModel::rowCount(const QModelIndex& /* parent */) const
 {
     return tuotteet_.count();
 }
 
-int TuoteModel::columnCount(const QModelIndex & /* parent */) const
+int TuoteModel::columnCount(const QModelIndex& /* parent */) const
 {
     return 3;
 }
 
 QVariant TuoteModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::TextAlignmentRole)
-        return QVariant( Qt::AlignCenter);
-    else if( role == Qt::DisplayRole && orientation == Qt::Horizontal)
-    {
-        if( section == NIMIKE )
+    if (role == Qt::TextAlignmentRole)
+        return QVariant(Qt::AlignCenter);
+    else if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+        if (section == NIMIKE)
             return tr("Nimike");
-        else if( section == NETTO)
+        else if (section == NETTO)
             return tr("Nettohinta");
-        else if(section == BRUTTO)
+        else if (section == BRUTTO)
             return tr("Bruttohinta");
-    }        
+    }
     return QVariant();
 }
 
-QVariant TuoteModel::data(const QModelIndex &index, int role) const
+QVariant TuoteModel::data(const QModelIndex& index, int role) const
 {
-    if( !index.isValid())
+    if (!index.isValid())
         return QVariant();
-    
-    const Tuote &tuote = tuotteet_.at(index.row()).toMap();
-    if( role == Qt::DisplayRole)
-    {
-        if( index.column() == NIMIKE )
+
+    const Tuote& tuote = tuotteet_.at(index.row()).toMap();
+    if (role == Qt::DisplayRole) {
+        if (index.column() == NIMIKE)
             return tuote.nimike();
-        else if( index.column() == NETTO)
-        {            
-            return QString("%L1 €").arg( tuote.ahinta() ,0,'f', desimaalit_);
-        }
-        else if(index.column() == BRUTTO)
-        {
+        else if (index.column() == NETTO) {
+            return QString("%L1 €").arg(tuote.ahinta(), 0, 'f', desimaalit_);
+        } else if (index.column() == BRUTTO) {
             double netto = tuote.ahinta();
 
-            double alvprossa = tuote.alvkoodi() == AlvKoodi::MYYNNIT_NETTO ?
-                (tuote.alvprosentti() == 24.0 ? yleinenAlv(kp()->paivamaara()) / 100.0 : 
-                tuote.alvprosentti() == 14.00 ? keskimainenAlv(kp()->paivamaara()) / 100.0 : 
-                tuote.alvprosentti() ) : 0.0;
+            double alvprossa = tuote.alvkoodi() == AlvKoodi::MYYNNIT_NETTO ? (tuote.alvprosentti() == 24.0 ? yleinenAlv(kp()->paivamaara()) / 100.0 : tuote.alvprosentti() == 14.00 ? keskimainenAlv(kp()->paivamaara()) / 100.0
+                                                                                                                                                                                    : tuote.alvprosentti())
+                                                                           : 0.0;
 
             double brutto = netto * (100 + alvprossa) / 100.0;
 
-            return QString("%L1 €").arg( brutto ,0,'f',desimaalit_);
+            return QString("%L1 €").arg(brutto, 0, 'f', desimaalit_);
         }
-    }
-    else if( role == IdRooli)
+    } else if (role == IdRooli)
         return tuote.id();
-    else if( role == MapRooli)
+    else if (role == MapRooli)
         return tuote.toMap();
 
     return QVariant();
-    
 }
 
 QString TuoteModel::nimike(int id) const
 {
-    for(const auto& rivi: tuotteet_) {
-        if( rivi.id() == id) {
+    for (const auto& rivi : tuotteet_) {
+        if (rivi.id() == id) {
             return rivi.nimike();
         }
     }
@@ -107,7 +98,7 @@ QString TuoteModel::nimike(int id) const
 
 QByteArray TuoteModel::csv() const
 {
-    RaportinKirjoittaja rk(true);            
+    RaportinKirjoittaja rk(true);
 
     RaporttiRivi otsikko;
     otsikko.lisaa("id");
@@ -121,7 +112,7 @@ QByteArray TuoteModel::csv() const
     otsikko.lisaa("alvprosentti");
     rk.lisaaOtsake(otsikko);
 
-    for(const auto& tuote : tuotteet_) {
+    for (const auto& tuote : tuotteet_) {
         RaporttiRivi rivi;
         rivi.lisaa(QString::number(tuote.id()));
         rivi.lisaa(tuote.koodi());
@@ -139,13 +130,12 @@ QByteArray TuoteModel::csv() const
 
 Tuote TuoteModel::tuote(int id) const
 {
-    for(const auto& item : tuotteet_) {
-        if( item.id() == id)
+    for (const auto& item : tuotteet_) {
+        if (item.id() == id)
             return item;
     }
     return Tuote();
 }
-
 
 void TuoteModel::nollaa()
 {
@@ -157,37 +147,35 @@ void TuoteModel::nollaa()
 
 void TuoteModel::varmistaLadattu()
 {
-    if( !ladattu_ )
+    if (!ladattu_)
         lataa();
 }
 
 void TuoteModel::lataa()
 {
-    KpKysely *kys = kpk("/tuotteet");
-    if( kys ) {
+    KpKysely* kys = kpk("/tuotteet");
+    if (kys) {
         ladattu_ = true;
-        connect( kys, &KpKysely::vastaus, this, &TuoteModel::dataSaapuu);
+        connect(kys, &KpKysely::vastaus, this, &TuoteModel::dataSaapuu);
         kys->kysy();
     }
 }
 
 void TuoteModel::paivitaTuote(Tuote tuote)
-{    
-    KpKysely *kysely = tuote.id() ?
-                kpk(QString("/tuotteet/%1").arg(tuote.id()), KpKysely::PUT) :
-                kpk("/tuotteet", KpKysely::POST);
-    connect( kysely, &KpKysely::vastaus, this, &TuoteModel::muokattu);
+{
+    KpKysely* kysely = tuote.id() ? kpk(QString("/tuotteet/%1").arg(tuote.id()), KpKysely::PUT) : kpk("/tuotteet", KpKysely::POST);
+    connect(kysely, &KpKysely::vastaus, this, &TuoteModel::muokattu);
     kysely->kysy(tuote.toMap());
 }
 
 void TuoteModel::poistaTuote(int id)
 {
-    KpKysely *kysely = kpk(QString("/tuotteet/%1").arg(id), KpKysely::DELETE);
+    KpKysely* kysely = kpk(QString("/tuotteet/%1").arg(id), KpKysely::DELETE);
     kysely->kysy();
 
-    for(int i=0; i<tuotteet_.count(); i++) {
-        if( tuotteet_.at(i).id() == id) {
-            beginRemoveRows(QModelIndex(),i,i);
+    for (int i = 0; i < tuotteet_.count(); i++) {
+        if (tuotteet_.at(i).id() == id) {
+            beginRemoveRows(QModelIndex(), i, i);
             tuotteet_.removeAt(i);
             endRemoveRows();
             return;
@@ -195,12 +183,11 @@ void TuoteModel::poistaTuote(int id)
     }
 }
 
-
-void TuoteModel::dataSaapuu(QVariant *data)
+void TuoteModel::dataSaapuu(QVariant* data)
 {
     beginResetModel();
     tuotteet_.clear();
-    for(const auto& item : data->toList()) {
+    for (const auto& item : data->toList()) {
         tuotteet_.append(Tuote(item.toMap()));
     }
 
@@ -209,14 +196,14 @@ void TuoteModel::dataSaapuu(QVariant *data)
     endResetModel();
 }
 
-void TuoteModel::muokattu(QVariant *data)
+void TuoteModel::muokattu(QVariant* data)
 {
-    Tuote tuote( data->toMap());
+    Tuote tuote(data->toMap());
     int id = tuote.id();
-    for(int i=0; i<tuotteet_.count(); i++) {
-        if( tuotteet_.at(i).id() == id) {
+    for (int i = 0; i < tuotteet_.count(); i++) {
+        if (tuotteet_.at(i).id() == id) {
             tuotteet_[i] = tuote;
-            emit dataChanged( index(i,0), index(i,BRUTTO) );
+            emit dataChanged(index(i, 0), index(i, BRUTTO));
             return;
         }
     }

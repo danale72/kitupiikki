@@ -22,14 +22,13 @@
 
 class Tosite;
 namespace Ui {
-    class Kierto;
+class Kierto;
 }
 
-class KiertoWidget : public QWidget
-{
+class KiertoWidget : public QWidget {
     Q_OBJECT
 public:
-    explicit KiertoWidget(Tosite* tosite, QWidget *parent = nullptr);
+    explicit KiertoWidget(Tosite* tosite, QWidget* parent = nullptr);
     ~KiertoWidget();
 
     QString kululaskuVirtuaalikoodi() const;
@@ -37,20 +36,19 @@ public:
     QString luotuviite() const;
 
 public slots:
-    void lataaTosite();    
-    void paivitaViivakoodi(const QString &viite);
+    void lataaTosite();
+    void paivitaViivakoodi(const QString& viite);
 
 signals:
     void tallenna(int tilaan);
 
 protected:
-    void valmis(int tilaan);        
+    void valmis(int tilaan);
 
 private:
     Ui::Kierto* ui;
     Tosite* tosite_;
     Iban iban_;
-
 };
 
 #endif // KIERTOWIDGET_H

@@ -17,49 +17,45 @@
 #include "kohdennusroute.h"
 #include "db/kohdennus.h"
 
-
-KohdennusRoute::KohdennusRoute(SqlModel *model)
+KohdennusRoute::KohdennusRoute(SqlModel* model)
     : SQLiteRoute(model, "/kohdennukset")
 {
-
 }
 
-QVariant KohdennusRoute::get(const QString &/*polku*/, const QUrlQuery &/*urlquery*/)
+QVariant KohdennusRoute::get(const QString& /*polku*/, const QUrlQuery& /*urlquery*/)
 {
-    QSqlQuery kysely( db() );
+    QSqlQuery kysely(db());
 
     kysely.exec("SELECT id, tyyppi, json, kuuluu, kt.lkm as lkm, b.lkm as mlkm FROM Kohdennus "
                 "LEFT OUTER JOIN (SELECT kohdennus, COUNT(id) as lkm FROM "
                 "Vienti GROUP BY kohdennus) AS kt ON kt.kohdennus=id "
-                "LEFT OUTER JOIN ( SELECT kohdennus, COUNT(vienti) as lkm FROM Merkkaus GROUP BY kohdennus) AS b ON b.kohdennus=id"
-                );
+                "LEFT OUTER JOIN ( SELECT kohdennus, COUNT(vienti) as lkm FROM Merkkaus GROUP BY kohdennus) AS b ON b.kohdennus=id");
 
     return resultList(kysely);
 }
 
-QVariant KohdennusRoute::post(const QString &/*polku*/, const QVariant &data)
+QVariant KohdennusRoute::post(const QString& /*polku*/, const QVariant& data)
 {
     QSqlQuery kysely(db());
     QVariantMap map = data.toMap();
     QVariantMap jemma = map;
 
     kysely.prepare("INSERT INTO Kohdennus (kuuluu,tyyppi,json) VALUES (?,?,?)");
-    if( map.value("tyyppi").toInt() == Kohdennus::PROJEKTI)
-        kysely.addBindValue( map.take("kuuluu").toInt() );
+    if (map.value("tyyppi").toInt() == Kohdennus::PROJEKTI)
+        kysely.addBindValue(map.take("kuuluu").toInt());
     else
-        kysely.addBindValue( QVariant() );
-    kysely.addBindValue( map.take("tyyppi").toInt() );
-    kysely.addBindValue( mapToJson(map) );
+        kysely.addBindValue(QVariant());
+    kysely.addBindValue(map.take("tyyppi").toInt());
+    kysely.addBindValue(mapToJson(map));
 
-    if( !kysely.exec() )
+    if (!kysely.exec())
         throw SQLiteVirhe(kysely);
-
 
     jemma.insert("id", kysely.lastInsertId().toInt());
     return jemma;
 }
 
-QVariant KohdennusRoute::put(const QString &polku, const QVariant &data)
+QVariant KohdennusRoute::put(const QString& polku, const QVariant& data)
 {
     QSqlQuery kysely(db());
     QVariantMap map = data.toMap();
@@ -67,18 +63,18 @@ QVariant KohdennusRoute::put(const QString &polku, const QVariant &data)
     kysely.prepare("INSERT INTO Kohdennus(kuuluu,tyyppi,json,id) VALUES (?,?,?,?) "
                    "ON CONFLICT(id) DO UPDATE SET kuuluu=EXCLUDED.kuuluu, "
                    "tyyppi=EXCLUDED.tyyppi, json=EXCLUDED.json ");
-    if( map.value("tyyppi").toInt() == Kohdennus::PROJEKTI)
-        kysely.addBindValue( map.take("kuuluu").toInt() );
+    if (map.value("tyyppi").toInt() == Kohdennus::PROJEKTI)
+        kysely.addBindValue(map.take("kuuluu").toInt());
     else
-        kysely.addBindValue( QVariant() );
-    kysely.addBindValue( map.take("tyyppi").toInt() );
-    kysely.addBindValue( mapToJson(map) );
+        kysely.addBindValue(QVariant());
+    kysely.addBindValue(map.take("tyyppi").toInt());
+    kysely.addBindValue(mapToJson(map));
     kysely.addBindValue(polku.toInt());
     kysely.exec();
     return QVariant();
 }
 
-QVariant KohdennusRoute::doDelete(const QString &polku)
+QVariant KohdennusRoute::doDelete(const QString& polku)
 {
     QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("DELETE FROM Kohdennus WHERE id=?"));

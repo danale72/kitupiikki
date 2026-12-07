@@ -23,18 +23,18 @@
 
 #include <QDebug>
 
-MaksutapaMuokkaus::MaksutapaMuokkaus(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::MaksutapaMuokkaus)
+MaksutapaMuokkaus::MaksutapaMuokkaus(QWidget* parent)
+    : QWidget(parent)
+    , ui(new Ui::MaksutapaMuokkaus)
 {
     ui->setupUi(this);
 
-    connect( ui->lisaaNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::uusi);
-    connect( ui->muokkaaNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::muokkaa);
-    connect( ui->poistaNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::poista);
-    connect( ui->view, &QTableView::clicked, this, &MaksutapaMuokkaus::paivitaNapit);    
-    connect( ui->ylosNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::ylos);
-    connect( ui->alasNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::alas);
+    connect(ui->lisaaNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::uusi);
+    connect(ui->muokkaaNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::muokkaa);
+    connect(ui->poistaNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::poista);
+    connect(ui->view, &QTableView::clicked, this, &MaksutapaMuokkaus::paivitaNapit);
+    connect(ui->ylosNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::ylos);
+    connect(ui->alasNappi, &QPushButton::clicked, this, &MaksutapaMuokkaus::alas);
     paivitaNapit();
 }
 
@@ -43,7 +43,7 @@ MaksutapaMuokkaus::~MaksutapaMuokkaus()
     delete ui;
 }
 
-void MaksutapaMuokkaus::setModel(MaksutapaModel *model)
+void MaksutapaMuokkaus::setModel(MaksutapaModel* model)
 {
     model_ = model;
     ui->view->setModel(model);
@@ -55,32 +55,30 @@ void MaksutapaMuokkaus::uusi()
 {
     MaksutapaMuokkausDlg dlg(this);
     Maksutapa uusi = dlg.muokkaaMaksutapa();
-    if( uusi.tili())
-        model_->lisaaRivi( ui->view->currentIndex().isValid() ?
-                           ui->view->currentIndex().row() :
-                           model_->rowCount()-1, uusi );
+    if (uusi.tili())
+        model_->lisaaRivi(ui->view->currentIndex().isValid() ? ui->view->currentIndex().row() : model_->rowCount() - 1, uusi);
 }
 
 void MaksutapaMuokkaus::muokkaa()
 {
-    if( ui->view->currentIndex().isValid()) {
+    if (ui->view->currentIndex().isValid()) {
         MaksutapaMuokkausDlg dlg(this);
-        const Maksutapa muokattu = dlg.muokkaaMaksutapa( model_->maksutapa( ui->view->currentIndex().row()  ) );
-        if( muokattu.tili())
-            model_->muutaRivi( ui->view->currentIndex().row(), muokattu);
+        const Maksutapa muokattu = dlg.muokkaaMaksutapa(model_->maksutapa(ui->view->currentIndex().row()));
+        if (muokattu.tili())
+            model_->muutaRivi(ui->view->currentIndex().row(), muokattu);
     }
 }
 
 void MaksutapaMuokkaus::poista()
 {
-    if( ui->view->currentIndex().isValid())
+    if (ui->view->currentIndex().isValid())
         model_->poistaRivi(ui->view->currentIndex().row());
 }
 
 void MaksutapaMuokkaus::paivitaNapit()
 {
     int rivi = ui->view->currentIndex().isValid() ? ui->view->currentIndex().row() : INT16_MAX;
-    bool kaytossa = ui->view->currentIndex().isValid() && rivi < ui->view->model()->rowCount()-1;
+    bool kaytossa = ui->view->currentIndex().isValid() && rivi < ui->view->model()->rowCount() - 1;
     ui->muokkaaNappi->setEnabled(kaytossa);
     ui->poistaNappi->setEnabled(kaytossa);
     ui->ylosNappi->setEnabled(kaytossa && rivi > 0 && rivi < ui->view->model()->rowCount() - 1);
@@ -90,15 +88,15 @@ void MaksutapaMuokkaus::paivitaNapit()
 void MaksutapaMuokkaus::ylos()
 {
     int rivi = ui->view->currentIndex().row();
-    model_->siirra(rivi, rivi-1);
-    ui->view->setCurrentIndex(model_->index(rivi-1,0));
+    model_->siirra(rivi, rivi - 1);
+    ui->view->setCurrentIndex(model_->index(rivi - 1, 0));
     paivitaNapit();
 }
 
 void MaksutapaMuokkaus::alas()
 {
     int rivi = ui->view->currentIndex().row();
-    model_->siirra(rivi, rivi+1);
-    ui->view->setCurrentIndex(model_->index(rivi+1,0));
+    model_->siirra(rivi, rivi + 1);
+    ui->view->setCurrentIndex(model_->index(rivi + 1, 0));
     paivitaNapit();
 }

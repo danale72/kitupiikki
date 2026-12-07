@@ -37,8 +37,8 @@
 #include <QPushButton>
 #include <QMenu>
 
-RyhmalaskuTab::RyhmalaskuTab(QWidget *parent) :
-    QSplitter(parent)
+RyhmalaskuTab::RyhmalaskuTab(QWidget* parent)
+    : QSplitter(parent)
 {
     luoUi();
 }
@@ -46,20 +46,19 @@ RyhmalaskuTab::RyhmalaskuTab(QWidget *parent) :
 void RyhmalaskuTab::lisaaKaikki()
 {
     QList<int> idt;
-    for(int i=0; i < asiakasView_->model()->rowCount(); i++) {
-        idt.append( asiakasView_->model()->index(i,0).data(AsiakkaatModel::IdRooli).toInt() );
+    for (int i = 0; i < asiakasView_->model()->rowCount(); i++) {
+        idt.append(asiakasView_->model()->index(i, 0).data(AsiakkaatModel::IdRooli).toInt());
     }
-    for(int id: idt) {
+    for (int id : idt) {
         laskutettavat_->lisaa(id);
     }
-
 }
 
 void RyhmalaskuTab::uusiAsiakas()
 {
     AsiakasToimittajaDlg* dlg = new AsiakasToimittajaDlg(this);
-    connect( dlg, &AsiakasToimittajaDlg::kumppaniTallennettu, this, [this] (const QVariantMap& map) { this->laskutettavat_->lisaa(map.value("id").toInt()); });
-    if( ryhmaCombo_->currentData().toInt())
+    connect(dlg, &AsiakasToimittajaDlg::kumppaniTallennettu, this, [this](const QVariantMap& map) { this->laskutettavat_->lisaa(map.value("id").toInt()); });
+    if (ryhmaCombo_->currentData().toInt())
         dlg->lisaaRyhmaan(ryhmaCombo_->currentData().toInt());
     dlg->uusi();
 }
@@ -67,13 +66,12 @@ void RyhmalaskuTab::uusiAsiakas()
 void RyhmalaskuTab::poista()
 {
     int indeksi = laskutettavatView_->selectionModel()->selectedIndexes().value(0).row();
-    if( indeksi > -1)
+    if (indeksi > -1)
         laskutettavat_->poista(indeksi);
 }
 
 void RyhmalaskuTab::suodataRyhma()
 {
-
 }
 
 void RyhmalaskuTab::luoUi()
@@ -85,44 +83,43 @@ void RyhmalaskuTab::luoUi()
     ryhmaCombo_ = new QComboBox;
     ryhmaCombo_->setModel(kp()->ryhmat());
 
-    QLineEdit *suodatusEdit = new QLineEdit;
+    QLineEdit* suodatusEdit = new QLineEdit;
     suodatusEdit->setPlaceholderText(tr("Suodata nimellä"));
 
-    AsiakkaatModel *asiakkaat = new AsiakkaatModel(this);
+    AsiakkaatModel* asiakkaat = new AsiakkaatModel(this);
     asiakkaat->paivita(AsiakkaatModel::REKISTERI);
-    connect( ryhmaCombo_, &QComboBox::currentTextChanged, this,
-             [this, asiakkaat] { asiakkaat->suodataRyhma(this->ryhmaCombo_->currentData(AsiakkaatModel::IdRooli).toInt()); }  );
+    connect(ryhmaCombo_, &QComboBox::currentTextChanged, this,
+        [this, asiakkaat] { asiakkaat->suodataRyhma(this->ryhmaCombo_->currentData(AsiakkaatModel::IdRooli).toInt()); });
 
-    RyhmaanAsiakkaatProxy *suodatusProxy = new RyhmaanAsiakkaatProxy(this);
+    RyhmaanAsiakkaatProxy* suodatusProxy = new RyhmaanAsiakkaatProxy(this);
     suodatusProxy->asetaLaskutettavatModel(laskutettavat_);
     suodatusProxy->setSourceModel(asiakkaat);
     suodatusProxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    connect( suodatusEdit, &QLineEdit::textChanged,
-             suodatusProxy, &QSortFilterProxyModel::setFilterFixedString);
-    connect( laskutettavat_, &LaskutettavatModel::rowsInserted, suodatusProxy, &RyhmaanAsiakkaatProxy::invalidate);
-    connect( laskutettavat_, &LaskutettavatModel::rowsRemoved, suodatusProxy, &RyhmaanAsiakkaatProxy::invalidate);
+    connect(suodatusEdit, &QLineEdit::textChanged,
+        suodatusProxy, &QSortFilterProxyModel::setFilterFixedString);
+    connect(laskutettavat_, &LaskutettavatModel::rowsInserted, suodatusProxy, &RyhmaanAsiakkaatProxy::invalidate);
+    connect(laskutettavat_, &LaskutettavatModel::rowsRemoved, suodatusProxy, &RyhmaanAsiakkaatProxy::invalidate);
 
     asiakasView_ = new QListView();
     asiakasView_->setModel(suodatusProxy);
 
-    QVBoxLayout *vleiska = new QVBoxLayout;
+    QVBoxLayout* vleiska = new QVBoxLayout;
     vleiska->addWidget(ryhmaCombo_);
     vleiska->addWidget(suodatusEdit);
     vleiska->addWidget(asiakasView_);
 
+    QPushButton* lisaaAsiakasNappi = new QPushButton(QIcon(":/pic/lisaa.png"), tr("Uusi asiakas"));
+    connect(lisaaAsiakasNappi, &QPushButton::clicked, this, &RyhmalaskuTab::uusiAsiakas);
 
-    QPushButton *lisaaAsiakasNappi = new QPushButton(QIcon(":/pic/lisaa.png"), tr("Uusi asiakas"));
-    connect( lisaaAsiakasNappi, &QPushButton::clicked, this, &RyhmalaskuTab::uusiAsiakas);
+    QPushButton* kaikkiNappi = new QPushButton(QIcon(":/pic/asiakkaat.png"), tr("Lisää kaikki"));
+    connect(kaikkiNappi, &QPushButton::clicked, this, &RyhmalaskuTab::lisaaKaikki);
 
-    QPushButton *kaikkiNappi = new QPushButton(QIcon(":/pic/asiakkaat.png"), tr("Lisää kaikki"));
-    connect( kaikkiNappi, &QPushButton::clicked, this, &RyhmalaskuTab::lisaaKaikki);
-
-    QHBoxLayout *vnleiska = new QHBoxLayout;
+    QHBoxLayout* vnleiska = new QHBoxLayout;
     vnleiska->addWidget(lisaaAsiakasNappi);
     vnleiska->addWidget(kaikkiNappi);
     vleiska->addLayout(vnleiska);
 
-    QWidget *vwg = new QWidget;
+    QWidget* vwg = new QWidget;
     vwg->setLayout(vleiska);
     addWidget(vwg);
 
@@ -133,41 +130,35 @@ void RyhmalaskuTab::luoUi()
     laskutettavatView_->setItemDelegateForColumn(LaskutettavatModel::LAHETYSTAPA, new ToimitustapaDelegaatti(this));
     laskutettavatView_->setEditTriggers(QTableView::AllEditTriggers);
 
-    connect( laskutettavatView_->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this]
-        {this->poistaNappi_->setEnabled( this->laskutettavatView_->selectionModel()->selectedIndexes().value(0).isValid() );});
+    connect(laskutettavatView_->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] { this->poistaNappi_->setEnabled(this->laskutettavatView_->selectionModel()->selectedIndexes().value(0).isValid()); });
 
     poistaNappi_ = new QPushButton(QIcon(":/pic/poista.png"), tr("Poista"));
     poistaNappi_->setEnabled(false);
-    connect( poistaNappi_, &QPushButton::clicked, this, &RyhmalaskuTab::poista);
+    connect(poistaNappi_, &QPushButton::clicked, this, &RyhmalaskuTab::poista);
 
     tapaMenu_ = new QMenu(this);
     tapaNappi_ = new QPushButton(QIcon(":/pic/mail.png"), tr("Lähetystapa"));
     tapaNappi_->setMenu(tapaMenu_);
-    for(int koodi=Lasku::TULOSTETTAVA; koodi < Lasku::TUOTULASKU; koodi++) {
-        QAction* action = tapaMenu_->addAction( ToimitustapaDelegaatti::icon(koodi), ToimitustapaDelegaatti::toimitustapa(koodi) );
-        connect( action, &QAction::triggered, [this, koodi] { this->laskutettavat_->vaihdaKaikkienTapa(koodi); });
+    for (int koodi = Lasku::TULOSTETTAVA; koodi < Lasku::TUOTULASKU; koodi++) {
+        QAction* action = tapaMenu_->addAction(ToimitustapaDelegaatti::icon(koodi), ToimitustapaDelegaatti::toimitustapa(koodi));
+        connect(action, &QAction::triggered, [this, koodi] { this->laskutettavat_->vaihdaKaikkienTapa(koodi); });
     }
 
-    QVBoxLayout *oleiska = new QVBoxLayout;
+    QVBoxLayout* oleiska = new QVBoxLayout;
     oleiska->addWidget(laskutettavatView_);
-    QHBoxLayout *onleiska = new QHBoxLayout;
+    QHBoxLayout* onleiska = new QHBoxLayout;
     onleiska->addStretch();
     onleiska->addWidget(tapaNappi_);
     onleiska->addWidget(poistaNappi_);
     oleiska->addLayout(onleiska);
-    QWidget *owidget = new QWidget();
+    QWidget* owidget = new QWidget();
     owidget->setLayout(oleiska);
-
-
 
     addWidget(owidget);
 
-    setStretchFactor(0,1);
-    setStretchFactor(1,3);
+    setStretchFactor(0, 1);
+    setStretchFactor(1, 3);
 
-    connect( asiakasView_, &QTableView::clicked, this,
-             [this] (const QModelIndex& index)
-            { this->laskutettavat_->lisaa(index.data(AsiakkaatModel::IdRooli).toInt());});
-
+    connect(asiakasView_, &QTableView::clicked, this,
+        [this](const QModelIndex& index) { this->laskutettavat_->lisaa(index.data(AsiakkaatModel::IdRooli).toInt()); });
 }
-

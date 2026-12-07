@@ -24,10 +24,8 @@
 #include <QPdfWriter>
 #include <QApplication>
 
-
 Esikatseltava::Esikatseltava()
 {
-
 }
 
 Esikatseltava::~Esikatseltava()
@@ -37,10 +35,10 @@ Esikatseltava::~Esikatseltava()
 void Esikatseltava::esikatsele()
 {
 
-    NaytinIkkuna *ikkuna = new NaytinIkkuna();
+    NaytinIkkuna* ikkuna = new NaytinIkkuna();
     ikkuna->show();
 
-    ikkuna->view()->esikatsele(this);    
+    ikkuna->view()->esikatsele(this);
 }
 
 QByteArray Esikatseltava::pdf() const
@@ -51,11 +49,11 @@ QByteArray Esikatseltava::pdf() const
 
     QPdfWriter writer(&buffer);
     writer.setPdfVersion(QPagedPaintDevice::PdfVersion_A1b);
-    writer.setCreator(QString("%1 %2").arg( qApp->applicationName() , qApp->applicationVersion() ));
-    writer.setTitle( otsikko() );
+    writer.setCreator(QString("%1 %2").arg(qApp->applicationName(), qApp->applicationVersion()));
+    writer.setTitle(otsikko());
     writer.setResolution(1200);
 
-    tulosta( &writer );
+    tulosta(&writer);
 
     buffer.close();
 

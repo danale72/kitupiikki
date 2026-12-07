@@ -24,16 +24,14 @@
 #include <QVariant>
 #include <QDebug>
 
-
-class Euro
-{
+class Euro {
 public:
     Euro();
     Euro(qlonglong cents);
     Euro(const QString& euroString);
 
     qlonglong cents() const;
-    double toDouble() const;    
+    double toDouble() const;
     QString toString() const;
     QString local() const;
     QString display(bool naytaNolla = true) const;
@@ -69,8 +67,7 @@ public:
     static const Euro Zero;
 
 private:
-    static qlonglong stringToCents(const QString& euroString);    
-
+    static qlonglong stringToCents(const QString& euroString);
 
 private:
     qlonglong cents_ = 0l;
@@ -90,8 +87,8 @@ Euro operator*(const double a, const Euro& b);
 Euro operator/(const Euro& a, const int b);
 Euro operator/(const Euro& a, const float b);
 
-QDataStream& operator<<(QDataStream &out, const Euro &euro);
-QDataStream& operator>>(QDataStream &in, Euro &euro);
+QDataStream& operator<<(QDataStream& out, const Euro& euro);
+QDataStream& operator>>(QDataStream& in, Euro& euro);
 
 QString& operator<<(QString& out, const Euro& euro);
 QDebug operator<<(QDebug debug, const Euro& euro);

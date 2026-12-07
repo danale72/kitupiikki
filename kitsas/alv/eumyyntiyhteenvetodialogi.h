@@ -4,16 +4,13 @@
 #include <QDialog>
 #include "raportti/raportinkirjoittaja.h"
 
-
-
 namespace Ui {
 class AlvIlmoitusDialog;
 }
 
 class Tosite;
 
-class EuMyyntiYhteenvetoDialogi : public QDialog
-{
+class EuMyyntiYhteenvetoDialogi : public QDialog {
     Q_OBJECT
 public:
     EuMyyntiYhteenvetoDialogi(QWidget* parent = nullptr);
@@ -32,20 +29,19 @@ protected:
 
     void ilmoita();
     void ilmoitettu(QVariant* data);
-    void ilmoitusVirhe(const QString &koodi, const QString& viesti);
+    void ilmoitusVirhe(const QString& koodi, const QString& viesti);
 
     void tallennaTosite();
     void valmis();
 
 private:
     QDate loppupvm_;
-    Ui::AlvIlmoitusDialog *ui;
+    Ui::AlvIlmoitusDialog* ui;
     RaportinKirjoittaja rk;
 
     QVariantMap data_;
 
     Tosite* tosite_;
-
 };
 
 #endif // EUMYYNTIYHTEENVETODIALOGI_H

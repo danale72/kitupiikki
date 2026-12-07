@@ -20,11 +20,10 @@
 #include "tallentavamaarityswidget.h"
 
 namespace Ui {
- class LaskuValinnat;
+class LaskuValinnat;
 }
 
-class LaskuMaaritys : public TallentavaMaaritysWidget
-{
+class LaskuMaaritys : public TallentavaMaaritysWidget {
     Q_OBJECT
 public:
     LaskuMaaritys();

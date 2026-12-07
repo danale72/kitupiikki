@@ -8,9 +8,7 @@
 
 namespace Tuonti {
 
-
-class PdfRivi
-{
+class PdfRivi {
 public:
     PdfRivi();
     PdfRivi(PdfPala* pala);
@@ -19,22 +17,22 @@ public:
     int vertaa(PdfPala* uusipala) const;
     void tuo(PdfPala* uusipala);
 
-    void yhdistaPalat();        
+    void yhdistaPalat();
 
-    PdfPala* pala() { return ekapala_;}
+    PdfPala* pala() { return ekapala_; }
     int paloja() const;
 
     bool sisaltaako(const QStringList& tekstit) const;
 
     QString teksti() const;
-    QRect alue() const;    
+    QRect alue() const;
 
 protected:
     PdfPala* ekapala_ = nullptr;
     PdfPala* vikapala_ = nullptr;
     QRect alue_;
 
-static QRegularExpression rahaOsaRe__;
+    static QRegularExpression rahaOsaRe__;
 };
 
 } // namespace Tuonti

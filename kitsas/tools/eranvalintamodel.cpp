@@ -17,25 +17,29 @@
 #include "eranvalintamodel.h"
 #include "db/kirjanpito.h"
 
-EranValintaModel::EranValintaModel(QObject *parent)
+EranValintaModel::EranValintaModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant EranValintaModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
         switch (section) {
-        case PVM: return tr("Pvm");
-        case KUMPPANI: return tr("Asiakas/Toimittaja");
-        case SELITE: return tr("Selite");
-        case SALDO: return tr("Avoin saldo");
+        case PVM:
+            return tr("Pvm");
+        case KUMPPANI:
+            return tr("Asiakas/Toimittaja");
+        case SELITE:
+            return tr("Selite");
+        case SALDO:
+            return tr("Avoin saldo");
         }
     }
     return QVariant();
 }
 
-int EranValintaModel::rowCount(const QModelIndex &parent) const
+int EranValintaModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -43,7 +47,7 @@ int EranValintaModel::rowCount(const QModelIndex &parent) const
     return erat_.count();
 }
 
-int EranValintaModel::columnCount(const QModelIndex &parent) const
+int EranValintaModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -51,33 +55,36 @@ int EranValintaModel::columnCount(const QModelIndex &parent) const
     return 4;
 }
 
-QVariant EranValintaModel::data(const QModelIndex &index, int role) const
+QVariant EranValintaModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     const QVariantMap map = erat_.at(index.row()).toMap();
 
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
         const QString& selite = map.value("selite").toString();
         const QString& kumppani = map.value("kumppani").toMap().value("nimi").toString();
         switch (index.column()) {
-            case PVM: return map.value("pvm").toDate();
-            case KUMPPANI: return kumppani;
-            case SELITE: return selite != kumppani ? selite : QString() ;
-            case SALDO: return Euro::fromVariant(map.value("avoin")).display(false);
+        case PVM:
+            return map.value("pvm").toDate();
+        case KUMPPANI:
+            return kumppani;
+        case SELITE:
+            return selite != kumppani ? selite : QString();
+        case SALDO:
+            return Euro::fromVariant(map.value("avoin")).display(false);
         }
-    } else if( role == Qt::TextAlignmentRole && index.column() == SALDO) {
+    } else if (role == Qt::TextAlignmentRole && index.column() == SALDO) {
         return Qt::AlignRight;
-    } else if( role == IdRooli) {
+    } else if (role == IdRooli) {
         return map.value("id").toInt();
-    } else if( role == MapRooli) {
+    } else if (role == MapRooli) {
         return map;
-    } else if( role == PvmRooli) {
+    } else if (role == PvmRooli) {
         return map.value("pvm").toDate();
-    } else if( role == TekstiRooli) {
-        return map.value("selite").toString() +
-               map.value("kumppani").toMap().value("nimi").toString() ;
+    } else if (role == TekstiRooli) {
+        return map.value("selite").toString() + map.value("kumppani").toMap().value("nimi").toString();
     }
 
     // FIXME: Implement me!
@@ -93,17 +100,17 @@ void EranValintaModel::lataa(int tili, int asiakas)
 
 void EranValintaModel::paivita(bool avoimet)
 {
-    KpKysely *kysely = kpk("/erat");
+    KpKysely* kysely = kpk("/erat");
     kysely->lisaaAttribuutti("tili", tili_);
-    if(asiakas_)
+    if (asiakas_)
         kysely->lisaaAttribuutti("asiakas", asiakas_);
-    if( !avoimet)
+    if (!avoimet)
         kysely->lisaaAttribuutti("kaikki");
     connect(kysely, &KpKysely::vastaus, this, &EranValintaModel::eratSaapuu);
     kysely->kysy();
 }
 
-void EranValintaModel::eratSaapuu(const QVariant *data)
+void EranValintaModel::eratSaapuu(const QVariant* data)
 {
     beginResetModel();
     erat_ = data->toList();

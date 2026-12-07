@@ -24,23 +24,26 @@ namespace Ui {
 class LuoTunnusDialogi;
 }
 
-class LuoTunnusDialogi : public QDialog
-{
+class LuoTunnusDialogi : public QDialog {
     Q_OBJECT
 
-public:    
-    explicit LuoTunnusDialogi(QWidget *parent = nullptr);
+public:
+    explicit LuoTunnusDialogi(QWidget* parent = nullptr);
     ~LuoTunnusDialogi() override;
 
     void accept() override;
+
 private:
-    enum { EHDOT, OSOITE, ODOTA, VALMIS};
+    enum { EHDOT,
+        OSOITE,
+        ODOTA,
+        VALMIS };
 
     void tarkastaEmail();
     void rekisterointiLahti();
 
 private:
-    Ui::LuoTunnusDialogi *ui;
+    Ui::LuoTunnusDialogi* ui;
 };
 
 #endif // LUOTUNNUSDIALOGI_H

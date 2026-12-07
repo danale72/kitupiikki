@@ -20,11 +20,10 @@
 #include "maarityswidget.h"
 
 namespace Ui {
-    class PalkkatiliMaaritys;
+class PalkkatiliMaaritys;
 }
 
-class PalkkatiliMaaritys : public MaaritysWidget
-{
+class PalkkatiliMaaritys : public MaaritysWidget {
 public:
     PalkkatiliMaaritys();
 

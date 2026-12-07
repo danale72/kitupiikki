@@ -8,8 +8,7 @@ namespace Ui {
 class MinaMaaritys;
 }
 
-class MinaMaaritys : public MaaritysWidget
-{
+class MinaMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     MinaMaaritys();
@@ -32,7 +31,7 @@ protected:
     QVariantList paivalista() const;
 
 private:
-    Ui::MinaMaaritys *ui;
+    Ui::MinaMaaritys* ui;
     QVariantMap minaMap_;
     QString keyid_;
 };

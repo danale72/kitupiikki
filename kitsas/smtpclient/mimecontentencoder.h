@@ -4,10 +4,9 @@
 #include <QObject>
 #include <QByteArray>
 
-class MimeContentEncoder : public QObject
-{
+class MimeContentEncoder : public QObject {
 public:
-    virtual QByteArray encode(const QByteArray &data) =0;
+    virtual QByteArray encode(const QByteArray& data) = 0;
 
 protected:
     MimeContentEncoder();

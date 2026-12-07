@@ -28,12 +28,10 @@
  * Tilikausien lisäykset ja poistot tallentuvat suoraan tietokantaan
  *
  */
-class TilikausiModel : public QAbstractTableModel
-{
+class TilikausiModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    enum Sarake
-    {
+    enum Sarake {
         KAUSI,
         TASE,
         LIIKEVAIHTO,
@@ -44,28 +42,24 @@ public:
         LYHENNE
     };
 
-    enum
-    {
+    enum {
         AlkaaRooli = Qt::UserRole + 1,
         PaattyyRooli = Qt::UserRole + 2,
         HenkilostoRooli = Qt::UserRole + 3,
         LyhenneRooli = Qt::UserRole + 4
     };
 
+    TilikausiModel(QObject* parent = nullptr);
 
-    TilikausiModel(QObject *parent = nullptr);
-
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
 
+    QVariant data(const QModelIndex& index, int role) const;
 
-    QVariant data(const QModelIndex &index, int role) const;
-
-
-    Tilikausi tilikausiPaivalle(const QDate &paiva) const;
-    int indeksiPaivalle(const QDate &paiva) const;
-    bool onkoTilikautta(const QDate &paiva) const;
+    Tilikausi tilikausiPaivalle(const QDate& paiva) const;
+    int indeksiPaivalle(const QDate& paiva) const;
+    bool onkoTilikautta(const QDate& paiva) const;
     Tilikausi tilikausiIndeksilla(int indeksi) const;
     Tilikausi& viiteIndeksilla(int indeksi);
 

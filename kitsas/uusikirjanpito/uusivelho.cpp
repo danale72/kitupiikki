@@ -51,66 +51,65 @@
 #include <QSettings>
 #include <QUuid>
 
-UusiVelho::UusiVelho(QWidget *parent) :
-    QWizard(parent)
+UusiVelho::UusiVelho(QWidget* parent)
+    : QWizard(parent)
 {
-    setPixmap( QWizard::LogoPixmap, QPixmap(":/pic/possu64.png")  );
+    setPixmap(QWizard::LogoPixmap, QPixmap(":/pic/possu64.png"));
 
-
-    addPage( new UusiAlkuSivu );
-    addPage( new VarmistaSivu );
-    addPage( new Harjoitussivu(this) );
-    addPage( new VastuuSivu );
-    addPage( new UusiAlustus);
-    addPage( new Tilikarttasivu(this) );
-    addPage( new TiedotSivu(this));
-    addPage( new TilikausiSivu(this) );
-    addPage( new NumerointiSivu );
-    addPage( new SijaintiSivu );
-    addPage( new PostgresVelhoSivu );
-    addPage( new LoppuSivu );
+    addPage(new UusiAlkuSivu);
+    addPage(new VarmistaSivu);
+    addPage(new Harjoitussivu(this));
+    addPage(new VastuuSivu);
+    addPage(new UusiAlustus);
+    addPage(new Tilikarttasivu(this));
+    addPage(new TiedotSivu(this));
+    addPage(new TilikausiSivu(this));
+    addPage(new NumerointiSivu);
+    addPage(new SijaintiSivu);
+    addPage(new PostgresVelhoSivu);
+    addPage(new LoppuSivu);
 
     setOption(HaveHelpButton, true);
     connect(this, &UusiVelho::helpRequested, this, &UusiVelho::help);
 
-    setMinimumSize(QSize(512,512));
-    resize( sizeHint() * 1.5 );
+    setMinimumSize(QSize(512, 512));
+    resize(sizeHint() * 1.5);
 
     setStyleSheet("background-color: palette(base)");
 }
 
-bool UusiVelho::lataaKartta(const QString &polku)
+bool UusiVelho::lataaKartta(const QString& polku)
 {
     QVariantMap map = kartta(polku);
-    if( map.isEmpty())
+    if (map.isEmpty())
         return false;
     QVariantMap asetukset = map.value("asetukset").toMap();
-    if( !asetukset.contains("KitsasVersio"))
+    if (!asetukset.contains("KitsasVersio"))
         return false;
     asetukset_ = asetukset;
     tilit_ = map.value("tilit").toList();
     return true;
 }
 
-int UusiVelho::otsikoidenMaara(const QVariantList &tilit)
+int UusiVelho::otsikoidenMaara(const QVariantList& tilit)
 {
     int maara = 0;
-    for(const QVariant& tili : tilit) {
-        if( tili.toMap().value("tyyppi").toString().startsWith(QChar('H')))
+    for (const QVariant& tili : tilit) {
+        if (tili.toMap().value("tyyppi").toString().startsWith(QChar('H')))
             maara++;
     }
     return maara;
 }
 
-QVariantMap UusiVelho::kartta(const QString &polku)
+QVariantMap UusiVelho::kartta(const QString& polku)
 {
-    QFile kartta( polku );
-    if( kartta.open(QIODevice::ReadOnly)) {
+    QFile kartta(polku);
+    if (kartta.open(QIODevice::ReadOnly)) {
         QJsonParseError error;
         QJsonDocument doc = QJsonDocument::fromJson(kartta.readAll(), &error);
-        if( error.error ) {
+        if (error.error) {
             QMessageBox::critical(nullptr, tr("Tilikartan lukeminen epäonnistui"),
-                                  tr("Virheellinen tilikarttatiedosto") + "\n" + error.errorString());
+                tr("Virheellinen tilikarttatiedosto") + "\n" + error.errorString());
             return QVariantMap();
         } else {
             QVariantMap map = doc.toVariant().toMap();
@@ -127,36 +126,33 @@ QVariantMap UusiVelho::data() const
     QVariantMap asetusMap(asetukset_);
     QVariantMap initMap;
 
-    if( field("harjoitus").toBool())
+    if (field("harjoitus").toBool())
         asetusMap.insert("Harjoitus", "ON");
 
-    if( field("erisarjaan").toBool())
+    if (field("erisarjaan").toBool())
         asetusMap.insert("erisarjaan", "ON");
 
-    if( field("kateissarjaan").toBool())
-            asetusMap.insert("kateissarjaan", "ON");
+    if (field("kateissarjaan").toBool())
+        asetusMap.insert("kateissarjaan", "ON");
 
-    asetusMap.insert("KpVersio", SQLiteModel::TIETOKANTAVERSIO );
+    asetusMap.insert("KpVersio", SQLiteModel::TIETOKANTAVERSIO);
     asetusMap.insert("LuotuVersiolla", qApp->applicationVersion());
     asetusMap.insert("Luotu", QDateTime::currentDateTime());
-    asetusMap.insert("UID", QUuid::createUuid().toString() );
+    asetusMap.insert("UID", QUuid::createUuid().toString());
 
-    if( !veroViiteMap_.isEmpty()) {
+    if (!veroViiteMap_.isEmpty()) {
         // Verojen viitteet valmiiksi asetuksiin
         asetusMap.insert("VeroTuloViite", veroViiteMap_.value("173").toString());
         asetusMap.insert("VeroOmaViite", veroViiteMap_.value("172").toString());
-
     }
 
-    if( kp()->settings()->value("SmtpServer").toString().isEmpty() &&
-        field("pilveen").toBool() ) {
+    if (kp()->settings()->value("SmtpServer").toString().isEmpty() && field("pilveen").toBool()) {
         // Jos sähköpostiasetuksia ei ole määritelty konekohtaisesti,
         // otetaan käyttöön Kitsaan pilvisähköposti
         asetusMap.insert("KitsasEmail", true);
-        asetusMap.insert("EmailOsoite", kp()->pilvi()->kayttaja().email() );
+        asetusMap.insert("EmailOsoite", kp()->pilvi()->kayttaja().email());
         asetusMap.insert("EmailNimi", asetukset_.value("Nimi"));
     }
-
 
     initMap.insert("asetukset", asetusMap);
     initMap.insert("tilit", tilit_);
@@ -165,43 +161,39 @@ QVariantMap UusiVelho::data() const
     map.insert("name", asetukset_.value("Nimi"));
     map.insert("trial", field("harjoitus").toBool() && startId() != ALUSTUS);
     map.insert("init", initMap);
-    if(!field("ytunnus").toString().isEmpty())
+    if (!field("ytunnus").toString().isEmpty())
         map.insert("businessid", field("ytunnus").toString());
 
+    //    std::cout << QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact).toStdString();
 
-//    std::cout << QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact).toStdString();
-
-    return  map;
+    return map;
 }
 
 QString UusiVelho::polku() const
 {
-    if( field("pilveen").toBool())
+    if (field("pilveen").toBool())
         return QString();
-    return field("sijainti").toString()+"/"+field("tiedosto").toString();
+    return field("sijainti").toString() + "/" + field("tiedosto").toString();
 }
 
 int UusiVelho::nextId() const
 {
-    if( currentId() == ALOITUS &&
-            field("pilveen").toBool())
+    if (currentId() == ALOITUS && field("pilveen").toBool())
         return HARJOITUS;
 
-    if( currentId() == HARJOITUS && field("harjoitus").toBool())
+    if (currentId() == HARJOITUS && field("harjoitus").toBool())
         return TILIKARTTA;
 
-    if( currentId() == VASTUU)
+    if (currentId() == VASTUU)
         return TILIKARTTA;
 
-    if( currentId() == NUMEROINTI &&
-            field("pilveen").toBool())
+    if (currentId() == NUMEROINTI && field("pilveen").toBool())
         return LOPPU;
 
-    if( currentId() == NUMEROINTI &&
-            field("postgres").toBool())
+    if (currentId() == NUMEROINTI && field("postgres").toBool())
         return field("pgDatabase").toString().isEmpty() ? POSTGRES : LOPPU;
 
-    if( currentId() == SIJAINTI)
+    if (currentId() == SIJAINTI)
         return LOPPU;
 
     return QWizard::nextId();
@@ -218,27 +210,26 @@ PostgresYhteys UusiVelho::postgresYhteys() const
     return yhteys;
 }
 
-QVariantMap UusiVelho::asetukset(const QString &polku)
+QVariantMap UusiVelho::asetukset(const QString& polku)
 {
     QVariantMap map;
 
     // tilikartan tiedot
     QFile asetukset(polku + "/tilikartta.json");
-    if( asetukset.open(QIODevice::ReadOnly))
-        map = QJsonDocument::fromJson( asetukset.readAll() ).toVariant().toMap();
+    if (asetukset.open(QIODevice::ReadOnly))
+        map = QJsonDocument::fromJson(asetukset.readAll()).toVariant().toMap();
 
     // json asetuksille
     {
         QFile asetukset(polku + "/asetukset.json");
-        if( asetukset.open(QIODevice::ReadOnly))
-            map.insert(QJsonDocument::fromJson( asetukset.readAll() ).toVariant().toMap());
+        if (asetukset.open(QIODevice::ReadOnly))
+            map.insert(QJsonDocument::fromJson(asetukset.readAll()).toVariant().toMap());
     }
     // json-tiedosto raporteille
     {
         QFile raportit(polku + "/raportit.json");
-        if( raportit.open(QIODevice::ReadOnly))
-            map.insert(QJsonDocument::fromJson( raportit.readAll() ).toVariant().toMap());
-
+        if (raportit.open(QIODevice::ReadOnly))
+            map.insert(QJsonDocument::fromJson(raportit.readAll()).toVariant().toMap());
     }
 
     // Tilinpäätöksen pohja on tekstitiedosto, jossa kielet on merkattu []-tageilla
@@ -247,29 +238,29 @@ QVariantMap UusiVelho::asetukset(const QString &polku)
         QFile pohja(polku + "/tilinpaatos.txt");
         QString kieli;
         QStringList rivit;
-        if( pohja.open(QIODevice::ReadOnly)) {
-            QTextStream luku(&pohja);            
+        if (pohja.open(QIODevice::ReadOnly)) {
+            QTextStream luku(&pohja);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
             luku.setCodec("utf8");
 #endif
-            while(!luku.atEnd()) {
+            while (!luku.atEnd()) {
                 QString rivi = luku.readLine();
-                if( rivi.startsWith("[") && rivi.endsWith("]")) {
-                    if( rivit.count() )
+                if (rivi.startsWith("[") && rivi.endsWith("]")) {
+                    if (rivit.count())
                         map.insert("tppohja/" + kieli, rivit.join('\n'));
                     rivit.clear();
-                    kieli=rivi.mid(1, rivi.length()-2);
+                    kieli = rivi.mid(1, rivi.length() - 2);
                 } else
                     rivit.append(rivi);
             }
             map.insert("tppohja/" + kieli,
-                       rivit.join('\n'));
+                rivit.join('\n'));
         }
     }
     return map;
 }
 
-bool UusiVelho::uusiPostgresAsiakas(const PostgresYhteys &yhteys)
+bool UusiVelho::uusiPostgresAsiakas(const PostgresYhteys& yhteys)
 {
     setField("pilveen", false);
     setField("postgres", true);
@@ -282,7 +273,7 @@ bool UusiVelho::uusiPostgresAsiakas(const PostgresYhteys &yhteys)
     return exec();
 }
 
-QVariantMap UusiVelho::alustusVelho(const QString &ytunnus, const QString &nimi, bool harjoitus)
+QVariantMap UusiVelho::alustusVelho(const QString& ytunnus, const QString& nimi, bool harjoitus)
 {
     setField("nimi", nimi);
     setField("ytunnus", ytunnus);
@@ -290,7 +281,6 @@ QVariantMap UusiVelho::alustusVelho(const QString &ytunnus, const QString &nimi,
     setField("pilveen", true);
 
     setStartId(ALUSTUS);
-
 
     // Haetaan veroviitteet, jotta ne saadaan jo valmiiksi
     // asetuksiin
@@ -300,69 +290,62 @@ QVariantMap UusiVelho::alustusVelho(const QString &ytunnus, const QString &nimi,
     connect(kysymys, &KpKysely::vastaus, this, &UusiVelho::veroViiteTulos);
     kysymys->kysy();
 
-
-    if( exec())
+    if (exec())
         return data();
     else
         return QVariantMap();
-
 }
 
-void UusiVelho::veroViiteTulos(QVariant *data)
+void UusiVelho::veroViiteTulos(QVariant* data)
 {
     veroViiteMap_ = data->toMap();
 }
 
 void UusiVelho::help()
 {
-    if( startId() == ALUSTUS)
+    if (startId() == ALUSTUS)
         kp()->ohje("toimisto/alustaminen");
     else
         kp()->ohje("aloittaminen/uusi");
 }
 
-
-
-
-UusiVelho::Harjoitussivu::Harjoitussivu(UusiVelho *wizard) :
-    ui( new Ui::UusiHarjoitus),
-    velho(wizard)
+UusiVelho::Harjoitussivu::Harjoitussivu(UusiVelho* wizard)
+    : ui(new Ui::UusiHarjoitus)
+    , velho(wizard)
 {
     ui->setupUi(this);
-    setTitle(UusiVelho::tr("Harjoitus vai todellinen?"));    
-    if( !field("harjoitus").toBool())
+    setTitle(UusiVelho::tr("Harjoitus vai todellinen?"));
+    if (!field("harjoitus").toBool())
         ui->tosiButton->setChecked(true);
     registerField("harjoitus", ui->harjoitusButton);
 }
 
-
-
-UusiVelho::Tilikarttasivu::Tilikarttasivu(UusiVelho *wizard) :
-    ui ( new Ui::UusiTilikartta),
-    velho (wizard)
+UusiVelho::Tilikarttasivu::Tilikarttasivu(UusiVelho* wizard)
+    : ui(new Ui::UusiTilikartta)
+    , velho(wizard)
 {
     ui->setupUi(this);
-    setTitle( UusiVelho::tr("Tilikartta"));
-    connect( ui->tiedostoNappi, &QPushButton::clicked, this, &Tilikarttasivu::tiedostosta );
-    connect( ui->sqliteNappi, &QPushButton::clicked, this, &Tilikarttasivu::tuoSqlitesta );
+    setTitle(UusiVelho::tr("Tilikartta"));
+    connect(ui->tiedostoNappi, &QPushButton::clicked, this, &Tilikarttasivu::tiedostosta);
+    connect(ui->sqliteNappi, &QPushButton::clicked, this, &Tilikarttasivu::tuoSqlitesta);
 }
 
 void UusiVelho::Tilikarttasivu::initializePage()
 {
     // SQLite-tuonti on mielekäs vain Postgres-asiakasta luotaessa.
-    ui->sqliteNappi->setVisible( field("postgres").toBool() );
+    ui->sqliteNappi->setVisible(field("postgres").toBool());
 }
 
 bool UusiVelho::Tilikarttasivu::validatePage()
 {
-    if( karttaLadattu_)
+    if (karttaLadattu_)
         return true;
 
-    if( ui->yhdistysButton->isChecked() )
+    if (ui->yhdistysButton->isChecked())
         return velho->lataaKartta(":/tilikartat/yhdistys.kitsaskartta");
-    else if(ui->elinkeinoRadio->isChecked())
+    else if (ui->elinkeinoRadio->isChecked())
         return velho->lataaKartta(":/tilikartat/yritys.kitsaskartta");
-    else if(ui->asoyButton->isChecked())
+    else if (ui->asoyButton->isChecked())
         return velho->lataaKartta(":/tilikartat/asoy.kitsaskartta");
     else
         return false;
@@ -371,18 +354,18 @@ bool UusiVelho::Tilikarttasivu::validatePage()
 void UusiVelho::Tilikarttasivu::tiedostosta()
 {
     QString tiedosto = QFileDialog::getOpenFileName(this, UusiVelho::tr("Valitse tilikarttatiedoston"), QString(),
-                                                    UusiVelho::tr("Kitsaan tilikartta (*.kitsaskartta)",".kitsaskartta on tiedostopääte - älä käännä sitä"));
-    if( !tiedosto.isEmpty() ) {
-        if( velho->lataaKartta(tiedosto) ) {
+        UusiVelho::tr("Kitsaan tilikartta (*.kitsaskartta)", ".kitsaskartta on tiedostopääte - älä käännä sitä"));
+    if (!tiedosto.isEmpty()) {
+        if (velho->lataaKartta(tiedosto)) {
             // Ilman otsikoita tilikartta, tase ja tuloslaskelma jäävät ilman
             // ryhmittelyä (esim. itse koottu tiedosto, josta otsikot puuttuvat).
-            if( UusiVelho::otsikoidenMaara(velho->tilit_) == 0 &&
-                QMessageBox::warning(this, UusiVelho::tr("Tilikartasta puuttuvat otsikot"),
-                                     UusiVelho::tr("Tilikarttatiedostossa %1 ei ole lainkaan otsikoita (H1, H2, ...). "
-                                                  "Kirjanpito luotaisiin ilman tilikartan otsikoita, jolloin tilikartta ja "
-                                                  "raportit jäävät ilman ryhmittelyä.\n\n"
-                                                  "Käytetäänkö tiedostoa silti?").arg(tiedosto),
-                                     QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes )
+            if (UusiVelho::otsikoidenMaara(velho->tilit_) == 0 && QMessageBox::warning(this, UusiVelho::tr("Tilikartasta puuttuvat otsikot"), UusiVelho::tr("Tilikarttatiedostossa %1 ei ole lainkaan otsikoita (H1, H2, ...). "
+                                                                                                                                                            "Kirjanpito luotaisiin ilman tilikartan otsikoita, jolloin tilikartta ja "
+                                                                                                                                                            "raportit jäävät ilman ryhmittelyä.\n\n"
+                                                                                                                                                            "Käytetäänkö tiedostoa silti?")
+                                                                                                                                                  .arg(tiedosto),
+                                                                      QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
+                    != QMessageBox::Yes)
                 return;
             karttaLadattu_ = true;
             wizard()->next();
@@ -393,22 +376,22 @@ void UusiVelho::Tilikarttasivu::tiedostosta()
 void UusiVelho::Tilikarttasivu::tuoSqlitesta()
 {
     QString tiedosto = QFileDialog::getOpenFileName(this, UusiVelho::tr("Valitse tuotava SQLite-tietokanta"), QString(),
-                                                    UusiVelho::tr("Kitsaan tietokanta (*.kitsas)",".kitsas on tiedostopääte - älä käännä sitä"));
-    if( tiedosto.isEmpty() )
+        UusiVelho::tr("Kitsaan tietokanta (*.kitsas)", ".kitsas on tiedostopääte - älä käännä sitä"));
+    if (tiedosto.isEmpty())
         return;
 
     const auto vastaus = QMessageBox::question(this, UusiVelho::tr("Tuo SQLite-tietokanta"),
-                             UusiVelho::tr("Tietokannan %1 kaikki tiedot (tilit, tositteet, viennit, liitteet ja asetukset) "
-                                          "kopioidaan uuteen asiakkaaseen sellaisenaan, eikä velhon loppuja vaiheita enää käydä läpi.\n\n"
-                                          "Jatketaanko tuonnilla?").arg(tiedosto),
-                             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
-    if( vastaus != QMessageBox::Yes )
+        UusiVelho::tr("Tietokannan %1 kaikki tiedot (tilit, tositteet, viennit, liitteet ja asetukset) "
+                      "kopioidaan uuteen asiakkaaseen sellaisenaan, eikä velhon loppuja vaiheita enää käydä läpi.\n\n"
+                      "Jatketaanko tuonnilla?")
+            .arg(tiedosto),
+        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+    if (vastaus != QMessageBox::Yes)
         return;
 
     velho->sqliteTuontiPolku_ = tiedosto;
     wizard()->accept();
 }
-
 
 UusiVelho::NumerointiSivu::NumerointiSivu()
     : ui(new Ui::UusiNumerointi)
@@ -419,22 +402,22 @@ UusiVelho::NumerointiSivu::NumerointiSivu()
     registerField("kateissarjaan", ui->kateissarjaan);
 }
 
-UusiVelho::VarmistaSivu::VarmistaSivu() :
-    ui( new Ui::Varmista)
+UusiVelho::VarmistaSivu::VarmistaSivu()
+    : ui(new Ui::Varmista)
 {
     ui->setupUi(this);
     setTitle(UusiVelho::tr("Huolehdi kirjanpitosi varmuuskopioinnista"));
 }
 
-UusiVelho::VastuuSivu::VastuuSivu() :
-    ui( new Ui::Uusivastuu)
+UusiVelho::VastuuSivu::VastuuSivu()
+    : ui(new Ui::Uusivastuu)
 {
     ui->setupUi(this);
     setTitle(UusiVelho::tr("Vastuu kirjanpidosta"));
 }
 
-UusiVelho::LoppuSivu::LoppuSivu() :
-    ui( new Ui::UusiLoppu)
+UusiVelho::LoppuSivu::LoppuSivu()
+    : ui(new Ui::UusiLoppu)
 {
     ui->setupUi(this);
     setTitle(UusiVelho::tr("Valmis"));
@@ -443,35 +426,34 @@ UusiVelho::LoppuSivu::LoppuSivu() :
 void UusiVelho::LoppuSivu::initializePage()
 {
     ui->koneLabel->setText(UusiVelho::tr("<p>Kirjanpitosi tallennetaan tietokoneellesi hakemistoon <tt>%1</tt> "
-                              "tiedostoon <tt>%2</tt></p>"
-                              "<p><b>Muista tiedostosi sijainti</b>, jotta pystyt avaamaan sen myöhemmin.</p>"
-                              "<p><b>Huolehdi jatkuvasti tämän tiedoston varmuuskopioinnista!</b>")
-                           .arg(field("sijainti").toString())
-                           .arg(field("tiedosto").toString()));
+                                         "tiedostoon <tt>%2</tt></p>"
+                                         "<p><b>Muista tiedostosi sijainti</b>, jotta pystyt avaamaan sen myöhemmin.</p>"
+                                         "<p><b>Huolehdi jatkuvasti tämän tiedoston varmuuskopioinnista!</b>")
+                               .arg(field("sijainti").toString())
+                               .arg(field("tiedosto").toString()));
 
     bool pilveen = field("pilveen").toBool();
     bool postgres = field("postgres").toBool();
     ui->pilviLabel->setVisible(pilveen);
     ui->koneLabel->setVisible(!pilveen && !postgres);
-    if( postgres ) {
+    if (postgres) {
         ui->koneLabel->setVisible(true);
         ui->koneLabel->setText(UusiVelho::tr("<p>Kirjanpito luodaan PostgreSQL-tietokantaan <tt>%1@%2:%3/%4</tt>.</p>"
                                              "<p>Ensimmäisessä versiossa kirjanpitoa käyttää yksi Kitsas-ohjelma kerrallaan.</p>")
-                               .arg(field("pgUsername").toString(),
-                                    field("pgHost").toString())
-                               .arg(field("pgPort").toInt())
-                               .arg(field("pgDatabase").toString()));
+                                   .arg(field("pgUsername").toString(),
+                                       field("pgHost").toString())
+                                   .arg(field("pgPort").toInt())
+                                   .arg(field("pgDatabase").toString()));
     }
-
 }
 
 UusiVelho::UusiAlustus::UusiAlustus()
-    : ui{ new Ui::UusiAlustus}
+    : ui { new Ui::UusiAlustus }
 {
-    ui->setupUi(this);    
+    ui->setupUi(this);
 }
 
 void UusiVelho::UusiAlustus::initializePage()
 {
-    ui->nimiLabel->setText( field("nimi").toString() + "\n" + field("ytunnus").toString() );
+    ui->nimiLabel->setText(field("nimi").toString() + "\n" + field("ytunnus").toString());
 }

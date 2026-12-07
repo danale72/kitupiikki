@@ -53,23 +53,24 @@
 #include "naytin/naytinikkuna.h"
 #include "db/kirjanpito.h"
 
-RaporttiWidget::RaporttiWidget(QWidget *parent) : QWidget(parent)
+RaporttiWidget::RaporttiWidget(QWidget* parent)
+    : QWidget(parent)
 {
-        raporttiWidget = new QWidget();
+    raporttiWidget = new QWidget();
 
-        QPushButton *esikatseluBtn = new QPushButton(QIcon(":/pic/print.png"), tr("Esikatsele"));
-        connect( esikatseluBtn, &QPushButton::clicked, this, &RaporttiWidget::esikatselu);
+    QPushButton* esikatseluBtn = new QPushButton(QIcon(":/pic/print.png"), tr("Esikatsele"));
+    connect(esikatseluBtn, &QPushButton::clicked, this, &RaporttiWidget::esikatselu);
 
-        QHBoxLayout *nappiLeiska = new QHBoxLayout;
-        nappiLeiska->addStretch();
-        nappiLeiska->addWidget(esikatseluBtn);
+    QHBoxLayout* nappiLeiska = new QHBoxLayout;
+    nappiLeiska->addStretch();
+    nappiLeiska->addWidget(esikatseluBtn);
 
-        QVBoxLayout *paaLeiska = new QVBoxLayout;
-        paaLeiska->addWidget(raporttiWidget);
-        paaLeiska->addStretch();
-        paaLeiska->addLayout(nappiLeiska);
+    QVBoxLayout* paaLeiska = new QVBoxLayout;
+    paaLeiska->addWidget(raporttiWidget);
+    paaLeiska->addStretch();
+    paaLeiska->addLayout(nappiLeiska);
 
-        setLayout(paaLeiska);
+    setLayout(paaLeiska);
 }
 
 void RaporttiWidget::esikatsele()
@@ -78,25 +79,23 @@ void RaporttiWidget::esikatsele()
     naytaRaportti();
 }
 
-
 void RaporttiWidget::nayta(RaportinKirjoittaja rk)
 {
     kp()->odotusKursori(false);
-    if( rk.riveja())
-        NaytinIkkuna::naytaRaportti( rk );
+    if (rk.riveja())
+        NaytinIkkuna::naytaRaportti(rk);
     else
         QMessageBox::information(this, tr("Ei raportoitavaa"),
-                                 tr("Tekemilläsi valinnoilla muodostuu tyhjä raportti"));
+            tr("Tekemilläsi valinnoilla muodostuu tyhjä raportti"));
 }
 
 void RaporttiWidget::tallenna()
 {
-
 }
 
 void RaporttiWidget::naytaRaportti()
 {
-    NaytinIkkuna::naytaRaportti(  *kp()->raporttiValinnat() );
+    NaytinIkkuna::naytaRaportti(*kp()->raporttiValinnat());
 }
 
 void RaporttiWidget::esikatselu()
@@ -112,7 +111,7 @@ void RaporttiWidget::tallennaValinnat()
     tallenna();
 }
 
-void RaporttiWidget::aseta(RaporttiValinnat::Valinta valinta, const QVariant &arvo)
+void RaporttiWidget::aseta(RaporttiValinnat::Valinta valinta, const QVariant& arvo)
 {
     kp()->raporttiValinnat()->aseta(valinta, arvo);
 }

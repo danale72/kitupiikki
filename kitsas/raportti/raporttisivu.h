@@ -16,9 +16,9 @@
 */
 
 /**
-  * @dir raportti
-  * @brief Erilaisten raporttien tulostaminen
-  */
+ * @dir raportti
+ * @brief Erilaisten raporttien tulostaminen
+ */
 
 #ifndef RAPORTTISIVU_H
 #define RAPORTTISIVU_H
@@ -46,34 +46,31 @@ class QLabel;
  * asetuksista Raportti/<Raportin nimi>
  *
  */
-class RaporttiSivu : public KitupiikkiSivu
-{
+class RaporttiSivu : public KitupiikkiSivu {
     Q_OBJECT
 public:
-    enum { RAPORTTINIMI = Qt::UserRole } ;
+    enum { RAPORTTINIMI = Qt::UserRole };
 
-    explicit RaporttiSivu(QWidget *parent = nullptr);
+    explicit RaporttiSivu(QWidget* parent = nullptr);
 
     void siirrySivulle() override;
     bool poistuSivulta(int minne) override;
 
-    QString ohjeSivunNimi() override { return "raportit";}
+    QString ohjeSivunNimi() override { return "raportit"; }
 
 signals:
 
 public slots:
-    void raporttiValittu(QListWidgetItem *item);
-
+    void raporttiValittu(QListWidgetItem* item);
 
 protected:
     void lisaaRaportti(const QString& otsikko, const QString& nimi, const QString& kuvakenimi = QString());
     void tallennaValinnat();
 
 protected:
-    QListWidget *lista;
-    QHBoxLayout *wleiska;
-    QWidget *nykyinen;
-
+    QListWidget* lista;
+    QHBoxLayout* wleiska;
+    QWidget* nykyinen;
 };
 
 #endif // RAPORTTISIVU_H

@@ -21,25 +21,27 @@
 #include "model/lasku.h"
 #include "rekisteri/maamodel.h"
 
-LaskutettavatModel::LaskutettavatModel(QObject *parent)
+LaskutettavatModel::LaskutettavatModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant LaskutettavatModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( orientation == Qt::Horizontal && role == Qt::DisplayRole) {
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         switch (section) {
-        case NIMI : return tr("Nimi");
-        case KIELI: return tr("Kieli");
-        case LAHETYSTAPA: return tr("Lähetystapa");
+        case NIMI:
+            return tr("Nimi");
+        case KIELI:
+            return tr("Kieli");
+        case LAHETYSTAPA:
+            return tr("Lähetystapa");
         }
     }
     return QVariant();
 }
 
-
-int LaskutettavatModel::rowCount(const QModelIndex &parent) const
+int LaskutettavatModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -47,7 +49,7 @@ int LaskutettavatModel::rowCount(const QModelIndex &parent) const
     return laskutettavat_.count();
 }
 
-int LaskutettavatModel::columnCount(const QModelIndex &parent) const
+int LaskutettavatModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -55,22 +57,22 @@ int LaskutettavatModel::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant LaskutettavatModel::data(const QModelIndex &index, int role) const
+QVariant LaskutettavatModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     Laskutettava laskutettava = laskutettavat_.at(index.row());
-    if( role == Qt::DisplayRole) {        
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
         case NIMI:
             return laskutettava.nimi();
         case KIELI:
             return KieliDelegaatti::kieliKoodilla(laskutettava.kieli());
-        case LAHETYSTAPA:       
+        case LAHETYSTAPA:
             return ToimitustapaDelegaatti::toimitustapa(laskutettava.lahetystapa());
         }
-    } else if( role == Qt::EditRole) {
+    } else if (role == Qt::EditRole) {
 
         switch (index.column()) {
         case NIMI:
@@ -80,24 +82,24 @@ QVariant LaskutettavatModel::data(const QModelIndex &index, int role) const
         case LAHETYSTAPA:
             return laskutettava.lahetystapa();
         }
-    } else if( role == Qt::DecorationRole) {
-        if( index.column() == KIELI)
+    } else if (role == Qt::DecorationRole) {
+        if (index.column() == KIELI)
             return QIcon(QString(":/liput/%1.png").arg(laskutettava.kieli().toLower()));
-        else if(index.column() == LAHETYSTAPA)
+        else if (index.column() == LAHETYSTAPA)
             return ToimitustapaDelegaatti::icon(laskutettava.lahetystapa());
-    } else if( role == LahetysTavatRooli) {
+    } else if (role == LahetysTavatRooli) {
         return laskutettava.lahetystavat();
     }
 
     return QVariant();
 }
 
-bool LaskutettavatModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool LaskutettavatModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
     if (data(index, role) != value) {
-        if( index.column() == KIELI && role == Qt::EditRole)
+        if (index.column() == KIELI && role == Qt::EditRole)
             laskutettavat_[index.row()].setKieli(value.toString());
-        else if( index.column() == LAHETYSTAPA && role == Qt::EditRole)
+        else if (index.column() == LAHETYSTAPA && role == Qt::EditRole)
             laskutettavat_[index.row()].setLahetystapa(value.toInt());
 
         emit dataChanged(index, index, QVector<int>() << role);
@@ -106,16 +108,15 @@ bool LaskutettavatModel::setData(const QModelIndex &index, const QVariant &value
     return false;
 }
 
-Qt::ItemFlags LaskutettavatModel::flags(const QModelIndex &index) const
+Qt::ItemFlags LaskutettavatModel::flags(const QModelIndex& index) const
 {
     if (!index.isValid())
         return Qt::NoItemFlags;
 
-    if( index.column() > NIMI)
+    if (index.column() > NIMI)
         return Qt::ItemIsEditable | Qt::ItemIsSelectable | Qt::ItemIsEnabled;
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
-
 
 bool LaskutettavatModel::onkoKumppania(int kumppaniId) const
 {
@@ -125,14 +126,14 @@ bool LaskutettavatModel::onkoKumppania(int kumppaniId) const
 QList<LaskutettavatModel::Laskutettava> LaskutettavatModel::laskutettavat() const
 {
     QList<Laskutettava> lista;
-    for(const auto& item : laskutettavat_)
+    for (const auto& item : laskutettavat_)
         lista.append(item);
     return lista;
 }
 
 void LaskutettavatModel::lisaa(int kumppaniId)
 {
-    KpKysely *kysely = kpk(QString("/kumppanit/%1").arg(kumppaniId));
+    KpKysely* kysely = kpk(QString("/kumppanit/%1").arg(kumppaniId));
     connect(kysely, &KpKysely::vastaus, this, &LaskutettavatModel::lisaaAsiakas);
     kysely->kysy();
 }
@@ -141,7 +142,7 @@ void LaskutettavatModel::lisaaAsiakas(QVariant* data)
 {
     QVariantMap map = data->toMap();
     Laskutettava uusi(map);
-    if( kumppaniIdt_.contains(uusi.id())) {
+    if (kumppaniIdt_.contains(uusi.id())) {
         return;
     }
     kumppaniIdt_.insert(uusi.id());
@@ -162,32 +163,29 @@ void LaskutettavatModel::poista(int indeksi)
 
 void LaskutettavatModel::vaihdaKaikkienTapa(int tapa)
 {
-    for( auto& item : laskutettavat_) {
+    for (auto& item : laskutettavat_) {
         item.setLahetystapa(tapa);
     }
-    emit dataChanged(index(0,LAHETYSTAPA), index( laskutettavat_.count()-1, LAHETYSTAPA ));
+    emit dataChanged(index(0, LAHETYSTAPA), index(laskutettavat_.count() - 1, LAHETYSTAPA));
 }
-
 
 LaskutettavatModel::Laskutettava::Laskutettava()
 {
-
 }
 
-LaskutettavatModel::Laskutettava::Laskutettava(const QVariantMap &map) :
-    kumppani_(map)
+LaskutettavatModel::Laskutettava::Laskutettava(const QVariantMap& map)
+    : kumppani_(map)
 {
     lahetystapa_ = map.value("laskutapa").toInt();
-    kieli_ = map.value("kieli","FI").toString();
+    kieli_ = map.value("kieli", "FI").toString();
 }
-
 
 QString LaskutettavatModel::Laskutettava::kieli() const
 {
     return kieli_;
 }
 
-void LaskutettavatModel::Laskutettava::setKieli(const QString &kieli)
+void LaskutettavatModel::Laskutettava::setKieli(const QString& kieli)
 {
     kieli_ = kieli;
 }
@@ -200,23 +198,19 @@ int LaskutettavatModel::Laskutettava::lahetystapa() const
 void LaskutettavatModel::Laskutettava::setLahetystapa(const int lahetystapa)
 {
     QVariantList sallitut = lahetystavat();
-    if( sallitut.contains(lahetystapa) )
+    if (sallitut.contains(lahetystapa))
         lahetystapa_ = lahetystapa;
 }
-
 
 QVariantList LaskutettavatModel::Laskutettava::lahetystavat() const
 {
     QVariantList lista;
     lista << Lasku::TULOSTETTAVA;
-    if( email().contains("@"))
+    if (email().contains("@"))
         lista << Lasku::SAHKOPOSTI;
-    if( kumppani_.value("osoite").toString().length() > 3 &&
-        kumppani_.value("postinumero").toString().length() > 3 &&
-        kumppani_.value("kaupunki").toString().length() > 1)
+    if (kumppani_.value("osoite").toString().length() > 3 && kumppani_.value("postinumero").toString().length() > 3 && kumppani_.value("kaupunki").toString().length() > 1)
         lista << Lasku::POSTITUS;
-    if( kumppani_.value("ovt").toString().length() > 5 &&
-        kumppani_.value("operaattori").toString().length() > 3)
+    if (kumppani_.value("ovt").toString().length() > 5 && kumppani_.value("operaattori").toString().length() > 3)
         lista << Lasku::VERKKOLASKU;
     lista << Lasku::PDF;
     lista << Lasku::EITULOSTETA;

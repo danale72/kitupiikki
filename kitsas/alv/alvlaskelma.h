@@ -34,8 +34,7 @@ class Tosite;
  * @brief Arvonlisälaskelman laatiminen
  *
  */
-class AlvLaskelma : public Raportteri
-{               
+class AlvLaskelma : public Raportteri {
     Q_OBJECT
 
 protected:
@@ -66,23 +65,22 @@ protected:
         QMap<int, KoodiTaulu> koodit;
     };
 
-
 public:
-    explicit AlvLaskelma(QObject *parent = nullptr, const QString kielikoodi = QString());
+    explicit AlvLaskelma(QObject* parent = nullptr, const QString kielikoodi = QString());
     ~AlvLaskelma() override;
 
     RaportinKirjoittaja kirjoitaLaskelma();
 
-    Euro maksettava() const { return maksettava_;}
-    Euro huojennus() const { return huojennus_;}
-    Euro liikevaihto() const { return liikevaihto_;}
-    Euro verohuojennukseen() const { return verohuojennukseen_;}
+    Euro maksettava() const { return maksettava_; }
+    Euro huojennus() const { return huojennus_; }
+    Euro liikevaihto() const { return liikevaihto_; }
+    Euro verohuojennukseen() const { return verohuojennukseen_; }
     bool huojennusAika() const { return huojennusalku_.isValid(); }
 
     void korjaaHuojennus(Euro liikevaihto = Euro::Zero, Euro veroa = Euro::Zero);
     Euro huojennuksenMaara(Euro liikevaihto, Euro verohuojennukseen) const;
 
-    QDate loppupvm() const { return loppupvm_;}
+    QDate loppupvm() const { return loppupvm_; }
     /**
      * @brief Ilmoituksen koodit sentteinä samassa muodossa kuin tositteelle tallennetaan
      */
@@ -96,8 +94,8 @@ public:
      * korvattava palautetaan.
      */
     void asetaKorvattava(int tositeId, const Euro& maksettava);
-    int korvattava() const { return korvattava_;}
-    Euro korvattavaMaksettava() const { return korvattavaMaksettava_;}
+    int korvattava() const { return korvattava_; }
+    Euro korvattavaMaksettava() const { return korvattavaMaksettava_; }
 
     static int huojennusKuukaudet(const QDate& alku, const QDate& loppu);
 
@@ -142,7 +140,7 @@ protected:
     Euro kotimaanmyyntivero(int prosentinsadasosa);
 
     void tilaaNollausLista(const QDate& pvm, bool palautukset = false);
-    void nollaaMaksuperusteisetErat(QVariant* variant, const QDate &pvm);
+    void nollaaMaksuperusteisetErat(QVariant* variant, const QDate& pvm);
     void nollaaMaksuperusteinenEra(QVariant* variant);
 
     void laskeMarginaaliVerotus(int kanta);
@@ -154,11 +152,11 @@ protected:
     QDate huojennusalku_;
 
     AlvTaulu taulu_;
-    QMap<int,Euro> koodattu_;
+    QMap<int, Euro> koodattu_;
 
-    QHash<int,QPair<int,Euro>> maksuperusteiset_;
+    QHash<int, QPair<int, Euro>> maksuperusteiset_;
     QList<int> maksuperusteTositteet_;
-    QList<QPair<int,Euro>> nollattavatErat_;
+    QList<QPair<int, Euro>> nollattavatErat_;
     QSet<int> nollatutErat_;
     int nollattavatHaut_ = 0;
 
@@ -179,7 +177,6 @@ protected:
 
     int korvattava_ = 0;
     Euro korvattavaMaksettava_;
-
 
 public:
     static bool debetistaKoodilla(int alvkoodi);

@@ -25,22 +25,22 @@
 #include <QJsonDocument>
 #include <QVariant>
 
-PalkkaApuri::PalkkaApuri(QWidget *parent, Tosite *tosite) :
-    ApuriWidget(parent, tosite),
-    ui(new Ui::PalkkaApuri)
+PalkkaApuri::PalkkaApuri(QWidget* parent, Tosite* tosite)
+    : ApuriWidget(parent, tosite)
+    , ui(new Ui::PalkkaApuri)
 {
     ui->setupUi(this);
 
-    for( KpEuroEdit *euro : findChildren<KpEuroEdit*>() )
-        connect( euro, &KpEuroEdit::sntMuuttui, this, &PalkkaApuri::tositteelle);
-    connect( ui->tiliCombo, &TiliCombo::currentTextChanged, this, &PalkkaApuri::tositteelle);
-    connect( tosite, &Tosite::otsikkoMuuttui, this, &PalkkaApuri::tositteelle);
-    connect( tosite, &Tosite::pvmMuuttui, this, &PalkkaApuri::tositteelle);
-    connect( ui->kohdennusCombo, &KohdennusCombo::currentTextChanged, this, &PalkkaApuri::tositteelle);
-    connect( tosite, &Tosite::pvmMuuttui, ui->kohdennusCombo, &KohdennusCombo::suodataPaivalla);
+    for (KpEuroEdit* euro : findChildren<KpEuroEdit*>())
+        connect(euro, &KpEuroEdit::sntMuuttui, this, &PalkkaApuri::tositteelle);
+    connect(ui->tiliCombo, &TiliCombo::currentTextChanged, this, &PalkkaApuri::tositteelle);
+    connect(tosite, &Tosite::otsikkoMuuttui, this, &PalkkaApuri::tositteelle);
+    connect(tosite, &Tosite::pvmMuuttui, this, &PalkkaApuri::tositteelle);
+    connect(ui->kohdennusCombo, &KohdennusCombo::currentTextChanged, this, &PalkkaApuri::tositteelle);
+    connect(tosite, &Tosite::pvmMuuttui, ui->kohdennusCombo, &KohdennusCombo::suodataPaivalla);
 
     // Luetaan palkkakoodit
-    palkkatilit_ = QJsonDocument::fromJson( kp()->asetukset()->asetus(AsetusModel::Palkkatilit).toUtf8() ).toVariant().toMap();
+    palkkatilit_ = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::Palkkatilit).toUtf8()).toVariant().toMap();
 }
 
 PalkkaApuri::~PalkkaApuri()
@@ -57,23 +57,20 @@ void PalkkaApuri::teeReset()
 {
     ui->tiliCombo->suodataTyypilla("(ARP|BS)");
     int vastatili = kp()->asetukset()->luku("PalkkaVastatili") ? kp()->asetukset()->luku("PalkkaVastatili") : kp()->tilit()->tiliTyypilla(TiliLaji::PANKKITILI).numero();
-    ui->tiliCombo->valitseTili( vastatili  );
+    ui->tiliCombo->valitseTili(vastatili);
 
+    QMap<QString, Euro> eurot;
 
-    QMap<QString,Euro> eurot;
-
-    for(const auto& vienti : tosite()->viennit()->viennit()) {
-
+    for (const auto& vienti : tosite()->viennit()->viennit()) {
 
         eurot.insert(vienti.palkkakoodi(), vienti.debetEuro() ? vienti.debetEuro() : vienti.kreditEuro());
-        if( vienti.palkkakoodi() == "MP" )
-            ui->tiliCombo->valitseTili( vienti.tili() );
-        if( vienti.kohdennus() != 0)
+        if (vienti.palkkakoodi() == "MP")
+            ui->tiliCombo->valitseTili(vienti.tili());
+        if (vienti.kohdennus() != 0)
             ui->kohdennusCombo->valitseKohdennus(vienti.kohdennus());
-
     }
 
-    ui->palkkaEdit->setEuro(eurot.value("PA") );
+    ui->palkkaEdit->setEuro(eurot.value("PA"));
     ui->palkkioEdit->setEuro(eurot.value("PI"));
     ui->lisaEdit->setEuro(eurot.value("LK"));
     ui->lomaEdit->setEuro(eurot.value("LS"));
@@ -87,59 +84,47 @@ void PalkkaApuri::teeReset()
     ui->ayedit->setEuro(eurot.value("AY"));
     ui->uoedit->setEuro(eurot.value("UO"));
     ui->svedit->setEuro(eurot.value("SV"));
-    ui->nettoLabel->setText( eurot.value("MP").display());
+    ui->nettoLabel->setText(eurot.value("MP").display());
 
-    ui->kohdennusCombo->suodataPaivalla( tosite()->pvm() );
-    ui->kohdennusLabel->setVisible( kp()->kohdennukset()->kohdennuksia() );
-    ui->kohdennusCombo->setVisible( kp()->kohdennukset()->kohdennuksia());
-
+    ui->kohdennusCombo->suodataPaivalla(tosite()->pvm());
+    ui->kohdennusLabel->setVisible(kp()->kohdennukset()->kohdennuksia());
+    ui->kohdennusCombo->setVisible(kp()->kohdennukset()->kohdennuksia());
 }
 
 bool PalkkaApuri::teeTositteelle()
 {
     QVariantList viennit;
 
-    Euro brutto = ui->palkkaEdit->euro() +
-            ui->palkkioEdit->euro() +
-            ui->lisaEdit->euro() +
-            ui->lomaEdit->euro();
+    Euro brutto = ui->palkkaEdit->euro() + ui->palkkioEdit->euro() + ui->lisaEdit->euro() + ui->lomaEdit->euro();
 
-    Euro vahennykset = ui->pidatysEdit->euro() +
-            ui->elakeEdit->euro() +
-            ui->tvredit->euro() +
-            ui->ayedit->euro() +
-            ui->uoedit->euro();
+    Euro vahennykset = ui->pidatysEdit->euro() + ui->elakeEdit->euro() + ui->tvredit->euro() + ui->ayedit->euro() + ui->uoedit->euro();
 
-    Euro korvaukset = ui->kmEdit->euro() +
-            ui->paivarahaEdit->euro() +
-            ui->ateriaEdit->euro();
-
+    Euro korvaukset = ui->kmEdit->euro() + ui->paivarahaEdit->euro() + ui->ateriaEdit->euro();
 
     Euro maksettavaa = brutto + korvaukset - vahennykset;
-    kirjaa( viennit, QString(), 0, maksettavaa  , "Palkat", "MP");
+    kirjaa(viennit, QString(), 0, maksettavaa, "Palkat", "MP");
     ui->nettoLabel->setText(maksettavaa.display());
 
-    kirjaa( viennit, "PA", ui->palkkaEdit->euro(), 0, "Palkat");
-    kirjaa( viennit, "PI", ui->palkkioEdit->euro(), 0, "Palkkiot");
-    kirjaa( viennit, "LK", ui->lisaEdit->euro(), 0, "Lisät");
-    kirjaa( viennit, "LS", ui->lomaEdit->euro(), 0, "Loma-ajan ja sos.palkat");
+    kirjaa(viennit, "PA", ui->palkkaEdit->euro(), 0, "Palkat");
+    kirjaa(viennit, "PI", ui->palkkioEdit->euro(), 0, "Palkkiot");
+    kirjaa(viennit, "LK", ui->lisaEdit->euro(), 0, "Lisät");
+    kirjaa(viennit, "LS", ui->lomaEdit->euro(), 0, "Loma-ajan ja sos.palkat");
 
+    kirjaa(viennit, "LU", ui->luontoisEdit->euro(), 0, "Luontoisedut");
+    kirjaa(viennit, "LV", 0, ui->luontoisEdit->euro());
 
-    kirjaa( viennit, "LU", ui->luontoisEdit->euro(), 0, "Luontoisedut");
-    kirjaa( viennit, "LV", 0, ui->luontoisEdit->euro());
+    kirjaa(viennit, "KM", ui->kmEdit->euro(), 0, "Km-korvaukset");
+    kirjaa(viennit, "PR", ui->paivarahaEdit->euro(), 0, "Päivärahat");
+    kirjaa(viennit, "AT", ui->ateriaEdit->euro(), 0, "Ateriakorvaukset");
 
-    kirjaa( viennit, "KM", ui->kmEdit->euro(), 0, "Km-korvaukset");
-    kirjaa( viennit, "PR", ui->paivarahaEdit->euro(), 0, "Päivärahat");
-    kirjaa( viennit, "AT", ui->ateriaEdit->euro(), 0, "Ateriakorvaukset");
+    kirjaa(viennit, "EP", 0, ui->pidatysEdit->euro(), "Ennakonpidätys");
+    kirjaa(viennit, "EL", 0, ui->elakeEdit->euro(), "Työntekijöiden eläkevakuutusmaksut");
+    kirjaa(viennit, "TV", 0, ui->tvredit->euro(), "Työntekijöiden TVR-maksut");
+    kirjaa(viennit, "AY", 0, ui->ayedit->euro(), "Ay-jäsenmaksut");
+    kirjaa(viennit, "UO", 0, ui->uoedit->euro(), "Ulosottotilitykset");
 
-    kirjaa( viennit, "EP", 0, ui->pidatysEdit->euro(), "Ennakonpidätys");
-    kirjaa( viennit, "EL", 0, ui->elakeEdit->euro(), "Työntekijöiden eläkevakuutusmaksut");
-    kirjaa( viennit, "TV", 0, ui->tvredit->euro(), "Työntekijöiden TVR-maksut");
-    kirjaa( viennit, "AY", 0, ui->ayedit->euro(), "Ay-jäsenmaksut");
-    kirjaa( viennit, "UO", 0, ui->uoedit->euro(), "Ulosottotilitykset");
-
-    kirjaa( viennit, "SV", ui->svedit->euro(), 0, "Sairausvakuutusmaksu");
-    kirjaa( viennit, "SB", 0, ui->svedit->euro(), "Sairausvakuutusmaksu");
+    kirjaa(viennit, "SV", ui->svedit->euro(), 0, "Sairausvakuutusmaksu");
+    kirjaa(viennit, "SB", 0, ui->svedit->euro(), "Sairausvakuutusmaksu");
 
     tosite()->viennit()->asetaViennit(viennit);
 
@@ -148,34 +133,34 @@ bool PalkkaApuri::teeTositteelle()
     return true;
 }
 
-void PalkkaApuri::kirjaa(QVariantList &lista, const QString &palkkakoodi, const Euro& debet, const Euro& kredit,
-                         const QString& selite, const QString& tallennuskoodi)
+void PalkkaApuri::kirjaa(QVariantList& lista, const QString& palkkakoodi, const Euro& debet, const Euro& kredit,
+    const QString& selite, const QString& tallennuskoodi)
 {
-    if( debet || kredit ) {
+    if (debet || kredit) {
         TositeVienti vienti;
-        vienti.setPvm( tosite()->pvm() );
+        vienti.setPvm(tosite()->pvm());
 
-        if( palkkakoodi.isNull())
-            vienti.setTili( ui->tiliCombo->valittuTilinumero() );
+        if (palkkakoodi.isNull())
+            vienti.setTili(ui->tiliCombo->valittuTilinumero());
         else
-            vienti.setTili( palkkatilit_.value(palkkakoodi).toInt() );
-        if( debet )
-            vienti.setDebet( debet );
-        else if( kredit)
-            vienti.setKredit( kredit );
+            vienti.setTili(palkkatilit_.value(palkkakoodi).toInt());
+        if (debet)
+            vienti.setDebet(debet);
+        else if (kredit)
+            vienti.setKredit(kredit);
 
-        if( kp()->tilit()->tiliNumerolla(vienti.tili()).tyyppi().onko(TiliLaji::TULOS))
+        if (kp()->tilit()->tiliNumerolla(vienti.tili()).tyyppi().onko(TiliLaji::TULOS))
             vienti.setKohdennus(ui->kohdennusCombo->kohdennus());
 
         QString riviselite;
-        if( !selite.isEmpty()) {
+        if (!selite.isEmpty()) {
             riviselite = selite;
-            if( !tosite()->otsikko().isEmpty())
+            if (!tosite()->otsikko().isEmpty())
                 riviselite.append(" / ");
         }
-        riviselite.append( tosite()->otsikko() );
+        riviselite.append(tosite()->otsikko());
         vienti.setSelite(riviselite);
-        vienti.setPalkkakoodi( tallennuskoodi.isEmpty() ? palkkakoodi : tallennuskoodi );
+        vienti.setPalkkakoodi(tallennuskoodi.isEmpty() ? palkkakoodi : tallennuskoodi);
 
         lista.append(vienti);
     }

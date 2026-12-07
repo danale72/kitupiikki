@@ -23,16 +23,16 @@
 #include "db/kirjanpito.h"
 #include <QSortFilterProxyModel>
 
-HuoneistoDialog::HuoneistoDialog(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::HuoneistoDialog),
-    proxy_(new QSortFilterProxyModel(this))
+HuoneistoDialog::HuoneistoDialog(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::HuoneistoDialog)
+    , proxy_(new QSortFilterProxyModel(this))
 {
     ui->setupUi(this);
 
     ui->laskuView->setModel(huoneisto_.laskutus());
-    ui->laskuView->setItemDelegateForColumn( HuoneistoLaskutusModel::MAARA, new KappaleDelegaatti );
-    ui->laskuView->horizontalHeader()->setSectionResizeMode( HuoneistoLaskutusModel::NIMI, QHeaderView::Stretch );
+    ui->laskuView->setItemDelegateForColumn(HuoneistoLaskutusModel::MAARA, new KappaleDelegaatti);
+    ui->laskuView->horizontalHeader()->setSectionResizeMode(HuoneistoLaskutusModel::NIMI, QHeaderView::Stretch);
 
     ui->splitter->setStretchFactor(0, 1);
     ui->splitter->setStretchFactor(1, 2);
@@ -44,13 +44,13 @@ HuoneistoDialog::HuoneistoDialog(QWidget *parent) :
     proxy_->setFilterKeyColumn(TuoteModel::NIMIKE);
     ui->tuoteView->setModel(proxy_);
 
-    connect( &huoneisto_, &Huoneisto::ladattu, this, &HuoneistoDialog::naytolle);
+    connect(&huoneisto_, &Huoneisto::ladattu, this, &HuoneistoDialog::naytolle);
     connect(&huoneisto_, &Huoneisto::tallennettu, this, &HuoneistoDialog::tallennettu);
 
-    connect( ui->tuoteSuodatus, &QLineEdit::textChanged, proxy_, &QSortFilterProxyModel::setFilterFixedString);
-    connect( ui->tuoteView, &QTableView::clicked, this, &HuoneistoDialog::lisaaTuote);
-    connect( ui->laskuView->selectionModel(), &QItemSelectionModel::currentChanged, this, &HuoneistoDialog::valintaMuuttui);
-    connect( ui->poistaNappi, &QPushButton::clicked, this, &HuoneistoDialog::poistaRivi);
+    connect(ui->tuoteSuodatus, &QLineEdit::textChanged, proxy_, &QSortFilterProxyModel::setFilterFixedString);
+    connect(ui->tuoteView, &QTableView::clicked, this, &HuoneistoDialog::lisaaTuote);
+    connect(ui->laskuView->selectionModel(), &QItemSelectionModel::currentChanged, this, &HuoneistoDialog::valintaMuuttui);
+    connect(ui->poistaNappi, &QPushButton::clicked, this, &HuoneistoDialog::poistaRivi);
 
     valintaMuuttui();
 }
@@ -67,18 +67,18 @@ void HuoneistoDialog::lataa(int id)
 
 void HuoneistoDialog::accept()
 {
-    huoneisto_.setNimi( ui->tunnusEdit->text() );
-    huoneisto_.setAsiakas( ui->asiakas->id() );
-    huoneisto_.setMuistiinpanot( ui->muistiinpanoEdit->toPlainText());
+    huoneisto_.setNimi(ui->tunnusEdit->text());
+    huoneisto_.setAsiakas(ui->asiakas->id());
+    huoneisto_.setMuistiinpanot(ui->muistiinpanoEdit->toPlainText());
 
     huoneisto_.tallenna();
 }
 
 void HuoneistoDialog::naytolle()
 {
-    ui->tunnusEdit->setText( huoneisto_.nimi() );
-    ui->asiakas->valitse( huoneisto_.asiakas() );
-    ui->muistiinpanoEdit->setPlainText( huoneisto_.muistiinpanot());
+    ui->tunnusEdit->setText(huoneisto_.nimi());
+    ui->asiakas->valitse(huoneisto_.asiakas());
+    ui->muistiinpanoEdit->setPlainText(huoneisto_.muistiinpanot());
 }
 
 void HuoneistoDialog::tallennettu()
@@ -94,7 +94,7 @@ void HuoneistoDialog::lisaaTuote()
 
 void HuoneistoDialog::valintaMuuttui()
 {
-    ui->poistaNappi->setVisible( ui->laskuView->currentIndex().row() > -1 );
+    ui->poistaNappi->setVisible(ui->laskuView->currentIndex().row() > -1);
 }
 
 void HuoneistoDialog::poistaRivi()

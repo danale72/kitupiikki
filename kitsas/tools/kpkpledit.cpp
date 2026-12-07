@@ -18,25 +18,23 @@
 
 #include <QKeyEvent>
 
-KpKplEdit::KpKplEdit(QWidget *parent) :
-    QLineEdit(parent)
+KpKplEdit::KpKplEdit(QWidget* parent)
+    : QLineEdit(parent)
 {
-
 }
 
-void KpKplEdit::setText(const QString &value)
+void KpKplEdit::setText(const QString& value)
 {
     QString teksti = value;
-    teksti.replace('.',',');
+    teksti.replace('.', ',');
     QLineEdit::setText(teksti);
 }
 
 QString KpKplEdit::text() const
 {
     QString arvo = QLineEdit::text();
-    arvo.replace(',','.');
+    arvo.replace(',', '.');
     return arvo;
-
 }
 
 double KpKplEdit::kpl() const
@@ -44,27 +42,26 @@ double KpKplEdit::kpl() const
     return text().toDouble();
 }
 
-void KpKplEdit::keyPressEvent(QKeyEvent *event)
+void KpKplEdit::keyPressEvent(QKeyEvent* event)
 {
     const QString teksti = QLineEdit::text();
-    if( event->text().isEmpty()
-            || event->key() == Qt::Key_Backspace || event->key() == Qt::Key_Delete
-            || event->text().at(0).isDigit()) {
+    if (event->text().isEmpty()
+        || event->key() == Qt::Key_Backspace || event->key() == Qt::Key_Delete
+        || event->text().at(0).isDigit()) {
         QLineEdit::keyPressEvent(event);
-    } else if ( (event->text() == "." || event->text() == ",") &&
-               !teksti.contains(',') ) {
+    } else if ((event->text() == "." || event->text() == ",") && !teksti.contains(',')) {
         QKeyEvent piste(QEvent::KeyPress, Qt::Key_Period, Qt::NoModifier, ",");
         QLineEdit::keyPressEvent(&piste);
-    } else if( event->text() == "-" || event->text() == "+") {
+    } else if (event->text() == "-" || event->text() == "+") {
         bool miinus = teksti.startsWith("-");
         const int kursorinpaikka = cursorPosition();
 
-        if( event->key() == '-' && !miinus) {
+        if (event->key() == '-' && !miinus) {
             QLineEdit::setText("-" + teksti);
-            setCursorPosition( kursorinpaikka + 1);
-        } else if( event->key() == '+' && miinus) {
-            QLineEdit::setText( teksti.mid(1) );
-            setCursorPosition( kursorinpaikka - 1);
+            setCursorPosition(kursorinpaikka + 1);
+        } else if (event->key() == '+' && miinus) {
+            QLineEdit::setText(teksti.mid(1));
+            setCursorPosition(kursorinpaikka - 1);
         }
     }
 }

@@ -25,21 +25,18 @@
 #include <QDate>
 #include "laskutus/iban.h"
 
-
-
 namespace Tuonti {
 
 class PdfTiedosto;
 class PdfSivu;
 class PdfRivi;
 
-class PdfTilioteTuonti
-{
+class PdfTilioteTuonti {
 public:
-    PdfTilioteTuonti();    
+    PdfTilioteTuonti();
     QVariantMap tuo(PdfTiedosto* tiedosto);
 
-    QString bic() const { return iban_.bic();}
+    QString bic() const { return iban_.bic(); }
 
 protected:
     enum { TILIOTETYYPPI = 400 };
@@ -48,15 +45,19 @@ protected:
     void lueRivi(PdfRivi* rivi);
 
     void lueAlkuRivi(PdfRivi* rivi);
-    void lueOtsakeRivi(PdfRivi *rivi);
-    void lueTaulukkoRivi(PdfRivi *rivi);
+    void lueOtsakeRivi(PdfRivi* rivi);
+    void lueTaulukkoRivi(PdfRivi* rivi);
     void lueToisenAlkua(PdfRivi* rivi);
 
-    void kasitteleTaulukkoRivi(PdfRivi *rivi);
+    void kasitteleTaulukkoRivi(PdfRivi* rivi);
 
     void nykyinenValmis();
 
-    enum Status { ALKU, OTSAKE, TAULU, LOPPU, TOINENSIVU };
+    enum Status { ALKU,
+        OTSAKE,
+        TAULU,
+        LOPPU,
+        TOINENSIVU };
 
     Status tila_ = ALKU;
 

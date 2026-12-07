@@ -26,30 +26,29 @@
 
 /* [1] Constructors and destructors */
 
-SmtpClient::SmtpClient(const QString & host, int port, ConnectionType connectionType) :
-    state(UnconnectedState),
-    host(host),
-    port(port),
-    name("localhost"),
-    isReadyConnected(false),
-    isAuthenticated(false),
-    isMailSent(false),
-    isReset(false)
+SmtpClient::SmtpClient(const QString& host, int port, ConnectionType connectionType)
+    : state(UnconnectedState)
+    , host(host)
+    , port(port)
+    , name("localhost")
+    , isReadyConnected(false)
+    , isAuthenticated(false)
+    , isMailSent(false)
+    , isReset(false)
 {
     setConnectionType(connectionType);
 
     connect(socket, SIGNAL(stateChanged(QAbstractSocket::SocketState)),
-            this, SLOT(socketStateChanged(QAbstractSocket::SocketState)));
+        this, SLOT(socketStateChanged(QAbstractSocket::SocketState)));
     connect(socket, SIGNAL(errorOccurred(QAbstractSocket::SocketError)),
-            this, SLOT(socketError(QAbstractSocket::SocketError)));
+        this, SLOT(socketError(QAbstractSocket::SocketError)));
     connect(socket, SIGNAL(readyRead()),
-            this, SLOT(socketReadyRead()));
+        this, SLOT(socketReadyRead()));
 }
 
-SmtpClient::~SmtpClient() {}
+SmtpClient::~SmtpClient() { }
 
 /* [1] --- */
-
 
 /* [2] Getters and Setters */
 /**
@@ -87,7 +86,7 @@ QString SmtpClient::getName() const
 /**
  * @brief Sets the client's name. This name is sent by the EHLO command.
  */
-void SmtpClient::setName(const QString &name)
+void SmtpClient::setName(const QString& name)
 {
     this->name = name;
 }
@@ -113,12 +112,12 @@ int SmtpClient::getResponseCode() const
  * connection is QTcpConnection in case of TcpConnection, and QSslSocket
  * for SslConnection and TlsConnection.
  */
-QTcpSocket* SmtpClient::getSocket() {
+QTcpSocket* SmtpClient::getSocket()
+{
     return socket;
 }
 
 /* [2] --- */
-
 
 /* [3] Public methods */
 
@@ -138,13 +137,13 @@ void SmtpClient::login()
     changeState(AuthenticatingState);
 }
 
-void SmtpClient::login(const QString &user, const QString &password, AuthMethod method)
+void SmtpClient::login(const QString& user, const QString& password, AuthMethod method)
 {
     this->authInfo = AuthInfo(user, password, method);
     login();
 }
 
-void SmtpClient::sendMail(const MimeMessage & email)
+void SmtpClient::sendMail(const MimeMessage& email)
 {
     if (!isReadyConnected)
         return;
@@ -171,7 +170,8 @@ void SmtpClient::reset()
     changeState(ResetState);
 }
 
-bool SmtpClient::waitForReadyConnected(int msec) {
+bool SmtpClient::waitForReadyConnected(int msec)
+{
     if (state == UnconnectedState)
         return false;
 
@@ -183,7 +183,8 @@ bool SmtpClient::waitForReadyConnected(int msec) {
     return isReadyConnected;
 }
 
-bool SmtpClient::waitForAuthenticated(int msec) {
+bool SmtpClient::waitForAuthenticated(int msec)
+{
     if (!isReadyConnected)
         return false;
 
@@ -195,7 +196,8 @@ bool SmtpClient::waitForAuthenticated(int msec) {
     return isAuthenticated;
 }
 
-bool SmtpClient::waitForMailSent(int msec) {
+bool SmtpClient::waitForMailSent(int msec)
+{
     if (!isReadyConnected)
         return false;
 
@@ -222,15 +224,13 @@ bool SmtpClient::waitForReset(int msec)
 
 /* [3] --- */
 
-
 /* [4] Protected methods */
 
 void SmtpClient::setConnectionType(ConnectionType ct)
 {
     this->connectionType = ct;
 
-    switch (connectionType)
-    {
+    switch (connectionType) {
     case TcpConnection:
         socket = new QTcpSocket(this);
         break;
@@ -238,12 +238,13 @@ void SmtpClient::setConnectionType(ConnectionType ct)
     case TlsConnection:
         socket = new QSslSocket(this);
         connect(socket, SIGNAL(encrypted()),
-                this, SLOT(socketEncrypted()));
+            this, SLOT(socketEncrypted()));
         break;
     }
 }
 
-void SmtpClient::changeState(SmtpClient::ClientState state) {
+void SmtpClient::changeState(SmtpClient::ClientState state)
+{
     this->state = state;
 
 #ifdef QT_NO_DEBUG
@@ -257,17 +258,15 @@ void SmtpClient::changeState(SmtpClient::ClientState state) {
     emit stateChanged(state);
 #endif
 
-    switch (state)
-    {
+    switch (state) {
     case ConnectingState:
-        switch (connectionType)
-        {
+        switch (connectionType) {
         case TlsConnection:
         case TcpConnection:
             socket->connectToHost(host, port);
             break;
         case SslConnection:
-            ((QSslSocket*) socket)->connectToHostEncrypted(host, port);
+            ((QSslSocket*)socket)->connectToHostEncrypted(host, port);
             break;
         }
         break;
@@ -313,7 +312,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state) {
         break;
 
     case _TLS_1_ENCRYPT:
-        ((QSslSocket*) socket)->startClientEncryption();
+        ((QSslSocket*)socket)->startClientEncryption();
         break;
 
     case _TLS_2_EHLO:
@@ -328,8 +327,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state) {
     /* --- AUTH --- */
     case _AUTH_PLAIN_0:
         // Sending command: AUTH PLAIN base64('\0' + username + '\0' + password)
-        sendMessage("AUTH PLAIN " + QByteArray().append((char) 0).append(authInfo.username.toUtf8())
-                    .append((char) 0).append(authInfo.password.toUtf8()).toBase64());
+        sendMessage("AUTH PLAIN " + QByteArray().append((char)0).append(authInfo.username.toUtf8()).append((char)0).append(authInfo.password.toUtf8()).toBase64());
         break;
 
     case _AUTH_LOGIN_0:
@@ -360,9 +358,8 @@ void SmtpClient::changeState(SmtpClient::ClientState state) {
 
     case _MAIL_1_RCPT_INIT:
         rcptType++;
-        const QList<EmailAddress> *addressList;
-        switch (rcptType)
-        {
+        const QList<EmailAddress>* addressList;
+        switch (rcptType) {
         case _TO:
             addressList = &email->getRecipients(MimeMessage::To);
             break;
@@ -410,15 +407,14 @@ void SmtpClient::changeState(SmtpClient::ClientState state) {
         emit mailSent();
         break;
 
-    default:
-        ;
+    default:;
     }
 }
 
-void SmtpClient::processResponse() {
+void SmtpClient::processResponse()
+{
 
-    switch (state)
-    {
+    switch (state) {
     case ConnectedState:
         // Just connected to the server. Wait for 220 (Service ready)
         if (responseCode != 220) {
@@ -533,12 +529,11 @@ void SmtpClient::processResponse() {
         changeState(_READY_MailSent);
         break;
 
-    default:
-        ;
+    default:;
     }
 }
 
-void SmtpClient::sendMessage(const QString &text)
+void SmtpClient::sendMessage(const QString& text)
 {
 
 #ifndef QT_NO_DEBUG
@@ -554,14 +549,13 @@ void SmtpClient::emitError(SmtpClient::SmtpError e)
     emit error(e);
 }
 
-void SmtpClient::waitForEvent(int msec, const char *successSignal)
+void SmtpClient::waitForEvent(int msec, const char* successSignal)
 {
     QEventLoop loop;
     QObject::connect(this, successSignal, &loop, SLOT(quit()));
     QObject::connect(this, SIGNAL(error(SmtpClient::SmtpError)), &loop, SLOT(quit()));
 
-    if(msec > 0)
-    {
+    if (msec > 0) {
         QTimer timer;
         timer.setSingleShot(true);
         connect(&timer, SIGNAL(timeout()), &loop, SLOT(quit()));
@@ -573,17 +567,16 @@ void SmtpClient::waitForEvent(int msec, const char *successSignal)
 
 /* [4] --- */
 
-
 /* [5] Slots for the socket's signals */
 
-void SmtpClient::socketStateChanged(QAbstractSocket::SocketState state) {
+void SmtpClient::socketStateChanged(QAbstractSocket::SocketState state)
+{
 
 #ifndef QT_NO_DEBUG
     qDebug() << "[Socket] State:" << state;
 #endif
 
-    switch (state)
-    {
+    switch (state) {
     case QAbstractSocket::ConnectedState:
         changeState(ConnectedState);
 
@@ -591,12 +584,12 @@ void SmtpClient::socketStateChanged(QAbstractSocket::SocketState state) {
     case QAbstractSocket::UnconnectedState:
         changeState(UnconnectedState);
         break;
-    default:
-        ;
+    default:;
     }
 }
 
-void SmtpClient::socketError(QAbstractSocket::SocketError socketError) {
+void SmtpClient::socketError(QAbstractSocket::SocketError socketError)
+{
 #ifndef QT_NO_DEBUG
     qDebug() << "[Socket] ERROR:" << socketError;
 #else
@@ -624,8 +617,6 @@ void SmtpClient::socketReadyRead()
 #endif
     }
 
-
-
     // Is this the last line of the response
     if (responseLine[3] == ' ') {
         responseText = tempResponse;
@@ -650,14 +641,11 @@ void SmtpClient::socketReadyRead()
     }
 }
 
-void SmtpClient::socketEncrypted() {
+void SmtpClient::socketEncrypted()
+{
     if (state == _TLS_1_ENCRYPT) {
         changeState(_TLS_2_EHLO);
     }
 }
 
 /* [5] --- */
-
-
-
-

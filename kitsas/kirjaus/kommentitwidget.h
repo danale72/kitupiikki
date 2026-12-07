@@ -24,11 +24,10 @@ class QTextBrowser;
 class QPlainTextEdit;
 class QPushButton;
 
-class KommentitWidget : public QSplitter
-{
+class KommentitWidget : public QSplitter {
     Q_OBJECT
 public:
-    KommentitWidget(Tosite* tosite, QWidget *parent = nullptr);
+    KommentitWidget(Tosite* tosite, QWidget* parent = nullptr);
     ~KommentitWidget();
 
 public slots:

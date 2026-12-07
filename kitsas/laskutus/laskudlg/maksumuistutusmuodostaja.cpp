@@ -30,58 +30,57 @@
 
 #include <QDebug>
 
-MaksumuistutusMuodostaja::MaksumuistutusMuodostaja(KitsasInterface *kitsas)
+MaksumuistutusMuodostaja::MaksumuistutusMuodostaja(KitsasInterface* kitsas)
     : kitsas_(kitsas)
 {
-
 }
 
-void MaksumuistutusMuodostaja::muodostaMuistutukset(Tosite *tosite, const QDate &pvm,
-                                                    int eraId, Euro maksumuistus,
-                                                    Euro korkoSaldo,
-                                                    const QDate &korkoAlkaa, const QDate &korkoLoppuu,
-                                                    double korko, int vastatili)
+void MaksumuistutusMuodostaja::muodostaMuistutukset(Tosite* tosite, const QDate& pvm,
+    int eraId, Euro maksumuistus,
+    Euro korkoSaldo,
+    const QDate& korkoAlkaa, const QDate& korkoLoppuu,
+    double korko, int vastatili)
 {
 
     tosite->rivit()->lataa(QVariantList());
     tosite->viennit()->tyhjenna();
     aiempiSaldo(tosite, korkoSaldo);
 
-    Euro yhteensa = maksumuistus + laskeKorko( korkoSaldo, korkoAlkaa, korkoLoppuu, korko );
-    vastakirjaus(tosite, yhteensa, eraId, pvm, vastatili ? vastatili : kitsas_->asetukset()->luku("LaskuSaatavatili") );
+    Euro yhteensa = maksumuistus + laskeKorko(korkoSaldo, korkoAlkaa, korkoLoppuu, korko);
+    vastakirjaus(tosite, yhteensa, eraId, pvm, vastatili ? vastatili : kitsas_->asetukset()->luku("LaskuSaatavatili"));
 
     muistutusMaksu(tosite, maksumuistus, pvm);
     kirjaaKorko(tosite, korkoSaldo, korkoAlkaa, korkoLoppuu, korko, pvm);
 
-    tosite->lasku().setSumma( korkoSaldo + yhteensa );
-    tosite->lasku().setAiempiSaldo( korkoSaldo );
+    tosite->lasku().setSumma(korkoSaldo + yhteensa);
+    tosite->lasku().setAiempiSaldo(korkoSaldo);
 }
 
-Euro MaksumuistutusMuodostaja::laskeKorko(Euro korkoSaldo, const QDate &korkoAlkaa, const QDate &korkoLoppuu, double korko)
+Euro MaksumuistutusMuodostaja::laskeKorko(Euro korkoSaldo, const QDate& korkoAlkaa, const QDate& korkoLoppuu, double korko)
 {
     double paivakorko = paivaKorko(korkoAlkaa, korkoLoppuu, korko, korkoSaldo);
     qlonglong paivat = korkoAlkaa.daysTo(korkoLoppuu);
-    return Euro::fromDouble( paivat * paivakorko );
+    return Euro::fromDouble(paivat * paivakorko);
 }
 
-void MaksumuistutusMuodostaja::aiempiSaldo(Tosite *tosite, Euro aiempiSaldo)
+void MaksumuistutusMuodostaja::aiempiSaldo(Tosite* tosite, Euro aiempiSaldo)
 {
-    if(aiempiSaldo.cents()) {
+    if (aiempiSaldo.cents()) {
         TositeRivi aiempi;
-        aiempi.setNimike( kitsas_->kaanna("mmrivi", tosite->lasku().kieli()) );
-        aiempi.setANetto(0.0);       
+        aiempi.setNimike(kitsas_->kaanna("mmrivi", tosite->lasku().kieli()));
+        aiempi.setANetto(0.0);
 
-        aiempi.setBruttoYhteensa( aiempiSaldo );
+        aiempi.setBruttoYhteensa(aiempiSaldo);
         tosite->rivit()->lisaaRivi(aiempi);
     }
 }
 
-void MaksumuistutusMuodostaja::muistutusMaksu(Tosite *tosite, Euro maksu, const QDate& pvm)
+void MaksumuistutusMuodostaja::muistutusMaksu(Tosite* tosite, Euro maksu, const QDate& pvm)
 {
-    if( maksu.cents()) {
+    if (maksu.cents()) {
         TositeVienti mmvienti;
         mmvienti.setPvm(pvm);
-        mmvienti.setTili(kitsas_->asetukset()->luku("LaskuMaksumuistutustili",9170)); // Tämä asetuksiin
+        mmvienti.setTili(kitsas_->asetukset()->luku("LaskuMaksumuistutustili", 9170)); // Tämä asetuksiin
         mmvienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::KIRJAUS);
         mmvienti.setKredit(maksu);
         mmvienti.setKumppani(tosite->kumppani());
@@ -91,32 +90,29 @@ void MaksumuistutusMuodostaja::muistutusMaksu(Tosite *tosite, Euro maksu, const 
         rivi.setNimike(kitsas_->kaanna("muistutusmaksu", tosite->lasku().kieli()));
         rivi.setMyyntiKpl(1.0);
         rivi.setLaskutetaanKpl("1");
-        rivi.setANetto( maksu.toDouble() );
-        rivi.setTili( kitsas_->asetukset()->luku("LaskuMaksumuistutustili",9170));        
+        rivi.setANetto(maksu.toDouble());
+        rivi.setTili(kitsas_->asetukset()->luku("LaskuMaksumuistutustili", 9170));
         tosite->rivit()->lisaaRivi(rivi);
 
-        tosite->lasku().setMuistutusmaksu( maksu );
+        tosite->lasku().setMuistutusmaksu(maksu);
     } else {
         tosite->lasku().setMuistutusmaksu(0);
     }
-
 }
 
-void MaksumuistutusMuodostaja::kirjaaKorko(Tosite *tosite, Euro korkosaldo, const QDate &alkupvm, const QDate &loppupvm, double korko, const QDate &pvm)
+void MaksumuistutusMuodostaja::kirjaaKorko(Tosite* tosite, Euro korkosaldo, const QDate& alkupvm, const QDate& loppupvm, double korko, const QDate& pvm)
 {
     double paivakorko = paivaKorko(alkupvm, loppupvm, korko, korkosaldo);
     qlonglong paivat = alkupvm.daysTo(loppupvm);
-    Euro yhteensa = Euro::fromDouble( paivakorko * paivat );
+    Euro yhteensa = Euro::fromDouble(paivakorko * paivat);
     const QString& kieli = tosite->lasku().kieli().toLower();
 
-    if( yhteensa.cents() ) {
-        QString selite = kitsas_->kaanna("viivkorko", kieli) +
-                QString(" %1 - %2")
-                .arg(alkupvm.toString("dd.MM.yyyy"), loppupvm.toString("dd.MM.yyyy"));
+    if (yhteensa.cents()) {
+        QString selite = kitsas_->kaanna("viivkorko", kieli) + QString(" %1 - %2").arg(alkupvm.toString("dd.MM.yyyy"), loppupvm.toString("dd.MM.yyyy"));
 
         TositeVienti korkovienti;
-        korkovienti.setPvm( pvm );
-        korkovienti.setTili( kitsas_->asetukset()->luku("LaskuViivastyskorkotili",9170));
+        korkovienti.setPvm(pvm);
+        korkovienti.setTili(kitsas_->asetukset()->luku("LaskuViivastyskorkotili", 9170));
         korkovienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::KIRJAUS);
         korkovienti.setKredit(yhteensa);
         korkovienti.setSelite(selite);
@@ -126,12 +122,12 @@ void MaksumuistutusMuodostaja::kirjaaKorko(Tosite *tosite, Euro korkosaldo, cons
 
         TositeRivi rivi;
         rivi.setNimike(selite);
-        rivi.setMyyntiKpl( paivat );
-        rivi.setLaskutetaanKpl( QString::number(paivat) );
+        rivi.setMyyntiKpl(paivat);
+        rivi.setLaskutetaanKpl(QString::number(paivat));
         rivi.setUNkoodi("DAY");
-        rivi.setANetto( paivakorko );
-        rivi.setBruttoYhteensa( yhteensa );
-        rivi.setTili(kitsas_->asetukset()->luku("LaskuViivastyskorkotili",9170));
+        rivi.setANetto(paivakorko);
+        rivi.setBruttoYhteensa(yhteensa);
+        rivi.setTili(kitsas_->asetukset()->luku("LaskuViivastyskorkotili", 9170));
 
         tosite->rivit()->lisaaRivi(rivi);
     }
@@ -139,24 +135,23 @@ void MaksumuistutusMuodostaja::kirjaaKorko(Tosite *tosite, Euro korkosaldo, cons
     tosite->lasku().setKorkoAlkaa(alkupvm);
     tosite->lasku().setKorkoLoppuu(loppupvm);
     tosite->lasku().setKorko(yhteensa);
-    tosite->lasku().setViivastyskorko(korko);    
-
+    tosite->lasku().setViivastyskorko(korko);
 }
 
-double MaksumuistutusMuodostaja::paivaKorko(const QDate &alkupvm, const QDate &loppupvm, double korko, Euro peruste)
+double MaksumuistutusMuodostaja::paivaKorko(const QDate& alkupvm, const QDate& loppupvm, double korko, Euro peruste)
 {
-    if( !alkupvm.isValid() || !loppupvm.isValid() || korko < 1e-5 || !peruste.cents() || loppupvm <= alkupvm)
+    if (!alkupvm.isValid() || !loppupvm.isValid() || korko < 1e-5 || !peruste.cents() || loppupvm <= alkupvm)
         return 0.0;
 
-    return peruste.toDouble() * korko  / ( 100.0 * alkupvm.daysInYear() );
+    return peruste.toDouble() * korko / (100.0 * alkupvm.daysInYear());
 }
 
-void MaksumuistutusMuodostaja::vastakirjaus(Tosite* tosite, const Euro &euro, int era, const QDate& pvm, int vastatili)
+void MaksumuistutusMuodostaja::vastakirjaus(Tosite* tosite, const Euro& euro, int era, const QDate& pvm, int vastatili)
 {
     TositeVienti vienti;
     vienti.setEra(era);
     vienti.setPvm(pvm);
-    vienti.setTili( vastatili );
+    vienti.setTili(vastatili);
     vienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::VASTAKIRJAUS);
     vienti.setKumppani(tosite->kumppani());
     vienti.setSelite(tosite->otsikko());

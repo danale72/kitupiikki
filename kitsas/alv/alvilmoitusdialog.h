@@ -34,22 +34,20 @@ class AlvIlmoitusDialog;
  *
  * Käytetään AlvIlmoitusDialogi::teeAlvIlmoitus() -funktiolla
  */
-class AlvIlmoitusDialog : public QDialog
-{
+class AlvIlmoitusDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit AlvIlmoitusDialog(QWidget *parent = nullptr);
+    explicit AlvIlmoitusDialog(QWidget* parent = nullptr);
     ~AlvIlmoitusDialog();
 
-public:    
+public:
     void accept() override;
     void reject() override;
 
 private:
-
-    Ui::AlvIlmoitusDialog *ui;
-    RaportinKirjoittaja *kirjoittaja;
+    Ui::AlvIlmoitusDialog* ui;
+    RaportinKirjoittaja* kirjoittaja;
 
     /**
      * @brief Kirjoittaa raporttiin väliotsikon
@@ -63,7 +61,6 @@ private:
      */
     void luku(const QString& nimike, qlonglong senttia, bool viiva = false);
 
-
     void tarkastaKelpo();
     void paivitaHuojennus();
 
@@ -75,7 +72,7 @@ public slots:
 
 protected:
     void laskemaTallennettu();
-    AlvLaskelma *laskelma_;
+    AlvLaskelma* laskelma_;
 };
 
 #endif // ALVILMOITUSDIALOG_H

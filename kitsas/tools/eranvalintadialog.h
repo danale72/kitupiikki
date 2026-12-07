@@ -26,12 +26,11 @@ namespace Ui {
 class EranValintaDialog;
 }
 
-class EranValintaDialog : public QDialog
-{
+class EranValintaDialog : public QDialog {
     Q_OBJECT
 
-public:    
-    explicit EranValintaDialog(QWidget *parent = nullptr);
+public:
+    explicit EranValintaDialog(QWidget* parent = nullptr);
     virtual ~EranValintaDialog();
 
     virtual QVariantMap valittu() const;
@@ -45,7 +44,7 @@ protected:
     virtual void paivitaNykyinen();
 
 protected:
-    Ui::EranValintaDialog *ui;
+    Ui::EranValintaDialog* ui;
     EraProxyModel* proxy_;
     int nykyinen_ = 0;
 };

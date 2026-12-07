@@ -31,11 +31,10 @@ class QLineEdit;
  *
  * Asetukset tallennetaan tälle koneelle, ei kirjanpitoon.
  */
-class VeroSetusDialog : public QDialog
-{
+class VeroSetusDialog : public QDialog {
     Q_OBJECT
 public:
-    explicit VeroSetusDialog(QWidget *parent = nullptr);
+    explicit VeroSetusDialog(QWidget* parent = nullptr);
 
     void accept() override;
 

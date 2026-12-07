@@ -6,11 +6,10 @@
 class BannerModel;
 
 namespace Ui {
-  class BannerMaaritys;
+class BannerMaaritys;
 }
 
-class BannerMaaritys : public MaaritysWidget
-{
+class BannerMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     BannerMaaritys();

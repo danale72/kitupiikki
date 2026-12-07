@@ -26,16 +26,14 @@ class KpDateEdit;
  * @brief Delegaatti, joka vaatii kirjauksen samalle tilikaudelle kuin
  * sille annettu QDateEdit
  */
-class PvmDelegaatti : public QItemDelegate
-{
+class PvmDelegaatti : public QItemDelegate {
     Q_OBJECT
 public:
-    PvmDelegaatti(QObject *parent = nullptr);
+    PvmDelegaatti(QObject* parent = nullptr);
 
-    QWidget* createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const;
-
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const;
 };
 
 #endif // PVMDELEGAATTI_H

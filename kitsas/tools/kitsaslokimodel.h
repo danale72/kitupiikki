@@ -19,19 +19,19 @@
 
 #include <QAbstractTableModel>
 
-class KitsasLokiModel : public QAbstractTableModel
-{
+class KitsasLokiModel : public QAbstractTableModel {
     Q_OBJECT
 
     class LokiRivi {
     public:
         LokiRivi();
         LokiRivi(QtMsgType type, const QMessageLogContext& context, const QString& message);
-        QtMsgType type() const { return type_;}
-        QString fileName() const { return file_;}
-        QString functionName() const { return funktio_;}
-        int line() const { return line_;}
-        QString message() const { return message_;}
+        QtMsgType type() const { return type_; }
+        QString fileName() const { return file_; }
+        QString functionName() const { return funktio_; }
+        int line() const { return line_; }
+        QString message() const { return message_; }
+
     private:
         QtMsgType type_;
         QString file_;
@@ -40,15 +40,15 @@ class KitsasLokiModel : public QAbstractTableModel
         QString message_;
     };
 
-
 public:
-
-    enum {FILE, LINE, MESSAGE};
-    enum {MAXLINES = 1024};
-    enum {TypeRole = Qt::UserRole  };
+    enum { FILE,
+        LINE,
+        MESSAGE };
+    enum { MAXLINES = 1024 };
+    enum { TypeRole = Qt::UserRole };
 
     static void alusta();
-    static KitsasLokiModel* instanssi() { return instanssi__;};
+    static KitsasLokiModel* instanssi() { return instanssi__; };
     static void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& message);
 
     static void setLoggingToFile(const QString& filename);
@@ -57,12 +57,12 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    void append(const LokiRivi& rivi);    
+    void append(const LokiRivi& rivi);
 
     void copyAll();
     QVariantList asList() const;
@@ -70,15 +70,14 @@ public:
 private:
     static QString levelText(QtMsgType type);
 
-    KitsasLokiModel(QObject *parent = nullptr);
+    KitsasLokiModel(QObject* parent = nullptr);
     static KitsasLokiModel* instanssi__;
 
     static QIcon colorFilledIcon(const QColor& color);
-    static QColor levelColor(QtMsgType type);    
+    static QColor levelColor(QtMsgType type);
 
     QString filename_;
     QList<LokiRivi> loki_;
-
 };
 
 #endif // KITSASLOKIMODEL_H

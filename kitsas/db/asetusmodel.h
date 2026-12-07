@@ -33,11 +33,10 @@
  * Tyhjä arvo (tai nolla) tarkoittaa, että kyseinen asetus poistetaan
  *
  */
-class AsetusModel : public QObject
-{
+class AsetusModel : public QObject {
     Q_OBJECT
 public:
-    explicit AsetusModel(QObject *parent);
+    explicit AsetusModel(QObject* parent);
 
     enum Asetukset {
         AlvVelvollinen /** AlvVelvollinen - Maksaa arvonlisäveroa */,
@@ -64,7 +63,7 @@ public:
         LaskuKateistili,
         LaskuEnnakkosaatavaTili,
         LaskuSaatavaTili,
-        EnnakkoAlvTili,        
+        EnnakkoAlvTili,
         LaskuMaksuaika,
         EmailSaate,
         LaskuPeruskorko,
@@ -120,7 +119,6 @@ public:
         NaytaLaskunTulostusPvm
     };
 
-
     /**
      * @brief Palauttaa asetuksen annetulla avaimella
      * @param avain Haettava avain
@@ -143,7 +141,7 @@ public:
     QDate pvm(const QString& avain, const QDate oletus = QDate()) const;
     QDate pvm(int tunnus, const QDate& oletus = QDate()) const;
 
-    void aseta(const QString &avain, const QDate& pvm);
+    void aseta(const QString& avain, const QDate& pvm);
 
     bool onko(const QString& avain) const;
     bool onko(int tunnus) const;
@@ -159,8 +157,8 @@ public:
 
     QColor vari(int tunnus, const QColor oletus = QColor(Qt::darkGray));
 
-    qulonglong isoluku(const QString &avain, qulonglong oletusarvo = 0) const;
-    void aseta(const QString &avain, int luku);
+    qulonglong isoluku(const QString& avain, qulonglong oletusarvo = 0) const;
+    void aseta(const QString& avain, int luku);
     void aseta(int tunnus, int luku);
     void aseta(const QString& avain, qulonglong luku);
 
@@ -174,23 +172,20 @@ public:
     QStringList kielet() const;
     QString kieli(const QString& lyhenne) const;
 
-    void lataa(const QVariantMap &lista);
+    void lataa(const QVariantMap& lista);
     void tyhjenna() { asetukset_.clear(); }
 
-    QString nimi() const { return asetus(AsetusModel::OrganisaatioNimi);}
-    QString ytunnus() const { return asetus(AsetusModel::Ytunnus);}
-    QString uid() const { return asetus(AsetusModel::UID);}
+    QString nimi() const { return asetus(AsetusModel::OrganisaatioNimi); }
+    QString ytunnus() const { return asetus(AsetusModel::Ytunnus); }
+    QString uid() const { return asetus(AsetusModel::UID); }
 
 signals:
     void asetusMuuttui();
 
-
 protected:
-    QHash<QString,QString> asetukset_;
+    QHash<QString, QString> asetukset_;
 
-    static std::map<int,QString> avaimet__;
-
-
+    static std::map<int, QString> avaimet__;
 };
 
 #endif // ASETUSMODEL_H

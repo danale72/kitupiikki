@@ -20,29 +20,35 @@
 #include "kiertomodel.h"
 #include "db/tositetyyppimodel.h"
 
-KiertoSelausModel::KiertoSelausModel(QObject *parent)
+KiertoSelausModel::KiertoSelausModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
-
 }
 
 QVariant KiertoSelausModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( orientation == Qt::Horizontal && role == Qt::DisplayRole) {
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
         switch (section) {
-        case TILA: return tr("Tila");
-        case KIERTO: return tr("Kierto");
-        case PVM: return tr("Pvm");
-        case ERAPVM: return tr("Eräpäivä");
-        case SUMMA: return tr("Summa");
-        case KUMPPANI: return tr("Toimittaja");
-        case OTSIKKO: return tr("Otsikko");
+        case TILA:
+            return tr("Tila");
+        case KIERTO:
+            return tr("Kierto");
+        case PVM:
+            return tr("Pvm");
+        case ERAPVM:
+            return tr("Eräpäivä");
+        case SUMMA:
+            return tr("Summa");
+        case KUMPPANI:
+            return tr("Toimittaja");
+        case OTSIKKO:
+            return tr("Otsikko");
         }
     }
     return QVariant();
 }
 
-int KiertoSelausModel::rowCount(const QModelIndex &parent) const
+int KiertoSelausModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -50,7 +56,7 @@ int KiertoSelausModel::rowCount(const QModelIndex &parent) const
     return lista_.count();
 }
 
-int KiertoSelausModel::columnCount(const QModelIndex &parent) const
+int KiertoSelausModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -58,38 +64,46 @@ int KiertoSelausModel::columnCount(const QModelIndex &parent) const
     return 7;
 }
 
-QVariant KiertoSelausModel::data(const QModelIndex &index, int role) const
+QVariant KiertoSelausModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     const QVariantMap& map = lista_.at(index.row()).toMap();
 
-    if( role == Qt::EditRole || role == Qt::DisplayRole) {
+    if (role == Qt::EditRole || role == Qt::DisplayRole) {
         switch (index.column()) {
-        case TILA: return Tosite::tilateksti(map.value("tila").toInt());
-        case KIERTO: return kp()->kierrot()->nimi(map.value("kierto").toInt());
-        case PVM: return map.value("pvm").toDate();
-        case ERAPVM: return map.value("erapvm").toDate();
+        case TILA:
+            return Tosite::tilateksti(map.value("tila").toInt());
+        case KIERTO:
+            return kp()->kierrot()->nimi(map.value("kierto").toInt());
+        case PVM:
+            return map.value("pvm").toDate();
+        case ERAPVM:
+            return map.value("erapvm").toDate();
         case SUMMA:
-            if( role == Qt::EditRole)
+            if (role == Qt::EditRole)
                 return map.value("summa").toDouble();
-            return QString("%L1 €").arg(map.value("summa").toDouble(),0,'f',2);
-        case KUMPPANI: return map.value("kumppaninimi");
+            return QString("%L1 €").arg(map.value("summa").toDouble(), 0, 'f', 2);
+        case KUMPPANI:
+            return map.value("kumppaninimi");
         case OTSIKKO: {
-            if( map.value("otsikko").toString().isEmpty() && !map.value("laskunumero").toString().isEmpty())
+            if (map.value("otsikko").toString().isEmpty() && !map.value("laskunumero").toString().isEmpty())
                 return tr("Lasku %1").arg(map.value("laskunumero").toString());
-            return map.value("otsikko"); }
+            return map.value("otsikko");
         }
-    } else if( role == Qt::DecorationRole) {
+        }
+    } else if (role == Qt::DecorationRole) {
         switch (index.column()) {
-        case TILA: return Tosite::tilakuva(map.value("tila").toInt());
-        case KIERTO: return kp()->tositeTyypit()->kuvake(map.value("tyyppi").toInt());
+        case TILA:
+            return Tosite::tilakuva(map.value("tila").toInt());
+        case KIERTO:
+            return kp()->tositeTyypit()->kuvake(map.value("tyyppi").toInt());
         }
-    } else if( role == Qt::ForegroundRole && index.column() == ERAPVM) {
-        if(  kp()->paivamaara() > map.value("erapvm").toDate())
-            return QColor(Qt::red);                
-    } else if( role == IdRooli) {
+    } else if (role == Qt::ForegroundRole && index.column() == ERAPVM) {
+        if (kp()->paivamaara() > map.value("erapvm").toDate())
+            return QColor(Qt::red);
+    } else if (role == IdRooli) {
         return map.value("id").toInt();
     }
 
@@ -98,8 +112,8 @@ QVariant KiertoSelausModel::data(const QModelIndex &index, int role) const
 
 void KiertoSelausModel::lataa()
 {
-    KpKysely *kysely = kpk( kaikki_ ? "/kierrot/kaikki" : "/kierrot/tyolista");
-    connect( kysely, &KpKysely::vastaus, this, &KiertoSelausModel::saapuu);
+    KpKysely* kysely = kpk(kaikki_ ? "/kierrot/kaikki" : "/kierrot/tyolista");
+    connect(kysely, &KpKysely::vastaus, this, &KiertoSelausModel::saapuu);
     kysely->kysy();
 }
 
@@ -109,7 +123,7 @@ void KiertoSelausModel::naytaKaikki(bool nayta)
     lataa();
 }
 
-void KiertoSelausModel::saapuu(QVariant *data)
+void KiertoSelausModel::saapuu(QVariant* data)
 {
     beginResetModel();
     lista_ = data->toList();

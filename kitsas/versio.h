@@ -17,7 +17,6 @@
 #ifndef VERSIO_H
 #define VERSIO_H
 
-
 /**
   @file Kitsaan version määrittely
 
@@ -25,7 +24,7 @@
 */
 
 #define KITSAS_VERSIO "6.0.0"
-#define KITSAS_BUILD  "A"
+#define KITSAS_BUILD "A"
 
 // #define KITSAS_PORTABLE  // Windowsin Portable-versiossa (ei asenneta)
 // #define KITSAS_DEVEL

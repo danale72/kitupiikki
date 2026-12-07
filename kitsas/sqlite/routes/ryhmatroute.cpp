@@ -16,18 +16,16 @@
 */
 #include "ryhmatroute.h"
 
-
-RyhmatRoute::RyhmatRoute(SqlModel *model) :
-    SQLiteRoute(model, "/ryhmat")
+RyhmatRoute::RyhmatRoute(SqlModel* model)
+    : SQLiteRoute(model, "/ryhmat")
 {
-
 }
 
-QVariant RyhmatRoute::get(const QString &polku, const QUrlQuery &/*urlquery*/)
+QVariant RyhmatRoute::get(const QString& polku, const QUrlQuery& /*urlquery*/)
 {
     QSqlQuery kysely(db());
 
-    if( polku.isEmpty()) {
+    if (polku.isEmpty()) {
         kysely.exec("SELECT id, nimi FROM Ryhma ORDER BY nimi");
         return resultList(kysely);
     }
@@ -38,23 +36,23 @@ QVariant RyhmatRoute::get(const QString &polku, const QUrlQuery &/*urlquery*/)
     return resultMap(kysely);
 }
 
-QVariant RyhmatRoute::post(const QString &/*polku*/, const QVariant &data)
+QVariant RyhmatRoute::post(const QString& /*polku*/, const QVariant& data)
 {
     QVariantMap map = data.toMap();
     QVariantMap kopio(map);
 
-    QSqlQuery kysely(db());    
+    QSqlQuery kysely(db());
     kysely.prepare("INSERT INTO Ryhma(nimi,json) VALUES (?,?)");
     kysely.addBindValue(map.take("nimi"));
     kysely.addBindValue(mapToJson(map));
-    if(!kysely.exec()) {        
+    if (!kysely.exec()) {
         throw SQLiteVirhe(kysely);
     }
     kopio.insert("id", kysely.lastInsertId());
     return kopio;
 }
 
-QVariant RyhmatRoute::put(const QString &polku, const QVariant &data)
+QVariant RyhmatRoute::put(const QString& polku, const QVariant& data)
 {
     QVariantMap map = data.toMap();
     QVariantMap kopio(map);
@@ -66,13 +64,13 @@ QVariant RyhmatRoute::put(const QString &polku, const QVariant &data)
     kysely.addBindValue(polku.toInt());
     kysely.addBindValue(map.take("nimi"));
     kysely.addBindValue(mapToJson(map));
-    if(!kysely.exec()) {        
+    if (!kysely.exec()) {
         throw SQLiteVirhe(kysely);
     }
     return kopio;
 }
 
-QVariant RyhmatRoute::doDelete(const QString &polku)
+QVariant RyhmatRoute::doDelete(const QString& polku)
 {
     QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("DELETE FROM Ryhma WHERE id=?"));

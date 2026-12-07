@@ -19,7 +19,6 @@
 
 EraMap::EraMap()
 {
-
 }
 
 EraMap::EraMap(int id)
@@ -27,15 +26,14 @@ EraMap::EraMap(int id)
     insert("id", id);
 }
 
-EraMap::EraMap(const QVariantMap &map) :
-    QVariantMap(map)
+EraMap::EraMap(const QVariantMap& map)
+    : QVariantMap(map)
 {
-
 }
 
 Euro EraMap::saldo() const
 {
-    if( contains("saldo"))
+    if (contains("saldo"))
         return Euro::fromVariant(value("saldo"));
     else
         return Euro::fromVariant(value("avoin"));
@@ -43,19 +41,18 @@ Euro EraMap::saldo() const
 
 QIcon EraMap::tyyppiKuvake() const
 {
-    return kuvakeTyypilla( eratyyppi());
+    return kuvakeTyypilla(eratyyppi());
 }
 
 int EraMap::eratyyppi() const
 {
-    if( id() > 0)
+    if (id() > 0)
         return Lasku;
     else
         return id() % 10;
 }
 
-
-EraMap EraMap::AsiakasEra(int id, const QString &nimi)
+EraMap EraMap::AsiakasEra(int id, const QString& nimi)
 {
     EraMap map;
     map.insert("id", -10 * id - 3);
@@ -68,19 +65,24 @@ EraMap EraMap::AsiakasEra(int id, const QString &nimi)
 
 QIcon EraMap::kuvakeTyypilla(int tyyppi)
 {
-    switch( tyyppi ) {
-    case Asiakas: return QIcon(":/pic/mies.png");
-    case Huoneisto: return QIcon(":/pic/talo.png");
-    case Lasku: return QIcon(":/pic/lasku.png");
-    case Uusi: return QIcon(":/pic/lisaa.png");
-    default: return QIcon(":/pic/tyhja.png");
+    switch (tyyppi) {
+    case Asiakas:
+        return QIcon(":/pic/mies.png");
+    case Huoneisto:
+        return QIcon(":/pic/talo.png");
+    case Lasku:
+        return QIcon(":/pic/lasku.png");
+    case Uusi:
+        return QIcon(":/pic/lisaa.png");
+    default:
+        return QIcon(":/pic/tyhja.png");
     }
 }
 
 QIcon EraMap::kuvakeIdlla(int eraid)
 {
-    if( eraid > 0)
+    if (eraid > 0)
         return kuvakeTyypilla(Lasku);
     else
-        return kuvakeTyypilla( eraid % 10 );
+        return kuvakeTyypilla(eraid % 10);
 }

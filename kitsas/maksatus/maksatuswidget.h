@@ -11,11 +11,10 @@ class Maksatus;
 class Tosite;
 class MaksutModel;
 
-class MaksatusWidget : public QWidget
-{
+class MaksatusWidget : public QWidget {
     Q_OBJECT
 public:
-    MaksatusWidget(Tosite* tosite, QWidget *parent = nullptr);
+    MaksatusWidget(Tosite* tosite, QWidget* parent = nullptr);
     ~MaksatusWidget();
 
     void reload();
@@ -28,11 +27,9 @@ private:
 
     void rejectPayment();
 
-
     Ui::Maksatus* ui;
     MaksutModel* model_;
     Tosite* tosite_;
-
 };
 
 #endif // MAKSATUSWIDGET_H

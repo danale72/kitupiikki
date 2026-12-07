@@ -26,22 +26,20 @@
 
 Tilikausi::Tilikausi()
 {
-
 }
 
-Tilikausi::Tilikausi(QVariantMap data) :
-    KantaVariantti (data)
+Tilikausi::Tilikausi(QVariantMap data)
+    : KantaVariantti(data)
 {
     alkaa_ = data_.take("alkaa").toDate();
     paattyy_ = data_.take("loppuu").toDate();
 }
 
-Tilikausi::Tilikausi(const QDate &alkaa, const QDate &paattyy)
+Tilikausi::Tilikausi(const QDate& alkaa, const QDate& paattyy)
 {
     alkaa_ = alkaa;
     paattyy_ = paattyy;
 }
-
 
 QDateTime Tilikausi::arkistoitu() const
 {
@@ -55,7 +53,7 @@ QString Tilikausi::arkistopolku() const
 
 QString Tilikausi::uusiArkistopolku() const
 {
-    return kp()->settings()->value("arkistopolku/" + kp()->asetukset()->uid() ).toString() + "/" + arkistoHakemistoNimi();
+    return kp()->settings()->value("arkistopolku/" + kp()->asetukset()->uid()).toString() + "/" + arkistoHakemistoNimi();
 }
 
 QDateTime Tilikausi::viimeinenPaivitys() const
@@ -63,7 +61,7 @@ QDateTime Tilikausi::viimeinenPaivitys() const
     QDateTime tositteet = arvo("paivitetty").toDateTime();
     QDateTime tpaatos = arvo("tilinpaatos").toDateTime();
 
-    if( tpaatos.isValid() && tpaatos > tositteet)
+    if (tpaatos.isValid() && tpaatos > tositteet)
         return tpaatos;
     return tositteet;
 }
@@ -71,23 +69,22 @@ QDateTime Tilikausi::viimeinenPaivitys() const
 QString Tilikausi::kausivaliTekstina() const
 {
     return QString("%1 - %2")
-            .arg( alkaa().toString("dd.MM.yyyy"),
-                paattyy().toString("dd.MM.yyyy"));
+        .arg(alkaa().toString("dd.MM.yyyy"),
+            paattyy().toString("dd.MM.yyyy"));
 }
 
 Tilikausi::TilinpaatosTila Tilikausi::tilinpaatoksenTila()
 {
-    if( paattyy() == kp()->asetukset()->pvm("TilinavausPvm") )
+    if (paattyy() == kp()->asetukset()->pvm("TilinavausPvm"))
         return EILAADITATILINAVAUKSELLE;
 
-    if( pvm("vahvistettu").isValid())
+    if (pvm("vahvistettu").isValid())
         return VAHVISTETTU;
-    else if( !str("tilinpaatosteksti").isEmpty())
+    else if (!str("tilinpaatosteksti").isEmpty())
         return KESKEN;
     else
         return ALOITTAMATTA;
 }
-
 
 int Tilikausi::henkilosto()
 {
@@ -96,9 +93,9 @@ int Tilikausi::henkilosto()
 
 QString Tilikausi::arkistoHakemistoNimi() const
 {
-    if( alkaa().month() == 1 && alkaa().day() == 1)
+    if (alkaa().month() == 1 && alkaa().day() == 1)
         return alkaa().toString("yyyy");
-    else if( alkaa().day() == 1)
+    else if (alkaa().day() == 1)
         return alkaa().toString("yyyy-MM");
     else
         return alkaa().toString("yyyy-MM-dd");
@@ -111,23 +108,23 @@ Tilikausi::Saannosto Tilikausi::pienuus()
     int mikroehdot = 0;
     int pienehdot = 0;
 
-    if( tase() > 35000000)
+    if (tase() > 35000000)
         mikroehdot++;
-    if( liikevaihto() > 70000000)
+    if (liikevaihto() > 70000000)
         mikroehdot++;
-    if( henkilosto() > 10)
+    if (henkilosto() > 10)
         mikroehdot++;
 
-    if( tase() > 600000000)
+    if (tase() > 600000000)
         pienehdot++;
-    if( liikevaihto() > 1200000000)
+    if (liikevaihto() > 1200000000)
         pienehdot++;
-    if( henkilosto() > 50)
+    if (henkilosto() > 50)
         pienehdot++;
 
-    if( mikroehdot <= 1)
+    if (mikroehdot <= 1)
         return MIKROYRITYS;
-    else if(pienehdot <= 1)
+    else if (pienehdot <= 1)
         return PIENYRITYS;
     else
         return YRITYS;
@@ -136,32 +133,32 @@ Tilikausi::Saannosto Tilikausi::pienuus()
 int Tilikausi::pieniElinkeinonharjoittaja()
 {
     int ehdot = 0;
-    if( tase() > 10000000)
+    if (tase() > 10000000)
         ehdot++;
-    if( liikevaihto() > 200000)
+    if (liikevaihto() > 200000)
         ehdot++;
-    if( henkilosto() > 3)
+    if (henkilosto() > 3)
         ehdot++;
 
     return ehdot;
 }
 
-void Tilikausi::asetaKausitunnus(const QString &kausitunnus)
+void Tilikausi::asetaKausitunnus(const QString& kausitunnus)
 {
     kausitunnus_ = kausitunnus;
 }
 
-void Tilikausi::asetaAlkaa(const QDate &pvm)
+void Tilikausi::asetaAlkaa(const QDate& pvm)
 {
     alkaa_ = pvm;
 }
 
-void Tilikausi::asetaPaattyy(const QDate &pvm)
+void Tilikausi::asetaPaattyy(const QDate& pvm)
 {
     paattyy_ = pvm;
 }
 
-void Tilikausi::tallenna(const QDate &vanhaPvm)
+void Tilikausi::tallenna(const QDate& vanhaPvm)
 {
     kp()->tilikaudet()->tallenna(*this, vanhaPvm);
 }
@@ -184,8 +181,7 @@ QVariantMap Tilikausi::data() const
     return map;
 }
 
-bool Tilikausi::kuuluuko(const QDate &pvm) const
+bool Tilikausi::kuuluuko(const QDate& pvm) const
 {
     return pvm >= alkaa_ && pvm <= paattyy_;
 }
-

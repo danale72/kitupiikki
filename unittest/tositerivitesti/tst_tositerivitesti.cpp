@@ -18,8 +18,7 @@
 
 #include "model/tositerivi.h"
 
-class TositeRiviTesti : public QObject
-{
+class TositeRiviTesti : public QObject {
     Q_OBJECT
 
 public:
@@ -36,17 +35,14 @@ private slots:
 
     void ahintanetto1();
     void ahinta1();
-
 };
 
 TositeRiviTesti::TositeRiviTesti()
 {
-
 }
 
 TositeRiviTesti::~TositeRiviTesti()
 {
-
 }
 
 void TositeRiviTesti::nettosumma1()
@@ -55,7 +51,7 @@ void TositeRiviTesti::nettosumma1()
     rivi.setANetto(10.0);
     rivi.setMyyntiKpl(5.0);
 
-    QCOMPARE( Euro::fromDouble(rivi.nettoYhteensa()).cents(), 5000  );
+    QCOMPARE(Euro::fromDouble(rivi.nettoYhteensa()).cents(), 5000);
 }
 
 void TositeRiviTesti::summa1()
@@ -64,7 +60,7 @@ void TositeRiviTesti::summa1()
     rivi.setANetto(10.0);
     rivi.setMyyntiKpl(5.0);
 
-    QCOMPARE( rivi.bruttoYhteensa().cents(), 5000 );
+    QCOMPARE(rivi.bruttoYhteensa().cents(), 5000);
 }
 
 void TositeRiviTesti::summa2()
@@ -75,7 +71,7 @@ void TositeRiviTesti::summa2()
     rivi.setAlvKoodi(11);
     rivi.setAlvProsentti(24.0);
 
-    QCOMPARE(rivi.bruttoYhteensa().cents(), 12400 );
+    QCOMPARE(rivi.bruttoYhteensa().cents(), 12400);
 }
 
 void TositeRiviTesti::summa3()
@@ -85,7 +81,7 @@ void TositeRiviTesti::summa3()
     rivi.setMyyntiKpl(10.0);
     rivi.setAleProsentti(25);
 
-    QCOMPARE( rivi.bruttoYhteensa().cents(), 75000 );
+    QCOMPARE(rivi.bruttoYhteensa().cents(), 75000);
 }
 
 void TositeRiviTesti::summa4()
@@ -95,7 +91,7 @@ void TositeRiviTesti::summa4()
     rivi.setMyyntiKpl(10);
     rivi.setEuroAlennus(Euro("50.00"));
 
-    QCOMPARE( rivi.bruttoYhteensa(), Euro(45000) );
+    QCOMPARE(rivi.bruttoYhteensa(), Euro(45000));
 }
 
 void TositeRiviTesti::hyvitys1()
@@ -104,7 +100,7 @@ void TositeRiviTesti::hyvitys1()
     rivi.setANetto(100.0);
     rivi.setMyyntiKpl(-1.0);
 
-    QCOMPARE(rivi.bruttoYhteensa().cents(),-10000);
+    QCOMPARE(rivi.bruttoYhteensa().cents(), -10000);
 }
 
 void TositeRiviTesti::ahintanetto1()
@@ -112,21 +108,19 @@ void TositeRiviTesti::ahintanetto1()
     TositeRivi rivi;
     rivi.setMyyntiKpl(5.0);
     rivi.setNettoYhteensa(100.0);
-    QCOMPARE( Euro::fromDouble(rivi.aNetto()).cents(), 2000);
+    QCOMPARE(Euro::fromDouble(rivi.aNetto()).cents(), 2000);
 }
 
 void TositeRiviTesti::ahinta1()
 {
-    TositeRivi rivi;    
+    TositeRivi rivi;
     rivi.setAlvKoodi(11);
     rivi.setAlvProsentti(24.0);
     rivi.setMyyntiKpl(2.0);
     rivi.setBruttoYhteensa(Euro("124.00"));
 
-    QCOMPARE( Euro::fromDouble(rivi.aNetto()).cents(), 5000);
+    QCOMPARE(Euro::fromDouble(rivi.aNetto()).cents(), 5000);
 }
-
-
 
 QTEST_APPLESS_MAIN(TositeRiviTesti)
 

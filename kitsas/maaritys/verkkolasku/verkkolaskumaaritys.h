@@ -21,15 +21,12 @@
 #include <QVariant>
 
 namespace Ui {
-    class Finvoicevalinnat;
+class Finvoicevalinnat;
 }
 
-
-class VerkkolaskuMaaritys : public MaaritysWidget
-{
+class VerkkolaskuMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
-
     enum {
         EIKAYTOSSA = 0,
         PAIKALLINEN = 1,
@@ -55,7 +52,7 @@ protected:
     void velho();
 
 private:
-    Ui::Finvoicevalinnat *ui;
+    Ui::Finvoicevalinnat* ui;
     QVariantMap maventaInfo_;
 };
 

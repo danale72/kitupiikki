@@ -21,8 +21,7 @@
 #include "../../kitsas/validator/ibanvalidator.h"
 #include "../../kitsas/validator/maksuviestivalidator.h"
 
-class ValidatorTest : public QObject
-{
+class ValidatorTest : public QObject {
     Q_OBJECT
 
 public:
@@ -34,17 +33,14 @@ private slots:
     void test_maksuViesti_validate();
     void test_maksuViesti_fixup();
     void test_maksuViesti_unicodeLetter();
-
 };
 
 ValidatorTest::ValidatorTest()
 {
-
 }
 
 ValidatorTest::~ValidatorTest()
 {
-
 }
 
 void ValidatorTest::test_iban()

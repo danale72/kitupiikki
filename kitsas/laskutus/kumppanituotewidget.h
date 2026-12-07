@@ -29,15 +29,20 @@ class QSortFilterProxyModel;
 class VakioViiteModel;
 class HuoneistoModel;
 
-class KumppaniTuoteWidget : public QWidget
-{
+class KumppaniTuoteWidget : public QWidget {
     Q_OBJECT
 
 public:
-    explicit KumppaniTuoteWidget(QWidget *parent = nullptr);
+    explicit KumppaniTuoteWidget(QWidget* parent = nullptr);
     ~KumppaniTuoteWidget();
 
-    enum { REKISTERI, ASIAKKAAT, TOIMITTAJAT, TUOTTEET, VAKIOVIITTEET, HUONEISTOT, RYHMAT };
+    enum { REKISTERI,
+        ASIAKKAAT,
+        TOIMITTAJAT,
+        TUOTTEET,
+        VAKIOVIITTEET,
+        HUONEISTOT,
+        RYHMAT };
 
 public slots:
     void nayta(int valilehti);
@@ -62,9 +67,9 @@ signals:
     void ryhmaValittu(int ryhma);
 
 private:
-    Ui::KumppaniTuoteWidget *ui;
+    Ui::KumppaniTuoteWidget* ui;
 
-    QSortFilterProxyModel *proxy_;
+    QSortFilterProxyModel* proxy_;
     AsiakkaatModel* asiakkaat_;
     VakioViiteModel* vakioviitteet_;
     HuoneistoModel* huoneistot_;

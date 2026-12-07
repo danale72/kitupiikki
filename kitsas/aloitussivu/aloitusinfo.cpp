@@ -3,25 +3,24 @@
 
 AloitusInfo::AloitusInfo()
 {
-
 }
 
 QString AloitusInfo::toHtml() const
 {
     QString ulos = QString("<table class=%1 width='100%'><tr>").arg(luokka_);
 
-    if( !kuva_.isEmpty()) {
+    if (!kuva_.isEmpty()) {
         ulos.append(QString("<td width='80px'><img src=\"qrc:/pic/%1\" width=64 height=64></td><td>").arg(kuva_));
     }
 
     ulos.append("\n<td class=content width='100%'><h3>");
-    if(!linkki_.isEmpty()){
+    if (!linkki_.isEmpty()) {
         ulos.append(QString("<a href=\"%1\">").arg(linkki_));
     }
 
     ulos.append(otsikko_);
 
-    if( !linkki_.isEmpty()) {
+    if (!linkki_.isEmpty()) {
         ulos.append("</a>");
     }
 
@@ -29,12 +28,12 @@ QString AloitusInfo::toHtml() const
 
     ulos.append(teksti_);
 
-    if( !ohjelinkki_.isEmpty()) {
+    if (!ohjelinkki_.isEmpty()) {
         ulos.append(QString(" <a href=\"ohje:/%1\">%2</a>").arg(ohjelinkki_, Kirjanpito::tr("Ohje")));
     }
     ulos.append("</p></td>");
 
-    if( !notifyId_.isEmpty()) {
+    if (!notifyId_.isEmpty()) {
         ulos.append("<td width='32px' class='sulkuruksi'><a href='close:" + notifyId_ + "'><img src=\'qrc:/pic/close.svg\' width=32 height=32></a></td>");
     }
 
@@ -42,7 +41,7 @@ QString AloitusInfo::toHtml() const
     return ulos;
 }
 
-AloitusInfo::AloitusInfo(const QVariantMap &map)
+AloitusInfo::AloitusInfo(const QVariantMap& map)
 {
     luokka_ = map.value("type").toString();
     otsikko_ = map.value("title").toString();
@@ -50,11 +49,15 @@ AloitusInfo::AloitusInfo(const QVariantMap &map)
     linkki_ = map.value("link").toString();
     kuva_ = map.value("image").toString();
     ohjelinkki_ = map.value("help").toString();
-
 }
 
-AloitusInfo::AloitusInfo(const QString &luokka, const QString &otsikko, const QString &teksti, const QString &linkki, const QString kuva, const QString ohjelinkki, const QString id) :
-    luokka_{luokka}, otsikko_{otsikko}, teksti_{teksti}, linkki_{linkki}, kuva_{kuva}, ohjelinkki_{ohjelinkki}, notifyId_{id}
+AloitusInfo::AloitusInfo(const QString& luokka, const QString& otsikko, const QString& teksti, const QString& linkki, const QString kuva, const QString ohjelinkki, const QString id)
+    : luokka_ { luokka }
+    , otsikko_ { otsikko }
+    , teksti_ { teksti }
+    , linkki_ { linkki }
+    , kuva_ { kuva }
+    , ohjelinkki_ { ohjelinkki }
+    , notifyId_ { id }
 {
-
 }

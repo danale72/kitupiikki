@@ -17,30 +17,30 @@
 #include "laskutaulutilioteproxylla.h"
 #include "tiliotemodel.h"
 
-LaskuTauluTilioteProxylla::LaskuTauluTilioteProxylla(QObject *parent, TilioteModel *tiliote) :
-    LaskuTauluModel (parent), tiliote_(tiliote)
+LaskuTauluTilioteProxylla::LaskuTauluTilioteProxylla(QObject* parent, TilioteModel* tiliote)
+    : LaskuTauluModel(parent)
+    , tiliote_(tiliote)
 {
-    connect( tiliote, &TilioteModel::dataChanged, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
-    connect( tiliote, &TilioteModel::rowsInserted, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
-    connect( tiliote, &TilioteModel::rowsRemoved, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
-    connect( tiliote, &TilioteModel::modelReset, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
-    connect( this, &LaskuTauluTilioteProxylla::modelReset, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
+    connect(tiliote, &TilioteModel::dataChanged, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
+    connect(tiliote, &TilioteModel::rowsInserted, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
+    connect(tiliote, &TilioteModel::rowsRemoved, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
+    connect(tiliote, &TilioteModel::modelReset, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
+    connect(this, &LaskuTauluTilioteProxylla::modelReset, this, &LaskuTauluTilioteProxylla::paivitaSuoritukset);
 }
 
-QVariant LaskuTauluTilioteProxylla::data(const QModelIndex &index, int role) const
+QVariant LaskuTauluTilioteProxylla::data(const QModelIndex& index, int role) const
 {
-    if( ( role == Qt::DisplayRole || role == Qt::EditRole) && index.column() == MAKSAMATTA)  {
+    if ((role == Qt::DisplayRole || role == Qt::EditRole) && index.column() == MAKSAMATTA) {
         Euro avoinna = Euro(LaskuTauluModel::data(index, LaskuTauluModel::AvoinnaRooli).toString());
         int eraId = LaskuTauluModel::data(index, EraIdRooli).toInt();
 
-        if( eraId > 0)  // Huoneistoissa sun muissa voi laskuja tulla enemmänkin ;)
+        if (eraId > 0) // Huoneistoissa sun muissa voi laskuja tulla enemmänkin ;)
             avoinna = avoinna - suoritukset_.value(eraId);
 
-        if( role != Qt::DisplayRole)
+        if (role != Qt::DisplayRole)
             return avoinna.cents();
         else
             return avoinna.display(false);
-
     }
 
     return LaskuTauluModel::data(index, role);
@@ -52,25 +52,25 @@ void LaskuTauluTilioteProxylla::paivitaSuoritukset()
 
     suoritukset_.clear();
 
-    for(int i=0; i < tiliote_->rowCount(); i++) {
+    for (int i = 0; i < tiliote_->rowCount(); i++) {
         const QModelIndex& index = tiliote_->index(i, TilioteRivi::EURO);
 
         const int eraId = index.data(TilioteRivi::EraIdRooli).toInt();
         const Euro euro = Euro::fromVariant(index.data(TilioteRivi::EuroRooli));
 
-        if( eraId <= 0 || !euro)
+        if (eraId <= 0 || !euro)
             continue;
 
-        Euro suoritus  = ostoja_ ? Euro::Zero - euro : euro;
-        suoritukset_.insert( eraId, suoritus + suoritukset_.value(eraId, Euro::Zero));
+        Euro suoritus = ostoja_ ? Euro::Zero - euro : euro;
+        suoritukset_.insert(eraId, suoritus + suoritukset_.value(eraId, Euro::Zero));
     }
-    if( rowCount() > 0) {
-        emit dataChanged( index(0, MAKSAMATTA),
-                          index(rowCount()-1, MAKSAMATTA ));
+    if (rowCount() > 0) {
+        emit dataChanged(index(0, MAKSAMATTA),
+            index(rowCount() - 1, MAKSAMATTA));
     }
 }
 
-void LaskuTauluTilioteProxylla::tietoSaapuu(QVariant *var)
+void LaskuTauluTilioteProxylla::tietoSaapuu(QVariant* var)
 {
     LaskuTauluModel::tietoSaapuu(var);
     paivitaSuoritukset();

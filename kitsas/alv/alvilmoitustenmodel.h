@@ -32,16 +32,17 @@ class AlvKaudet;
 /**
  * @brief Tehtyjen arvonlisäilmoitusten model
  */
-class AlvIlmoitustenModel : public QAbstractTableModel
-{
+class AlvIlmoitustenModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    enum Sarake
-    {
-        ALKAA, PAATTYY, ERAPVM, VERO, TILA
+    enum Sarake {
+        ALKAA,
+        PAATTYY,
+        ERAPVM,
+        VERO,
+        TILA
     };
-    enum
-    {
+    enum {
         TositeIdRooli = Qt::UserRole,
         PaattyyRooli = Qt::UserRole + 1,
         EraPvmRooli = Qt::UserRole + 2,
@@ -51,13 +52,13 @@ public:
         MaksettavaRooli = Qt::UserRole + 6
     };
 
-    AlvIlmoitustenModel(QObject *parent = nullptr);
+    AlvIlmoitustenModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent=QModelIndex()) const;
-    int columnCount(const QModelIndex &parent=QModelIndex()) const;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
+    QVariant data(const QModelIndex& index, int role) const;
 
     qlonglong marginaalialijaama(const QDate& paiva, int kanta) const;
     bool onkoIlmoitettu(const QDate& paiva) const;
@@ -69,9 +70,9 @@ public:
      * @param loppupaiva Verokauden viimeinen päivä
      * @return
      */
-    QDate erapaiva(const QDate& loppupaiva) const;    
+    QDate erapaiva(const QDate& loppupaiva) const;
 
-    AlvKaudet* kaudet() { return kaudet_;}
+    AlvKaudet* kaudet() { return kaudet_; }
 
 public slots:
     void lataa();
@@ -105,15 +106,15 @@ protected:
         AlvIlmoitusTieto();
         AlvIlmoitusTieto(const QVariantMap& data);
 
-        int tositeId() const { return tositeId_;}
-        QDate alkaa() const { return alkaa_;}
-        QDate paattyy() const { return paattyy_;}
-        Euro maksettava() const { return maksettava_;}
-        QVariantMap marginaaliAliJaama() const { return marginaaliAliJaama_;}
-        QDateTime ilmoitettu() const { return ilmoitettu_;}
-        bool muokattu() const { return muokattu_;}
-        bool tarkistettu() const { return tarkistettu_;}
-        QVariantMap koodit() const { return koodit_;}
+        int tositeId() const { return tositeId_; }
+        QDate alkaa() const { return alkaa_; }
+        QDate paattyy() const { return paattyy_; }
+        Euro maksettava() const { return maksettava_; }
+        QVariantMap marginaaliAliJaama() const { return marginaaliAliJaama_; }
+        QDateTime ilmoitettu() const { return ilmoitettu_; }
+        bool muokattu() const { return muokattu_; }
+        bool tarkistettu() const { return tarkistettu_; }
+        QVariantMap koodit() const { return koodit_; }
 
         QVariantMap map() const;
 
@@ -139,7 +140,6 @@ protected:
     QSet<int> tarkistusYritetty_;
     bool tarkistusTallennettu_ = false;
     bool tarkistetaan_ = false;
-
 };
 
 #endif // ALVILMOITUSTENMODEL_H

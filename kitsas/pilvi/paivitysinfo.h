@@ -6,14 +6,12 @@
 #include "aloitussivu/aloitusinfot.h"
 #include <QNetworkReply>
 
-class PaivitysInfo : public QObject, public PalvelunKertoja, public AloitusInfot
-{
+class PaivitysInfo : public QObject, public PalvelunKertoja, public AloitusInfot {
     Q_OBJECT
 
 protected:
-
 public:
-    explicit PaivitysInfo(QObject *parent = nullptr);    
+    explicit PaivitysInfo(QObject* parent = nullptr);
     static QDate buildDate();
 
 signals:

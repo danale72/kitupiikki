@@ -17,15 +17,14 @@
 #include "yhdistakumppaniin.h"
 #include "ui_yhdistakumppaniin.h"
 
-
 #include "db/kirjanpito.h"
 #include <QPushButton>
 
-YhdistaKumppaniin::YhdistaKumppaniin(AsiakkaatModel* model, int id, const QString &nimi, QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::YhdistaKumppaniin),
-    id_(id),
-    nimi_(nimi)
+YhdistaKumppaniin::YhdistaKumppaniin(AsiakkaatModel* model, int id, const QString& nimi, QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::YhdistaKumppaniin)
+    , id_(id)
+    , nimi_(nimi)
 {
     ui->setupUi(this);
 
@@ -37,8 +36,8 @@ YhdistaKumppaniin::YhdistaKumppaniin(AsiakkaatModel* model, int id, const QStrin
     proxy->setSourceModel(model);
     ui->view->setModel(proxy);
 
-    connect( ui->sopivatCheck, &QCheckBox::toggled, this, &YhdistaKumppaniin::suodata);
-    connect( ui->view->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] { this->ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(this->ui->view->currentIndex().isValid()); });
+    connect(ui->sopivatCheck, &QCheckBox::toggled, this, &YhdistaKumppaniin::suodata);
+    connect(ui->view->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] { this->ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(this->ui->view->currentIndex().isValid()); });
 }
 
 YhdistaKumppaniin::~YhdistaKumppaniin()
@@ -54,8 +53,8 @@ void YhdistaKumppaniin::accept()
     map.insert("vanha", id_);
     map.insert("uusi", ui->view->currentIndex().data(AsiakkaatModel::IdRooli).toInt());
 
-    KpKysely* kysely = kpk("/kumppanit/yhdista",KpKysely::POST);
-    connect( kysely, &KpKysely::vastaus, this, &YhdistaKumppaniin::valmis);
+    KpKysely* kysely = kpk("/kumppanit/yhdista", KpKysely::POST);
+    connect(kysely, &KpKysely::vastaus, this, &YhdistaKumppaniin::valmis);
     kysely->kysy(map);
 }
 

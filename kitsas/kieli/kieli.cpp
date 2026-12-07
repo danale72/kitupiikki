@@ -18,30 +18,23 @@
 
 Kieli::Kieli()
 {
-
 }
 
-Kieli::Kieli(const QString &lyhenne, const QString &nimi) :
-    lyhenne_(lyhenne), nimi_(nimi)
+Kieli::Kieli(const QString& lyhenne, const QString& nimi)
+    : lyhenne_(lyhenne)
+    , nimi_(nimi)
 {
-
 }
-
-
 
 const QString Kieli::lyhenne() const
 {
     return lyhenne_;
 }
 
-
-
 const QString Kieli::nimi() const
 {
     return nimi_;
 }
-
-
 
 const QString Kieli::lippu() const
 {

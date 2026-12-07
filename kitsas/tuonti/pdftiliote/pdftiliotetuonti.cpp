@@ -26,23 +26,21 @@
 #include "tuonti/pdf/pdfrivi.h"
 #include "tuonti/pdf/pdfpala.h"
 
-
 namespace Tuonti {
 
-PdfTilioteTuonti::PdfTilioteTuonti() :
-    otsake_(this)
+PdfTilioteTuonti::PdfTilioteTuonti()
+    : otsake_(this)
 {
-
 }
 
-QVariantMap PdfTilioteTuonti::tuo(PdfTiedosto *tiedosto)
-{        
+QVariantMap PdfTilioteTuonti::tuo(PdfTiedosto* tiedosto)
+{
     // Luetaan rivi kerrallaan ;)
 
     tila_ = ALKU;
-    for(int s = 0; s < tiedosto->sivumaara(); s++) {
+    for (int s = 0; s < tiedosto->sivumaara(); s++) {
         PdfSivu* sivu = tiedosto->sivu(s);
-        for(int r = 0; r < sivu->riveja(); r++ ) {
+        for (int r = 0; r < sivu->riveja(); r++) {
             PdfRivi* rivi = sivu->rivi(r);
             lueRivi(rivi);
         }
@@ -57,75 +55,72 @@ QVariantMap PdfTilioteTuonti::map() const
 {
     QVariantMap map;
     map.insert("tyyppi", TILIOTETYYPPI);
-    if( iban_.isValid())
+    if (iban_.isValid())
         map.insert("iban", iban_.valeitta());
-    if( !kausiTeksti_.isEmpty())
+    if (!kausiTeksti_.isEmpty())
         map.insert("kausitunnus", kausiTeksti_);
-    if( alkupvm_.isValid()) {
+    if (alkupvm_.isValid()) {
         map.insert("alkupvm", alkupvm_);
         map.insert("loppupvm", loppupvm_);
     }
     map.insert("tapahtumat", tapahtumat_);
     return map;
-
 }
 
+void PdfTilioteTuonti::lueRivi(PdfRivi* rivi)
+{
 
-void PdfTilioteTuonti::lueRivi(PdfRivi *rivi)
-{    
-
-    if( tila_ == ALKU)
+    if (tila_ == ALKU)
         lueAlkuRivi(rivi);
-    if( tila_ == OTSAKE)
+    if (tila_ == OTSAKE)
         lueOtsakeRivi(rivi);
-    if( tila_ == TAULU)
+    if (tila_ == TAULU)
         lueTaulukkoRivi(rivi);
-    if( tila_ == TOINENSIVU)
+    if (tila_ == TOINENSIVU)
         lueToisenAlkua(rivi);
 }
 
-void PdfTilioteTuonti::lueAlkuRivi(PdfRivi *rivi)
+void PdfTilioteTuonti::lueAlkuRivi(PdfRivi* rivi)
 {
-    if( otsake_.alkaakoOtsake(rivi)) {
-       tila_ = OTSAKE;
+    if (otsake_.alkaakoOtsake(rivi)) {
+        tila_ = OTSAKE;
     } else {
         const QString& teksti = rivi->teksti();
 
-        if( !iban_.isValid()) {
+        if (!iban_.isValid()) {
             QRegularExpressionMatch ibanMats = omaIbanRe__.match(teksti);
-            if( ibanMats.hasMatch()) {
+            if (ibanMats.hasMatch()) {
                 Iban iban(ibanMats.captured());
-                if(iban.isValid()) {
+                if (iban.isValid()) {
                     iban_ = iban;
                 }
             }
         }
-        if( kausiTeksti_.isEmpty()) {
+        if (kausiTeksti_.isEmpty()) {
             QRegularExpressionMatch mats = kauttaRe__.match(teksti);
-            if( mats.hasMatch()) {
+            if (mats.hasMatch()) {
                 kausiTeksti_ = mats.captured();
             }
         }
-        if( !alkupvm_.isValid()) {
+        if (!alkupvm_.isValid()) {
             QRegularExpressionMatch valiMats = valiReViivalla__.match(teksti);
             int alkuvuosi = valiMats.captured("v1").toInt();
             int loppuvuosi = valiMats.captured("v2").toInt();
-            if( !alkuvuosi )
+            if (!alkuvuosi)
                 alkuvuosi = loppuvuosi;
-            if( alkuvuosi < 2000)
+            if (alkuvuosi < 2000)
                 alkuvuosi += 2000;
-            if( loppuvuosi < 2000)
+            if (loppuvuosi < 2000)
                 loppuvuosi += 2000;
-            alkupvm_ = QDate( alkuvuosi, valiMats.captured("k1").toInt(), valiMats.captured("p1").toInt() ) ;
-            loppupvm_ = QDate( loppuvuosi, valiMats.captured("k2").toInt(), valiMats.captured("p2").toInt());
-         }
-
+            alkupvm_ = QDate(alkuvuosi, valiMats.captured("k1").toInt(), valiMats.captured("p1").toInt());
+            loppupvm_ = QDate(loppuvuosi, valiMats.captured("k2").toInt(), valiMats.captured("p2").toInt());
+        }
     }
 }
 
 void PdfTilioteTuonti::lueOtsakeRivi(PdfRivi* rivi)
 {
-    if( rivi->teksti().contains(numeroRe__) ) {
+    if (rivi->teksti().contains(numeroRe__)) {
         qDebug() << otsake_.debugInfo();
         tila_ = TAULU;
     } else {
@@ -133,31 +128,27 @@ void PdfTilioteTuonti::lueOtsakeRivi(PdfRivi* rivi)
     }
 }
 
-void PdfTilioteTuonti::lueTaulukkoRivi(PdfRivi *rivi)
+void PdfTilioteTuonti::lueTaulukkoRivi(PdfRivi* rivi)
 {
     PdfPala* pala = rivi->pala();
     const QString& teksti = rivi->teksti();
 
-    // Ensin pitäisi tarkistaa, mennäänkö taulukosta ulos    
-    if(( pala->vasen() > 500 ||
-       (otsake_.indeksiSijainnilla(pala->vasen()) == 0 &&
-        pala->teksti().contains(pieniRe__)))
-            && !teksti.contains("Kirjauspäivä", Qt::CaseInsensitive)
-            && !teksti.startsWith("Registr. dag", Qt::CaseInsensitive)
-            && !pala->teksti().startsWith("SALDO", Qt::CaseInsensitive) ) {
+    // Ensin pitäisi tarkistaa, mennäänkö taulukosta ulos
+    if ((pala->vasen() > 500 || (otsake_.indeksiSijainnilla(pala->vasen()) == 0 && pala->teksti().contains(pieniRe__)))
+        && !teksti.contains("Kirjauspäivä", Qt::CaseInsensitive)
+        && !teksti.startsWith("Registr. dag", Qt::CaseInsensitive)
+        && !pala->teksti().startsWith("SALDO", Qt::CaseInsensitive)) {
         tila_ = LOPPU;
         return;
     }
-    for(const auto& txt : jatkuuTekstit__) {
-        if(teksti.contains(txt, Qt::CaseInsensitive)) {
+    for (const auto& txt : jatkuuTekstit__) {
+        if (teksti.contains(txt, Qt::CaseInsensitive)) {
             tila_ = LOPPU;
             return;
         }
     }
 
-
-    if(teksti.contains("KIRJAUSPÄIVÄ", Qt::CaseInsensitive) ||
-       teksti.contains("REGISTR. DAG", Qt::CaseInsensitive)) {
+    if (teksti.contains("KIRJAUSPÄIVÄ", Qt::CaseInsensitive) || teksti.contains("REGISTR. DAG", Qt::CaseInsensitive)) {
         kirjausPvm_ = OteRivi::strPvm(teksti, loppupvm_);
         nykyinenValmis();
         return;
@@ -166,13 +157,11 @@ void PdfTilioteTuonti::lueTaulukkoRivi(PdfRivi *rivi)
     // Tekstin lukeminen ja taulukkosarakkeisiin sijoittaminen
     // Taulukoiden laittaminen paikoilleen
     kasitteleTaulukkoRivi(rivi);
-
-
 }
 
-void PdfTilioteTuonti::lueToisenAlkua(PdfRivi *rivi)
+void PdfTilioteTuonti::lueToisenAlkua(PdfRivi* rivi)
 {
-    if( otsake_.tarkastaRivi(rivi))
+    if (otsake_.tarkastaRivi(rivi))
         tila_ = TAULU;
 }
 
@@ -181,9 +170,8 @@ void PdfTilioteTuonti::kasitteleTaulukkoRivi(PdfRivi* rivi)
     PdfPala* pala = rivi->pala();
 
     // Tarkastetaan, onko tässä euroja
-    while(pala) {
-        if( otsake_.tyyppi(pala->vasen() + 5) == TilioteOtsake::EURO ||
-            otsake_.tyyppi(pala->oikea() - 5) == TilioteOtsake::EURO) {
+    while (pala) {
+        if (otsake_.tyyppi(pala->vasen() + 5) == TilioteOtsake::EURO || otsake_.tyyppi(pala->oikea() - 5) == TilioteOtsake::EURO) {
             nykyinenValmis();
         }
         pala = pala->seuraava();
@@ -192,34 +180,32 @@ void PdfTilioteTuonti::kasitteleTaulukkoRivi(PdfRivi* rivi)
     // Aloitetaan alusta
     pala = rivi->pala();
 
-    if( !rivilla_ && otsake_.indeksiSijainnilla(pala->vasen()) > 0 ) {
+    if (!rivilla_ && otsake_.indeksiSijainnilla(pala->vasen()) > 0) {
         // Aloittavaan riviin tarvitaan tavaraa vasemmasta laidasta
         return;
     }
 
-    while( pala ) {
+    while (pala) {
         QString teksti = pala->teksti();
-        if( otsake_.sarakkeita() && pala->vasen() < otsake_.sarake(0).alku() && pala->korkeus() > 72) {
+        if (otsake_.sarakkeita() && pala->vasen() < otsake_.sarake(0).alku() && pala->korkeus() > 72) {
             // Vasemman laidan tekstiä
             qDebug() << "Vasemmalla " << teksti << " " << pala->korkeus();
-        } else if( teksti.length() > 3) {
+        } else if (teksti.length() > 3) {
             TilioteOtsake::Tyyppi alkuTyyppi = otsake_.tyyppi(pala->vasen() + 5);
             TilioteOtsake::Tyyppi loppuTyyppi = otsake_.tyyppi(pala->oikea() - 5);
 
-            if(alkuTyyppi != loppuTyyppi && alkuTyyppi != TilioteOtsake::OHITA) {
-                if(alkuTyyppi == TilioteOtsake::EURO) {
+            if (alkuTyyppi != loppuTyyppi && alkuTyyppi != TilioteOtsake::OHITA) {
+                if (alkuTyyppi == TilioteOtsake::EURO) {
                     int indeksi = teksti.indexOf(aakkosRe__);
                     nykyinen_.kasittele(teksti.left(indeksi), alkuTyyppi, rivilla_, loppupvm_);
                     nykyinen_.kasittele(teksti.mid(indeksi), loppuTyyppi, rivilla_, loppupvm_);
                 } else {
                     int indeksi = teksti.indexOf(" ");
                     nykyinen_.kasittele(teksti.left(indeksi), alkuTyyppi, rivilla_, loppupvm_);
-                    nykyinen_.kasittele(teksti.mid(indeksi+1), loppuTyyppi, rivilla_, loppupvm_);
+                    nykyinen_.kasittele(teksti.mid(indeksi + 1), loppuTyyppi, rivilla_, loppupvm_);
                 }
-            } else if(loppuTyyppi == TilioteOtsake::TUNTEMATON) {
-                while( pala->seuraava() &&
-                       otsake_.tyyppi(pala->seuraava()->vasen()+5) == TilioteOtsake::TUNTEMATON &&
-                       otsake_.tyyppi(pala->seuraava()->oikea()-5) == TilioteOtsake::TUNTEMATON) {
+            } else if (loppuTyyppi == TilioteOtsake::TUNTEMATON) {
+                while (pala->seuraava() && otsake_.tyyppi(pala->seuraava()->vasen() + 5) == TilioteOtsake::TUNTEMATON && otsake_.tyyppi(pala->seuraava()->oikea() - 5) == TilioteOtsake::TUNTEMATON) {
                     pala = pala->seuraava();
                     teksti.append(" " + pala->teksti());
                 }
@@ -235,20 +221,22 @@ void PdfTilioteTuonti::kasitteleTaulukkoRivi(PdfRivi* rivi)
 
 void PdfTilioteTuonti::nykyinenValmis()
 {
-    if( nykyinen_.valmis()) {
+    if (nykyinen_.valmis()) {
         QVariantMap map = nykyinen_.map(kirjausPvm_);
-        if(!map.isEmpty()) {
+        if (!map.isEmpty()) {
             tapahtumat_.append(map);
             const QDate pvm = map.value("pvm").toDate();
-            if( !alkupvm_.isValid() || pvm < alkupvm_) alkupvm_ = pvm;
-            if( !loppupvm_.isValid() || pvm > loppupvm_) loppupvm_ = pvm;
+            if (!alkupvm_.isValid() || pvm < alkupvm_)
+                alkupvm_ = pvm;
+            if (!loppupvm_.isValid() || pvm > loppupvm_)
+                loppupvm_ = pvm;
         } else {
             ;
         }
     } else {
-//        qWarning() <<  "!EI VALMIS!" << kirjausPvm_.toString("dd.MM.yyyy") << "  " << nykyinen_.euro().display(true) << "  "
-//                  << nykyinen_.arkistotunnus();
-    }    
+        //        qWarning() <<  "!EI VALMIS!" << kirjausPvm_.toString("dd.MM.yyyy") << "  " << nykyinen_.euro().display(true) << "  "
+        //                  << nykyinen_.arkistotunnus();
+    }
     nykyinen_.tyhjenna();
     rivilla_ = 0;
 }
@@ -262,7 +250,7 @@ QRegularExpression PdfTilioteTuonti::pieniRe__("[a-z]");
 QRegularExpression PdfTilioteTuonti::aakkosRe__("[A-Za-z]");
 
 std::vector<QString> PdfTilioteTuonti::jatkuuTekstit__ = {
-    "Postiosoite","LUOTTAMUKSELLINEN. Tämä viesti sisältää luottamuksellista tietoa ja on tarkoitettu vain valtuutetulle vastaanottajalle"
+    "Postiosoite", "LUOTTAMUKSELLINEN. Tämä viesti sisältää luottamuksellista tietoa ja on tarkoitettu vain valtuutetulle vastaanottajalle"
 };
 
 }

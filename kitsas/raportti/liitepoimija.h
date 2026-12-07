@@ -27,15 +27,15 @@
 class QPagedPaintDevice;
 class QPainter;
 
-
-class LiitePoimija : public QObject
-{
+class LiitePoimija : public QObject {
     Q_OBJECT
 public:
-    enum PoimintaRajaus { Kaikki, Tulot, Menot};
-    LiitePoimija(const QString kieli, int dpi = 175, QObject *parent = nullptr);
+    enum PoimintaRajaus { Kaikki,
+        Tulot,
+        Menot };
+    LiitePoimija(const QString kieli, int dpi = 175, QObject* parent = nullptr);
 
-    void poimi(const QDate& alkaa, const QDate& paattyy, int tili=-1, int kohdennus=-1, PoimintaRajaus rajaus = Kaikki);
+    void poimi(const QDate& alkaa, const QDate& paattyy, int tili = -1, int kohdennus = -1, PoimintaRajaus rajaus = Kaikki);
 
 protected:
     void viennitSaapuu(QVariant* data);
@@ -54,7 +54,7 @@ signals:
 private:
     QQueue<int> tositeJono_;
     QVariantMap nykyTosite_;
-    QQueue<QPair<int,QString>> liiteJono_;
+    QQueue<QPair<int, QString>> liiteJono_;
 
     QString kieli_;
     QString tiedosto_;
@@ -63,13 +63,12 @@ private:
     int tulostettu_ = 0;
     PoimintaRajaus rajaus_ = Kaikki;
 
-    QPagedPaintDevice *device;
-    QPainter *painter = nullptr;
+    QPagedPaintDevice* device;
+    QPainter* painter = nullptr;
 
     QPdfDocument* pdfDoc_;
     QByteArray bytes_;
     QBuffer* puskuri_;
-
 };
 
 #endif // LIITEPOIMIJA_H

@@ -8,9 +8,7 @@
 
 class RaportinLaatija;
 
-
-class LaatijanRaportti : public QObject
-{
+class LaatijanRaportti : public QObject {
     Q_OBJECT
 public:
     LaatijanRaportti(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
@@ -18,9 +16,8 @@ public:
     virtual void laadi() = 0;
     virtual QString nimi() const;
 
-    RaportinKirjoittaja raportinKirjoittaja() const { return rk;}
-    RaporttiValinnat valinnat() const { return valinnat_;}
-
+    RaportinKirjoittaja raportinKirjoittaja() const { return rk; }
+    RaporttiValinnat valinnat() const { return valinnat_; }
 
 protected:
     void valmis();
@@ -33,12 +30,12 @@ protected:
 
 protected:
     RaportinKirjoittaja rk;
+
 private:
     RaporttiValinnat valinnat_;
     QString kielikoodi_;
 
 signals:
-
 };
 
 #endif // LAATIJANRAPORTTI_H

@@ -23,16 +23,18 @@
 
 // TÄMÄ PITÄNEE VIELÄ UUDISTAA VOI EI SENTÄÄN !!!!
 
-class LaskuAlvCombo : public QComboBox
-{
+class LaskuAlvCombo : public QComboBox {
     Q_OBJECT
 public:
-    enum AsiakasVeroLaji { KAIKKI, EU, KOTIMAA, YKSITYINEN };
+    enum AsiakasVeroLaji { KAIKKI,
+        EU,
+        KOTIMAA,
+        YKSITYINEN };
 
     LaskuAlvCombo(QWidget* parent = nullptr);
 
     void alusta(AsiakasVeroLaji asiakasVerolaji = KAIKKI, int alvkoodi = AlvKoodi::EIALV,
-                bool ennakkolasku = false, const QDate& pvm = QDate());
+        bool ennakkolasku = false, const QDate& pvm = QDate());
 
     void aseta(int alvkoodi, double alvprosentti = 0.0);
 

@@ -37,11 +37,11 @@ namespace Vero {
  */
 struct Asetukset {
     Ymparisto ymparisto = TESTI;
-    QString varmenne;       ///< Polku asiakasvarmenteeseen (PEM)
-    QString avain;          ///< Polku varmenteen yksityiseen avaimeen (PEM)
-    QString ohjelmaId;      ///< Vero-SoftwareId
-    QString ohjelmaAvain;   ///< Vero-SoftwareKey
-    QString tilitoimisto;   ///< Tilitoimiston Y-tunnus (GetToken-valtuutettu), tyhjänä varmenteen CN
+    QString varmenne; ///< Polku asiakasvarmenteeseen (PEM)
+    QString avain; ///< Polku varmenteen yksityiseen avaimeen (PEM)
+    QString ohjelmaId; ///< Vero-SoftwareId
+    QString ohjelmaAvain; ///< Vero-SoftwareKey
+    QString tilitoimisto; ///< Tilitoimiston Y-tunnus (GetToken-valtuutettu), tyhjänä varmenteen CN
 
     /// Ovatko kaikki yhteyteen tarvittavat tiedot annettu
     bool kokonainen() const;
@@ -55,6 +55,6 @@ struct Asetukset {
     void tallenna(QSettings* settings) const;
 };
 
-}   // namespace Vero
+} // namespace Vero
 
 #endif // VEROASETUKSET_H

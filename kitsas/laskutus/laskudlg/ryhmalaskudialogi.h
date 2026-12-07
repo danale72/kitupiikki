@@ -23,8 +23,7 @@
 
 class RyhmalaskuTab;
 
-class RyhmaLaskuDialogi : public RivillinenLaskuDialogi
-{
+class RyhmaLaskuDialogi : public RivillinenLaskuDialogi {
     Q_OBJECT
 public:
     RyhmaLaskuDialogi(Tosite* tosite, QWidget* parent = nullptr);

@@ -64,7 +64,7 @@ struct LoydettyTosite {
     bool virhe = false;
 };
 
-}   // namespace Vero
+} // namespace Vero
 
 /**
  * @brief Vero-tositteiden luonti, päivitys ja haku
@@ -72,12 +72,11 @@ struct LoydettyTosite {
  * Kaikki kutsut ovat asynkronisia ja kulkevat Kitsaan normaalin Tosite- ja
  * KpKysely-rajapinnan kautta, joten sama koodi toimii SQLite- ja Postgres-kirjanpidossa.
  */
-class VeroTosite
-{
+class VeroTosite {
 public:
     /// Hakee viitteellä tositteen, jonka tila on kirjanpidossa. Ei löydy: id 0.
     static void etsi(QObject* konteksti, const QString& viite,
-                     const std::function<void(const Vero::LoydettyTosite&)>& valmis);
+        const std::function<void(const Vero::LoydettyTosite&)>& valmis);
 
     /**
      * @brief Luo uuden tositteen tai päivittää olemassa olevan
@@ -89,7 +88,7 @@ public:
      * @param tositeId 0 luo uuden tositteen
      */
     static void tallenna(QObject* konteksti, int tositeId, const Vero::TositeTiedot& tiedot,
-                         const Vero::TallennusValmis& valmis);
+        const Vero::TallennusValmis& valmis);
 };
 
 #endif // VEROTOSITE_H

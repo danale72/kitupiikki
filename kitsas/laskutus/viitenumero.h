@@ -19,10 +19,8 @@
 
 #include <QString>
 
-class ViiteNumero
-{
+class ViiteNumero {
 public:
-
     enum ViiteNumeroTyyppi {
         VIRHEELLINEN = 0,
         LASKU = 1,
@@ -36,8 +34,8 @@ public:
     ViiteNumero(ViiteNumeroTyyppi tyyppi, qlonglong kanta);
     ViiteNumero(ViiteNumeroTyyppi tyyppi, const QString& kanta);
 
-    ViiteNumeroTyyppi tyyppi() const { return tyyppi_;};
-    QString viite() const { return viitenumero_;}
+    ViiteNumeroTyyppi tyyppi() const { return tyyppi_; };
+    QString viite() const { return viitenumero_; }
 
     QString valeilla() const;
     QString rfviite() const;
@@ -52,10 +50,8 @@ protected:
     static ViiteNumeroTyyppi tyyppiMerkista(const QString& merkki);
 
 private:
-
     QString viitenumero_;
     ViiteNumeroTyyppi tyyppi_ = VIRHEELLINEN;
     QString kanta_;
-
 };
 #endif // VIITENUMERO_H

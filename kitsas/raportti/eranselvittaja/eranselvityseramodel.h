@@ -7,28 +7,31 @@
 #include "model/eramap.h"
 #include "db/tili.h"
 
-class EranSelvitysEraModel : public QAbstractTableModel
-{
+class EranSelvitysEraModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit EranSelvitysEraModel(QObject *parent = nullptr);
+    explicit EranSelvitysEraModel(QObject* parent = nullptr);
 
-    enum { PVM, KUMPPANI, SELITE, KAUSI, SALDO};
+    enum { PVM,
+        KUMPPANI,
+        SELITE,
+        KAUSI,
+        SALDO };
     enum { IdRooli = Qt::UserRole,
-           EraMapRooli = Qt::UserRole + 1
+        EraMapRooli = Qt::UserRole + 1
     };
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
     bool setData(const QModelIndex& index, const QVariant& value, int role) override;
 
     void load(const int tili, const QDate& date);

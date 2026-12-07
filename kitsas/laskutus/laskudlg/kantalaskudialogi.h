@@ -20,7 +20,6 @@
 #include <QDialog>
 #include <QVariantMap>
 
-
 #include "naytin/esikatseltava.h"
 
 class Tosite;
@@ -32,8 +31,7 @@ class LaskuDialogi;
 }
 
 class Lasku;
-class KantaLaskuDialogi : public QDialog, public Esikatseltava
-{
+class KantaLaskuDialogi : public QDialog, public Esikatseltava {
     Q_OBJECT
 public:
     KantaLaskuDialogi(Tosite* tosite, QWidget* parent = nullptr);
@@ -45,13 +43,12 @@ public:
     void tulosta(QPagedPaintDevice* printer) const override;
     virtual QString otsikko() const override;
 
-
 signals:
     void tallennettuValmiina();
     void alvTunnusVaihtui(const QString alvtunnus);
 
 protected:
-    Tosite* tosite() { return tosite_;}
+    Tosite* tosite() { return tosite_; }
 
     void teeConnectit();
     void alustaMaksutavat();
@@ -86,7 +83,7 @@ protected:
     virtual QString ohje() { return "laskutus/luominen/"; }
 
     QDate paivamaara() const;
-    void toimitusPaivaMuuttuu(const QDate &pvm);
+    void toimitusPaivaMuuttuu(const QDate& pvm);
 
     void kieliVaihtuu();
 
@@ -104,7 +101,7 @@ private:
     void verkkolaskuUrputus(const QString& viesti = QString());
 
 protected:
-    Ui::LaskuDialogi *ui;
+    Ui::LaskuDialogi* ui;
     Tosite* tosite_;
 
     int asiakasId_ = 0;
@@ -115,10 +112,7 @@ protected:
 
     QSortFilterProxyModel* proxy_;
 
-
     static QRegularExpression emailRe__;
-
 };
-
 
 #endif // KANTALASKUDIALOGI_H

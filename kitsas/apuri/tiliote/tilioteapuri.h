@@ -29,22 +29,21 @@ class TilioteApuri;
 
 class TilioteKirjaaja;
 
-class TilioteApuri : public ApuriWidget
-{
+class TilioteApuri : public ApuriWidget {
     Q_OBJECT
 public:
-    TilioteApuri(QWidget *parent = nullptr, Tosite* tosite = nullptr);
+    TilioteApuri(QWidget* parent = nullptr, Tosite* tosite = nullptr);
     virtual ~TilioteApuri() override;
 
     void tuo(QVariantMap map) override;
 
-    TilioteModel* model() { return model_;}
+    TilioteModel* model() { return model_; }
 
     QDate tiliotteenAlkupaiva() const;
     QDate tiliotteenLoppupaiva() const;
 
 public slots:
-     void salliMuokkaus(bool sallitaanko=true) override;
+    void salliMuokkaus(bool sallitaanko = true) override;
 
 protected:
     bool teeTositteelle() override;
@@ -66,23 +65,20 @@ protected slots:
     void laitaPaivat(const QDate& pvm);
 
     void kysyAlkusumma();
-    void alkusummaSaapuu(QVariant *data);
+    void alkusummaSaapuu(QVariant* data);
     void naytaHarmaat(bool nayta);
 
-
-
 private:
-    Ui::TilioteApuri *ui;
-    TilioteModel *model_;
-    TilioteKirjaaja *kirjaaja_;
+    Ui::TilioteApuri* ui;
+    TilioteModel* model_;
+    TilioteKirjaaja* kirjaaja_;
 
-    QSortFilterProxyModel *proxy_;
+    QSortFilterProxyModel* proxy_;
     Euro alkusaldo_;
     bool tuodaan_ = false;
     bool paivanlaitto_ = false;
 
     QVariantMap tilioteMap_;
-
 };
 
 #endif // TILIOTEAPURI_H

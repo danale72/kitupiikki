@@ -27,12 +27,11 @@ namespace Ui {
 class HuoneistoDialog;
 }
 
-class HuoneistoDialog : public QDialog
-{
+class HuoneistoDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit HuoneistoDialog(QWidget *parent = nullptr);
+    explicit HuoneistoDialog(QWidget* parent = nullptr);
     ~HuoneistoDialog();
 
     void lataa(int id);
@@ -46,7 +45,7 @@ protected:
     void poistaRivi();
 
 private:
-    Ui::HuoneistoDialog *ui;
+    Ui::HuoneistoDialog* ui;
 
     Huoneisto huoneisto_;
     QSortFilterProxyModel* proxy_;

@@ -19,19 +19,16 @@
 
 #include "kantalaskudialogi.h"
 
-class YksittainenLaskuDialogi : public KantaLaskuDialogi
-{
+class YksittainenLaskuDialogi : public KantaLaskuDialogi {
     Q_OBJECT
 public:
-    YksittainenLaskuDialogi(Tosite * tosite, QWidget* parent = nullptr);
+    YksittainenLaskuDialogi(Tosite* tosite, QWidget* parent = nullptr);
 
 protected:
     void tallenna(int tilaan) override;
     void tallennettu(QVariantMap tosite);
 
-    virtual void valmisteleTallennus() = 0;        
-
+    virtual void valmisteleTallennus() = 0;
 };
-
 
 #endif // YKSITTAINENLASKUDIALOGI_H

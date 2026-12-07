@@ -19,8 +19,7 @@
 
 #include <QString>
 
-class Iban
-{
+class Iban {
 public:
     Iban();
     Iban(const QString& tilinumero);
@@ -30,7 +29,7 @@ public:
     QString valeilla() const;
     QString valeitta() const;
 
-    bool isEmpty() const { return tilinumero_.isEmpty();}
+    bool isEmpty() const { return tilinumero_.isEmpty(); }
     bool isValid() const;
 
     static QString lisaaValit(const QString& iban);

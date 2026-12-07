@@ -19,8 +19,7 @@
 
 #include "eranvalintadialog.h"
 
-class HuoneistoEranValintaDialog : public EranValintaDialog
-{
+class HuoneistoEranValintaDialog : public EranValintaDialog {
     Q_OBJECT
 public:
     HuoneistoEranValintaDialog(int nykyinen = 0, QWidget* parent = nullptr);
@@ -32,7 +31,6 @@ protected:
 
 private:
     int nykyinen_ = 0;
-
 };
 
 #endif // HUONEISTOERANVALINTADIALOG_H

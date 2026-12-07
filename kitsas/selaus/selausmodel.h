@@ -36,28 +36,26 @@ class SQLiteModel;
  * @brief Koko selaukselle kerralla haetut lisätiedot (merkkaukset ja erät),
  * jottei jokaiselle riville tarvita omia kyselyitä
  */
-struct SelausApu
-{
+struct SelausApu {
     struct Era {
         int tyyppi = 0;
         int tunniste = 0;
         QString sarja;
         QDate pvm;
     };
-    QHash<int, QStringList> merkkaukset;   // vienti -> merkkausten nimet
-    QHash<int, Era> erat;                  // erän id -> erän tosite
-    QSet<int> avoimet;                     // erät, joiden saldo ei ole nolla
+    QHash<int, QStringList> merkkaukset; // vienti -> merkkausten nimet
+    QHash<int, Era> erat; // erän id -> erän tosite
+    QSet<int> avoimet; // erät, joiden saldo ei ole nolla
 };
 
-class SelausRivi
-{
+class SelausRivi {
 public:
-     SelausRivi(const QVariantMap& data, bool samakausi = false);
-     SelausRivi(QSqlQuery& data, bool samakausi, const SelausApu& apu);
+    SelausRivi(const QVariantMap& data, bool samakausi = false);
+    SelausRivi(QSqlQuery& data, bool samakausi, const SelausApu& apu);
 
-     QVariant data(int sarake, int role, bool alternateColor) const;
-     int getTili() const { return tili;}
-     QString getEtsi() const { return etsi;}
+    QVariant data(int sarake, int role, bool alternateColor) const;
+    int getTili() const { return tili; }
+    QString getEtsi() const { return etsi; }
 
 protected:
     void viimeistele();
@@ -90,14 +88,19 @@ protected:
 /**
  * @brief Selaussivun model vientien selaamiseen
  */
-class SelausModel : public QAbstractTableModel
-{
+class SelausModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-
-    enum SelausSarake
-    {
-        TOSITE, PVM, TILI, DEBET, KREDIT, KOHDENNUS, ALV,  KUMPPANI, SELITE
+    enum SelausSarake {
+        TOSITE,
+        PVM,
+        TILI,
+        DEBET,
+        KREDIT,
+        KOHDENNUS,
+        ALV,
+        KUMPPANI,
+        SELITE
     };
 
     enum {
@@ -108,13 +111,13 @@ public:
 
     SelausModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent) const;
-    int columnCount(const QModelIndex &parent) const;
+    int rowCount(const QModelIndex& parent) const;
+    int columnCount(const QModelIndex& parent) const;
 
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
+    QVariant data(const QModelIndex& index, int role) const;
 
-    void lataaSqlite(SQLiteModel *sqlite, const QDate& alkaa, const QDate& loppuu, int tili=0);
+    void lataaSqlite(SQLiteModel* sqlite, const QDate& alkaa, const QDate& loppuu, int tili = 0);
 
     int tili(int rivi) const;
     QString etsiTeksti(int rivi) const;
@@ -124,19 +127,18 @@ public:
     int selaustili() const { return tiliselaus_; }
 
 public slots:
-    void lataa(const QDate& alkaa, const QDate& loppuu, int tili=0);
+    void lataa(const QDate& alkaa, const QDate& loppuu, int tili = 0);
 
-    void tietoSaapuu(QVariant *map);
+    void tietoSaapuu(QVariant* map);
 
 protected:
     QSet<int> kaytetytTilit_;
     QList<SelausRivi> rivit_;
 
-//    QVariantList lista_;
+    //    QVariantList lista_;
     bool samakausi_ = false;
     int tiliselaus_ = 0;
     bool ladataan_ = false;
-
 };
 
 #endif // SELAUSMODEL_H

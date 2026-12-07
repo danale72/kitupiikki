@@ -25,11 +25,17 @@ class PdfRivi;
 class PdfPala;
 class PdfTilioteTuonti;
 
-class TilioteOtsake
-{
+class TilioteOtsake {
 public:
-    enum Tyyppi { TUNTEMATON, SAAJAMAKSAJA, SELITE, PVM,
-                  VIITE, ARKISTOTUNNUS, EURO, OHITA, YLEINEN};
+    enum Tyyppi { TUNTEMATON,
+        SAAJAMAKSAJA,
+        SELITE,
+        PVM,
+        VIITE,
+        ARKISTOTUNNUS,
+        EURO,
+        OHITA,
+        YLEINEN };
 
 protected:
     class Sarake {
@@ -37,9 +43,9 @@ protected:
         Sarake();
         Sarake(int alku, int loppu, Tyyppi tyyppi);
 
-        double alku() const { return alku_;}
-        double loppu() const { return loppu_;}
-        Tyyppi tyyppi() const { return tyyppi_;}
+        double alku() const { return alku_; }
+        double loppu() const { return loppu_; }
+        Tyyppi tyyppi() const { return tyyppi_; }
 
     private:
         int alku_;
@@ -48,14 +54,14 @@ protected:
     };
 
 public:
-    TilioteOtsake(PdfTilioteTuonti *tuonti);
+    TilioteOtsake(PdfTilioteTuonti* tuonti);
     bool alkaakoOtsake(PdfRivi* rivi);
     void kasitteleRivi(PdfRivi* rivi);
     bool tarkastaRivi(PdfRivi* rivi);
 
     int sarakkeita() const;
     Sarake sarake(int indeksi) const;
-    int rivia() const { return otsakeRivia_;}
+    int rivia() const { return otsakeRivia_; }
 
     int indeksiSijainnilla(int sijainti);
     Tyyppi tyyppi(int paikka);
@@ -70,8 +76,6 @@ protected:
     QList<Sarake> sarakkeet_;
     int otsakeRivia_ = 0;
     int tarkastusRivia_ = 0;
-
-
 };
 
 }

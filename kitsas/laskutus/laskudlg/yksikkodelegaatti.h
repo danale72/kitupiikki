@@ -20,17 +20,13 @@
 #include <QItemDelegate>
 #include "../yksikkomodel.h"
 
-class YksikkoDelegaatti : public QItemDelegate
-{
+class YksikkoDelegaatti : public QItemDelegate {
 public:
     YksikkoDelegaatti(QObject* parent = nullptr);
 
-    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const;
-
-
-
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const;
 };
 
 #endif // YKSIKKODELEGAATTI_H

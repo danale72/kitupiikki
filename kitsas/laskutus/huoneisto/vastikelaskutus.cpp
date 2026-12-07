@@ -23,31 +23,30 @@
 #include "model/tositerivit.h"
 #include "laskutus/laskudlg/rivivientigeneroija.h"
 
-
 #include <QPushButton>
 #include <QProgressDialog>
 
-VastikeLaskutus::VastikeLaskutus(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::VastikeLaskutus)
+VastikeLaskutus::VastikeLaskutus(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::VastikeLaskutus)
 {
     ui->setupUi(this);
 
     QDate date = QDate::currentDate();
     date = date.addMonths(1);
-    date = date.addDays( 1 - date.day() );
+    date = date.addDays(1 - date.day());
     ui->jaksoAlkaa->setDate(date);
-    ui->jaksoLoppuu->setDate( date.addMonths(12).addDays(-1) );
+    ui->jaksoLoppuu->setDate(date.addMonths(12).addDays(-1));
 
-    connect( &tosite_, &Tosite::laskuTallennettu, this, &VastikeLaskutus::laskutaSeuraava);
+    connect(&tosite_, &Tosite::laskuTallennettu, this, &VastikeLaskutus::laskutaSeuraava);
 }
 
-void VastikeLaskutus::laskuta(const QList<int> &huoneistot)
+void VastikeLaskutus::laskuta(const QList<int>& huoneistot)
 {
     jono_ << huoneistot;
     progress_ = new QProgressDialog(tr("Luodaan laskuja"),
-                                    tr("Peru"),
-                                    0, huoneistot.count() + 1);
+        tr("Peru"),
+        0, huoneistot.count() + 1);
     laskutaSeuraava();
 }
 
@@ -58,12 +57,12 @@ VastikeLaskutus::~VastikeLaskutus()
 
 void VastikeLaskutus::laskutaSeuraava()
 {
-    progress_->setValue( progress_->value() + 1 );
-    if( jono_.isEmpty()) {
-        emit kp()->onni(tr("Uudet laskut löytyvät Lähetettävät-välilehdeltä."));
-        progress_->setValue( progress_->maximum() );
+    progress_->setValue(progress_->value() + 1);
+    if (jono_.isEmpty()) {
+        emit kp() -> onni(tr("Uudet laskut löytyvät Lähetettävät-välilehdeltä."));
+        progress_->setValue(progress_->maximum());
         deleteLater();
-    } else if( progress_->wasCanceled()) {
+    } else if (progress_->wasCanceled()) {
         deleteLater();
     } else {
         int huoneistoId = jono_.dequeue();
@@ -73,24 +72,24 @@ void VastikeLaskutus::laskutaSeuraava()
     }
 }
 
-void VastikeLaskutus::laskutaHuoneisto(QVariant *data)
+void VastikeLaskutus::laskutaHuoneisto(QVariant* data)
 {
     huoneisto_ = data->toMap();
     int asiakas = huoneisto_.value("asiakas").toInt();
 
-    if( asiakas ) {
+    if (asiakas) {
         KpKysely* kysely = kpk(QString("/kumppanit/%1").arg(asiakas));
-        connect( kysely, &KpKysely::vastaus, this, &VastikeLaskutus::asiakasSaapuu);
+        connect(kysely, &KpKysely::vastaus, this, &VastikeLaskutus::asiakasSaapuu);
         kysely->kysy();
     } else {
         laskutaSeuraava();
     }
 }
 
-void VastikeLaskutus::asiakasSaapuu(QVariant *data)
+void VastikeLaskutus::asiakasSaapuu(QVariant* data)
 {
     alustaTosite();
-    asetaAsiakas( data->toMap());
+    asetaAsiakas(data->toMap());
     lisaaTuotteet();
 
     tosite_.tallennaLasku(Tosite::VALMISLASKU);
@@ -98,44 +97,42 @@ void VastikeLaskutus::asiakasSaapuu(QVariant *data)
 
 void VastikeLaskutus::alustaTosite()
 {
-    tosite_.nollaa( ui->laskuPvm->date(), TositeTyyppi::MYYNTILASKU );
-    tosite_.lasku().setLaskunpaiva( ui->laskuPvm->date() );
+    tosite_.nollaa(ui->laskuPvm->date(), TositeTyyppi::MYYNTILASKU);
+    tosite_.lasku().setLaskunpaiva(ui->laskuPvm->date());
     tosite_.lasku().setMaksutapa(Lasku::KUUKAUSITTAINEN);
     tosite_.lasku().setValvonta(Lasku::HUONEISTO);
-    tosite_.asetaOtsikko( ui->otsikko->text() );
-    tosite_.lasku().setOtsikko( ui->otsikko->text());
-    tosite_.lasku().setLisatiedot( ui->lisaTiedot->toPlainText());
+    tosite_.asetaOtsikko(ui->otsikko->text());
+    tosite_.lasku().setOtsikko(ui->otsikko->text());
+    tosite_.lasku().setLisatiedot(ui->lisaTiedot->toPlainText());
     tosite_.lasku().setSaate(ui->saate->toPlainText());
 
-    tosite_.lasku().setToimituspvm( ui->jaksoAlkaa->date() );
-    tosite_.lasku().setJaksopvm( ui->jaksoLoppuu->date());
+    tosite_.lasku().setToimituspvm(ui->jaksoAlkaa->date());
+    tosite_.lasku().setJaksopvm(ui->jaksoLoppuu->date());
     tosite_.lasku().setToistuvanErapaiva(ui->eraPvm->value());
 
     ViiteNumero viite(ViiteNumero::HUONEISTO, huoneisto_.value("id").toInt());
     tosite_.asetaViite(viite);
     tosite_.lasku().setViite(viite);
 
-    tosite_.lasku().setViivastyskorko( kp()->asetukset()->asetus(AsetusModel::LaskuPeruskorko).toDouble() + 7.0 );
+    tosite_.lasku().setViivastyskorko(kp()->asetukset()->asetus(AsetusModel::LaskuPeruskorko).toDouble() + 7.0);
 
     tosite_.lasku().setRiviTyyppi(Lasku::BRUTTORIVIT);
     tosite_.rivit()->asetaRivityyppi(Lasku::BRUTTORIVIT);
-
-
 }
 
-void VastikeLaskutus::asetaAsiakas(const QVariantMap &map)
+void VastikeLaskutus::asetaAsiakas(const QVariantMap& map)
 {
     tosite_.asetaKumppani(map);
-    tosite_.lasku().setKieli( map.value("kieli").toString() );
-    tosite_.lasku().setOsoite( MaaModel::instanssi()->muotoiltuOsoite(map) );
-    tosite_.lasku().setEmail( map.value("email").toString());
-    tosite_.lasku().setLahetystapa( map.value("laskutapa").toInt());
+    tosite_.lasku().setKieli(map.value("kieli").toString());
+    tosite_.lasku().setOsoite(MaaModel::instanssi()->muotoiltuOsoite(map));
+    tosite_.lasku().setEmail(map.value("email").toString());
+    tosite_.lasku().setLahetystapa(map.value("laskutapa").toInt());
 }
 
 void VastikeLaskutus::lisaaTuotteet()
 {
     const QVariantList laskutettavat = huoneisto_.value("laskutus").toList();
-    for(const auto& item: laskutettavat) {
+    for (const auto& item : laskutettavat) {
         QVariantMap map = item.toMap();
         const QString& lkm = map.value("lkm").toString();
         int tuoteId = map.value("tuote").toInt();
@@ -146,4 +143,3 @@ void VastikeLaskutus::lisaaTuotteet()
     RiviVientiGeneroija riviGeneroija(kp());
     riviGeneroija.generoiViennit(&tosite_);
 }
-

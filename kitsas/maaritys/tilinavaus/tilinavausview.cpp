@@ -10,11 +10,11 @@
 #include <QDropEvent>
 #include <QMimeData>
 
-TilinAvausView::TilinAvausView(QWidget *parent) :
-    QTableView{parent},
-    model_(new TilinavausModel(this)),
-    proxy_(new QSortFilterProxyModel{this}),
-    suodatus_(new QSortFilterProxyModel{this})
+TilinAvausView::TilinAvausView(QWidget* parent)
+    : QTableView { parent }
+    , model_(new TilinavausModel(this))
+    , proxy_(new QSortFilterProxyModel { this })
+    , suodatus_(new QSortFilterProxyModel { this })
 {
 
     proxy_->setSourceModel(model_);
@@ -27,19 +27,18 @@ TilinAvausView::TilinAvausView(QWidget *parent) :
 
     setModel(suodatus_);
 
-    setItemDelegateForColumn( TilinavausModel::SALDO, new EuroDelegaatti);
+    setItemDelegateForColumn(TilinavausModel::SALDO, new EuroDelegaatti);
     horizontalHeader()->setSectionResizeMode(TilinavausModel::NIMI, QHeaderView::Stretch);
-
 }
 
-TilinavausModel *TilinAvausView::avausModel()
+TilinavausModel* TilinAvausView::avausModel()
 {
     return model_;
 }
 
 void TilinAvausView::naytaPiilotetut(bool naytetaanko)
 {
-    if( naytetaanko) {
+    if (naytetaanko) {
         proxy_->setFilterFixedString("0");
     } else
         proxy_->setFilterFixedString("1");
@@ -47,21 +46,20 @@ void TilinAvausView::naytaPiilotetut(bool naytetaanko)
 
 void TilinAvausView::naytaVainKirjaukset(bool naytetaanko)
 {
-    if( naytetaanko ) {
+    if (naytetaanko) {
         proxy_->setFilterFixedString("2");
     } else {
         proxy_->setFilterFixedString("1");
     }
 }
 
-void TilinAvausView::suodata(const QString &suodatusteksti)
+void TilinAvausView::suodata(const QString& suodatusteksti)
 {
-    if( suodatusteksti.toInt())
+    if (suodatusteksti.toInt())
         suodatus_->setFilterRole(TilinavausModel::NumeroRooli);
     else
         suodatus_->setFilterRole(TilinavausModel::NimiRooli);
     suodatus_->setFilterFixedString(suodatusteksti);
-
 }
 
 void TilinAvausView::nollaa()
@@ -70,6 +68,4 @@ void TilinAvausView::nollaa()
     proxy_->sort(0);
 }
 
-
 QRegularExpression TilinAvausView::tiliRE__ = QRegularExpression(R"(\D*(\d{3,8})\W*(.+))", QRegularExpression::UseUnicodePropertiesOption);
-

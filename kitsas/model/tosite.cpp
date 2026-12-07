@@ -36,64 +36,59 @@
 #include <QMessageBox>
 #include <QApplication>
 
-Tosite::Tosite(QObject *parent) :
-    QObject(parent),
-    viennit_(new TositeViennit(this)),
-    liitteet_{ new LiitteetModel(this) },
-    loki_( new TositeLoki(this)),
-    rivit_( new TositeRivit(this))
+Tosite::Tosite(QObject* parent)
+    : QObject(parent)
+    , viennit_(new TositeViennit(this))
+    , liitteet_ { new LiitteetModel(this) }
+    , loki_(new TositeLoki(this))
+    , rivit_(new TositeRivit(this))
 {
-    connect( viennit_, &TositeViennit::dataChanged, this, &Tosite::tarkasta );
-    connect( viennit_, &TositeViennit::rowsInserted, this, &Tosite::tarkasta );
-    connect( viennit_, &TositeViennit::rowsRemoved, this, &Tosite::tarkasta );
-    connect( viennit_, &TositeViennit::modelReset, this, &Tosite::tarkasta );    
-    connect( liitteet(), &LiitteetModel::liitteetTallennettu, this, &Tosite::liitteetTallennettu, Qt::QueuedConnection);
-    connect( liitteet(), &LiitteetModel::kaikkiLiitteetHaettu, this, &Tosite::ladattu, Qt::QueuedConnection);
-    connect( liitteet(), &LiitteetModel::hakuVirhe, this, &Tosite::latausvirhe);
+    connect(viennit_, &TositeViennit::dataChanged, this, &Tosite::tarkasta);
+    connect(viennit_, &TositeViennit::rowsInserted, this, &Tosite::tarkasta);
+    connect(viennit_, &TositeViennit::rowsRemoved, this, &Tosite::tarkasta);
+    connect(viennit_, &TositeViennit::modelReset, this, &Tosite::tarkasta);
+    connect(liitteet(), &LiitteetModel::liitteetTallennettu, this, &Tosite::liitteetTallennettu, Qt::QueuedConnection);
+    connect(liitteet(), &LiitteetModel::kaikkiLiitteetHaettu, this, &Tosite::ladattu, Qt::QueuedConnection);
+    connect(liitteet(), &LiitteetModel::hakuVirhe, this, &Tosite::latausvirhe);
 }
-
 
 QVariant Tosite::data(int kentta) const
 {
-    return data_.value( avaimet__.at(kentta) );
+    return data_.value(avaimet__.at(kentta));
 }
 
 void Tosite::setData(int kentta, QVariant arvo)
 {
 
-    if( data_.value( avaimet__.at(kentta)) == arvo ||
-         (data_.value( avaimet__.at(kentta)).toString() == arvo.toString() &&
-        !data_.value( avaimet__.at(kentta)).toString().isEmpty()) ) {
+    if (data_.value(avaimet__.at(kentta)) == arvo || (data_.value(avaimet__.at(kentta)).toString() == arvo.toString() && !data_.value(avaimet__.at(kentta)).toString().isEmpty())) {
         return;
     }
 
     // Jos päivämäärä muuttuu toiselle kaudelle, vaihdetaan tositteen tunnistetta
-    if( kentta == PVM &&
-        kp()->tilikaudet()->tilikausiPaivalle(arvo.toDate()).alkaa() != kp()->tilikaudet()->tilikausiPaivalle( data_.value( avaimet__.at(PVM) ).toDate() ).alkaa())
-        setData( Tosite::TUNNISTE, QVariant() );
+    if (kentta == PVM && kp()->tilikaudet()->tilikausiPaivalle(arvo.toDate()).alkaa() != kp()->tilikaudet()->tilikausiPaivalle(data_.value(avaimet__.at(PVM)).toDate()).alkaa())
+        setData(Tosite::TUNNISTE, QVariant());
 
-    if( ((arvo.toString().isEmpty() || arvo.toString()=="0") && arvo.typeId() != QMetaType::QVariantMap  && arvo.typeId() != QMetaType::QVariantList) ||
-        ( arvo.typeId() == QMetaType::Int  && arvo.toInt() == 0) )
-        data_.remove( avaimet__.at(kentta) );
+    if (((arvo.toString().isEmpty() || arvo.toString() == "0") && arvo.typeId() != QMetaType::QVariantMap && arvo.typeId() != QMetaType::QVariantList) || (arvo.typeId() == QMetaType::Int && arvo.toInt() == 0))
+        data_.remove(avaimet__.at(kentta));
     else
-        data_.insert( avaimet__.at(kentta), arvo );
+        data_.insert(avaimet__.at(kentta), arvo);
 
-    if( kentta == PVM)
-        emit pvmMuuttui( arvo.toDate() );
-    else if( kentta == OTSIKKO )
-        emit otsikkoMuuttui( arvo.toString() );
-    else if( kentta == TUNNISTE)
-        emit tunnisteMuuttui( arvo.toInt());
-    else if( kentta == SARJA)
-        emit sarjaMuuttui( arvo.toString());
-    else if( kentta == TYYPPI)
-        emit tyyppiMuuttui( arvo.toInt());
-    else if( kentta == LISATIEDOT)
-        emit kommenttiMuuttui( arvo.toString());
-    else if( kentta == ERAPVM)
-        emit eraPvmMuuttui( arvo.toDate());
-    else if( kentta == VIITE)
-        emit viiteMuuttui( arvo.toString());
+    if (kentta == PVM)
+        emit pvmMuuttui(arvo.toDate());
+    else if (kentta == OTSIKKO)
+        emit otsikkoMuuttui(arvo.toString());
+    else if (kentta == TUNNISTE)
+        emit tunnisteMuuttui(arvo.toInt());
+    else if (kentta == SARJA)
+        emit sarjaMuuttui(arvo.toString());
+    else if (kentta == TYYPPI)
+        emit tyyppiMuuttui(arvo.toInt());
+    else if (kentta == LISATIEDOT)
+        emit kommenttiMuuttui(arvo.toString());
+    else if (kentta == ERAPVM)
+        emit eraPvmMuuttui(arvo.toDate());
+    else if (kentta == VIITE)
+        emit viiteMuuttui(arvo.toString());
 
     tarkasta();
 }
@@ -101,20 +96,34 @@ void Tosite::setData(int kentta, QVariant arvo)
 QString Tosite::tilateksti(int tila)
 {
     switch (tila) {
-    case POISTETTU: return tulkkaa("Poistettu");
-    case HYLATTY: return tulkkaa("Hylätty");
-    case SAAPUNUT: return tulkkaa("Saapunut");
-    case TARKASTETTU: return tulkkaa("Tarkastettu");
-    case HYVAKSYTTY: return tulkkaa("Hyväksytty");
-    case LUONNOS: return tulkkaa("Luonnos");
-    case VALMISLASKU: return tulkkaa("Lähettämättä");
-    case KIRJANPIDOSSA: return tulkkaa("Kirjanpidossa");
-    case LAHETETAAN: return tulkkaa("Lähetetään");
-    case LAHETETTYLASKU: return tulkkaa("Lähetetty");
-    case MUISTUTETTU: return tulkkaa("Muistutettu");
-    case TOIMITETTULASKU: return tulkkaa("Toimitettu");
-    case AVATTULASKU: return tulkkaa("Avattu");
-    case LAHETYSVIRHE: return tulkkaa("Epäonnistui");
+    case POISTETTU:
+        return tulkkaa("Poistettu");
+    case HYLATTY:
+        return tulkkaa("Hylätty");
+    case SAAPUNUT:
+        return tulkkaa("Saapunut");
+    case TARKASTETTU:
+        return tulkkaa("Tarkastettu");
+    case HYVAKSYTTY:
+        return tulkkaa("Hyväksytty");
+    case LUONNOS:
+        return tulkkaa("Luonnos");
+    case VALMISLASKU:
+        return tulkkaa("Lähettämättä");
+    case KIRJANPIDOSSA:
+        return tulkkaa("Kirjanpidossa");
+    case LAHETETAAN:
+        return tulkkaa("Lähetetään");
+    case LAHETETTYLASKU:
+        return tulkkaa("Lähetetty");
+    case MUISTUTETTU:
+        return tulkkaa("Muistutettu");
+    case TOIMITETTULASKU:
+        return tulkkaa("Toimitettu");
+    case AVATTULASKU:
+        return tulkkaa("Avattu");
+    case LAHETYSVIRHE:
+        return tulkkaa("Epäonnistui");
     }
     return QString();
 }
@@ -122,20 +131,34 @@ QString Tosite::tilateksti(int tila)
 QIcon Tosite::tilakuva(int tila)
 {
     switch (tila) {
-    case POISTETTU: return QIcon(":/pic/roskis.png");
-    case HYLATTY: return QIcon(":/pic/sulje.png");
-    case SAAPUNUT: return QIcon(":/pic/inbox.png");
-    case TARKASTETTU: return QIcon(":/pixaby/tarkastettu.svg");
-    case HYVAKSYTTY: return QIcon(":/pixaby/hyvaksytty.svg");
-    case LUONNOS: return QIcon(":/pic/harmaa.png");
-    case VALMISLASKU: return QIcon(":/pic/keltainen.png");
-    case KIRJANPIDOSSA: return QIcon(":/pic/kaytossa.png");
-    case LAHETETAAN: return QIcon(":/pic/varoitus.png");
-    case LAHETETTYLASKU: return QIcon(":/pic/mail.png");
-    case MUISTUTETTU: return QIcon(":/pic/punainenkuori.png");
-    case TOIMITETTULASKU: return QIcon(":/pic/mailok.png");
-    case AVATTULASKU: return QIcon(":/pic/mail-readed.png");
-    case LAHETYSVIRHE: return QIcon(":/pic/mailfail.png");
+    case POISTETTU:
+        return QIcon(":/pic/roskis.png");
+    case HYLATTY:
+        return QIcon(":/pic/sulje.png");
+    case SAAPUNUT:
+        return QIcon(":/pic/inbox.png");
+    case TARKASTETTU:
+        return QIcon(":/pixaby/tarkastettu.svg");
+    case HYVAKSYTTY:
+        return QIcon(":/pixaby/hyvaksytty.svg");
+    case LUONNOS:
+        return QIcon(":/pic/harmaa.png");
+    case VALMISLASKU:
+        return QIcon(":/pic/keltainen.png");
+    case KIRJANPIDOSSA:
+        return QIcon(":/pic/kaytossa.png");
+    case LAHETETAAN:
+        return QIcon(":/pic/varoitus.png");
+    case LAHETETTYLASKU:
+        return QIcon(":/pic/mail.png");
+    case MUISTUTETTU:
+        return QIcon(":/pic/punainenkuori.png");
+    case TOIMITETTULASKU:
+        return QIcon(":/pic/mailok.png");
+    case AVATTULASKU:
+        return QIcon(":/pic/mail-readed.png");
+    case LAHETYSVIRHE:
+        return QIcon(":/pic/mailfail.png");
     }
     return QIcon(":/pic/tyhja.png");
 }
@@ -145,7 +168,7 @@ QDate Tosite::pvm() const
     return data(PVM).toDate();
 }
 
-void Tosite::asetaOtsikko(const QString &otsikko)
+void Tosite::asetaOtsikko(const QString& otsikko)
 {
     setData(OTSIKKO, otsikko.trimmed());
 }
@@ -156,11 +179,11 @@ void Tosite::asetaTyyppi(int tyyppi)
     setData(TYYPPI, tyyppi);
 }
 
-void Tosite::asetaPvm(const QDate &paivamaara)
+void Tosite::asetaPvm(const QDate& paivamaara)
 {
-    if( pvm() != paivamaara) {
-        for(int i=0; i < viennit_->rowCount(); i++) {
-            if( viennit_->vienti(i).pvm() == pvm()) {
+    if (pvm() != paivamaara) {
+        for (int i = 0; i < viennit_->rowCount(); i++) {
+            if (viennit_->vienti(i).pvm() == pvm()) {
                 TositeVienti vienti = viennit_->vienti(i);
                 vienti.setPvm(paivamaara);
                 viennit_->asetaVienti(i, vienti);
@@ -170,22 +193,22 @@ void Tosite::asetaPvm(const QDate &paivamaara)
     }
 }
 
-void Tosite::asetaKommentti(const QString &kommentti)
+void Tosite::asetaKommentti(const QString& kommentti)
 {
-    if(kommentti.isEmpty())
+    if (kommentti.isEmpty())
         data_.remove(avaimet__.at(LISATIEDOT));
     else
         setData(LISATIEDOT, kommentti);
 }
 
-void Tosite::asetaSarja(const QString &sarja)
+void Tosite::asetaSarja(const QString& sarja)
 {
     setData(SARJA, sarja);
 }
 
-void Tosite::asetaLaskupvm(const QDate &pvm)
+void Tosite::asetaLaskupvm(const QDate& pvm)
 {
-    if( pvm.isValid())
+    if (pvm.isValid())
         data_.insert(avaimet__.at(LASKUPVM), pvm);
     else
         data_.remove(avaimet__.at(LASKUPVM));
@@ -193,18 +216,18 @@ void Tosite::asetaLaskupvm(const QDate &pvm)
 
 void Tosite::asetaKumppani(int id)
 {
-    if(id>0) {
+    if (id > 0) {
         QVariantMap kmap;
-        kmap.insert("id",id);
+        kmap.insert("id", id);
         setData(KUMPPANI, kmap);
     } else {
         data_.remove(avaimet__.at(KUMPPANI));
     }
 }
 
-void Tosite::asetaKumppani(const QString &nimi)
+void Tosite::asetaKumppani(const QString& nimi)
 {
-    if(nimi.isEmpty()) {
+    if (nimi.isEmpty()) {
         data_.remove(avaimet__.at(KUMPPANI));
     } else {
         QVariantMap kmap;
@@ -213,18 +236,18 @@ void Tosite::asetaKumppani(const QString &nimi)
     }
 }
 
-void Tosite::asetaKumppani(const QVariantMap &map)
+void Tosite::asetaKumppani(const QVariantMap& map)
 {
     // Varmistetaan, että kumppanin id on käyvässä muodossa eli kokonaisluku
     QVariantMap kopio(map);
-    if( kopio.contains("id"))
+    if (kopio.contains("id"))
         kopio["id"] = kopio.value("id").toInt();
     setData(KUMPPANI, kopio);
 }
 
 void Tosite::asetaHuomio(bool onko)
 {
-    if(onko)
+    if (onko)
         data_.insert(avaimet__.at(HUOMIO), true);
     else
         data_.remove(avaimet__.at(HUOMIO));
@@ -237,26 +260,26 @@ void Tosite::asetaTilioterivi(int rivi)
     setData(TILIOTERIVI, rivi);
 }
 
-void Tosite::pohjaksi(const QDate &paiva, const QString &uusiotsikko, bool sailytaerat)
+void Tosite::pohjaksi(const QDate& paiva, const QString& uusiotsikko, bool sailytaerat)
 {
     int siirto = pvm().daysTo(paiva);
 
-    viennit_->pohjaksi(paiva, otsikko(), uusiotsikko, sailytaerat);    
+    viennit_->pohjaksi(paiva, otsikko(), uusiotsikko, sailytaerat);
     liitteet_->clear();
     loki_->lataa(QVariantList());
 
-    setData(ID, 0);   
+    setData(ID, 0);
     asetaTila(0);
-    setData(TUNNISTE, 0);    
+    setData(TUNNISTE, 0);
     asetaOtsikko(uusiotsikko);
     asetaPvm(paiva);
     asetaLaskupvm(paiva);
-    if( erapvm().isValid())
+    if (erapvm().isValid())
         asetaErapvm(erapvm().addDays(siirto));
     emit ladattu();
 }
 
-void Tosite::asetaLaskuNumero(const QString &laskunumero)
+void Tosite::asetaLaskuNumero(const QString& laskunumero)
 {
     lasku_.setNumero(laskunumero);
     tarkasta();
@@ -271,8 +294,8 @@ void Tosite::lataa(int tositeid)
 {
     // Selauksessa naapuritosite on yleensä haettu jo ennakkoon
     QVariantMap ennakkoon;
-    if( kp()->liiteCache()->otaTosite(tositeid, &ennakkoon)) {
-        if( kp()->onkoPilvessa()) {
+    if (kp()->liiteCache()->otaTosite(tositeid, &ennakkoon)) {
+        if (kp()->onkoPilvessa()) {
             // Pilvessä vastaus on aina tullut myöhemmin; säilytetään sama järjestys kuuntelijoille
             QTimer::singleShot(0, this, [this, ennakkoon] { this->lataa(ennakkoon); });
         } else {
@@ -281,13 +304,13 @@ void Tosite::lataa(int tositeid)
         return;
     }
 
-    KpKysely *kysely = kpk(QString("/tositteet/%1").arg(tositeid));
+    KpKysely* kysely = kpk(QString("/tositteet/%1").arg(tositeid));
     connect(kysely, &KpKysely::vastaus, this, &Tosite::lataaData);
     connect(kysely, &KpKysely::virhe, this, &Tosite::latausvirhe);
     kysely->kysy();
 }
 
-void Tosite::lataa(const QVariantMap &map)
+void Tosite::lataa(const QVariantMap& map)
 {
     resetointiKaynnissa_ = true;
     tallennusKaynnissa_ = false;
@@ -296,55 +319,51 @@ void Tosite::lataa(const QVariantMap &map)
 
     // Kun poistettu tunniste palautetaan, ei sillä voi olla tunnistetta
     // jotta ei mene päällekkäin
-    if( tila() == Tila::POISTETTU) {
+    if (tila() == Tila::POISTETTU) {
         data_.remove("tunniste");
-        tallennettu_.insert("palautettu",QVariant());
+        tallennettu_.insert("palautettu", QVariant());
     }
 
     QVariantList vientilista = data_.take("viennit").toList();
 
-    loki()->lataa( data_.take("loki").toList());      
+    loki()->lataa(data_.take("loki").toList());
 
-    rivit()->lataa( data_.take("rivit").toList());
-    lasku_ = Lasku( data_.take("lasku").toMap());
+    rivit()->lataa(data_.take("rivit").toList());
+    lasku_ = Lasku(data_.take("lasku").toMap());
 
-
-    if( data(TILA).toInt() == MALLIPOHJA) {
+    if (data(TILA).toInt() == MALLIPOHJA) {
         // Mallipohjasta avattaessa vaihdetaan päivämääräksi nykyinen
-        if( erapvm().isValid()) {
+        if (erapvm().isValid()) {
             int maksuaika = pvm().daysTo(erapvm());
-            asetaErapvm( kp()->paivamaara().addDays(maksuaika));
+            asetaErapvm(kp()->paivamaara().addDays(maksuaika));
         }
-        asetaPvm( kp()->paivamaara() );
-        asetaLaskupvm( kp()->paivamaara() );
-        for(int i=0; i < vientilista.count(); i++)
-        {
+        asetaPvm(kp()->paivamaara());
+        asetaLaskupvm(kp()->paivamaara());
+        for (int i = 0; i < vientilista.count(); i++) {
             TositeVienti vienti = vientilista.at(i).toMap();
-            vienti.setPvm( kp()->paivamaara() );
-            if( vienti.eraId() == vienti.id() ) {
+            vienti.setPvm(kp()->paivamaara());
+            if (vienti.eraId() == vienti.id()) {
                 vienti.setEra(-1);
             }
             vienti.setId(0);
             vientilista[i] = vienti;
         }
     }
-    viennit()->asetaViennit( vientilista );
-    liitteet()->lataa( data_.take("liitteet").toList());
+    viennit()->asetaViennit(vientilista);
+    liitteet()->lataa(data_.take("liitteet").toList());
 
-    emit tyyppiMuuttui( tyyppi());
+    emit tyyppiMuuttui(tyyppi());
 
+    emit pvmMuuttui(pvm());
+    emit otsikkoMuuttui(otsikko());
+    emit sarjaMuuttui(sarja());
+    emit tunnisteMuuttui(tunniste());
+    emit kommenttiMuuttui(kommentti());
+    emit huomioMuuttui(huomio());
 
-    emit pvmMuuttui( pvm() );
-    emit otsikkoMuuttui( otsikko() );
-    emit sarjaMuuttui( sarja() );
-    emit tunnisteMuuttui( tunniste() );
-    emit kommenttiMuuttui( kommentti());
-    emit huomioMuuttui( huomio());    
-
-    if( tila() != Tila::POISTETTU) {
+    if (tila() != Tila::POISTETTU) {
         tallennettu_ = tallennettava();
     }
-
 
     resetointiKaynnissa_ = false;
     QTimer::singleShot(100, this, &Tosite::tarkasta);
@@ -359,43 +378,42 @@ void Tosite::lataa(const QVariantMap &map)
     kp()->odotusKursori(false);
 }
 
-void Tosite::lataaData(QVariant *variant)
+void Tosite::lataaData(QVariant* variant)
 {
-    lataa( variant->toMap());
+    lataa(variant->toMap());
 }
 
 void Tosite::tallennaLasku(int tilaan)
 {
-    asetaTila( tilaan );
+    asetaTila(tilaan);
 
     KpKysely* kysely;
-    if( !id() )
-        kysely = kpk( "/tositteet/", KpKysely::POST);
+    if (!id())
+        kysely = kpk("/tositteet/", KpKysely::POST);
     else
-        kysely = kpk( QString("/tositteet/%1").arg( id() ), KpKysely::PUT);
+        kysely = kpk(QString("/tositteet/%1").arg(id()), KpKysely::PUT);
     // Laskuliitteen tallennus tarvitsee koko tallennetun tositteen
     kysely->lisaaAttribuutti("palauta", "tosite");
 
-    connect(kysely, &KpKysely::vastaus, this, &Tosite::tallennaLaskuliite  );
+    connect(kysely, &KpKysely::vastaus, this, &Tosite::tallennaLaskuliite);
     connect(kysely, &KpKysely::virhe, this, &Tosite::tallennusvirhe);
 
-    kysely->kysy( tallennettava() );
+    kysely->kysy(tallennettava());
 }
-
 
 void Tosite::tallenna(int tilaan)
 {
-    if( tallennusKaynnissa_)
+    if (tallennusKaynnissa_)
         return;
     tallennusKaynnissa_ = true;
 
-    if( data(TILA).toInt() == MALLIPOHJA && tilaan != MALLIPOHJA) {
+    if (data(TILA).toInt() == MALLIPOHJA && tilaan != MALLIPOHJA) {
         // Kun mallipohjasta tallennetaan tosite, niin varmistetaan
         // että tiedot kopioituvat eikä vientejä kaapata ;)
         setData(ID, QVariant());
-        for(int i=0; i < viennit()->rowCount(); i++) {
+        for (int i = 0; i < viennit()->rowCount(); i++) {
             TositeVienti vienti = viennit()->vienti(i);
-            if( vienti.eraId() && vienti.eraId() == vienti.id())
+            if (vienti.eraId() && vienti.eraId() == vienti.id())
                 vienti.setEra(-1);
             vienti.setId(0);
             viennit()->asetaVienti(i, vienti);
@@ -403,54 +421,53 @@ void Tosite::tallenna(int tilaan)
     }
 
     // #1348 Ellei viennillä ole selitettä, kopioituu otsikko selitteeksi
-    for( int i=0; i < viennit()->rowCount(); i++) {
+    for (int i = 0; i < viennit()->rowCount(); i++) {
         TositeVienti vienti = viennit()->vienti(i);
-        if( vienti.selite().isEmpty()) {
-            vienti.setSelite( otsikko() );
+        if (vienti.selite().isEmpty()) {
+            vienti.setSelite(otsikko());
             viennit()->asetaVienti(i, vienti);
         }
 
-        if( !kp()->onkoAlvVelvollinen(vienti.pvm()) && (vienti.alvKoodi() != AlvKoodi::EIALV || vienti.alvProsentti() > 1e-5)) {
-            if( QMessageBox::warning( nullptr, tr("Virheellinen tosite"), tr("Arvonlisäverottomaan kirjanpitoon ei pitäisi tehdä arvonlisäverollista kirjausta. \n Tallennetaanko tosite silti?"), QMessageBox::Yes | QMessageBox::No ) != QMessageBox::Yes) {
+        if (!kp()->onkoAlvVelvollinen(vienti.pvm()) && (vienti.alvKoodi() != AlvKoodi::EIALV || vienti.alvProsentti() > 1e-5)) {
+            if (QMessageBox::warning(nullptr, tr("Virheellinen tosite"), tr("Arvonlisäverottomaan kirjanpitoon ei pitäisi tehdä arvonlisäverollista kirjausta. \n Tallennetaanko tosite silti?"), QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
                 tallennuksessaVirhe(0);
                 return;
             };
         }
 
         Tili* tili = kp()->tilit()->tili(vienti.tili());
-        if( tili && vienti.eraId() && !tili->eritellaankoTase() && !tili->onko(TiliLaji::KOHDENTAMATONALVVELKA) && !tili->onko(TiliLaji::KOHDENTAMATONALVSAATAVA) ) {
+        if (tili && vienti.eraId() && !tili->eritellaankoTase() && !tili->onko(TiliLaji::KOHDENTAMATONALVVELKA) && !tili->onko(TiliLaji::KOHDENTAMATONALVSAATAVA)) {
             // Varmistetaan, että erä voidaan syöttää vain sellaiselle tilille,
             // jossa tase-erittely on käytössä
-            if( QMessageBox::warning( nullptr, tr("Virheellinen tosite"), tr("Tilille %1 syötetty tase-erä, vaikka tilillä ei ole tase-erittelyä. \nTallennetaanko tosite silti?").arg(tili->numero()), QMessageBox::Yes | QMessageBox::No ) != QMessageBox::Yes) {
+            if (QMessageBox::warning(nullptr, tr("Virheellinen tosite"), tr("Tilille %1 syötetty tase-erä, vaikka tilillä ei ole tase-erittelyä. \nTallennetaanko tosite silti?").arg(tili->numero()), QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
                 tallennuksessaVirhe(0);
                 return;
             }
         }
-        if( tili && vienti.eraId() < EraMap::EraTyyppi::Uusi && !tili->onko(TiliLaji::MYYNTISAATAVA)) {
+        if (tili && vienti.eraId() < EraMap::EraTyyppi::Uusi && !tili->onko(TiliLaji::MYYNTISAATAVA)) {
             // v5.7.1 Asiakas- ja huoneistokohtaisia eriä voi kirjata vain myyntisaataviin, mihin ne on tarkoitettu
-            if( QMessageBox::warning( nullptr, tr("Virheellinen tosite"), tr("Tilillä %1 on käytetty asiakas- tai huoneistokohtaista erittelyä, mikä on tarkoitettu ainoastaa myyntisaamisten käsittelyyn. Tällaisesta kirjauksesta muodostuu virheellinen tase.erittely. \nTallennetaanko tosite silti?").arg(tili->numero()), QMessageBox::Yes | QMessageBox::No ) != QMessageBox::Yes) {
+            if (QMessageBox::warning(nullptr, tr("Virheellinen tosite"), tr("Tilillä %1 on käytetty asiakas- tai huoneistokohtaista erittelyä, mikä on tarkoitettu ainoastaa myyntisaamisten käsittelyyn. Tällaisesta kirjauksesta muodostuu virheellinen tase.erittely. \nTallennetaanko tosite silti?").arg(tili->numero()), QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
                 tallennuksessaVirhe(0);
                 return;
             }
         }
     }
 
-    setData( TILA, tilaan );
-    if( tilaan >= Tosite::KIRJANPIDOSSA && !viennit_->debetKreditTasmaa() && tyyppi() != TositeTyyppi::TILINAVAUS) {
+    setData(TILA, tilaan);
+    if (tilaan >= Tosite::KIRJANPIDOSSA && !viennit_->debetKreditTasmaa() && tyyppi() != TositeTyyppi::TILINAVAUS) {
         QMessageBox::critical(nullptr, tr("Virheellinen tosite"),
-                              tr("Tositteen debet ja kredit eivät täsmää"));
+            tr("Tositteen debet ja kredit eivät täsmää"));
         tallennuksessaVirhe(0);
         return;
     }
 
     KpKysely* kysely;
-    if( data(ID).isNull())
-        kysely = kpk( "/tositteet/", KpKysely::POST);
+    if (data(ID).isNull())
+        kysely = kpk("/tositteet/", KpKysely::POST);
     else
-        kysely = kpk( QString("/tositteet/%1").arg( data(ID).toInt() ), KpKysely::PUT);
+        kysely = kpk(QString("/tositteet/%1").arg(data(ID).toInt()), KpKysely::PUT);
 
-
-    connect(kysely, &KpKysely::vastaus, this, &Tosite::tallennusValmis  );
+    connect(kysely, &KpKysely::vastaus, this, &Tosite::tallennusValmis);
     connect(kysely, &KpKysely::virhe, this, &Tosite::tallennuksessaVirhe);
 
     const QVariantMap tallennettavat = tallennettava();
@@ -462,21 +479,19 @@ void Tosite::tallenna(int tilaan)
     vaikutus.insert("viennit", tallennettavat.value("viennit").toList() + tallennettu_.value("viennit").toList());
     kp()->liiteCache()->tositeTallennettu(vaikutus);
 
-    kysely->kysy( tallennettavat );
-
+    kysely->kysy(tallennettavat);
 }
 
 void Tosite::tarkasta()
 {
-    if( resetointiKaynnissa_)
+    if (resetointiKaynnissa_)
         return;
-
 
     const QVariantMap& talteen = tallennettava();
 
     // Tallennetun tilan JSON lasketaan uudelleen vain, kun tallennettu tila vaihtuu
     // (QMap-vertailu on halpa, kun kopio jakaa saman datan)
-    if( !(tallennettuVertailu_ == tallennettu_) || tallennettuArray_.isNull()) {
+    if (!(tallennettuVertailu_ == tallennettu_) || tallennettuArray_.isNull()) {
         tallennettuVertailu_ = tallennettu_;
         tallennettuArray_ = QJsonDocument::fromVariant(tallennettu_).toJson(QJsonDocument::Compact);
     }
@@ -487,14 +502,12 @@ void Tosite::tarkasta()
 
     muutettu_ = !tallennettu_.isEmpty() && (muokattu || liitteita);
 
-
-    int virheet = 0;    
-    if( !pvm().isValid())
+    int virheet = 0;
+    if (!pvm().isValid())
         virheet |= PVMPUUTTUU;
-    if( pvm() < kp()->tilikaudet()->kirjanpitoAlkaa() ||
-        pvm() > kp()->tilikaudet()->kirjanpitoLoppuu())
+    if (pvm() < kp()->tilikaudet()->kirjanpitoAlkaa() || pvm() > kp()->tilikaudet()->kirjanpitoLoppuu())
         virheet |= EIAVOINTAKUTTA;
-    else if( pvm() <= kp()->tilitpaatetty())
+    else if (pvm() <= kp()->tilitpaatetty())
         virheet |= PVMLUKITTU;
 
     Euro debet;
@@ -502,50 +515,44 @@ void Tosite::tarkasta()
 
     QMap<QDate, Euro> pvmLaskenta;
 
-
-    for(const auto& vienti : viennit()->viennit() ) {
+    for (const auto& vienti : viennit()->viennit()) {
         QDate pvm = vienti.pvm();
 
         debet += vienti.debetEuro();
-        kredit += vienti.kreditEuro();                
+        kredit += vienti.kreditEuro();
 
-        if( !kp()->tilit()->tili(vienti.tili()) && (vienti.debetEuro() || vienti.kreditEuro()) )
+        if (!kp()->tilit()->tili(vienti.tili()) && (vienti.debetEuro() || vienti.kreditEuro()))
             virheet |= Tosite::TILIPUUTTUU;
-        if( !vienti.pvm().isValid())
+        if (!vienti.pvm().isValid())
             virheet |= Tosite::PVMPUUTTUU;
 
-        if( vienti.pvm() > kp()->tilikaudet()->kirjanpitoLoppuu() ||
-                vienti.pvm() < kp()->tilikaudet()->kirjanpitoAlkaa())
+        if (vienti.pvm() > kp()->tilikaudet()->kirjanpitoLoppuu() || vienti.pvm() < kp()->tilikaudet()->kirjanpitoAlkaa())
             virheet |= Tosite::EIAVOINTAKUTTA;
-        else if( vienti.pvm() <= kp()->tilitpaatetty())
+        else if (vienti.pvm() <= kp()->tilitpaatetty())
             virheet |= Tosite::PVMLUKITTU;
 
         const Euro pvmEnnen = pvmLaskenta.value(pvm, Euro::Zero);
         const Euro pvmJalkeen = pvmEnnen + vienti.debetEuro() - vienti.kreditEuro();
-        pvmLaskenta.insert( pvm , pvmJalkeen );
-
+        pvmLaskenta.insert(pvm, pvmJalkeen);
     }
-    if( debet != kredit)
+    if (debet != kredit)
         virheet |= Tosite::EITASMAA;
 
     // Valvotaaan debet ja kredit myös päivittäin
     QMapIterator<QDate, Euro> pIter(pvmLaskenta);
-    while( pIter.hasNext()) {
+    while (pIter.hasNext()) {
         pIter.next();
-        if( pIter.value()) {
+        if (pIter.value()) {
             virheet |= Tosite::EITASMAAPVM;
             qDebug() << "D/K EI TÄSMÄÄ: PVM " << pIter.key().toString("dd.MM.yyyy") << " SALDO " << pIter.value().display(true);
             break;
         }
     }
 
-
-
     emit tilaTieto(muutettu_, virheet, debet, kredit);
-
 }
 
-void Tosite::nollaa(const QDate &pvm, int tyyppi)
+void Tosite::nollaa(const QDate& pvm, int tyyppi)
 {
 
     resetointiKaynnissa_ = true;
@@ -553,7 +560,7 @@ void Tosite::nollaa(const QDate &pvm, int tyyppi)
 
     data_.clear();
     viennit_->asetaViennit(QVariantList());
-    liitteet()->clear();    
+    liitteet()->clear();
     rivit_->clear();
     lasku_.clear();
     loki_->clear();
@@ -565,35 +572,34 @@ void Tosite::nollaa(const QDate &pvm, int tyyppi)
 
     tallennettu_ = tallennettava();
 
-    emit tyyppiMuuttui( this->tyyppi());
-    emit pvmMuuttui( this->pvm() );
-    emit otsikkoMuuttui( otsikko() );
-    emit tunnisteMuuttui( tunniste() );
-    emit sarjaMuuttui( sarja() );
-    emit kommenttiMuuttui( kommentti());
+    emit tyyppiMuuttui(this->tyyppi());
+    emit pvmMuuttui(this->pvm());
+    emit otsikkoMuuttui(otsikko());
+    emit tunnisteMuuttui(tunniste());
+    emit sarjaMuuttui(sarja());
+    emit kommenttiMuuttui(kommentti());
     emit huomioMuuttui(huomio());
 
     resetointiKaynnissa_ = false;
     tarkasta();
-
 }
 
-void Tosite::tallennusValmis(QVariant *variant)
-{    
-    QVariantMap map = variant->toMap();        
-    setData(ID, map.value( avaimet__.at(ID) ).toInt() );            
-    setData(TUNNISTE, map.value( avaimet__.at(TUNNISTE)).toInt());
+void Tosite::tallennusValmis(QVariant* variant)
+{
+    QVariantMap map = variant->toMap();
+    setData(ID, map.value(avaimet__.at(ID)).toInt());
+    setData(TUNNISTE, map.value(avaimet__.at(TUNNISTE)).toInt());
     asetaSarja(map.value(avaimet__.at(SARJA)).toString());
 
-    if( liitteet()->tallennettaviaLiitteita())
-        liitteet()->tallennaLiitteet( data(ID).toInt() );
+    if (liitteet()->tallennettaviaLiitteita())
+        liitteet()->tallennaLiitteet(data(ID).toInt());
     else {
         liitteet()->poistaInboxistaLisattyjenTiedostot();
         muutettu_ = false;
-        emit talletettu( id(), tunniste(), pvm(),
-                         sarja(), tositetila());
-        if( tositetila() == MALLIPOHJA || tallennettu_.value(avaimet__.at(TILA)).toInt() == MALLIPOHJA )
-            emit kp()->mallipohjatMuuttuivat();
+        emit talletettu(id(), tunniste(), pvm(),
+            sarja(), tositetila());
+        if (tositetila() == MALLIPOHJA || tallennettu_.value(avaimet__.at(TILA)).toInt() == MALLIPOHJA)
+            emit kp() -> mallipohjatMuuttuivat();
         kp()->muokattu();
     }
     tallennusKaynnissa_ = false;
@@ -607,9 +613,9 @@ void Tosite::tallennuksessaVirhe(int virhe)
 
 void Tosite::liitteetTallennettu()
 {
-    emit talletettu( id(), tunniste(), pvm(), sarja(), tositetila());
-    if( tositetila() == MALLIPOHJA || tallennettu_.value(avaimet__.at(TILA)).toInt() == MALLIPOHJA )
-        emit kp()->mallipohjatMuuttuivat();
+    emit talletettu(id(), tunniste(), pvm(), sarja(), tositetila());
+    if (tositetila() == MALLIPOHJA || tallennettu_.value(avaimet__.at(TILA)).toInt() == MALLIPOHJA)
+        emit kp() -> mallipohjatMuuttuivat();
 }
 
 void Tosite::laitaTalteen()
@@ -625,15 +631,14 @@ void Tosite::latausValmis()
     tarkasta();
 }
 
-void Tosite::tallennaLaskuliite(QVariant *data)
+void Tosite::tallennaLaskuliite(QVariant* data)
 {
     lataaData(data);
     QVariantMap map = tallennettava();
     map.insert("liitteet", data->toMap().value("liitteet").toList());
 
     LaskunTulostaja* tulostaja = new LaskunTulostaja(kp());
-    connect(tulostaja, &LaskunTulostaja::laskuLiiteTallennettu, kp(),
-            [this, map] { emit this->laskuTallennettu(map); }, Qt::QueuedConnection );
+    connect(tulostaja, &LaskunTulostaja::laskuLiiteTallennettu, kp(), [this, map] { emit this->laskuTallennettu(map); }, Qt::QueuedConnection);
     tulostaja->tallennaLaskuLiite(*this);
 }
 
@@ -642,42 +647,38 @@ QVariantMap Tosite::tallennettava() const
 
     QVariantMap map(data_);
 
-    map.insert("viennit", tyyppi() == TositeTyyppi::LIITETIETO ? QVariantList() :  viennit_->tallennettavat());
+    map.insert("viennit", tyyppi() == TositeTyyppi::LIITETIETO ? QVariantList() : viennit_->tallennettavat());
 
     const QVariantList& rivit = rivit_->rivit();
-    if(!rivit.isEmpty())
+    if (!rivit.isEmpty())
         map.insert("rivit", rivit);
 
-    if( !lasku_.data().isEmpty())
-        map.insert("lasku", lasku_.data() );
+    if (!lasku_.data().isEmpty())
+        map.insert("lasku", lasku_.data());
 
-
-    if( map.value("otsikko").toString().isEmpty() && viennit_->rowCount())
+    if (map.value("otsikko").toString().isEmpty() && viennit_->rowCount())
         map.insert("otsikko", viennit_->vienti(0).selite());
 
-    if( tyyppi() < TositeTyyppi::MENO ||
-        tyyppi() >= TositeTyyppi::SIIRTO ) {
+    if (tyyppi() < TositeTyyppi::MENO || tyyppi() >= TositeTyyppi::SIIRTO) {
         map.remove("kumppani");
     }
 
     // Jos kaikilla vienneillä on sama kumppani, liitetään se tositteeseen
-    if( !map.contains("kumppani") && viennit_->rowCount() ) {
+    if (!map.contains("kumppani") && viennit_->rowCount()) {
         QString knimi = viennit_->vienti(0).kumppaniNimi();
         int kid = viennit_->vienti(0).kumppaniId();
 
-        for(int i=1; i < viennit_->rowCount(); i++) {
+        for (int i = 1; i < viennit_->rowCount(); i++) {
             QString tamanKumppani = viennit_->vienti(i).kumppaniNimi();
             int tamanKumppaniId = viennit_->vienti(i).kumppaniId();
-            if( ((!tamanKumppani.isEmpty() || tyyppi() == TositeTyyppi::TILIOTE  ) && tamanKumppani != knimi) ||
-                (tamanKumppaniId && tamanKumppaniId != kid))
-            {                
+            if (((!tamanKumppani.isEmpty() || tyyppi() == TositeTyyppi::TILIOTE) && tamanKumppani != knimi) || (tamanKumppaniId && tamanKumppaniId != kid)) {
                 knimi.clear();
                 kid = 0;
                 break;
             }
         }
-        if( !knimi.isEmpty() || kid)
-            map.insert("kumppani", viennit_->vienti(0).kumppaniMap() );
+        if (!knimi.isEmpty() || kid)
+            map.insert("kumppani", viennit_->vienti(0).kumppaniMap());
     }
 
     map.insert("liita", liitteet_->liitettavat());
@@ -685,28 +686,27 @@ QVariantMap Tosite::tallennettava() const
     return map;
 }
 
-
-std::map<int,QString> Tosite::avaimet__ = {
+std::map<int, QString> Tosite::avaimet__ = {
     { ID, "id" },
-    { PVM, "pvm"},
-    { TYYPPI, "tyyppi"},
-    { TILA, "tila"},
-    { TUNNISTE, "tunniste"},
-    { OTSIKKO, "otsikko"},
+    { PVM, "pvm" },
+    { TYYPPI, "tyyppi" },
+    { TILA, "tila" },
+    { TUNNISTE, "tunniste" },
+    { OTSIKKO, "otsikko" },
     { KUMPPANI, "kumppani" },
-    { LISATIEDOT, "info"},
-    { ALV, "alv"},
-    { SARJA, "sarja"},
-    { TILIOTE, "tiliote"},
-    { LASKUPVM, "laskupvm"},
-    { ERAPVM, "erapvm"},
-    { VIITE, "viite"},
-    { KIERTO, "kierto"},
-    { PORTAALI, "portaali"},
-    { HUOMIO, "huomio"},
-    { KOMMENTTI, "kommentti"},
-    { KOMMENTIT, "kommentit"},
-    { TILIOTERIVI, "tilioterivi"},
-    { MAVENTAID, "maventaid"},
-    { VERO, "vero"}
+    { LISATIEDOT, "info" },
+    { ALV, "alv" },
+    { SARJA, "sarja" },
+    { TILIOTE, "tiliote" },
+    { LASKUPVM, "laskupvm" },
+    { ERAPVM, "erapvm" },
+    { VIITE, "viite" },
+    { KIERTO, "kierto" },
+    { PORTAALI, "portaali" },
+    { HUOMIO, "huomio" },
+    { KOMMENTTI, "kommentti" },
+    { KOMMENTIT, "kommentit" },
+    { TILIOTERIVI, "tilioterivi" },
+    { MAVENTAID, "maventaid" },
+    { VERO, "vero" }
 };

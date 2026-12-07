@@ -20,10 +20,9 @@
 #include <QPrinter>
 #include <QBuffer>
 
-Naytin::KuvaView::KuvaView(const QImage &kuva) :
-    kuva_(kuva)
+Naytin::KuvaView::KuvaView(const QImage& kuva)
+    : kuva_(kuva)
 {
-
 }
 
 QByteArray Naytin::KuvaView::data() const
@@ -32,7 +31,7 @@ QByteArray Naytin::KuvaView::data() const
     QBuffer buffer(&ba);
 
     buffer.open(QIODevice::WriteOnly);
-    kuva_.save(&buffer,"JPG");
+    kuva_.save(&buffer, "JPG");
     buffer.close();
 
     return ba;
@@ -41,21 +40,21 @@ QByteArray Naytin::KuvaView::data() const
 void Naytin::KuvaView::paivita() const
 {
     scene()->clear();
-    int leveys = kuva_.width() > width() ?  width() - 20 : kuva_.width();
-    int korkeus = qRound( 1.00 * leveys / kuva_.width() * kuva_.height());
-    QPixmap pixmap = QPixmap::fromImage( kuva_.scaled( qRound(leveys * zoomaus()), qRound(korkeus * zoomaus()), Qt::KeepAspectRatio ) );
+    int leveys = kuva_.width() > width() ? width() - 20 : kuva_.width();
+    int korkeus = qRound(1.00 * leveys / kuva_.width() * kuva_.height());
+    QPixmap pixmap = QPixmap::fromImage(kuva_.scaled(qRound(leveys * zoomaus()), qRound(korkeus * zoomaus()), Qt::KeepAspectRatio));
     scene()->addPixmap(pixmap);
 }
 
-void Naytin::KuvaView::tulosta(QPrinter *printer) const
+void Naytin::KuvaView::tulosta(QPrinter* printer) const
 {
-    QPainter painter( printer );
+    QPainter painter(printer);
     QRect rect = painter.viewport();
 
     QSize size = kuva_.size();
     size.scale(rect.size(), Qt::KeepAspectRatio);
-    painter.setViewport( rect.x(), rect.y(),
-                         size.width(), size.height());
+    painter.setViewport(rect.x(), rect.y(),
+        size.width(), size.height());
     painter.setWindow(kuva_.rect());
     painter.drawImage(0, 0, kuva_);
 }

@@ -24,11 +24,10 @@
 
 namespace Naytin {
 
-class SceneNaytin : public AbstraktiNaytin
-{
+class SceneNaytin : public AbstraktiNaytin {
     Q_OBJECT
 public:
-    SceneNaytin(Naytin::AbstraktiView *view, QObject *parent = nullptr);
+    SceneNaytin(Naytin::AbstraktiView* view, QObject* parent = nullptr);
 
     QWidget* widget() override;
 
@@ -49,12 +48,9 @@ public slots:
     virtual void zoomFit() override;
 
 protected:
-   Naytin::AbstraktiView *view_;
-
+    Naytin::AbstraktiView* view_;
 };
 
 }
-
-
 
 #endif // SCENENAYTIN_H

@@ -19,15 +19,12 @@
 #ifndef MIMEATTACHMENT_H
 #define MIMEATTACHMENT_H
 
-
 #include "smtpmime_global.h"
 #include "mimepart.h"
 #include "mimefile.h"
 
-class SMTP_MIME_EXPORT MimeAttachment : public MimeFile
-{
+class SMTP_MIME_EXPORT MimeAttachment : public MimeFile {
 public:
-
     /* [1] Constructors and Destructors */
 
     MimeAttachment(QFile* file);
@@ -36,7 +33,6 @@ public:
     /* [1] --- */
 
 protected:
-
     /* [2] Protected methods */
     /* [2] --- */
 };

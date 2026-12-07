@@ -19,13 +19,12 @@
 
 #include "../sqliteroute.h"
 
-class TilitRoute : public SQLiteRoute
-{
+class TilitRoute : public SQLiteRoute {
 public:
-    TilitRoute(SqlModel *model);
+    TilitRoute(SqlModel* model);
 
-    QVariant put(const QString &polku, const QVariant &data) override;
-    QVariant doDelete(const QString &polku) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
+    QVariant doDelete(const QString& polku) override;
 };
 
 #endif // TILITROUTE_H

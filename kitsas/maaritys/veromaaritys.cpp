@@ -1,4 +1,4 @@
-  #include "veromaaritys.h"
+#include "veromaaritys.h"
 #include "ui_veromaaritys.h"
 
 #include "db/kirjanpito.h"
@@ -18,23 +18,23 @@
 #include "alv/alvilmoitustenmodel.h"
 #include "alv/alvkaudet.h"
 
-VeroMaaritys::VeroMaaritys() :
-    ui{new Ui::VeroMaaritys},
-    tila(new VeroVarmenneTila(this))
+VeroMaaritys::VeroMaaritys()
+    : ui { new Ui::VeroMaaritys }
+    , tila(new VeroVarmenneTila(this))
 {
     ui->setupUi(this);
 
-    connect( ui->uusiVarmenneNappi, &QPushButton::clicked, this, &VeroMaaritys::lisaaVarmenne);
-    connect( ui->poistaVarmenneNappi, &QPushButton::clicked, this, &VeroMaaritys::poistaVarmenne);
-    connect( tila, &VeroVarmenneTila::paivitetty, this, &VeroMaaritys::tilaPaivitetty);
+    connect(ui->uusiVarmenneNappi, &QPushButton::clicked, this, &VeroMaaritys::lisaaVarmenne);
+    connect(ui->poistaVarmenneNappi, &QPushButton::clicked, this, &VeroMaaritys::poistaVarmenne);
+    connect(tila, &VeroVarmenneTila::paivitetty, this, &VeroMaaritys::tilaPaivitetty);
 
-    connect( ui->maksuALVNappi, &QPushButton::clicked, this, &VeroMaaritys::maksuAlv);
+    connect(ui->maksuALVNappi, &QPushButton::clicked, this, &VeroMaaritys::maksuAlv);
 
-    ui->kausiCombo->addItem(tr("Kuukausi"),1);
-    ui->kausiCombo->addItem(tr("Neljännesvuosi"),3);
+    ui->kausiCombo->addItem(tr("Kuukausi"), 1);
+    ui->kausiCombo->addItem(tr("Neljännesvuosi"), 3);
     ui->kausiCombo->addItem(tr("Vuosi"), 12);
 
-    connect( ui->kausiCombo, &QComboBox::currentTextChanged, this, &VeroMaaritys::ilmoitaMuokattu);
+    connect(ui->kausiCombo, &QComboBox::currentTextChanged, this, &VeroMaaritys::ilmoitaMuokattu);
 
     ui->puhelinEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("\\+\\d+")));
 }
@@ -57,20 +57,18 @@ bool VeroMaaritys::nollaa()
     ui->alvGroup->setEnabled(alvVelvollinen);
     ui->alvKirjausGroup->setEnabled(alvVelvollinen);
 
-    if( kp()->pilvi()->pilvi())
+    if (kp()->pilvi()->pilvi())
         tila->paivita();
 
     paivitaMaksuAlvTieto();
-    ui->kausiCombo->setCurrentIndex( ui->kausiCombo->findData( kp()->asetukset()->asetus(AsetusModel::AlvKausi) ) );
-
+    ui->kausiCombo->setCurrentIndex(ui->kausiCombo->findData(kp()->asetukset()->asetus(AsetusModel::AlvKausi)));
 
     return TallentavaMaaritysWidget::nollaa();
 }
 
 bool VeroMaaritys::onkoMuokattu()
 {
-    return TallentavaMaaritysWidget::onkoMuokattu() ||
-            kp()->asetukset()->luku(AsetusModel::AlvKausi) != ui->kausiCombo->currentData().toInt();
+    return TallentavaMaaritysWidget::onkoMuokattu() || kp()->asetukset()->luku(AsetusModel::AlvKausi) != ui->kausiCombo->currentData().toInt();
 }
 
 bool VeroMaaritys::tallenna()
@@ -81,21 +79,18 @@ bool VeroMaaritys::tallenna()
 
 void VeroMaaritys::tilaPaivitetty()
 {
-    ui->varmenneGroup->setVisible(true);            
+    ui->varmenneGroup->setVisible(true);
 
     // Näytetään myös valtuutuksen tila
     ui->varmenneInfo->setText(tila->information());
 
     ui->uusiVarmenneNappi->setVisible(
-            tila->status() != "OK" &&
-            tila->status() != "OF" &&
-            tila->status() != "PG" &&
-            !kp()->asetukset()->ytunnus().isEmpty());
-    ui->poistaVarmenneNappi->setVisible( tila->status() == "OK");
+        tila->status() != "OK" && tila->status() != "OF" && tila->status() != "PG" && !kp()->asetukset()->ytunnus().isEmpty());
+    ui->poistaVarmenneNappi->setVisible(tila->status() == "OK");
 
-    ui->okPic->setVisible( tila->status() == "OK" || tila->status() == "OF" );
+    ui->okPic->setVisible(tila->status() == "OK" || tila->status() == "OF");
 
-    if( tila->isValid() && (ui->omaehtoistenviiteEdit->text().isEmpty() || ui->tuloveroviiteEdit->text().isEmpty()))
+    if (tila->isValid() && (ui->omaehtoistenviiteEdit->text().isEmpty() || ui->tuloveroviiteEdit->text().isEmpty()))
         haeViitteet();
 }
 
@@ -107,13 +102,14 @@ void VeroMaaritys::haeViitteet()
     kysymys->kysy();
 }
 
-void VeroMaaritys::viitteetSaapuu(QVariant *data)
+void VeroMaaritys::viitteetSaapuu(QVariant* data)
 {
     QVariantMap map = data->toMap();
-    if(map.isEmpty()) return;
-    if( ui->omaehtoistenviiteEdit->text().isEmpty())
-        ui->omaehtoistenviiteEdit->setText( map.value("172").toString() );
-    if( ui->tuloveroviiteEdit->text().isEmpty())
+    if (map.isEmpty())
+        return;
+    if (ui->omaehtoistenviiteEdit->text().isEmpty())
+        ui->omaehtoistenviiteEdit->setText(map.value("172").toString());
+    if (ui->tuloveroviiteEdit->text().isEmpty())
         ui->tuloveroviiteEdit->setText(map.value("173").toString());
     tarkastaMuokkaus();
 }
@@ -121,7 +117,7 @@ void VeroMaaritys::viitteetSaapuu(QVariant *data)
 void VeroMaaritys::lisaaVarmenne()
 {
     VarmenneDialog dlg(this);
-    if( dlg.pilviVarmenne() == QDialog::Accepted) {
+    if (dlg.pilviVarmenne() == QDialog::Accepted) {
         QVariantMap payload;
         payload.insert("businessid", kp()->asetukset()->ytunnus());
         payload.insert("name", kp()->asetukset()->nimi());
@@ -129,7 +125,7 @@ void VeroMaaritys::lisaaVarmenne()
         payload.insert("password", dlg.salasana());
         QString url = QString("%1/cert").arg(kp()->pilvi()->service("vero"));
         KpKysely* kysymys = kpk(url, KpKysely::PUT);
-        connect( kysymys, &KpKysely::vastaus, tila, &VeroVarmenneTila::paivita);
+        connect(kysymys, &KpKysely::vastaus, tila, &VeroVarmenneTila::paivita);
         kysymys->kysy(payload);
         QTimer::singleShot(42000, tila, &VeroVarmenneTila::paivita);
     }
@@ -137,11 +133,12 @@ void VeroMaaritys::lisaaVarmenne()
 
 void VeroMaaritys::poistaVarmenne()
 {
-    if( QMessageBox::question(this, tr("Varmenteen poistaminen"),
-                              tr("Haluatko todella poistaa verohallinnon varmenteen käytöstä?")) == QMessageBox::Yes) {
+    if (QMessageBox::question(this, tr("Varmenteen poistaminen"),
+            tr("Haluatko todella poistaa verohallinnon varmenteen käytöstä?"))
+        == QMessageBox::Yes) {
         QString url = QString("%1/cert").arg(kp()->pilvi()->service("vero"));
         KpKysely* kysymys = kpk(url, KpKysely::DELETE);
-        connect( kysymys, &KpKysely::vastaus, tila, &VeroVarmenneTila::paivita);
+        connect(kysymys, &KpKysely::vastaus, tila, &VeroVarmenneTila::paivita);
         kysymys->kysy();
     }
 }
@@ -151,22 +148,21 @@ void VeroMaaritys::paivitaMaksuAlvTieto()
     QDate alkaa = kp()->asetukset()->pvm("MaksuAlvAlkaa");
     QDate loppuu = kp()->asetukset()->pvm("MaksuAlvLoppuu");
 
-    if( !alkaa.isValid())
+    if (!alkaa.isValid())
         ui->maksuAlvInfo->setText(tr("Ei käytössä"));
-    else if( !loppuu.isValid())
+    else if (!loppuu.isValid())
         ui->maksuAlvInfo->setText(tr("Käytössä %1 alkaen").arg(alkaa.toString("dd.MM.yyyy")));
     else
-        ui->maksuAlvInfo->setText( tr("%1 - %2").arg(alkaa.toString("dd.MM.yyyy"), loppuu.toString("dd.MM.yyyy")));
+        ui->maksuAlvInfo->setText(tr("%1 - %2").arg(alkaa.toString("dd.MM.yyyy"), loppuu.toString("dd.MM.yyyy")));
 }
 
 void VeroMaaritys::maksuAlv()
 {
-    if( !kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVSAATAVA).onkoValidi() || !kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVVELKA).onkoValidi() )
-    {
+    if (!kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVSAATAVA).onkoValidi() || !kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVVELKA).onkoValidi()) {
         QMessageBox::critical(nullptr, tr("Tilikartta puutteellinen"), tr("Maksuperusteiseen arvonlisäveroon tarvittavat kohdentamattoman arvonlisäverovelan ja/tai "
-                                                                    "arvonlisäverosaatavien tilit puuttuvat.\n"
-                                                                    "Ottaaksesi maksuperusteisen arvonlisäveron käyttöön lisää tarvittavat tilit "
-                                                                    "tilikarttaasi"));
+                                                                          "arvonlisäverosaatavien tilit puuttuvat.\n"
+                                                                          "Ottaaksesi maksuperusteisen arvonlisäveron käyttöön lisää tarvittavat tilit "
+                                                                          "tilikarttaasi"));
         return;
     }
 
@@ -178,41 +174,37 @@ void VeroMaaritys::maksuAlv()
     QDate loppuu = kp()->asetukset()->pvm("MaksuAlvLoppuu");
 
     // Oletuksena uudelle aloitukselle on seuraavan kuukauden alku
-    if( !alkaa.isValid())
-    {
+    if (!alkaa.isValid()) {
         alkaa = kp()->paivamaara();
         alkaa = alkaa.addMonths(1);
-        alkaa.setDate( alkaa.year(), alkaa.month(), 1 );
+        alkaa.setDate(alkaa.year(), alkaa.month(), 1);
     }
-    if( !loppuu.isValid())
-    {
-        loppuu.setDate( kp()->tilikaudet()->kirjanpitoLoppuu().year() + 1, 1, 1 );
+    if (!loppuu.isValid()) {
+        loppuu.setDate(kp()->tilikaudet()->kirjanpitoLoppuu().year() + 1, 1, 1);
     }
 
-    ui.alkaaDate->setMinimumDate( kp()->tilikaudet()->kirjanpitoAlkaa());
-    ui.paattyyDate->setMinimumDate( kp()->tilikaudet()->kirjanpitoAlkaa());
+    ui.alkaaDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
+    ui.paattyyDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
 
-    ui.alkaaCheck->setChecked( kp()->asetukset()->onko("MaksuAlvAlkaa") );
-    ui.alkaaDate->setEnabled( kp()->asetukset()->onko("MaksuAlvAlkaa") );
-    ui.alkaaDate->setDate( alkaa );
-    ui.paattyyCheck->setChecked( kp()->asetukset()->onko("MaksuAlvLoppuu"));
-    ui.paattyyDate->setEnabled( kp()->asetukset()->onko("MaksuAlvLoppuu"));
-    ui.paattyyDate->setDate( loppuu );
+    ui.alkaaCheck->setChecked(kp()->asetukset()->onko("MaksuAlvAlkaa"));
+    ui.alkaaDate->setEnabled(kp()->asetukset()->onko("MaksuAlvAlkaa"));
+    ui.alkaaDate->setDate(alkaa);
+    ui.paattyyCheck->setChecked(kp()->asetukset()->onko("MaksuAlvLoppuu"));
+    ui.paattyyDate->setEnabled(kp()->asetukset()->onko("MaksuAlvLoppuu"));
+    ui.paattyyDate->setDate(loppuu);
 
-    connect( ui.ohjeNappi, &QPushButton::clicked, [] { kp()->ohje("alv/maksuperusteinen");} );
+    connect(ui.ohjeNappi, &QPushButton::clicked, [] { kp()->ohje("alv/maksuperusteinen"); });
 
-    if( dlg.exec() == QDialog::Accepted)
-    {
-        if( ui.alkaaCheck->isChecked())
+    if (dlg.exec() == QDialog::Accepted) {
+        if (ui.alkaaCheck->isChecked())
             kp()->asetukset()->aseta("MaksuAlvAlkaa", ui.alkaaDate->date());
         else
             kp()->asetukset()->poista("MaksuAlvAlkaa");
 
-        if( ui.paattyyCheck->isChecked())
+        if (ui.paattyyCheck->isChecked())
             kp()->asetukset()->aseta("MaksuAlvLoppuu", ui.paattyyDate->date());
         else
             kp()->asetukset()->poista("MaksuAlvLoppuu");
         paivitaMaksuAlvTieto();
     }
 }
-

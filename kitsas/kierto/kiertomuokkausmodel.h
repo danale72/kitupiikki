@@ -19,12 +19,10 @@
 
 #include <QAbstractTableModel>
 
-class KiertoMuokkausModel : public QAbstractTableModel
-{
+class KiertoMuokkausModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-
     enum {
         NIMI,
         ROOLI,
@@ -35,33 +33,32 @@ public:
         RooliRooli = Qt::UserRole
     };
 
-    explicit KiertoMuokkausModel(QObject *parent = nullptr);
+    explicit KiertoMuokkausModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
-
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     // Editable:
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     void lisaaRivi(const QVariantMap& rivi);
     void poistaRivi(int indeksi);
     void lataa(const QVariantList& lista);
-    void lisaaNimet(const QMap<int,QString> nimet);
+    void lisaaNimet(const QMap<int, QString> nimet);
     QVariantList kiertoLista() const;
 
 private:
     QVariantList lista_;
-    QMap<int,QString> nimicache_;
+    QMap<int, QString> nimicache_;
 };
 
 #endif // KIERTOMUOKKAUSMODEL_H

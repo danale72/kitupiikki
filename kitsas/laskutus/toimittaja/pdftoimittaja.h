@@ -19,8 +19,7 @@
 
 #include "abstraktitoimittaja.h"
 
-class PdfToimittaja : public AbstraktiToimittaja
-{
+class PdfToimittaja : public AbstraktiToimittaja {
     Q_OBJECT
 public:
     PdfToimittaja(QObject* parent = nullptr);

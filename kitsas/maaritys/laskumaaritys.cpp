@@ -19,12 +19,12 @@
 #include "laskutus/laskudlg/rivillinenlaskudialogi.h"
 #include "db/kirjanpito.h"
 
-LaskuMaaritys::LaskuMaaritys() :
-    TallentavaMaaritysWidget(nullptr),
-    ui(new Ui::LaskuValinnat)
+LaskuMaaritys::LaskuMaaritys()
+    : TallentavaMaaritysWidget(nullptr)
+    , ui(new Ui::LaskuValinnat)
 {
     ui->setupUi(this);
-    RivillinenLaskuDialogi::alustaRivityyppiCombo( ui->riviCombo );
+    RivillinenLaskuDialogi::alustaRivityyppiCombo(ui->riviCombo);
 
     bool alv = kp()->asetukset()->onko(AsetusModel::AlvVelvollinen);
     ui->laskuriviLabel->setVisible(alv);

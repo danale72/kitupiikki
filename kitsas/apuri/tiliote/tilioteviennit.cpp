@@ -18,17 +18,16 @@
 #include "db/kitsasinterface.h"
 #include "db/tilimodel.h"
 
-TilioteViennit::TilioteViennit(KitsasInterface* interface, QObject *parent)
-    : QAbstractTableModel(parent), kitsasInterface_(interface)
+TilioteViennit::TilioteViennit(KitsasInterface* interface, QObject* parent)
+    : QAbstractTableModel(parent)
+    , kitsasInterface_(interface)
 {
 }
 
 QVariant TilioteViennit::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal)
-    {
-        switch (section)
-        {
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+        switch (section) {
         case TILI:
             return tr("Tili");
         case EURO:
@@ -38,7 +37,7 @@ QVariant TilioteViennit::headerData(int section, Qt::Orientation orientation, in
     return QVariant();
 }
 
-int TilioteViennit::rowCount(const QModelIndex &parent) const
+int TilioteViennit::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -46,7 +45,7 @@ int TilioteViennit::rowCount(const QModelIndex &parent) const
     return viennit_.count();
 }
 
-int TilioteViennit::columnCount(const QModelIndex &parent) const
+int TilioteViennit::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -54,22 +53,22 @@ int TilioteViennit::columnCount(const QModelIndex &parent) const
     return 2;
 }
 
-QVariant TilioteViennit::data(const QModelIndex &index, int role) const
+QVariant TilioteViennit::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     const TositeVienti& rivi = vienti(index.row());
 
-    if( role == Qt::DisplayRole) {
-        if( index.column() == TILI ) {
-            Tili* tili = kitsasInterface_->tilit()->tili( rivi.tili() );
-            if( tili )
+    if (role == Qt::DisplayRole) {
+        if (index.column() == TILI) {
+            Tili* tili = kitsasInterface_->tilit()->tili(rivi.tili());
+            if (tili)
                 return tili->nimiNumero();
             return QVariant();
-        } else if( index.column() == EURO) {
+        } else if (index.column() == EURO) {
             double summa = rivi.kredit() - rivi.debet();
-            return qAbs(summa) > 1e-5 ? QString("%L1 €").arg( summa,0,'f',2) : QVariant();
+            return qAbs(summa) > 1e-5 ? QString("%L1 €").arg(summa, 0, 'f', 2) : QVariant();
         }
     }
     return QVariant();
@@ -82,7 +81,7 @@ void TilioteViennit::tyhjenna()
     endResetModel();
 }
 
-void TilioteViennit::lisaaVienti(const TositeVienti &vienti)
+void TilioteViennit::lisaaVienti(const TositeVienti& vienti)
 {
     beginInsertRows(QModelIndex(), viennit_.count(), viennit_.count());
     viennit_.append(vienti);
@@ -96,12 +95,12 @@ void TilioteViennit::poistaVienti(int indeksi)
     endRemoveRows();
 }
 
-void TilioteViennit::asetaVienti(int indeksi, const TositeVienti &vienti)
+void TilioteViennit::asetaVienti(int indeksi, const TositeVienti& vienti)
 {
     viennit_[indeksi] = vienti;
-    emit dataChanged( index(indeksi, TILI),
-                      index(indeksi, EURO),
-                      QVector<int>() << Qt::DisplayRole);
+    emit dataChanged(index(indeksi, TILI),
+        index(indeksi, EURO),
+        QVector<int>() << Qt::DisplayRole);
 }
 
 TositeVienti TilioteViennit::vienti(int indeksi) const
@@ -117,9 +116,9 @@ QList<TositeVienti> TilioteViennit::viennit() const
 qlonglong TilioteViennit::summa() const
 {
     qlonglong sentit = 0l;
-    for(const auto& vienti : viennit_) {
-        sentit += qRound64( vienti.kredit() * 100.0 );
-        sentit -= qRound64( vienti.debet() * 100.0);
+    for (const auto& vienti : viennit_) {
+        sentit += qRound64(vienti.kredit() * 100.0);
+        sentit -= qRound64(vienti.debet() * 100.0);
     }
     return sentit;
 }

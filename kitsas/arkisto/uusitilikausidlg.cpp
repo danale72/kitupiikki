@@ -20,25 +20,27 @@
 #include "db/kirjanpito.h"
 #include "db/tilikausi.h"
 
-UusiTilikausiDlg::UusiTilikausiDlg(QWidget *parent) : QDialog(parent), ui(new Ui::UusiTilikausiDlg)
+UusiTilikausiDlg::UusiTilikausiDlg(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::UusiTilikausiDlg)
 {
     ui->setupUi(this);
 
     loppuun();
-    ui->alkuRadio->setEnabled( !kp()->asetukset()->luku("Tilinavaus") );
+    ui->alkuRadio->setEnabled(!kp()->asetukset()->luku("Tilinavaus"));
 
-    connect( ui->alkuRadio, &QRadioButton::clicked, this, &UusiTilikausiDlg::alkuun );
-    connect( ui->loppuRadio, &QRadioButton::clicked, this, &UusiTilikausiDlg::loppuun);
+    connect(ui->alkuRadio, &QRadioButton::clicked, this, &UusiTilikausiDlg::alkuun);
+    connect(ui->loppuRadio, &QRadioButton::clicked, this, &UusiTilikausiDlg::loppuun);
 }
 
 void UusiTilikausiDlg::accept()
 {
-    if( ui->avausCheck->isChecked() && ui->alkuRadio->isChecked()) {
+    if (ui->avausCheck->isChecked() && ui->alkuRadio->isChecked()) {
         QDate avauspvm = ui->paattyyEdit->date();
 
         kp()->asetukset()->aseta("Tilinavaus", 2);
         kp()->asetukset()->aseta("TilinavausPvm", avauspvm);
-        if( ui->alkuRadio->isChecked()) {
+        if (ui->alkuRadio->isChecked()) {
             // Jos lisätään alkuun, muuttaa se tilikauden lukitsemista
             kp()->asetukset()->aseta("TilitPaatetty", ui->avausCheck->isChecked() ? ui->alkaaEdit->date().addDays(-1) : ui->paattyyEdit->date());
         }
@@ -56,7 +58,7 @@ void UusiTilikausiDlg::alkuun()
     ui->avausCheck->setEnabled(true);
 
     QDate loppu = kp()->tilikaudet()->kirjanpitoAlkaa().addDays(-1);
-    ui->paattyyEdit->setDateRange(QDate(2000,1,1),QDate(2200,1,1));
+    ui->paattyyEdit->setDateRange(QDate(2000, 1, 1), QDate(2200, 1, 1));
     ui->paattyyEdit->setDate(loppu);
 
     ui->alkaaEdit->setMinimumDate(loppu.addMonths(-18));
@@ -69,11 +71,11 @@ void UusiTilikausiDlg::loppuun()
     ui->alkaaEdit->setEnabled(false);
     ui->loppuRadio->setEnabled(true);
     ui->avausCheck->setEnabled(false);
-    ui->alkaaEdit->setDateRange(QDate(2000,1,1),QDate(2200,1,1));
+    ui->alkaaEdit->setDateRange(QDate(2000, 1, 1), QDate(2200, 1, 1));
 
     QDate edellinen = kp()->tilikaudet()->kirjanpitoLoppuu();
-    ui->alkaaEdit->setDate( edellinen.addDays(1) );
-    ui->paattyyEdit->setMinimumDate( edellinen.addDays(2) );
-    ui->paattyyEdit->setMaximumDate( edellinen.addMonths(18));
-    ui->paattyyEdit->setDate( edellinen.addYears(1));
+    ui->alkaaEdit->setDate(edellinen.addDays(1));
+    ui->paattyyEdit->setMinimumDate(edellinen.addDays(2));
+    ui->paattyyEdit->setMaximumDate(edellinen.addMonths(18));
+    ui->paattyyEdit->setDate(edellinen.addYears(1));
 }

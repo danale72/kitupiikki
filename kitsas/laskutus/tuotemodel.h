@@ -23,26 +23,28 @@
 
 /**
  * @brief Laskutuksessa käytettävät tuotteet
- * 
+ *
  * Laskutusdialogissa on mahdollisuus valita valmiita rivejä tallennettavaksi "tuotteiksi",
  * joita on helppo uudelleenkäyttää myöhemmin
  *
  * TuoteModel tallettaa muutokset välittömästi myös tietokantaan
- * 
+ *
  */
-class TuoteModel : public QAbstractTableModel
-{
+class TuoteModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    TuoteModel(QObject *parent = nullptr);
+    TuoteModel(QObject* parent = nullptr);
 
-    enum TuoteSarake { NIMIKE, NETTO, BRUTTO };
-    enum { IdRooli = Qt::UserRole , MapRooli = Qt::UserRole + 2};
-    
-    int rowCount(const QModelIndex &parent = QModelIndex()) const;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const;
+    enum TuoteSarake { NIMIKE,
+        NETTO,
+        BRUTTO };
+    enum { IdRooli = Qt::UserRole,
+        MapRooli = Qt::UserRole + 2 };
+
+    int rowCount(const QModelIndex& parent = QModelIndex()) const;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const;
     QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex &index, int role) const;
+    QVariant data(const QModelIndex& index, int role) const;
 
     QString nimike(int id) const;
     QByteArray csv() const;
@@ -60,12 +62,11 @@ public slots:
 private slots:
     void dataSaapuu(QVariant* data);
     void muokattu(QVariant* data);
-    
+
 private:
     QList<Tuote> tuotteet_;
     int desimaalit_ = 2;
     bool ladattu_ = false;
-    
 };
 
 #endif // TUOTEMODEL_H

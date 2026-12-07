@@ -19,19 +19,17 @@
 
 #include "../sqliteroute.h"
 
-class VakioviiteRoute : public SQLiteRoute
-{
+class VakioviiteRoute : public SQLiteRoute {
 public:
-    VakioviiteRoute(SqlModel *model);
+    VakioviiteRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
-    QVariant post(const QString &polku, const QVariant &data) override;
-    QVariant put(const QString &polku, const QVariant &data) override;
-    QVariant doDelete(const QString &polku) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
+    QVariant post(const QString& polku, const QVariant& data) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
+    QVariant doDelete(const QString& polku) override;
 
 private:
-    QString seuraavaViite() ;
-
+    QString seuraavaViite();
 };
 
 #endif // VAKIOVIITEROUTE_H

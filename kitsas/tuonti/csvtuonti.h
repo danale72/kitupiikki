@@ -28,14 +28,10 @@
 
 namespace Tuonti {
 
-
-
-class CsvTuonti : public QDialog
-{
+class CsvTuonti : public QDialog {
     Q_OBJECT
 public:
-    enum Sarakemuoto
-    {
+    enum Sarakemuoto {
         TYHJA = 0,
         TEKSTI = 10,
         LUKUTEKSTI = 11,
@@ -51,8 +47,7 @@ public:
 
     };
 
-    enum Tuominen
-    {
+    enum Tuominen {
         EITUODA = 0,
         PAIVAMAARA,
         TOSITETUNNUS,
@@ -76,7 +71,7 @@ public:
         RAHASENTIT
     };
 
-    enum { TyyppiRooli = Qt::UserRole + 1};
+    enum { TyyppiRooli = Qt::UserRole + 1 };
 
     CsvTuonti();
     ~CsvTuonti();
@@ -129,8 +124,7 @@ protected:
     QList<QStringList> csv_;
     QVector<Sarakemuoto> muodot_;
 
-    Ui::CsvTuonti *ui;
-
+    Ui::CsvTuonti* ui;
 };
 
 }

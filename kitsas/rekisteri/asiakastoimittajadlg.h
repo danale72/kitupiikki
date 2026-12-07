@@ -25,14 +25,17 @@ namespace Ui {
 class AsiakasToimittajaDlg;
 }
 
-class AsiakasToimittajaDlg : public QDialog
-{
+class AsiakasToimittajaDlg : public QDialog {
     Q_OBJECT
 
 public:
-    enum {PERUSTIEDOT, RYHMAT, VERKKOLASKU, PANKKITILIT, LISATIEDOT};
+    enum { PERUSTIEDOT,
+        RYHMAT,
+        VERKKOLASKU,
+        PANKKITILIT,
+        LISATIEDOT };
 
-    AsiakasToimittajaDlg(QWidget *parent);
+    AsiakasToimittajaDlg(QWidget* parent);
     ~AsiakasToimittajaDlg() override;
 
     static QString yToAlv(QString ytunnus);
@@ -47,7 +50,6 @@ public slots:
     void lisaaRyhmaan(int ryhma);
     void haeNimella();
 
-
 signals:
     void kumppaniTallennettu(QVariantMap map);
 
@@ -57,7 +59,7 @@ protected:
 
     bool osoiteKunnossa();
 
-private slots:        
+private slots:
     void tarkastaTilit();
     void maaMuuttui();
     void haeToimipaikka();
@@ -65,7 +67,7 @@ private slots:
 
     void accept() override;
     void reject() override;
-    void dataSaapuu(QVariant* data);    
+    void dataSaapuu(QVariant* data);
 
     void haeYTunnarilla();
     void yTietoSaapuu();
@@ -75,17 +77,18 @@ private slots:
     void taydennaLaskutavat();
 
     void maventalookup();
-    void maventalookupSaapuu(QVariant * data);
+    void maventalookupSaapuu(QVariant* data);
     void osastoValittu();
 
 private:
-    enum { OVTTUNNUS = Qt::UserRole, VALITTAJA = Qt::UserRole +1  };
+    enum { OVTTUNNUS = Qt::UserRole,
+        VALITTAJA = Qt::UserRole + 1 };
 
 private:
     void dataTauluun(const QVariant& data);
 
 private:
-    Ui::AsiakasToimittajaDlg *ui;
+    Ui::AsiakasToimittajaDlg* ui;
     int id_ = 0;
     bool ladataan_ = false;
 };

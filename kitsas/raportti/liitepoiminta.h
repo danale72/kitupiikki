@@ -21,8 +21,7 @@
 
 #include "pvmraporttiwidget.h"
 
-class LiitePoiminta : public PvmRaporttiWidget
-{
+class LiitePoiminta : public PvmRaporttiWidget {
     Q_OBJECT
 public:
     LiitePoiminta();
@@ -31,7 +30,6 @@ public:
 signals:
 
 protected:
-
 };
 
 #endif // LIITEPOIMINTA_H

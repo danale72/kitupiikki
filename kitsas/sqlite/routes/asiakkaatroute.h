@@ -19,12 +19,11 @@
 
 #include "../sqliteroute.h"
 
-class AsiakkaatRoute : public SQLiteRoute
-{
+class AsiakkaatRoute : public SQLiteRoute {
 public:
-    AsiakkaatRoute(SqlModel *model);
+    AsiakkaatRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 };
 
 #endif // ASIAKKAATROUTE_H

@@ -19,16 +19,14 @@
 
 #include <QPrinter>
 
-Naytin::EsikatseluNaytin::EsikatseluNaytin(Esikatseltava *katseltava, QWidget *parent)
-    : PrintPreviewNaytin (parent),
-      esikatseltava_(katseltava)
+Naytin::EsikatseluNaytin::EsikatseluNaytin(Esikatseltava* katseltava, QWidget* parent)
+    : PrintPreviewNaytin(parent)
+    , esikatseltava_(katseltava)
 {
-
 }
 
 Naytin::EsikatseluNaytin::~EsikatseluNaytin()
 {
-
 }
 
 QString Naytin::EsikatseluNaytin::otsikko() const
@@ -41,8 +39,7 @@ QByteArray Naytin::EsikatseluNaytin::data() const
     return esikatseltava_->pdf();
 }
 
-void Naytin::EsikatseluNaytin::tulosta(QPrinter *printer) const
+void Naytin::EsikatseluNaytin::tulosta(QPrinter* printer) const
 {
     esikatseltava_->tulosta(printer);
 }
-

@@ -17,16 +17,15 @@
 #include "vakioviiteroute.h"
 #include <QDate>
 
-VakioviiteRoute::VakioviiteRoute(SqlModel *model) :
-    SQLiteRoute(model, "/vakioviitteet")
+VakioviiteRoute::VakioviiteRoute(SqlModel* model)
+    : SQLiteRoute(model, "/vakioviitteet")
 {
-
 }
 
-QVariant VakioviiteRoute::get(const QString &polku, const QUrlQuery &/*urlquery*/)
+QVariant VakioviiteRoute::get(const QString& polku, const QUrlQuery& /*urlquery*/)
 {
     QSqlQuery kysely(db());
-    if( polku.isEmpty()) {
+    if (polku.isEmpty()) {
         kysely.exec("SELECT viite, tili, kohdennus, otsikko FROM Vakioviite ORDER BY viite");
         return resultList(kysely);
     }
@@ -37,11 +36,11 @@ QVariant VakioviiteRoute::get(const QString &polku, const QUrlQuery &/*urlquery*
     return resultMap(kysely);
 }
 
-QVariant VakioviiteRoute::post(const QString &/*polku*/, const QVariant &data)
+QVariant VakioviiteRoute::post(const QString& /*polku*/, const QVariant& data)
 {
     QVariantMap map = data.toMap();
     QVariantMap kopio(map);
-    QString viite=seuraavaViite();
+    QString viite = seuraavaViite();
 
     QSqlQuery kysely(db());
     kysely.prepare("INSERT INTO Vakioviite(viite,tili,kohdennus,otsikko,json) VALUES(?,?,?,?,?)");
@@ -51,14 +50,14 @@ QVariant VakioviiteRoute::post(const QString &/*polku*/, const QVariant &data)
     kysely.addBindValue(map.value("otsikko"));
     kysely.addBindValue(mapToJson(map));
 
-    if(!kysely.exec())
-        throw  SQLiteVirhe(kysely);
+    if (!kysely.exec())
+        throw SQLiteVirhe(kysely);
 
     kopio.insert("viite", viite);
     return kopio;
 }
 
-QVariant VakioviiteRoute::put(const QString &polku, const QVariant &data)
+QVariant VakioviiteRoute::put(const QString& polku, const QVariant& data)
 {
     int viite = polku.toInt();
     QVariantMap map = data.toMap();
@@ -77,14 +76,14 @@ QVariant VakioviiteRoute::put(const QString &polku, const QVariant &data)
     kysely.addBindValue(map.value("otsikko"));
     kysely.addBindValue(mapToJson(map));
 
-    if(!kysely.exec())
-        throw  SQLiteVirhe(kysely);
+    if (!kysely.exec())
+        throw SQLiteVirhe(kysely);
 
     kopio.insert("viite", viite);
     return kopio;
 }
 
-QVariant VakioviiteRoute::doDelete(const QString &polku)
+QVariant VakioviiteRoute::doDelete(const QString& polku)
 {
     QSqlQuery kysely(db());
     kysely.prepare(QStringLiteral("DELETE FROM Vakioviite WHERE viite=?"));
@@ -99,8 +98,8 @@ QString VakioviiteRoute::seuraavaViite()
 
     qlonglong viiteluku = 999;
     kysely.exec("SELECT MAX(viite) FROM Vakioviite");
-    if( kysely.next()) {
-        if( kysely.value(0).toLongLong())
+    if (kysely.next()) {
+        if (kysely.value(0).toLongLong())
             viiteluku = kysely.value(0).toLongLong();
     }
     viiteluku = (viiteluku + 10) / 10;
@@ -108,19 +107,19 @@ QString VakioviiteRoute::seuraavaViite()
 
     int summa = 0;
     int indeksi = 0;
-    for( int i = numero.length() - 1; i > -1; i--) {
+    for (int i = numero.length() - 1; i > -1; i--) {
         QChar ch = numero.at(i);
         int numero = ch.digitValue();
 
-        if( indeksi % 3 == 0)
+        if (indeksi % 3 == 0)
             summa += 7 * numero;
-        else if( indeksi % 3 == 1)
+        else if (indeksi % 3 == 1)
             summa += 3 * numero;
         else
             summa += numero;
 
         indeksi++;
     }
-    int tarkaste = ( 10 - summa % 10) % 10;
+    int tarkaste = (10 - summa % 10) % 10;
     return numero + QString::number(tarkaste);
 }

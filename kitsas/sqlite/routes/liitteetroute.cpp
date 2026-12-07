@@ -24,16 +24,15 @@
 #include <QDate>
 #include <QNetworkReply>
 
-LiitteetRoute::LiitteetRoute(SqlModel *model) :
-    SQLiteRoute(model, "/liitteet")
+LiitteetRoute::LiitteetRoute(SqlModel* model)
+    : SQLiteRoute(model, "/liitteet")
 {
-
 }
 
-QVariant LiitteetRoute::get(const QString &polku, const QUrlQuery &urlquery)
+QVariant LiitteetRoute::get(const QString& polku, const QUrlQuery& urlquery)
 {
     QSqlQuery kysely(db());
-    if( polku.isEmpty()) {
+    if (polku.isEmpty()) {
         kysely.prepare(QStringLiteral("SELECT tosite.pvm, tosite.sarja, tosite.tunniste, liite.id, liite.nimi, liite.tyyppi "
                                       "FROM Tosite JOIN Liite ON Liite.tosite=Tosite.id WHERE Tosite.tila >= 100 AND "
                                       "Tosite.pvm BETWEEN ? AND ? ORDER BY sarja, tunniste"));
@@ -41,18 +40,17 @@ QVariant LiitteetRoute::get(const QString &polku, const QUrlQuery &urlquery)
         kysely.addBindValue(QDate::fromString(urlquery.queryItemValue("loppupvm"), Qt::ISODate));
         kysely.exec();
         return resultList(kysely);
-
     }
-    if( polku.toInt()) {
+    if (polku.toInt()) {
         kysely.prepare(QStringLiteral("SELECT data FROM Liite WHERE id=?"));
         kysely.addBindValue(polku.toInt());
-        if(!kysely.exec())
+        if (!kysely.exec())
             throw SQLiteVirhe(kysely);
     } else {
         QRegularExpression re(R"((\d+)\/(\S+))");
         QRegularExpressionMatch match = re.match(polku);
         const int tosite = match.captured(1).toInt();
-        if( tosite ) {
+        if (tosite) {
             kysely.prepare("SELECT data FROM Liite WHERE tosite=? AND roolinimi=?");
             kysely.addBindValue(tosite);
         } else {
@@ -63,64 +61,60 @@ QVariant LiitteetRoute::get(const QString &polku, const QUrlQuery &urlquery)
         kysely.addBindValue(match.captured(2));
         kysely.exec();
     }
-    if( kysely.next())
+    if (kysely.next())
         return kysely.value(0).toByteArray();
 
-    throw SQLiteVirhe("Liitettä ei löydy",QNetworkReply::ContentNotFoundError);
+    throw SQLiteVirhe("Liitettä ei löydy", QNetworkReply::ContentNotFoundError);
 }
 
-QPair<const QVariant, int> LiitteetRoute::byteArray(SQLiteKysely *kysely, const QByteArray &ba, const QMap<QString, QString> &meta)
+QPair<const QVariant, int> LiitteetRoute::byteArray(SQLiteKysely* kysely, const QByteArray& ba, const QMap<QString, QString>& meta)
 {
-    QString loppu = kysely->polku().mid( polku().length()+1 );
+    QString loppu = kysely->polku().mid(polku().length() + 1);
     QRegularExpression re(R"((\d+)/(\S+)?)");
     QRegularExpressionMatch match = re.match(loppu);
     QSqlQuery query(db());
     QVariantMap palautus;
 
-    if( kysely->metodi() == KpKysely::POST) {
+    if (kysely->metodi() == KpKysely::POST) {
         query.prepare("INSERT INTO Liite(nimi,data,tyyppi,sha,tosite) VALUES (?,?,?,?,?)");
-        query.addBindValue( meta.value("Filename", QString()) );
-        query.addBindValue( ba );
-        query.addBindValue( meta.value("Content-type", QString()));
-        query.addBindValue( hash( ba) );
-        if( loppu.toInt()) {
-            query.addBindValue( loppu.toInt() );
+        query.addBindValue(meta.value("Filename", QString()));
+        query.addBindValue(ba);
+        query.addBindValue(meta.value("Content-type", QString()));
+        query.addBindValue(hash(ba));
+        if (loppu.toInt()) {
+            query.addBindValue(loppu.toInt());
         } else {
             // Liite odottamaan tositetta
-            query.addBindValue( QVariant());
+            query.addBindValue(QVariant());
         }
-    } else if( kysely->metodi() == KpKysely::PUT && !match.captured(1).toInt() ) {
+    } else if (kysely->metodi() == KpKysely::PUT && !match.captured(1).toInt()) {
         const int id = kirjanpidonLiite(match.captured(2), ba, meta);
         palautus.insert("liite", id);
         palautus.insert("tosite", 0);
-        return QPair<const QVariant,int>(palautus, id);
-    } else if( kysely->metodi() == KpKysely::PUT)
-    {
+        return QPair<const QVariant, int>(palautus, id);
+    } else if (kysely->metodi() == KpKysely::PUT) {
         query.prepare("INSERT INTO Liite (tosite,nimi,data,tyyppi,sha,roolinimi) VALUES (:tosite, :nimi, :data, :tyyppi, :sha, :roolinimi) "
                       " ON CONFLICT (tosite,roolinimi) DO UPDATE SET nimi=EXCLUDED.nimi, data=EXCLUDED.data, tyyppi=EXCLUDED.tyyppi, sha=EXCLUDED.sha, "
-                      " roolinimi=EXCLUDED.roolinimi, luotu=current_timestamp"  );
+                      " roolinimi=EXCLUDED.roolinimi, luotu=current_timestamp");
 
         query.bindValue(":tosite", match.captured(1).toInt());
-        query.bindValue(":nimi", meta.value("Filename", QString()) );
+        query.bindValue(":nimi", meta.value("Filename", QString()));
         query.bindValue(":data", ba);
-        query.bindValue(":tyyppi", meta.value("Content-type", QString()) );
+        query.bindValue(":tyyppi", meta.value("Content-type", QString()));
         query.bindValue(":sha", hash(ba));
         query.bindValue(":roolinimi", match.captured(2));
-
     }
-    if( !query.exec() )
+    if (!query.exec())
         throw SQLiteVirhe(query);
 
-
     palautus.insert("liite", query.lastInsertId());
-    if( match.hasMatch() )
+    if (match.hasMatch())
         palautus.insert("tosite", match.captured(1).toInt());
 
-    return qMakePair<const QVariant,int>(palautus, query.lastInsertId().toInt());
-
+    return qMakePair<const QVariant, int>(palautus, query.lastInsertId().toInt());
 }
 
-int LiitteetRoute::kirjanpidonLiite(const QString &roolinimi, const QByteArray &ba, const QMap<QString, QString> &meta)
+int LiitteetRoute::kirjanpidonLiite(const QString& roolinimi, const QByteArray& ba, const QMap<QString, QString>& meta)
 {
     // Koko kirjanpitoon liittyvät liitteet (polku /liitteet/0/<roolinimi>) tallennetaan
     // tosite=NULL -rivinä. Aiemmin käytetty tosite=0 rikkoo liite_tosite_fkey-viiteavaimen
@@ -131,38 +125,38 @@ int LiitteetRoute::kirjanpidonLiite(const QString &roolinimi, const QByteArray &
     QSqlQuery query(db());
     query.prepare("UPDATE Liite SET tosite=NULL, nimi=?, data=?, tyyppi=?, sha=?, luotu=current_timestamp "
                   "WHERE (tosite IS NULL OR tosite=0) AND roolinimi=?");
-    query.addBindValue( meta.value("Filename", QString()) );
-    query.addBindValue( ba );
-    query.addBindValue( meta.value("Content-type", QString()) );
-    query.addBindValue( hash(ba) );
-    query.addBindValue( roolinimi );
-    if( !query.exec() )
+    query.addBindValue(meta.value("Filename", QString()));
+    query.addBindValue(ba);
+    query.addBindValue(meta.value("Content-type", QString()));
+    query.addBindValue(hash(ba));
+    query.addBindValue(roolinimi);
+    if (!query.exec())
         throw SQLiteVirhe(query);
 
-    if( query.numRowsAffected() > 0) {
+    if (query.numRowsAffected() > 0) {
         query.prepare("SELECT id FROM Liite WHERE tosite IS NULL AND roolinimi=? ORDER BY id DESC LIMIT 1");
-        query.addBindValue( roolinimi );
-        if( !query.exec() )
+        query.addBindValue(roolinimi);
+        if (!query.exec())
             throw SQLiteVirhe(query);
         return query.next() ? query.value(0).toInt() : 0;
     }
 
     query.prepare("INSERT INTO Liite (tosite,nimi,data,tyyppi,sha,roolinimi) VALUES (NULL,?,?,?,?,?)");
-    query.addBindValue( meta.value("Filename", QString()) );
-    query.addBindValue( ba );
-    query.addBindValue( meta.value("Content-type", QString()) );
-    query.addBindValue( hash(ba) );
-    query.addBindValue( roolinimi );
-    if( !query.exec() )
+    query.addBindValue(meta.value("Filename", QString()));
+    query.addBindValue(ba);
+    query.addBindValue(meta.value("Content-type", QString()));
+    query.addBindValue(hash(ba));
+    query.addBindValue(roolinimi);
+    if (!query.exec())
         throw SQLiteVirhe(query);
     return query.lastInsertId().toInt();
 }
 
-QVariant LiitteetRoute::doDelete(const QString &polku)
+QVariant LiitteetRoute::doDelete(const QString& polku)
 {
     int id = polku.toInt();
-    if( id ) {
-        QSqlQuery kysely( db());
+    if (id) {
+        QSqlQuery kysely(db());
         kysely.prepare(QStringLiteral("DELETE FROM Liite WHERE id=?"));
         kysely.addBindValue(id);
         kysely.exec();
@@ -170,7 +164,7 @@ QVariant LiitteetRoute::doDelete(const QString &polku)
     return QVariant();
 }
 
-QString LiitteetRoute::hash(const QByteArray &ba)
+QString LiitteetRoute::hash(const QByteArray& ba)
 {
     // Must return QString, not QByteArray: QPSQL binds QByteArray as bytea,
     // which corrupts the Liite.sha TEXT column (same issue as mapToJson).
@@ -178,4 +172,3 @@ QString LiitteetRoute::hash(const QByteArray &ba)
     laskin.addData(ba);
     return QString::fromLatin1(laskin.result().toHex());
 }
-

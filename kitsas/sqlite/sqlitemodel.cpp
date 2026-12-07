@@ -32,19 +32,19 @@
 #include <QPixmap>
 #include <QDir>
 
-SQLiteModel::SQLiteModel(QObject *parent)
+SQLiteModel::SQLiteModel(QObject* parent)
     : SqlModel(QStringLiteral("QSQLITE"), QStringLiteral("KIRJANPITO"), parent)
 {
 }
 
-int SQLiteModel::rowCount(const QModelIndex &parent) const
+int SQLiteModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
     return viimeiset_.count();
 }
 
-QVariant SQLiteModel::data(const QModelIndex &index, int role) const
+QVariant SQLiteModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
@@ -54,34 +54,32 @@ QVariant SQLiteModel::data(const QModelIndex &index, int role) const
     case Qt::DisplayRole:
     case NimiRooli:
         return map.value("nimi").toString();
-    case Qt::DecorationRole:
-    {
+    case Qt::DecorationRole: {
         QImage image = map.value("logo").value<QImage>();
-        if( image.isNull())
+        if (image.isNull())
             return QPixmap(":/pic/tyhja16.png");
         else
             return QPixmap::fromImage(image);
     }
-    case PolkuRooli:
-        {
-            QString polku = map.value("polku").toString();
-            // Palautetaan aina täydellinen polku
-            QDir portableDir( kp()->portableDir() );
-            if( !kp()->portableDir().isEmpty())
-                polku = QDir::cleanPath(portableDir.absoluteFilePath(polku));
-            return polku;
-        }
+    case PolkuRooli: {
+        QString polku = map.value("polku").toString();
+        // Palautetaan aina täydellinen polku
+        QDir portableDir(kp()->portableDir());
+        if (!kp()->portableDir().isEmpty())
+            polku = QDir::cleanPath(portableDir.absoluteFilePath(polku));
+        return polku;
     }
-    if( role == Qt::ForegroundRole) {
-        if( map.value("harjoitus").toBool()) {
-            if( QPalette().base().color().lightness() > 128)
+    }
+    if (role == Qt::ForegroundRole) {
+        if (map.value("harjoitus").toBool()) {
+            if (QPalette().base().color().lightness() > 128)
                 return QColor(Qt::darkGreen);
             else
                 return QColor(Qt::green);
         }
         const QString& polku = map.value("polku").toString();
-        if( polku.contains(QRegularExpression("\\d{6}")) ) {
-            if( QPalette().base().color().lightness() > 128)
+        if (polku.contains(QRegularExpression("\\d{6}"))) {
+            if (QPalette().base().color().lightness() > 128)
                 return QColor(Qt::darkMagenta);
             else
                 return QColor(Qt::magenta);
@@ -91,23 +89,23 @@ QVariant SQLiteModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-bool SQLiteModel::avaaTiedosto(const QString &polku, bool ilmoitavirheestaAvattaessa, bool asetaAktiiviseksi)
+bool SQLiteModel::avaaTiedosto(const QString& polku, bool ilmoitavirheestaAvattaessa, bool asetaAktiiviseksi)
 {
 
     kp()->odotusKursori(true);
 
-    tietokanta_.setDatabaseName( polku );
+    tietokanta_.setDatabaseName(polku);
     tiedostoPolku_.clear();
-    if( asetaAktiiviseksi)
+    if (asetaAktiiviseksi)
         kp()->yhteysAvattu(nullptr);
 
-    if( !tietokanta_.open())
-    {
+    if (!tietokanta_.open()) {
         kp()->odotusKursori(false);
-        if( ilmoitavirheestaAvattaessa ) {
+        if (ilmoitavirheestaAvattaessa) {
             QMessageBox::critical(nullptr, tr("Tietokannan avaaminen epäonnistui"),
-                                  tr("Tietokannan %1 avaaminen epäonnistui tietokantavirheen %2 takia")
-                                  .arg( polku ).arg( tietokanta().lastError().text() ) );
+                tr("Tietokannan %1 avaaminen epäonnistui tietokantavirheen %2 takia")
+                    .arg(polku)
+                    .arg(tietokanta().lastError().text()));
         }
         qWarning() << "SQLiteYhteys: Tietokannan avaaminen epäonnistui : " << tietokanta_.lastError().text();
         return false;
@@ -124,79 +122,74 @@ bool SQLiteModel::avaaTiedosto(const QString &polku, bool ilmoitavirheestaAvatta
     // jokaisesta tapahtumasta. mmap jätetään pois, koska kirjanpito voi olla verkkolevyllä.
     tietokanta_.exec("PRAGMA synchronous = NORMAL");
     tietokanta_.exec("PRAGMA temp_store = MEMORY");
-    tietokanta_.exec("PRAGMA cache_size = -16000");   // n. 16 Mt
+    tietokanta_.exec("PRAGMA cache_size = -16000"); // n. 16 Mt
 
-    QSqlQuery query( tietokanta_ );
+    QSqlQuery query(tietokanta_);
     query.exec("SELECT arvo FROM Asetus WHERE avain='KpVersio'");
 
-    if( query.lastError().isValid() )
-    {
+    if (query.lastError().isValid()) {
         kp()->odotusKursori(false);
         // Tietokanta on jo käytössä
-        if( ilmoitavirheestaAvattaessa )
-        {
-            if( query.lastError().text().contains("locked"))
-            {
+        if (ilmoitavirheestaAvattaessa) {
+            if (query.lastError().text().contains("locked")) {
                 QMessageBox::critical(nullptr, tr("Kirjanpitoa ei voi avata"),
-                                      tr("Kirjanpitotiedosto %1 on jo käytössä.\n\n"
-                                         "Sulje kaikki Kitsas-ohjelman ikkunat ja yritä uudelleen.\n\n"
-                                         "Ellei tämä auta, käynnistä tietokoneesi uudelleen.").arg(polku));
-            }
-            else if( query.lastError().text().contains("no such table: Asetus") ) {
+                    tr("Kirjanpitotiedosto %1 on jo käytössä.\n\n"
+                       "Sulje kaikki Kitsas-ohjelman ikkunat ja yritä uudelleen.\n\n"
+                       "Ellei tämä auta, käynnistä tietokoneesi uudelleen.")
+                        .arg(polku));
+            } else if (query.lastError().text().contains("no such table: Asetus")) {
                 QMessageBox::critical(nullptr,
-                                      tr("Kirjanpitoa ei voi avata"),
-                                      tr("Kirjanpitotiedosto %1 on todennäköisesti vahingoittunut joko tiedostojärjestelmän virheen tai levyvirheen takia, tai tiedosto ei ole Kitsaan kirjanpitotiedosto.").arg(polku) + "\n\n" +
-                                      tr("Ellei tietokoneen uudelleen käynnistäminen auta, ota käyttöön kirjanpitosi varmuuskopio."));
-            }
-            else
-            {
+                    tr("Kirjanpitoa ei voi avata"),
+                    tr("Kirjanpitotiedosto %1 on todennäköisesti vahingoittunut joko tiedostojärjestelmän virheen tai levyvirheen takia, tai tiedosto ei ole Kitsaan kirjanpitotiedosto.").arg(polku) + "\n\n" + tr("Ellei tietokoneen uudelleen käynnistäminen auta, ota käyttöön kirjanpitosi varmuuskopio."));
+            } else {
                 QMessageBox::critical(nullptr,
-                                      tr("Kirjanpitoa ei voi avata"),
-                                      tr("Tiedostoa %1 ei voi avata").arg(polku) + "\n" +
-                                      tr("Sql-virhe: %1").arg(query.lastError().text()));
+                    tr("Kirjanpitoa ei voi avata"),
+                    tr("Tiedostoa %1 ei voi avata").arg(polku) + "\n" + tr("Sql-virhe: %1").arg(query.lastError().text()));
             }
         }
         tietokanta_.close();
         return false;
     }
     // Tarkastetaan versio
-    if( query.next()) {
+    if (query.next()) {
         int versio = query.value(0).toInt();
-        if( versio > TIETOKANTAVERSIO) {
+        if (versio > TIETOKANTAVERSIO) {
             kp()->odotusKursori(false);
             QMessageBox::critical(nullptr, tr("Kirjanpitoa %1 ei voi avata").arg(polku),
-                                  tr("Kirjanpito on luotu uudemmalla Kitsaan versiolla, eikä käytössäsi oleva versio %1 pysty avaamaan sitä.\n\n"
-                                     "Voidaksesi avata tiedoston, sinun on asennettava uudempi versio Kitsaasta. Lataa ohjelma "
-                                     "osoitteesta https://kitsas.fi")
-                                  .arg( qApp->applicationVersion() ));
+                tr("Kirjanpito on luotu uudemmalla Kitsaan versiolla, eikä käytössäsi oleva versio %1 pysty avaamaan sitä.\n\n"
+                   "Voidaksesi avata tiedoston, sinun on asennettava uudempi versio Kitsaasta. Lataa ohjelma "
+                   "osoitteesta https://kitsas.fi")
+                    .arg(qApp->applicationVersion()));
             tietokanta_.close();
             return false;
-        } else if( versio < TIETOKANTAVERSIO) {
+        } else if (versio < TIETOKANTAVERSIO) {
             kp()->odotusKursori(false);
-            if(QMessageBox::question(nullptr, tr("Kirjanpidon päivittäminen"),
-                                     tr("Avataksesi kirjanpidon pitää se päivittää yhteensopivaksi nykyisen version kanssa. Päivityksen jälkeen kirjanpitoa ei voi enää avata varhaisemmilla esiversioilla. "
-                                        "\nPäivitetäänkö kirjanpito nyt?"), QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)!= QMessageBox::Yes) {
+            if (QMessageBox::question(nullptr, tr("Kirjanpidon päivittäminen"),
+                    tr("Avataksesi kirjanpidon pitää se päivittää yhteensopivaksi nykyisen version kanssa. Päivityksen jälkeen kirjanpitoa ei voi enää avata varhaisemmilla esiversioilla. "
+                       "\nPäivitetäänkö kirjanpito nyt?"),
+                    QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel)
+                != QMessageBox::Yes) {
                 tietokanta_.close();
                 return false;
             }
             kp()->odotusKursori(false);
             // #603 IBAN siirretään omaan tietokantakenttään, jotta säilyy päivitysten ylitse
-            if( versio < 24) {
+            if (versio < 24) {
                 query.exec("ALTER TABLE Tili ADD COLUMN iban VARCHAR(32)");
-                QSqlQuery ibanquery( tietokanta_ );
+                QSqlQuery ibanquery(tietokanta_);
                 ibanquery.exec("SELECT numero,json FROM Tili WHERE tyyppi='ARP'");
-                while(ibanquery.next()) {
+                while (ibanquery.next()) {
                     QVariantMap map = QJsonDocument::fromJson(ibanquery.value("json").toByteArray()).toVariant().toMap();
-                    if( map.contains("JSON")) {
+                    if (map.contains("JSON")) {
                         query.exec(QString("UPDATE Tili SET IBAN='%1' WHERE numero=%2").arg(ibanquery.value("numero").toInt()).arg(map.value("IBAN").toString()));
                     }
                 }
             }
             // #539 Vakioviitteiden taulun luominen
-            if( versio < 23 )
+            if (versio < 23)
                 query.exec("CREATE TABLE Vakioviite ( viite integer PRIMARY KEY NOT NULL, tili INTEGER REFERENCES Tili(numero) ON DELETE CASCADE, kohdennus INTEGER REFERENCES Kohdennus(id) ON DELETE CASCADE, "
-                        " otsikko TEXT, alkaen DATE, paattyen DATE, json TEXT) ");
-            if( versio < 22) {
+                           " otsikko TEXT, alkaen DATE, paattyen DATE, json TEXT) ");
+            if (versio < 22) {
                 // Ensimmäisen version jälkeen on lisätty kenttä laskupäivälle
                 query.exec("ALTER TABLE Tosite ADD COLUMN laskupvm DATE");
                 query.exec("ALTER TABLE Tosite ADD COLUMN erapvm DATE");
@@ -205,7 +198,7 @@ bool SQLiteModel::avaaTiedosto(const QString &polku, bool ilmoitavirheestaAvatta
                 query.exec("UPDATE Tosite SET erapvm =(SELECT MAX(erapvm) FROM Vienti WHERE Vienti.tosite=Tosite.id");
                 query.exec("UPDATE Tosite SET viite =(SELECT MAX(viite) FROM Vienti WHERE Vienti.tosite=Tosite.id");
 
-                if( versio == 21) {
+                if (versio == 21) {
                     query.exec("UPDATE Tosite SET laskupvm =(SELECT MAX(laskupvm) FROM Vienti WHERE Vienti.tosite=Tosite.id");
                 } else {
                     query.exec("UPDATE Tosite SET laskupvm=pvm");
@@ -217,7 +210,7 @@ bool SQLiteModel::avaaTiedosto(const QString &polku, bool ilmoitavirheestaAvatta
         // Tämä ei ole lainkaan kelvollinen tietokanta
         kp()->odotusKursori(false);
         QMessageBox::critical(nullptr, tr("Tiedostoa %1 ei voi avata").arg(polku),
-                              tr("Valitsemasi tiedosto ei ole Kitsaan tietokanta, tai tiedosto on vahingoittunut."));
+            tr("Valitsemasi tiedosto ei ole Kitsaan tietokanta, tai tiedosto on vahingoittunut."));
         qWarning() << tietokanta_.lastError().text();
         tietokanta_.close();
         return false;
@@ -233,10 +226,10 @@ bool SQLiteModel::avaaTiedosto(const QString &polku, bool ilmoitavirheestaAvatta
     tiedostoPolku_ = polku;
 
     alusta();
-    if( asetaAktiiviseksi)
+    if (asetaAktiiviseksi)
         lisaaViimeisiin();
 
-    connect( kp(), &Kirjanpito::perusAsetusMuuttui, this, &SQLiteModel::lisaaViimeisiin );
+    connect(kp(), &Kirjanpito::perusAsetusMuuttui, this, &SQLiteModel::lisaaViimeisiin);
 
     return true;
 }
@@ -246,54 +239,50 @@ void SQLiteModel::lataaViimeiset()
     beginResetModel();
     viimeiset_ = kp()->settings()->value("ViimeTiedostot").toList();
 
-    QDir portableDir( kp()->portableDir() );
+    QDir portableDir(kp()->portableDir());
 
-    QMutableListIterator<QVariant> iter( viimeiset_ );
-    while( iter.hasNext())
-    {
+    QMutableListIterator<QVariant> iter(viimeiset_);
+    while (iter.hasNext()) {
         QString polku = iter.next().toMap().value("polku").toString();
-        if( !kp()->portableDir().isEmpty())
+        if (!kp()->portableDir().isEmpty())
             polku = QDir::cleanPath(portableDir.absoluteFilePath(polku));
-        if( !QFile::exists(polku))
+        if (!QFile::exists(polku))
             iter.remove();
     }
 
     kp()->settings()->setValue("ViimeTiedostot", viimeiset_);
     endResetModel();
-
 }
 
-void SQLiteModel::poistaListalta(const QString &polku)
+void SQLiteModel::poistaListalta(const QString& polku)
 {
 
-    QDir portableDir( kp()->portableDir() );
+    QDir portableDir(kp()->portableDir());
     QString poistettava = kp()->portableDir().isEmpty() ? polku : portableDir.relativeFilePath(polku);
 
     beginResetModel();
-    QMutableListIterator<QVariant> iter( viimeiset_ );
-    while( iter.hasNext())
-    {
+    QMutableListIterator<QVariant> iter(viimeiset_);
+    while (iter.hasNext()) {
         QString tamanpolku = iter.next().toMap().value("polku").toString();
-        if( poistettava == tamanpolku )
+        if (poistettava == tamanpolku)
             iter.remove();
     }
     endResetModel();
     kp()->settings()->setValue("ViimeTiedostot", viimeiset_);
-    emit kp()->yhteysAvattu(nullptr);
-
+    emit kp() -> yhteysAvattu(nullptr);
 }
 
 void SQLiteModel::sulje()
 {
     tiedostoPolku_.clear();
-    disconnect( kp(), &Kirjanpito::perusAsetusMuuttui, this, &SQLiteModel::lisaaViimeisiin );
+    disconnect(kp(), &Kirjanpito::perusAsetusMuuttui, this, &SQLiteModel::lisaaViimeisiin);
     // Päivittää suunnittelijan tilastot niiltä osin kuin istunnon kyselyt sitä hyötyisivät
-    if( tietokanta_.isOpen())
+    if (tietokanta_.isOpen())
         tietokanta_.exec("PRAGMA optimize");
     SqlModel::sulje();
 }
 
-bool SQLiteModel::uusiKirjanpito(const QString &polku, const QVariantMap &initials)
+bool SQLiteModel::uusiKirjanpito(const QString& polku, const QVariantMap& initials)
 {
     return SqliteAlustaja::luoKirjanpito(polku, initials);
 }
@@ -308,25 +297,24 @@ void SQLiteModel::lisaaViimeisiin()
 
     QVariantMap map;
     // PORTABLE polut tallennetaan suhteessa portable-hakemistoon
-    QDir portableDir( kp()->portableDir() );
+    QDir portableDir(kp()->portableDir());
     QString polku = tiedostopolku();
 
-    if(polku.isEmpty())
+    if (polku.isEmpty())
         return;
 
-    if( !kp()->portableDir().isEmpty())
+    if (!kp()->portableDir().isEmpty())
         polku = portableDir.relativeFilePath(polku);
 
-    map.insert("polku", tiedostopolku() );
-    map.insert("nimi", kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi) );
-    if( !kp()->logo().isNull())
-        map.insert("logo", kp()->logo().scaled(16,16,Qt::KeepAspectRatio));
+    map.insert("polku", tiedostopolku());
+    map.insert("nimi", kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi));
+    if (!kp()->logo().isNull())
+        map.insert("logo", kp()->logo().scaled(16, 16, Qt::KeepAspectRatio));
     map.insert("harjoitus", kp()->onkoHarjoitus());
 
     beginResetModel();
-    for( int i=0; i < viimeiset_.count(); i++ )
-    {
-        if( viimeiset_.value(i).toMap().value("polku").toString() == map.value("polku").toString()) {
+    for (int i = 0; i < viimeiset_.count(); i++) {
+        if (viimeiset_.value(i).toMap().value("polku").toString() == map.value("polku").toString()) {
             viimeiset_[i] = map;
             endResetModel();
             kp()->settings()->setValue("ViimeTiedostot", viimeiset_);

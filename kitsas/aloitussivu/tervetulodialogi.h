@@ -20,11 +20,10 @@
 #include <QDialog>
 
 namespace Ui {
-    class TervetuloDlg;
+class TervetuloDlg;
 }
 
-class TervetuloDialogi : public QDialog
-{
+class TervetuloDialogi : public QDialog {
     Q_OBJECT
 public:
     TervetuloDialogi();
@@ -38,7 +37,7 @@ protected:
     void linuxKaynnistysValikkoon();
 
 private:
-    Ui::TervetuloDlg *ui;
+    Ui::TervetuloDlg* ui;
 };
 
 #endif // TERVETULODIALOGI_H

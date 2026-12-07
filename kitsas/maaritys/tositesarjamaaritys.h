@@ -20,14 +20,12 @@
 #include "maarityswidget.h"
 #include "ui_tositesarjat.h"
 
-class TositesarjaMaaritys : public MaaritysWidget
-{
+class TositesarjaMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     TositesarjaMaaritys();
 
-    QString ohjesivu() override { return "asetukset/tositesarjat";}
-
+    QString ohjesivu() override { return "asetukset/tositesarjat"; }
 
     bool nollaa() override;
     bool tallenna() override;
@@ -35,7 +33,7 @@ public:
     bool naytetaankoTallennus() override { return false; }
 
 protected:
-    Ui::Tositesarjat *ui;
+    Ui::Tositesarjat* ui;
 };
 
 #endif // TOSITESARJAMAARITYS_H

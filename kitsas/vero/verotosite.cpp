@@ -30,8 +30,8 @@
 
 #include <memory>
 
-void VeroTosite::etsi(QObject *konteksti, const QString &viite,
-                      const std::function<void (const Vero::LoydettyTosite &)> &valmis)
+void VeroTosite::etsi(QObject* konteksti, const QString& viite,
+    const std::function<void(const Vero::LoydettyTosite&)>& valmis)
 {
     const auto epaonnistui = [valmis] {
         Vero::LoydettyTosite tulos;
@@ -79,8 +79,8 @@ void VeroTosite::etsi(QObject *konteksti, const QString &viite,
     lista->kysy();
 }
 
-void VeroTosite::tallenna(QObject *konteksti, int tositeId, const Vero::TositeTiedot &tiedot,
-                          const Vero::TallennusValmis &valmis)
+void VeroTosite::tallenna(QObject* konteksti, int tositeId, const Vero::TositeTiedot& tiedot,
+    const Vero::TallennusValmis& valmis)
 {
     Tosite* tosite = new Tosite(konteksti);
 
@@ -112,8 +112,8 @@ void VeroTosite::tallenna(QObject *konteksti, int tositeId, const Vero::TositeTi
         // puuttumaan, seuraava haku näkee eron eikä ohita tositetta valmiina.
         QVariantMap vero = tiedot.vero;
         QStringList odotetut = vero.contains(QStringLiteral("odotetutLiitteet"))
-                ? vero.value(QStringLiteral("odotetutLiitteet")).toStringList()
-                : tosite->data(Tosite::VERO).toMap().value(QStringLiteral("odotetutLiitteet")).toStringList();
+            ? vero.value(QStringLiteral("odotetutLiitteet")).toStringList()
+            : tosite->data(Tosite::VERO).toMap().value(QStringLiteral("odotetutLiitteet")).toStringList();
         for (const Vero::Liitetiedosto& liite : tiedot.liitteet) {
             if (!odotetut.contains(liite.nimi))
                 odotetut << liite.nimi;
@@ -182,8 +182,8 @@ void VeroTosite::tallenna(QObject *konteksti, int tositeId, const Vero::TositeTi
         tosite->lataa(tositeId);
     } else {
         const QDate pvm = Vero::rajattuPvm(tiedot.pvm,
-                                           kp()->tilikaudet()->kirjanpitoAlkaa(),
-                                           kp()->tilikaudet()->kirjanpitoLoppuu());
+            kp()->tilikaudet()->kirjanpitoAlkaa(),
+            kp()->tilikaudet()->kirjanpitoLoppuu());
         tosite->nollaa(pvm, TositeTyyppi::MUISTIO);
         tosite->asetaOtsikko(tiedot.otsikko);
         talleta();

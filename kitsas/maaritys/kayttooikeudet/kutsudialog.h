@@ -23,23 +23,23 @@ namespace Ui {
 class KutsuDialog;
 }
 
-class KutsuDialog : public QDialog
-{
+class KutsuDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit KutsuDialog(QWidget *parent = nullptr);
+    explicit KutsuDialog(QWidget* parent = nullptr);
     ~KutsuDialog();
 
     void accept() override;
 
     static QString kutsu(const QString& email);
+
 private:
     void check();
     void kutsuttu();
 
 private:
-    Ui::KutsuDialog *ui;
+    Ui::KutsuDialog* ui;
 };
 
 #endif // KUTSUDIALOG_H

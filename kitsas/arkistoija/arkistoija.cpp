@@ -38,18 +38,16 @@
 #include <QSettings>
 #include <QProgressDialog>
 
-
-
-Arkistoija::Arkistoija(const Tilikausi &tilikausi, QObject *parent)
-    : QObject(parent), tilikausi_(tilikausi)
+Arkistoija::Arkistoija(const Tilikausi& tilikausi, QObject* parent)
+    : QObject(parent)
+    , tilikausi_(tilikausi)
 {
-
 }
 
 void Arkistoija::arkistoi()
 {
-    if( luoHakemistot() ) {
-        progressDlg_ = new QProgressDialog(tr("Arkistoidaan kirjanpitoa"), tr("Peruuta"), 0, 6 );
+    if (luoHakemistot()) {
+        progressDlg_ = new QProgressDialog(tr("Arkistoidaan kirjanpitoa"), tr("Peruuta"), 0, 6);
         progressDlg_->setMinimumDuration(250);
 
         QStringList raportit = kp()->asetukset()->asetus(AsetusModel::ArkistoRaportit).split(",");
@@ -60,30 +58,27 @@ void Arkistoija::arkistoi()
     }
 }
 
-
-
 bool Arkistoija::luoHakemistot()
 {
 
     QString arkistopolku = kp()->settings()->value("arkistopolku/" + kp()->asetukset()->asetus(AsetusModel::UID)).toString();
-    if( arkistopolku.isEmpty() || !QFile::exists(arkistopolku))
+    if (arkistopolku.isEmpty() || !QFile::exists(arkistopolku))
         arkistopolku = ArkistohakemistoDialogi::valitseArkistoHakemisto();
-    if( arkistopolku.isEmpty())
+    if (arkistopolku.isEmpty())
         return false;
 
-    QDir hakemisto(arkistopolku );
+    QDir hakemisto(arkistopolku);
     QString arkistonimi = tilikausi_.arkistoHakemistoNimi();
 
-    if( hakemisto.exists( arkistonimi ) )
-    {
+    if (hakemisto.exists(arkistonimi)) {
         // Jos hakemisto on jo olemassa, poistetaan se
-        hakemisto.cd( arkistonimi);
+        hakemisto.cd(arkistonimi);
         hakemisto.removeRecursively();
         hakemisto.cdUp();
     }
 
-    hakemisto.mkdir( arkistonimi );
-    if(!hakemisto.cd( arkistonimi ))
+    hakemisto.mkdir(arkistonimi);
+    if (!hakemisto.cd(arkistonimi))
         return false;
 
     hakemistoPolku_ = hakemisto.absolutePath();
@@ -93,9 +88,8 @@ bool Arkistoija::luoHakemistot()
     hakemisto.mkdir("static");
     hakemisto.mkdir("raportit");
 
-    if( !kp()->logo().isNull() )
-    {
-        kp()->logo().save(hakemisto.absoluteFilePath("static/logo.png"),"PNG");
+    if (!kp()->logo().isNull()) {
+        kp()->logo().save(hakemisto.absoluteFilePath("static/logo.png"), "PNG");
         logo_ = true;
     }
 
@@ -114,10 +108,10 @@ void Arkistoija::arkistoiTositteet()
 {
     // Hakee tositeluettelon
     KpKysely* kysely = kpk("/tositteet");
-    kysely->lisaaAttribuutti("jarjestys","tosite");
+    kysely->lisaaAttribuutti("jarjestys", "tosite");
     kysely->lisaaAttribuutti("alkupvm", tilikausi_.alkaa());
     kysely->lisaaAttribuutti("loppupvm", tilikausi_.paattyy());
-    connect( kysely, &KpKysely::vastaus, this, &Arkistoija::tositeLuetteloSaapuu );
+    connect(kysely, &KpKysely::vastaus, this, &Arkistoija::tositeLuetteloSaapuu);
     kysely->kysy();
 }
 
@@ -156,50 +150,44 @@ void Arkistoija::arkistoiRaportit()
     tilaaRaportti(ostoLaskuLuettelo);
 
     RaporttiValinnat myyntiLuettelo = raportti("myynti");
-    myyntiLuettelo.aseta(RaporttiValinnat::TiedostonNimi,"myynnit.html");
+    myyntiLuettelo.aseta(RaporttiValinnat::TiedostonNimi, "myynnit.html");
     tilaaRaportti(myyntiLuettelo);
 
-
-
-    Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle( tilikausi_.alkaa().addDays(-1) );
+    Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle(tilikausi_.alkaa().addDays(-1));
 
     QStringList raportit = kp()->asetukset()->asetus(AsetusModel::ArkistoRaportit).split(",");
-    progressDlg_->setMaximum( progressDlg_->maximum() + raportit.count() );
+    progressDlg_->setMaximum(progressDlg_->maximum() + raportit.count());
 
-
-    for( const auto& raporttinimi : qAsConst(raportit)) {
+    for (const auto& raporttinimi : qAsConst(raportit)) {
 
         RaporttiValinnat tRaportti = raportti(raporttinimi);
 
-        raporttiNimet_.append( qMakePair(tRaportti.arvo(RaporttiValinnat::TiedostonNimi).toString(),
-                                         tRaportti.nimi()) );
+        raporttiNimet_.append(qMakePair(tRaportti.arvo(RaporttiValinnat::TiedostonNimi).toString(),
+            tRaportti.nimi()));
         tilaaRaportti(tRaportti);
-
     }
     arkistoiTilinpaatos();
-
 }
 
 void Arkistoija::arkistoiTilinpaatos()
 {
-    KpKysely *kysely = kpk( QString("/liitteet/0/TP_%1").arg(tilikausi_.paattyy().toString(Qt::ISODate)) );
+    KpKysely* kysely = kpk(QString("/liitteet/0/TP_%1").arg(tilikausi_.paattyy().toString(Qt::ISODate)));
 
-    connect( kysely, &KpKysely::vastaus, this, [this] (QVariant* data)
-        { this->arkistoiByteArray("tilinpaatos.pdf", data->toByteArray());  this->raporttilaskuri_--; this->jotainArkistoitu();});
-    connect( kysely, &KpKysely::virhe, this, [this] () { this->raporttilaskuri_--; this->jotainArkistoitu();});
+    connect(kysely, &KpKysely::vastaus, this, [this](QVariant* data) { this->arkistoiByteArray("tilinpaatos.pdf", data->toByteArray());  this->raporttilaskuri_--; this->jotainArkistoitu(); });
+    connect(kysely, &KpKysely::virhe, this, [this]() { this->raporttilaskuri_--; this->jotainArkistoitu(); });
 
     kysely->kysy();
 }
 
-void Arkistoija::arkistoiByteArray(const QString &tiedostonnimi, const QByteArray &array)
+void Arkistoija::arkistoiByteArray(const QString& tiedostonnimi, const QByteArray& array)
 {
     QDir hakemisto(hakemistoPolku_);
-    QFile tiedosto( hakemisto.absoluteFilePath(tiedostonnimi));
-    tiedosto.open( QIODevice::WriteOnly);
-    tiedosto.write( array );
+    QFile tiedosto(hakemisto.absoluteFilePath(tiedostonnimi));
+    tiedosto.open(QIODevice::WriteOnly);
+    tiedosto.write(array);
     tiedosto.close();
 
-    shaBytes.append(QCryptographicHash::hash( array, QCryptographicHash::Sha256).toHex());
+    shaBytes.append(QCryptographicHash::hash(array, QCryptographicHash::Sha256).toHex());
     shaBytes.append(" *");
     shaBytes.append(tiedostonnimi.toLatin1());
     shaBytes.append("\n");
@@ -208,9 +196,9 @@ void Arkistoija::arkistoiByteArray(const QString &tiedostonnimi, const QByteArra
 void Arkistoija::kirjoitaHash() const
 {
     QDir hakemisto(hakemistoPolku_);
-    QFile tiedosto( hakemisto.absoluteFilePath( "arkisto.sha256" ));
-    tiedosto.open( QIODevice::WriteOnly );
-    tiedosto.write( shaBytes );
+    QFile tiedosto(hakemisto.absoluteFilePath("arkisto.sha256"));
+    tiedosto.open(QIODevice::WriteOnly);
+    tiedosto.write(shaBytes);
     tiedosto.close();
 }
 
@@ -224,11 +212,11 @@ void Arkistoija::merkitseArkistoiduksi()
     const QString& uid = kp()->asetukset()->asetus(AsetusModel::UID);
 
     kp()->settings()->setValue("arkistopvm/" + uid + "-" + tilikausi_.arkistoHakemistoNimi(),
-                               QDateTime::currentDateTime());
+        QDateTime::currentDateTime());
     kp()->settings()->setValue("arkistopolku/" + uid + "-" + tilikausi_.arkistoHakemistoNimi(),
-                               hakemistoPolku_);
+        hakemistoPolku_);
     kp()->settings()->setValue("arkistosha/" + uid + "-" + tilikausi_.arkistoHakemistoNimi(),
-                               QString(QCryptographicHash::hash( shaBytes, QCryptographicHash::Sha256).toHex()));
+        QString(QCryptographicHash::hash(shaBytes, QCryptographicHash::Sha256).toHex()));
 
     rk.lisaaTyhjaRivi();
     {
@@ -246,16 +234,17 @@ void Arkistoija::merkitseArkistoiduksi()
     {
         RaporttiRivi rr;
         rr.lisaa("SHA256-tiiviste / SHA256 sigill");
-        rr.lisaa(QString(QCryptographicHash::hash( shaBytes, QCryptographicHash::Sha256).toHex()));
+        rr.lisaa(QString(QCryptographicHash::hash(shaBytes, QCryptographicHash::Sha256).toHex()));
         rk.lisaaRivi(rr);
     }
     rk.lisaaTyhjaRivi();
     {
         RaporttiRivi rr;
         rr.lisaa("Sähköisen arkiston muuttumattomuus voidaan varmentaa tällä sivulla olevalla sha256-tiivisteellä "
-                    "ohjelman kotisivulla kitsas.fi olevan ohjeen mukaisesti. Menettely edellyttää, että tämä sivu voidaan "
-                    "säilyttää luotettavasti esimerkiksi siten, että sivu allekirjoitetaan tai muuten varmennetaan "
-                    "niin, ettei muutosten tekeminen ole mahdollista.",2);
+                 "ohjelman kotisivulla kitsas.fi olevan ohjeen mukaisesti. Menettely edellyttää, että tämä sivu voidaan "
+                 "säilyttää luotettavasti esimerkiksi siten, että sivu allekirjoitetaan tai muuten varmennetaan "
+                 "niin, ettei muutosten tekeminen ole mahdollista.",
+            2);
         rk.lisaaRivi(rr);
     }
     rk.lisaaTyhjaRivi();
@@ -264,43 +253,44 @@ void Arkistoija::merkitseArkistoiduksi()
         rr.lisaa("Det elektroniska arkivets oändlighet kan certifieras av sha256 sigill på denna sida "
                  "enligt instruktionerna på kitsas.fi på programmets hemsida. Proceduren kräver att den här sidan kan "
                  "behåller på ett tillförlitligt sätt, till exempel, att en sida är signerad eller på annat sätt verifierad "
-                 "så att det inte går att göra ändringar.",2);
+                 "så att det inte går att göra ändringar.",
+            2);
         rk.lisaaRivi(rr);
     }
     arkistoiByteArray("arkistovarmenne.pdf", rk.pdf());
 
-    QModelIndex indeksi = kp()->tilikaudet()->index( kp()->tilikaudet()->indeksiPaivalle(tilikausi_.paattyy()) , TilikausiModel::ARKISTOITU );
-    emit kp()->tilikaudet()->dataChanged( indeksi, indeksi );
+    QModelIndex indeksi = kp()->tilikaudet()->index(kp()->tilikaudet()->indeksiPaivalle(tilikausi_.paattyy()), TilikausiModel::ARKISTOITU);
+    emit kp() -> tilikaudet()->dataChanged(indeksi, indeksi);
 
     progressDlg_->close();
-    emit arkistoValmis( hakemistoPolku_ );
+    emit arkistoValmis(hakemistoPolku_);
 
     progressDlg_->deleteLater();
     deleteLater();
 }
 
-void Arkistoija::tositeLuetteloSaapuu(QVariant *data)
+void Arkistoija::tositeLuetteloSaapuu(QVariant* data)
 {
     // Lisätään tositteet luetteloon
-    QVariantList lista( data->toList() );
+    QVariantList lista(data->toList());
 
-    progressDlg_->setMaximum(lista.count() + 50 );
+    progressDlg_->setMaximum(lista.count() + 50);
 
-    for( const auto& tosite :  qAsConst( lista) ) {
+    for (const auto& tosite : qAsConst(lista)) {
         QVariantMap map = tosite.toMap();
-        tositeJono_.append( map );
+        tositeJono_.append(map);
     }
     tositeluetteloSaapunut_ = true;
     arkistoitavaTosite_ = 0;
 
-    if( tositeJono_.isEmpty())
+    if (tositeJono_.isEmpty())
         jotainArkistoitu();
-    else if(kp()->onkoPilvessa())
+    else if (kp()->onkoPilvessa())
         arkistoiSeuraavaTosite();
     else {
-        while( arkistoitavaTosite_ < tositeJono_.count() && !keskeytetty_)
+        while (arkistoitavaTosite_ < tositeJono_.count() && !keskeytetty_)
             arkistoiSeuraavaTosite();
-        while( !liiteJono_.isEmpty() && !keskeytetty_)
+        while (!liiteJono_.isEmpty() && !keskeytetty_)
             arkistoiSeuraavaLiite();
         jotainArkistoitu();
     }
@@ -309,71 +299,69 @@ void Arkistoija::tositeLuetteloSaapuu(QVariant *data)
 void Arkistoija::jotainArkistoitu()
 {
     qApp->processEvents();
-    if( !keskeytetty_ && tositeluetteloSaapunut_ && arkistoitavaTosite_ >= tositeJono_.count() && liitelaskuri_ <= 0  && raporttilaskuri_ <= 0 )
-            viimeistele();    
+    if (!keskeytetty_ && tositeluetteloSaapunut_ && arkistoitavaTosite_ >= tositeJono_.count() && liitelaskuri_ <= 0 && raporttilaskuri_ <= 0)
+        viimeistele();
 }
 
 void Arkistoija::arkistoiSeuraavaTosite()
 {
     // Hae tosite arkistoitavaksi
-    int indeksi = arkistoitavaTosite_;    
+    int indeksi = arkistoitavaTosite_;
 
-    KpKysely* kysely = kpk(QString("/tositteet/%1").arg( tositeJono_.value(indeksi).id() ));
-    connect( kysely, &KpKysely::vastaus, this,
-        [this, indeksi] (QVariant* data) { this->arkistoiTosite(data, indeksi);});
+    KpKysely* kysely = kpk(QString("/tositteet/%1").arg(tositeJono_.value(indeksi).id()));
+    connect(kysely, &KpKysely::vastaus, this,
+        [this, indeksi](QVariant* data) { this->arkistoiTosite(data, indeksi); });
 
     kysely->kysy();
 }
 
-void Arkistoija::arkistoiTosite(QVariant *data, int indeksi)
+void Arkistoija::arkistoiTosite(QVariant* data, int indeksi)
 {
     qApp->processEvents();
-    if( keskeytetty_)
+    if (keskeytetty_)
         return;
 
     // Lisätään ensin liitteet luetteloille
     QVariantMap map = data->toMap();
     int liitenro = 1;
-    for( auto &liite : map.value("liitteet").toList()) {
+    for (auto& liite : map.value("liitteet").toList()) {
         QVariantMap liitemap = liite.toMap();
         QString tnimi = liitemap.value("nimi").toString();
-        QString paate = tnimi.mid(tnimi.indexOf('.')+1);
-        if( paate.isEmpty() ) {
+        QString paate = tnimi.mid(tnimi.indexOf('.') + 1);
+        if (paate.isEmpty()) {
             QString tyyppi = liitemap.value("tyyppi").toString();
-            paate = tyyppi.mid( tyyppi.indexOf("/") + 1 );
+            paate = tyyppi.mid(tyyppi.indexOf("/") + 1);
         }
 
         int liiteid = liitemap.value("id").toInt();
         QString liitenimi = QString("%1-%2-%3_%4.%5")
-                .arg( kp()->tilikaudet()->tilikausiPaivalle( map.value("pvm").toDate() ).pitkakausitunnus())
-                .arg( map.value("sarja").toString() )
-                .arg( map.value("tunniste").toInt(), 8, 10, QChar('0'))
-                .arg( liitenro, 2, 10, QChar('0'))
-                .arg( paate  );
-        liiteNimet_.insert( liiteid, liitenimi );
-        liiteJono_.enqueue( liiteid );
+                                .arg(kp()->tilikaudet()->tilikausiPaivalle(map.value("pvm").toDate()).pitkakausitunnus())
+                                .arg(map.value("sarja").toString())
+                                .arg(map.value("tunniste").toInt(), 8, 10, QChar('0'))
+                                .arg(liitenro, 2, 10, QChar('0'))
+                                .arg(paate);
+        liiteNimet_.insert(liiteid, liitenimi);
+        liiteJono_.enqueue(liiteid);
         liitelaskuri_++;
         liitenro++;
     }
-    progressDlg_->setMaximum( progressDlg_->maximum() + map.value("liitteet").toList().count() );
-
+    progressDlg_->setMaximum(progressDlg_->maximum() + map.value("liitteet").toList().count());
 
     QString nimi = "tositteet/" + tositeJono_.value(indeksi).tiedostonnimi();
 
-    arkistoiByteArray( nimi + ".html", tosite(map, indeksi) );
+    arkistoiByteArray(nimi + ".html", tosite(map, indeksi));
     arkistoiByteArray(nimi + ".json", QJsonDocument::fromVariant(map).toJson(QJsonDocument::Indented));
-    progressDlg_->setValue( progressDlg_->value() + 1);
+    progressDlg_->setValue(progressDlg_->value() + 1);
 
     arkistoitavaTosite_++;
-    if( !kp()->onkoPilvessa())
+    if (!kp()->onkoPilvessa())
         return;
-    if( arkistoitavaTosite_ < tositeJono_.count())
+    if (arkistoitavaTosite_ < tositeJono_.count())
         arkistoiSeuraavaTosite();
-    else if( !liiteJono_.isEmpty() )
+    else if (!liiteJono_.isEmpty())
         arkistoiSeuraavaLiite();
-    else if( raporttilaskuri_ <= 0 && !liitelaskuri_)
+    else if (raporttilaskuri_ <= 0 && !liitelaskuri_)
         viimeistele();
-
 }
 
 void Arkistoija::arkistoiSeuraavaLiite()
@@ -381,42 +369,41 @@ void Arkistoija::arkistoiSeuraavaLiite()
     int liiteid = liiteJono_.dequeue();
     QString tiedosto = liiteNimet_.value(liiteid);
     KpKysely* kysely = kpk(QString("/liitteet/%1").arg(liiteid));
-    connect( kysely, &KpKysely::vastaus, this,
-             [this, tiedosto] (QVariant* data) { this->arkistoiLiite(data, tiedosto);  });
+    connect(kysely, &KpKysely::vastaus, this,
+        [this, tiedosto](QVariant* data) { this->arkistoiLiite(data, tiedosto); });
     kysely->kysy();
 }
 
-void Arkistoija::arkistoiLiite(QVariant *data, const QString tiedosto)
+void Arkistoija::arkistoiLiite(QVariant* data, const QString tiedosto)
 {
     arkistoiByteArray("liitteet/" + tiedosto, data->toByteArray());
     progressDlg_->setValue(progressDlg_->value() + 1);
     liitelaskuri_--;
 
-    if( !kp()->onkoPilvessa())
+    if (!kp()->onkoPilvessa())
         return;
-    else if( !liiteJono_.isEmpty())
+    else if (!liiteJono_.isEmpty())
         arkistoiSeuraavaLiite();
     else
         jotainArkistoitu();
-
 }
 
-void Arkistoija::arkistoiRaportti(RaportinKirjoittaja rk, const QString &tiedosto)
+void Arkistoija::arkistoiRaportti(RaportinKirjoittaja rk, const QString& tiedosto)
 {
     QString txt = rk.html(true);
-    txt.insert( txt.indexOf("</head>"), "<link rel='stylesheet' type='text/css' href='../static/arkisto.css'>");
-    txt.insert( txt.indexOf("<body>") + 6, navipalkki(-1));
+    txt.insert(txt.indexOf("</head>"), "<link rel='stylesheet' type='text/css' href='../static/arkisto.css'>");
+    txt.insert(txt.indexOf("<body>") + 6, navipalkki(-1));
 
-    arkistoiByteArray( "raportit/" + tiedosto, txt.toUtf8() );
+    arkistoiByteArray("raportit/" + tiedosto, txt.toUtf8());
     raporttilaskuri_--;
-    progressDlg_->setValue( progressDlg_->value() + 1);
+    progressDlg_->setValue(progressDlg_->value() + 1);
 
     jotainArkistoitu();
 }
 
-void Arkistoija::arkistoiLaadittuRaportti(const RaportinKirjoittaja &kirjoittaja, const RaporttiValinnat &valinnat)
+void Arkistoija::arkistoiLaadittuRaportti(const RaportinKirjoittaja& kirjoittaja, const RaporttiValinnat& valinnat)
 {
-    arkistoiRaportti( kirjoittaja, valinnat.arvo(RaporttiValinnat::TiedostonNimi).toString());
+    arkistoiRaportti(kirjoittaja, valinnat.arvo(RaporttiValinnat::TiedostonNimi).toString());
 }
 
 void Arkistoija::viimeistele()
@@ -424,9 +411,9 @@ void Arkistoija::viimeistele()
     kirjoitaHash();
 
     QDir hakemisto(hakemistoPolku_);
-    QFile tiedosto( hakemisto.absoluteFilePath("index.html"));
-    tiedosto.open( QIODevice::WriteOnly);
-    QTextStream out( &tiedosto );
+    QFile tiedosto(hakemisto.absoluteFilePath("index.html"));
+    tiedosto.open(QIODevice::WriteOnly);
+    QTextStream out(&tiedosto);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     out.setCodec("UTF-8");
 #endif
@@ -437,22 +424,21 @@ void Arkistoija::viimeistele()
 
     out << navipalkki();
 
-    if(logo_)
+    if (logo_)
         out << "<img src=static/logo.png class=logo>";
 
     out << "<h1 class=etusivu>" << kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi) << "</h1>";
-    out << "<h2 class=etusivu>" << tulkkaa("Kirjanpitoarkisto") << "<br>" ;
+    out << "<h2 class=etusivu>" << tulkkaa("Kirjanpitoarkisto") << "<br>";
     out << tilikausi_.kausivaliTekstina();
     out << "</h2>";
 
     // Jos tilit on päätetty, tulee linkki myös tilinpäätökseen (pdf)
     out << "<h3>" << tulkkaa("Tilinpäätös") << "</h3><ul>";
 
-    if( QFile::exists( hakemisto.absoluteFilePath("tilinpaatos.pdf")  ))
-           out << "<li><a href=tilinpaatos.pdf>" << tulkkaa("Tilinpäätös") << "</a></li>";
+    if (QFile::exists(hakemisto.absoluteFilePath("tilinpaatos.pdf")))
+        out << "<li><a href=tilinpaatos.pdf>" << tulkkaa("Tilinpäätös") << "</a></li>";
 
-    out   << "<li><a href=raportit/taseerittely.html>" << tulkkaa("Tase-erittely") << "</a></li></ul>";
-
+    out << "<li><a href=raportit/taseerittely.html>" << tulkkaa("Tase-erittely") << "</a></li></ul>";
 
     out << "<h3>" << tulkkaa("Kirjanpito") + "</h3>";
     out << "<ul><li><a href=raportit/paakirja.html>" << tulkkaa("Pääkirja") << "</a></li>";
@@ -461,8 +447,7 @@ void Arkistoija::viimeistele()
     out << "<li><a href=raportit/tililuettelo.html>" << tulkkaa("Tililuettelo") << "</a></li>";
     out << "</ul><h3>" << tulkkaa("Raportit") << "</h3><ul>";
 
-
-    for( const auto& rnimi : qAsConst(raporttiNimet_))
+    for (const auto& rnimi : qAsConst(raporttiNimet_))
         out << "<li><a href='raportit/" << rnimi.first << "'>" << rnimi.second << "</a></li>";
 
     out << "</ul><h3>" << tulkkaa("Laskut ja myynti") << "</h3><ul>";
@@ -472,15 +457,10 @@ void Arkistoija::viimeistele()
 
     out << "</ul>";
 
-
-
-    out << "<p class=info>" << tulkkaa("Tämä kirjanpidon sähköinen arkisto on luotu %1 <a href=https://kitsas.fi>Kitsas-ohjelman</a> versiolla %2")
-           .arg(QDate::currentDate().toString("dd.MM.yyyy"),
-                qApp->applicationVersion());
-    out << "<br/>" << tulkkaa("Arkiston muuttumattomuus voidaan valvoa sha256-tiivisteellä") << QString(" <code>%1</code>").arg( QString(QCryptographicHash::hash( shaBytes, QCryptographicHash::Sha256).toHex()) ) << "</p>";
-    if( tilikausi_.paattyy() > kp()->tilitpaatetty() )
+    out << "<p class=info>" << tulkkaa("Tämä kirjanpidon sähköinen arkisto on luotu %1 <a href=https://kitsas.fi>Kitsas-ohjelman</a> versiolla %2").arg(QDate::currentDate().toString("dd.MM.yyyy"), qApp->applicationVersion());
+    out << "<br/>" << tulkkaa("Arkiston muuttumattomuus voidaan valvoa sha256-tiivisteellä") << QString(" <code>%1</code>").arg(QString(QCryptographicHash::hash(shaBytes, QCryptographicHash::Sha256).toHex())) << "</p>";
+    if (tilikausi_.paattyy() > kp()->tilitpaatetty())
         out << tulkkaa("Kirjanpito on vielä keskeneräinen.");
-
 
     out << "</body></html>";
 
@@ -493,37 +473,37 @@ void Arkistoija::viimeistele()
 RaporttiValinnat Arkistoija::raportti(QString tyyppi)
 {
     RaporttiValinnat valinnat(tyyppi);
-    valinnat.aseta(RaporttiValinnat::Kieli, Kielet::instanssi()->nykyinen()  );
+    valinnat.aseta(RaporttiValinnat::Kieli, Kielet::instanssi()->nykyinen());
     valinnat.aseta(RaporttiValinnat::AlkuPvm, tilikausi_.alkaa());
     valinnat.aseta(RaporttiValinnat::LoppuPvm, tilikausi_.paattyy());
     valinnat.aseta(RaporttiValinnat::SaldoPvm, tilikausi_.paattyy());
     valinnat.aseta(RaporttiValinnat::TulostaKumppani);
     valinnat.aseta(RaporttiValinnat::TulostaSummarivit);
     valinnat.aseta(RaporttiValinnat::TulostaErittely);
-    if( kp()->kohdennukset()->kohdennuksia())
+    if (kp()->kohdennukset()->kohdennuksia())
         valinnat.aseta(RaporttiValinnat::TulostaKohdennus);
 
     valinnat.lisaaSarake(RaporttiValintaSarake(tilikausi_.alkaa(), tilikausi_.paattyy()));
-    Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle( tilikausi_.alkaa().addDays(-1) );
-    if( edellinen.alkaa().isValid()) {
+    Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle(tilikausi_.alkaa().addDays(-1));
+    if (edellinen.alkaa().isValid()) {
         valinnat.lisaaSarake(RaporttiValintaSarake(edellinen.alkaa(), edellinen.paattyy()));
     }
 
-    valinnat.aseta(RaporttiValinnat::TiedostonNimi, tyyppi.replace(QRegularExpression("\\W"),"").toLower() + ".html");
+    valinnat.aseta(RaporttiValinnat::TiedostonNimi, tyyppi.replace(QRegularExpression("\\W"), "").toLower() + ".html");
     return valinnat;
 }
 
-void Arkistoija::tilaaRaportti(RaporttiValinnat &valinnat)
+void Arkistoija::tilaaRaportti(RaporttiValinnat& valinnat)
 {
     RaportinLaatija* laatija = new RaportinLaatija(this);
-    connect( laatija, &RaportinLaatija::raporttiValmis, this, &Arkistoija::arkistoiLaadittuRaportti);    
+    connect(laatija, &RaportinLaatija::raporttiValmis, this, &Arkistoija::arkistoiLaadittuRaportti);
     laatija->laadi(valinnat);
 }
 
-QByteArray Arkistoija::tositeRunko(const QVariantMap &tosite, bool tuloste)
+QByteArray Arkistoija::tositeRunko(const QVariantMap& tosite, bool tuloste)
 {
     QByteArray ba;
-    QTextStream out (&ba);
+    QTextStream out(&ba);
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     out.setCodec("UTF-8");
@@ -534,17 +514,16 @@ QByteArray Arkistoija::tositeRunko(const QVariantMap &tosite, bool tuloste)
 
     // LIITTEET
 
-    if( liitteet.count() )
-    {                
-        if( !tuloste) {
-            for( auto &liite : liitteet) {
+    if (liitteet.count()) {
+        if (!tuloste) {
+            for (auto& liite : liitteet) {
                 const QVariantMap& liitemap = liite.toMap();
                 const QString tyyppi = liitemap.value("tyyppi").toString();
-                if( tyyppi == "application/pdf" || tyyppi == "image/jpeg") {
+                if (tyyppi == "application/pdf" || tyyppi == "image/jpeg") {
                     // Liitteen laatikko, johon nykyinen liite ladataan
                     out << "<iframe width='100%' height='50%' class='liite' id='liite' src='../liitteet/";
-                    out << liiteNimet_.value( liitemap.value("id").toInt() );
-                    out <<  "'></iframe>";
+                    out << liiteNimet_.value(liitemap.value("id").toInt());
+                    out << "'></iframe>";
                     break;
                 }
             }
@@ -553,22 +532,22 @@ QByteArray Arkistoija::tositeRunko(const QVariantMap &tosite, bool tuloste)
         out << "<table class='liiteluettelo'>";
 
         // luettelo
-        for( auto &liite : liitteet) {
+        for (auto& liite : liitteet) {
             const QVariantMap& liitemap = liite.toMap();
-            const QString liitetiedosto = liiteNimet_.value( liitemap.value("id").toInt() );
+            const QString liitetiedosto = liiteNimet_.value(liitemap.value("id").toInt());
             const QString tyyppi = liitemap.value("tyyppi").toString();
             const QString nimi = liitemap.value("nimi").toString();
             const QString rooli = liitemap.value("rooli").toString();
 
             out << "<tr><td ";
 
-            if( tyyppi == "application/pdf" || tyyppi == "image/jpeg") {
+            if (tyyppi == "application/pdf" || tyyppi == "image/jpeg") {
                 out << "onclick=\"$('#liite').attr('src','../liitteet/"
-                     << liitetiedosto << "');\"";
+                    << liitetiedosto << "');\"";
             }
             out << ">" << (nimi.isEmpty() ? rooli : nimi)
-                 << "</td><td><a href='../liitteet/" << liitetiedosto
-                 << "' class=avaaliite>" << tulkkaa("Avaa") << "</a></td></tr>\n";
+                << "</td><td><a href='../liitteet/" << liitetiedosto
+                << "' class=avaaliite>" << tulkkaa("Avaa") << "</a></td></tr>\n";
         }
         out << "</table>";
     }
@@ -579,144 +558,140 @@ QByteArray Arkistoija::tositeRunko(const QVariantMap &tosite, bool tuloste)
     out << "<table class=tositeotsikot width=100%><tr>";
     out << "<td class=paiva>" << tosite.value("pvm").toDate().toString("dd.MM.yyyy") << "</td>";
     out << "<td class=tositeotsikko>" << tosite.value("otsikko").toString() << "</td>";
-    out << "<td class=tositetyyppi>" << tulkkaa( tositetyyppi ? kp()->tositeTyypit()->nimi(tositetyyppi) : "") << "</td>";
+    out << "<td class=tositetyyppi>" << tulkkaa(tositetyyppi ? kp()->tositeTyypit()->nimi(tositetyyppi) : "") << "</td>";
 
     out << QString("<td class=tositetunnus>%1</td></tr>")
-           .arg(kp()->tositeTunnus( tosite.value("tunniste").toInt(),
-                                    tosite.value("pvm").toDate(),
-                                    tosite.value("sarja").toString()));
-    if( tosite.contains("kumppani") )
+               .arg(kp()->tositeTunnus(tosite.value("tunniste").toInt(),
+                   tosite.value("pvm").toDate(),
+                   tosite.value("sarja").toString()));
+    if (tosite.contains("kumppani"))
         out << "<tr><td></td><td class=tositekumppani>" << tosite.value("kumppani").toMap().value("nimi").toString()
             << "</td><td colspan=2></td></tr>";
     out << "</table>";
 
-
     // Viennit
     out << "<table class=viennit";
-    if(tuloste)
+    if (tuloste)
         out << " border=1 width=100%>";
-    out <<  "><tr><th>" << tulkkaa("Pvm") << "</th><th>" << tulkkaa("Tili") << "</th><th>" << tulkkaa("Kohdennus") << "</th>";
-    if( tositetyyppi == TositeTyyppi::TILIOTE)
+    out << "><tr><th>" << tulkkaa("Pvm") << "</th><th>" << tulkkaa("Tili") << "</th><th>" << tulkkaa("Kohdennus") << "</th>";
+    if (tositetyyppi == TositeTyyppi::TILIOTE)
         out << "<th>" << tulkkaa("Saaja/Maksaja") << "</th>";
     out << "<th>" << tulkkaa("Selite") << "</th>";
-    if( alv )
+    if (alv)
         out << "<th>" << tulkkaa("Alv") << "</th>";
 
     out << "<th>" << tulkkaa("Debet") << "</th><th>" << tulkkaa("Kredit") << "</th></tr>";
 
-    for( auto &vientiItem : tosite.value("viennit").toList())    {
+    for (auto& vientiItem : tosite.value("viennit").toList()) {
         TositeVienti vienti = vientiItem.toMap();
-        Tili* tili = kp()->tilit()->tili( vienti.value("tili").toInt() );
-        if( !tili)
+        Tili* tili = kp()->tilit()->tili(vienti.value("tili").toInt());
+        if (!tili)
             continue;
 
-        out << "<tr><td class=pvm>" << vienti.value("pvm").toDate().toString("dd.MM.yyyy") ;
+        out << "<tr><td class=pvm>" << vienti.value("pvm").toDate().toString("dd.MM.yyyy");
         out << "</td><td class=tili><a href='../raportit/paakirja.html#" << tili->numero() << "'>"
             << tili->nimiNumero() << "</a>";
 
         QStringList klist;
         // Kohdennukset
-        if( vienti.value("kohdennus").toInt())
-            klist << kp()->kohdennukset()->kohdennus( vienti.value("kohdennus").toInt() ).nimi();
+        if (vienti.value("kohdennus").toInt())
+            klist << kp()->kohdennukset()->kohdennus(vienti.value("kohdennus").toInt()).nimi();
         // Merkkaukset
-        if( vienti.contains("merkkaukset")) {
+        if (vienti.contains("merkkaukset")) {
             QStringList merkkausLista;
-            for(QVariant &mt : vienti.value("merkkaukset").toList()) {
+            for (QVariant& mt : vienti.value("merkkaukset").toList()) {
                 merkkausLista << kp()->kohdennukset()->kohdennus(mt.toInt()).nimi();
             }
             klist << merkkausLista.join(", ");
         }
         // Tase-erä
         QVariantMap eraMap = vienti.value("era").toMap();
-        if( !eraMap.isEmpty() && eraMap.value("id").toInt() != vienti.value("id").toInt()) {
+        if (!eraMap.isEmpty() && eraMap.value("id").toInt() != vienti.value("id").toInt()) {
             klist << kp()->tositeTunnus(eraMap.value("tunniste").toInt(),
-                                        eraMap.value("pvm").toDate(),
-                                        eraMap.value("sarja").toString());
+                eraMap.value("pvm").toDate(),
+                eraMap.value("sarja").toString());
         }
         // Jaksotus
-        if(vienti.jaksoalkaa().isValid()) {
-            if(vienti.jaksoloppuu().isValid()) {
+        if (vienti.jaksoalkaa().isValid()) {
+            if (vienti.jaksoloppuu().isValid()) {
                 klist << QString("%1 - %2").arg(vienti.jaksoalkaa().toString("dd.MM.yyyy"), vienti.jaksoloppuu().toString("dd.MM.yyyy"));
             } else {
                 klist << QString("%1").arg(vienti.jaksoalkaa().toString("dd.MM.yyyy"));
             }
         }
         // Tasaeräpoisto
-        if(vienti.tasaerapoisto()) {
+        if (vienti.tasaerapoisto()) {
             klist << tulkkaa("Poisto %1 v.").arg(vienti.tasaerapoisto() / 12);
         }
 
-
         out << "</td><td class=kohdennus>" << klist.join("<br>") << "</td>";
 
-        if( tositetyyppi == TositeTyyppi::TILIOTE)
+        if (tositetyyppi == TositeTyyppi::TILIOTE)
             out << "<td class=kumppani>" << vienti.value("kumppani").toMap().value("nimi").toString() << "</kumppani>";
 
         out << "</td><td class=selite>" << vienti.value("selite").toString() << "</td>";
 
-        if( alv ) {
+        if (alv) {
             out << "<td class=alv>";
             int alvkoodi = vienti.value("alvkoodi").toInt();
             const double alvprosentti = vienti.value("alvprosentti").toDouble();
-            if( alvkoodi == AlvKoodi::ALV0) {
+            if (alvkoodi == AlvKoodi::ALV0) {
                 out << "0 %";
-            } else if( alvkoodi % 100 == AlvKoodi::YHTEISOMYYNTI_PALVELUT || alvkoodi % 100 == AlvKoodi::YHTEISOMYYNTI_TAVARAT) {
+            } else if (alvkoodi % 100 == AlvKoodi::YHTEISOMYYNTI_PALVELUT || alvkoodi % 100 == AlvKoodi::YHTEISOMYYNTI_TAVARAT) {
                 out << "EU";
-            } else if( alvkoodi % 100 == AlvKoodi::RAKENNUSPALVELU_MYYNTI) {
+            } else if (alvkoodi % 100 == AlvKoodi::RAKENNUSPALVELU_MYYNTI) {
                 out << "R";
-            } else if( alvkoodi % 100 == AlvKoodi::OSTOT_MARGINAALI || alvkoodi % 100 == AlvKoodi::MYYNNIT_MARGINAALI) {
+            } else if (alvkoodi % 100 == AlvKoodi::OSTOT_MARGINAALI || alvkoodi % 100 == AlvKoodi::MYYNNIT_MARGINAALI) {
                 out << "MARG";
             }
 
-            else if( alvprosentti > 1e-5) {
-                if( alvkoodi % 100 == AlvKoodi::MYYNNIT_BRUTTO || alvkoodi % 100 == AlvKoodi::OSTOT_BRUTTO)
+            else if (alvprosentti > 1e-5) {
+                if (alvkoodi % 100 == AlvKoodi::MYYNNIT_BRUTTO || alvkoodi % 100 == AlvKoodi::OSTOT_BRUTTO)
                     out << "B ";
-                else if( alvkoodi % 100 == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || alvkoodi % 100 == AlvKoodi::YHTEISOHANKINNAT_TAVARAT)
+                else if (alvkoodi % 100 == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || alvkoodi % 100 == AlvKoodi::YHTEISOHANKINNAT_TAVARAT)
                     out << "EU ";
-                else if( alvkoodi % 100 == AlvKoodi::MAAHANTUONTI)
+                else if (alvkoodi % 100 == AlvKoodi::MAAHANTUONTI)
                     out << "T ";
 
-                out << QString("%L1 %").arg(alvprosentti,0,'f',2);
+                out << QString("%L1 %").arg(alvprosentti, 0, 'f', 2);
             }
-
 
             out << "</td>";
         }
 
-        out << "<td class=euro>" << ((qAbs(vienti.value("debet").toDouble()) > 1e-5) ?  QString("%L1 €").arg(vienti.value("debet").toDouble(),0,'f',2) : "");
-        out << "</td><td class=euro>" << ((qAbs(vienti.value("kredit").toDouble()) > 1e-5) ?  QString("%L1 €").arg(vienti.value("kredit").toDouble(),0,'f',2) : "");
+        out << "<td class=euro>" << ((qAbs(vienti.value("debet").toDouble()) > 1e-5) ? QString("%L1 €").arg(vienti.value("debet").toDouble(), 0, 'f', 2) : "");
+        out << "</td><td class=euro>" << ((qAbs(vienti.value("kredit").toDouble()) > 1e-5) ? QString("%L1 €").arg(vienti.value("kredit").toDouble(), 0, 'f', 2) : "");
         out << "</td></tr>\n";
     }
     out << "</table>";
 
     // Lisätiedot
-    if( !tosite.value("info").toString().isEmpty())
-    {
+    if (!tosite.value("info").toString().isEmpty()) {
         out << "<p class=lisatieto>";
-        out << tosite.value("info").toString().toHtmlEscaped().replace("\n","<br>");
+        out << tosite.value("info").toString().toHtmlEscaped().replace("\n", "<br>");
         out << "</p>";
     }
 
     QVariantMap laskumap = tosite.value("lasku").toMap();
 
     out << "<table class=extra>\n";
-    if( laskumap.contains("numero"))
+    if (laskumap.contains("numero"))
         out << "<tr><td class=extrahead>" << tulkkaa("Laskun numero") << " </td><td class=extracol>" << laskumap.value("numero").toString() << "</td><tr>\n";
-    if( tosite.contains("laskupvm") && tosite.value("laskupvm") != tosite.value("pvm"))
+    if (tosite.contains("laskupvm") && tosite.value("laskupvm") != tosite.value("pvm"))
         out << "<tr><td class=extrahead>" << tulkkaa("Laskun päivämäärä") << " </td><td class=extracol>" << tosite.value("laskupvm").toDate().toString("dd.MM.yyyy") << "</td><tr>\n";
     if (tosite.contains("erapvm"))
-       out << "<tr><td class=extrahead>" << tulkkaa("Eräpäivä") << " </td><td class=extracol>" << tosite.value("erapvm").toDate().toString("dd.MM.yyyy") << "</td><tr>\n";
+        out << "<tr><td class=extrahead>" << tulkkaa("Eräpäivä") << " </td><td class=extracol>" << tosite.value("erapvm").toDate().toString("dd.MM.yyyy") << "</td><tr>\n";
     if (tosite.contains("viite"))
-       out << "<tr><td class=extrahead>" << tulkkaa("Viite") << " </td><td class=extracol>" << tosite.value("viite").toString() << "</td><tr>\n";
+        out << "<tr><td class=extrahead>" << tulkkaa("Viite") << " </td><td class=extracol>" << tosite.value("viite").toString() << "</td><tr>\n";
 
     out << "</table></table class=loki>\n";
 
     // Kommentit
     QVariantList kommenttiLista = tosite.value("kommentit").toList();
-    if(!kommenttiLista.isEmpty()) {
+    if (!kommenttiLista.isEmpty()) {
         out << "<h3>" << tulkkaa("Kommentit") << "</h3>";
         out << "<table class=kommentit>";
-        for(auto& item: kommenttiLista) {
+        for (auto& item : kommenttiLista) {
             QVariantMap map = item.toMap();
             out << "<tr><td class=aika>" << map.value("aika").toDateTime().toLocalTime().toString("dd.MM.yyyy hh.mm");
             out << "</td><td class=nimi>" << map.value("nimi").toString();
@@ -724,13 +699,12 @@ QByteArray Arkistoija::tositeRunko(const QVariantMap &tosite, bool tuloste)
         }
     }
 
-
     // Loki
     QVariantList lokiLista = tosite.value("loki").toList();
-    if( !lokiLista.isEmpty()) {
+    if (!lokiLista.isEmpty()) {
         out << "<h3>" << tulkkaa("Muokkaukset") << "</h3>";
         out << "<table class=loki>";
-        for(auto &lokiItem : lokiLista) {
+        for (auto& lokiItem : lokiLista) {
             QVariantMap lokiMap = lokiItem.toMap();
             out << "<tr><td class=lokiaika>" << lokiMap.value("aika").toDateTime().toLocalTime().toString("dd.MM.yyyy hh.mm");
             out << "</td><td class=lokitila>" << Tosite::tilateksti(lokiMap.value("tila").toInt());
@@ -741,13 +715,12 @@ QByteArray Arkistoija::tositeRunko(const QVariantMap &tosite, bool tuloste)
 
     out.flush();
     return ba;
-
 }
 
 QByteArray Arkistoija::tosite(const QVariantMap& tosite, int indeksi)
 {
     QByteArray ba;
-    QTextStream out (&ba);
+    QTextStream out(&ba);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     out.setCodec("UTF-8");
 #endif
@@ -767,78 +740,75 @@ QByteArray Arkistoija::tosite(const QVariantMap& tosite, int indeksi)
 
     out.flush();
     return ba;
-
 }
 
-QString Arkistoija::tiedostonnimi(const QDate &pvm, const QString &sarja, int tunniste)
+QString Arkistoija::tiedostonnimi(const QDate& pvm, const QString& sarja, int tunniste)
 {
     return QString("%1-%2-%3")
-            .arg( kp()->tilikaudet()->tilikausiPaivalle(pvm).pitkakausitunnus() )
-            .arg( sarja )
-            .arg( tunniste, 8, 10, QChar('0'));
+        .arg(kp()->tilikaudet()->tilikausiPaivalle(pvm).pitkakausitunnus())
+        .arg(sarja)
+        .arg(tunniste, 8, 10, QChar('0'));
 }
 
 QString Arkistoija::navipalkki(int indeksi) const
 {
     QString navi = "<nav><ul><li class=kotinappi><a href=";
-    if( indeksi > -2)
-        navi.append("../");     // Tositteista palataan päähakemistoon
+    if (indeksi > -2)
+        navi.append("../"); // Tositteista palataan päähakemistoon
 
     navi.append("index.html>");
-    if( logo_ ) {
-        if( indeksi > -2)
+    if (logo_) {
+        if (indeksi > -2)
             navi.append("<img src=../static/logo.png>");
         else
             navi.append("<img src=static/logo.png>");
     }
-    navi.append( kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi) + " ");
+    navi.append(kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi) + " ");
 
-    if( kp()->onkoHarjoitus())
+    if (kp()->onkoHarjoitus())
         navi.append("<span class=treeni>" + tulkkaa("HARJOITUS") + "</span> ");
 
     navi.append(tilikausi_.kausivaliTekstina());
     navi.append("</a></li>");
 
-
-    if( indeksi > -1 && indeksi + 1 < tositeJono_.count() )
-        navi.append( QString("<li class=nappi><a href='%1.html'>%2 &rarr;</a></li>")
-                     .arg( tositeJono_.value(indeksi+1).tiedostonnimi(), tulkkaa("Seuraava")));
-    else
-        navi.append( "<li class=nappi> </li>");
-
-    if( indeksi > 0 )
-        navi.append( QString("<li class=nappi><a href='%1.html'>&larr; %2</a></li>")
-                     .arg(tositeJono_.value(indeksi-1).tiedostonnimi())
-                     .arg(tulkkaa("Edellinen")));
+    if (indeksi > -1 && indeksi + 1 < tositeJono_.count())
+        navi.append(QString("<li class=nappi><a href='%1.html'>%2 &rarr;</a></li>")
+                        .arg(tositeJono_.value(indeksi + 1).tiedostonnimi(), tulkkaa("Seuraava")));
     else
         navi.append("<li class=nappi> </li>");
 
+    if (indeksi > 0)
+        navi.append(QString("<li class=nappi><a href='%1.html'>&larr; %2</a></li>")
+                        .arg(tositeJono_.value(indeksi - 1).tiedostonnimi())
+                        .arg(tulkkaa("Edellinen")));
+    else
+        navi.append("<li class=nappi> </li>");
 
     navi.append("</ul></nav></div>");
 
     return navi;
 }
 
-
-Arkistoija::JonoTosite::JonoTosite() :
-    tunniste_(0), id_(0)
+Arkistoija::JonoTosite::JonoTosite()
+    : tunniste_(0)
+    , id_(0)
 {
-
 }
 
-Arkistoija::JonoTosite::JonoTosite(const QString &sarja, int tunniste, int id, const QDate &pvm) :
-    sarja_(sarja), tunniste_(tunniste), id_(id), pvm_(pvm)
+Arkistoija::JonoTosite::JonoTosite(const QString& sarja, int tunniste, int id, const QDate& pvm)
+    : sarja_(sarja)
+    , tunniste_(tunniste)
+    , id_(id)
+    , pvm_(pvm)
 {
-
 }
 
-Arkistoija::JonoTosite::JonoTosite(const QVariantMap &map)
-    : sarja_(map.value("sarja").toString()),
-      tunniste_( map.value("tunniste").toInt()),
-      id_( map.value("id").toInt()),
-      pvm_( map.value("pvm").toDate())
+Arkistoija::JonoTosite::JonoTosite(const QVariantMap& map)
+    : sarja_(map.value("sarja").toString())
+    , tunniste_(map.value("tunniste").toInt())
+    , id_(map.value("id").toInt())
+    , pvm_(map.value("pvm").toDate())
 {
-
 }
 
 QString Arkistoija::JonoTosite::tiedostonnimi()

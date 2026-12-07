@@ -19,12 +19,11 @@
 
 #include "../sqliteroute.h"
 
-class InfoRoute : public SQLiteRoute
-{
+class InfoRoute : public SQLiteRoute {
 public:
-    InfoRoute(SqlModel *model);
+    InfoRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
 };
 
 #endif // INFOROUTE_H

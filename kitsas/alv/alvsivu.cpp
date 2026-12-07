@@ -37,33 +37,32 @@
 #include "alvkaudet.h"
 #include "eumyyntiyhteenvetodialogi.h"
 
-AlvSivu::AlvSivu() :
-    ui(new Ui::AlvSivu),
-    ilmoitin(new IlmoitinTuottaja(this))
+AlvSivu::AlvSivu()
+    : ui(new Ui::AlvSivu)
+    , ilmoitin(new IlmoitinTuottaja(this))
 {
     ui->setupUi(this);
 
-    connect( kp()->alvIlmoitukset()->kaudet(), &AlvKaudet::haettu, this, &AlvSivu::paivitaKaudet);
+    connect(kp()->alvIlmoitukset()->kaudet(), &AlvKaudet::haettu, this, &AlvSivu::paivitaKaudet);
 
-    ui->ilmoituksetView->setModel( kp()->alvIlmoitukset() );
+    ui->ilmoituksetView->setModel(kp()->alvIlmoitukset());
     ui->ilmoituksetView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->ilmoituksetView->setSelectionBehavior(QAbstractItemView::SelectRows);
 
     connect(ui->alkaaEdit, &QDateEdit::dateChanged, this, &AlvSivu::paivitaLoppu);
     connect(ui->paattyyEdit, &QDateEdit::dateChanged, this, &AlvSivu::paivitaErapaiva);
-    connect( kp()->alvIlmoitukset(), &AlvIlmoitustenModel::modelReset, this, &AlvSivu::paivita);
+    connect(kp()->alvIlmoitukset(), &AlvIlmoitustenModel::modelReset, this, &AlvSivu::paivita);
 
-    connect( ui->tilitaNappi, SIGNAL(clicked(bool)), this, SLOT(ilmoita()));
-    connect( ui->tilitysNappi, SIGNAL(clicked(bool)), this, SLOT(naytaIlmoitus()));
-    connect(ui->ilmoituksetView->selectionModel(), SIGNAL(currentRowChanged(QModelIndex,QModelIndex)), this, SLOT(riviValittu()));
-    connect( ui->poistaTilitysNappi, &QPushButton::clicked, this, &AlvSivu::poistaIlmoitus);
-    connect( ui->uudelleenNappi, &QPushButton::clicked, this, &AlvSivu::teeUudelleen);
-    connect( ui->ilmoitinNappi, &QPushButton::clicked, this, &AlvSivu::tallennaIlmoitinAineisto);
+    connect(ui->tilitaNappi, SIGNAL(clicked(bool)), this, SLOT(ilmoita()));
+    connect(ui->tilitysNappi, SIGNAL(clicked(bool)), this, SLOT(naytaIlmoitus()));
+    connect(ui->ilmoituksetView->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)), this, SLOT(riviValittu()));
+    connect(ui->poistaTilitysNappi, &QPushButton::clicked, this, &AlvSivu::poistaIlmoitus);
+    connect(ui->uudelleenNappi, &QPushButton::clicked, this, &AlvSivu::teeUudelleen);
+    connect(ui->ilmoitinNappi, &QPushButton::clicked, this, &AlvSivu::tallennaIlmoitinAineisto);
 
-    connect( ui->kaudelleCombo, &QComboBox::currentTextChanged, this, &AlvSivu::kausiValittu);
+    connect(ui->kaudelleCombo, &QComboBox::currentTextChanged, this, &AlvSivu::kausiValittu);
 
-    connect( ui->yhteenvetoButton, &QPushButton::clicked, this, &AlvSivu::yhteenvetoIlmoitus);
-
+    connect(ui->yhteenvetoButton, &QPushButton::clicked, this, &AlvSivu::yhteenvetoIlmoitus);
 }
 
 AlvSivu::~AlvSivu()
@@ -82,15 +81,15 @@ void AlvSivu::siirrySivulle()
 void AlvSivu::paivita()
 {
     alustaa_ = true;
-    riviValittu();      // Jotta napit harmaantuvat
+    riviValittu(); // Jotta napit harmaantuvat
 
-    ui->alkaaEdit->setDate( kp()->alvIlmoitukset()->viimeinenIlmoitus().addDays(1) );
+    ui->alkaaEdit->setDate(kp()->alvIlmoitukset()->viimeinenIlmoitus().addDays(1));
     paivitaLoppu();
 
-    for(int i=0; i<4; i++)
-        ui->ilmoituksetView->horizontalHeader()->resizeSection(i, ui->ilmoituksetView->width() / 5 );
+    for (int i = 0; i < 4; i++)
+        ui->ilmoituksetView->horizontalHeader()->resizeSection(i, ui->ilmoituksetView->width() / 5);
 
-    ui->ilmoitinNappi->setVisible( kp()->pilvi() && !kp()->pilvi()->service("ilmoitinkoodi").isEmpty() );
+    ui->ilmoitinNappi->setVisible(kp()->pilvi() && !kp()->pilvi()->service("ilmoitinkoodi").isEmpty());
 
     paivitaKaudet();
 
@@ -98,96 +97,87 @@ void AlvSivu::paivita()
     pyydaYhteenvetoTiedot();
 
     alustaa_ = false;
-
 }
-
 
 void AlvSivu::paivitaLoppu()
 {
     QDate alkupvm = ui->alkaaEdit->date();
     int kaudenPituus = kp()->asetukset()->luku(AsetusModel::AlvKausi);
 
-    if( alkupvm.day() != 1)
+    if (alkupvm.day() != 1)
         ui->alkaaEdit->setDate(QDate(alkupvm.year(), alkupvm.month(), 1));
     else
-        ui->paattyyEdit->setDate( alkupvm.addMonths( kaudenPituus ).addDays(-1)  );
+        ui->paattyyEdit->setDate(alkupvm.addMonths(kaudenPituus).addDays(-1));
 }
 
 void AlvSivu::paivitaErapaiva()
 {
     QDate loppupvm = ui->paattyyEdit->date();
-    if( !kp()->onkoAlvVelvollinen(loppupvm))
+    if (!kp()->onkoAlvVelvollinen(loppupvm))
         ui->erapaivaLabel->setText(tr("Ei alv-velvollinen"));
-    else if( loppupvm.day() != loppupvm.daysInMonth()) {
-        ui->paattyyEdit->setDate(QDate( loppupvm.year(), loppupvm.month(), loppupvm.daysInMonth()));
+    else if (loppupvm.day() != loppupvm.daysInMonth()) {
+        ui->paattyyEdit->setDate(QDate(loppupvm.year(), loppupvm.month(), loppupvm.daysInMonth()));
     } else {
         QDate erapaiva = kp()->alvIlmoitukset()->erapaiva(loppupvm);
 
-        ui->erapaivaLabel->setText( erapaiva.toString("dd.MM.yyyy") );
+        ui->erapaivaLabel->setText(erapaiva.toString("dd.MM.yyyy"));
 
-        if( kp()->paivamaara().daysTo( erapaiva) < 1)
+        if (kp()->paivamaara().daysTo(erapaiva) < 1)
             ui->erapaivaLabel->setStyleSheet("color: red;");
-        else if( kp()->paivamaara().daysTo( erapaiva) < 6)
+        else if (kp()->paivamaara().daysTo(erapaiva) < 6)
             ui->erapaivaLabel->setStyleSheet("color: yellow;");
         else
             ui->erapaivaLabel->setStyleSheet("color: palette(text);");
     }
-    ui->tilitaNappi->setEnabled( loppupvm > kp()->tilitpaatetty() &&
-                                 !kp()->alvIlmoitukset()->onkoIlmoitettu(loppupvm) &&
-                                 !kp()->alvIlmoitukset()->onkoIlmoitettu(ui->alkaaEdit->date()) &&
-                                 kp()->onkoAlvVelvollinen(loppupvm));
+    ui->tilitaNappi->setEnabled(loppupvm > kp()->tilitpaatetty() && !kp()->alvIlmoitukset()->onkoIlmoitettu(loppupvm) && !kp()->alvIlmoitukset()->onkoIlmoitettu(ui->alkaaEdit->date()) && kp()->onkoAlvVelvollinen(loppupvm));
 }
 
 void AlvSivu::ilmoita()
 {
-    AlvIlmoitusDialog *dlg = new AlvIlmoitusDialog(this);
-    AlvLaskelma *laskelma = new AlvLaskelma(dlg, Kielet::instanssi()->nykyinen());
+    AlvIlmoitusDialog* dlg = new AlvIlmoitusDialog(this);
+    AlvLaskelma* laskelma = new AlvLaskelma(dlg, Kielet::instanssi()->nykyinen());
 
     connect(laskelma, &AlvLaskelma::valmis, dlg, &AlvIlmoitusDialog::naytaLaskelma);
 
     laskelma->laske(ui->alkaaEdit->date(), ui->paattyyEdit->date());
-
 }
 
 void AlvSivu::teeUudelleen()
 {
     const QModelIndex index = ui->ilmoituksetView->selectionModel()->currentIndex();
-    if( !index.isValid())
+    if (!index.isValid())
         return;
 
-    AlvIlmoitusDialog *dlg = new AlvIlmoitusDialog(this);
-    AlvLaskelma *laskelma = new AlvLaskelma(dlg, Kielet::instanssi()->nykyinen());
-    laskelma->asetaKorvattava( index.data(AlvIlmoitustenModel::TositeIdRooli).toInt(),
-                               Euro::fromString(index.data(AlvIlmoitustenModel::MaksettavaRooli).toString()));
+    AlvIlmoitusDialog* dlg = new AlvIlmoitusDialog(this);
+    AlvLaskelma* laskelma = new AlvLaskelma(dlg, Kielet::instanssi()->nykyinen());
+    laskelma->asetaKorvattava(index.data(AlvIlmoitustenModel::TositeIdRooli).toInt(),
+        Euro::fromString(index.data(AlvIlmoitustenModel::MaksettavaRooli).toString()));
 
     connect(laskelma, &AlvLaskelma::valmis, dlg, &AlvIlmoitusDialog::naytaLaskelma);
 
     laskelma->laske(index.data(AlvIlmoitustenModel::AlkaaRooli).toDate(),
-                    index.data(AlvIlmoitustenModel::PaattyyRooli).toDate());
+        index.data(AlvIlmoitustenModel::PaattyyRooli).toDate());
 }
 
 void AlvSivu::naytaIlmoitus()
 {
     // Ilmoitus on tositteen ensimmäinen liite
-    int tositeId = kp()->alvIlmoitukset()->data( ui->ilmoituksetView->selectionModel()->currentIndex() , AlvIlmoitustenModel::TositeIdRooli ).toInt();
+    int tositeId = kp()->alvIlmoitukset()->data(ui->ilmoituksetView->selectionModel()->currentIndex(), AlvIlmoitustenModel::TositeIdRooli).toInt();
 
     NaytinIkkuna::naytaLiite(tositeId, "alv");
-
 }
-
 
 void AlvSivu::poistaIlmoitus()
 {
-    int tositeId = kp()->alvIlmoitukset()->data( ui->ilmoituksetView->selectionModel()->currentIndex() , AlvIlmoitustenModel::TositeIdRooli ).toInt();
+    int tositeId = kp()->alvIlmoitukset()->data(ui->ilmoituksetView->selectionModel()->currentIndex(), AlvIlmoitustenModel::TositeIdRooli).toInt();
 
-    if( QMessageBox::question(this, tr("Alv-ilmoituksen poistaminen"), tr("Haluatko todellakin poistaa valitun alv-ilmoituksen?\n"
+    if (QMessageBox::question(this, tr("Alv-ilmoituksen poistaminen"), tr("Haluatko todellakin poistaa valitun alv-ilmoituksen?\n"
                                                                           "Poistamisen jälkeen sinun on laadittava uusi alv-ilmoitus."),
-                              QMessageBox::Yes | QMessageBox::Cancel) == QMessageBox::Yes   )
-    {        
-        KpKysely *kysely = kpk(QString("/tositteet/%1").arg(tositeId), KpKysely::DELETE);
-        connect( kysely, &KpKysely::vastaus, kp()->alvIlmoitukset(), &AlvIlmoitustenModel::lataa);
+            QMessageBox::Yes | QMessageBox::Cancel)
+        == QMessageBox::Yes) {
+        KpKysely* kysely = kpk(QString("/tositteet/%1").arg(tositeId), KpKysely::DELETE);
+        connect(kysely, &KpKysely::vastaus, kp()->alvIlmoitukset(), &AlvIlmoitustenModel::lataa);
         kysely->kysy();
-
     }
 }
 
@@ -195,51 +185,41 @@ void AlvSivu::riviValittu()
 {
     QModelIndex index = ui->ilmoituksetView->selectionModel()->currentIndex();
 
-    ui->tilitysNappi->setEnabled( index.isValid() );
-    ui->poistaTilitysNappi->setEnabled( index.isValid() &&                                        
-                                        index.data(AlvIlmoitustenModel::PaattyyRooli).toDate() > kp()->tilitpaatetty() );
+    ui->tilitysNappi->setEnabled(index.isValid());
+    ui->poistaTilitysNappi->setEnabled(index.isValid() && index.data(AlvIlmoitustenModel::PaattyyRooli).toDate() > kp()->tilitpaatetty());
     // Uudelleen tehdään vain ilmoitus, jonka kauden alv-kirjauksia on muokattu
-    ui->uudelleenNappi->setEnabled( index.isValid() &&
-                                    index.data(AlvIlmoitustenModel::MuokattuRooli).toBool() &&
-                                    index.data(AlvIlmoitustenModel::PaattyyRooli).toDate() > kp()->tilitpaatetty() );
+    ui->uudelleenNappi->setEnabled(index.isValid() && index.data(AlvIlmoitustenModel::MuokattuRooli).toBool() && index.data(AlvIlmoitustenModel::PaattyyRooli).toDate() > kp()->tilitpaatetty());
 
     QDate pvm = index.data(AlvIlmoitustenModel::PaattyyRooli).toDate();
     AlvKausi kausi = kp()->alvIlmoitukset()->kaudet()->kausi(pvm);
     bool voiIlmoittaa = kausi.tila() == AlvKausi::PUUTTUVA || kausi.tila() == AlvKausi::EIKAUTTA;
 
-    ui->ilmoitinNappi->setEnabled( index.isValid() &&
-                                   voiIlmoittaa &&
-                                   ilmoitin->voikoMuodostaa(index.data(AlvIlmoitustenModel::MapRooli).toMap()));
-
+    ui->ilmoitinNappi->setEnabled(index.isValid() && voiIlmoittaa && ilmoitin->voikoMuodostaa(index.data(AlvIlmoitustenModel::MapRooli).toMap()));
 }
 
 void AlvSivu::tallennaIlmoitinAineisto()
 {
-    int tositeId = kp()->alvIlmoitukset()->data( ui->ilmoituksetView->selectionModel()->currentIndex() , AlvIlmoitustenModel::TositeIdRooli ).toInt();
-    if(tositeId)
+    int tositeId = kp()->alvIlmoitukset()->data(ui->ilmoituksetView->selectionModel()->currentIndex(), AlvIlmoitustenModel::TositeIdRooli).toInt();
+    if (tositeId)
         ilmoitin->tallennaAineisto(tositeId);
 }
-
 
 void AlvSivu::paivitaKaudet()
 {
     ui->kaudelleCombo->clear();
     QList<AlvKausi> kaudet = kp()->alvIlmoitukset()->kaudet()->kaudet();
     const QDate alvAlkaa = kp()->asetukset()->pvm(AsetusModel::AlvAlkaa);
-    if(kaudet.count()) {
-        for(const auto& kausi : qAsConst(kaudet)) {                       
-            if( !kp()->alvIlmoitukset()->onkoIlmoitettu( kausi.loppupvm() ) &&
-                kp()->tilitpaatetty() < kausi.loppupvm() &&
-                kausi.tila() != AlvKausi::ERAANTYNYT  &&
-                ( !alvAlkaa.isValid() || kausi.loppupvm() >= alvAlkaa ) ){
+    if (kaudet.count()) {
+        for (const auto& kausi : qAsConst(kaudet)) {
+            if (!kp()->alvIlmoitukset()->onkoIlmoitettu(kausi.loppupvm()) && kp()->tilitpaatetty() < kausi.loppupvm() && kausi.tila() != AlvKausi::ERAANTYNYT && (!alvAlkaa.isValid() || kausi.loppupvm() >= alvAlkaa)) {
                 ui->kaudelleCombo->addItem(
-                            kausi.tila() == AlvKausi::PUUTTUVA ? QIcon(":/pic/uusitiedosto.png") : QIcon(":/pic/muokkaa.png"),
-                            QString("%1 - %2").arg( kausi.alkupvm().toString("dd.MM.yyyy"), kausi.loppupvm().toString("dd.MM.yyyy") ),
-                            kausi.loppupvm() );
+                    kausi.tila() == AlvKausi::PUUTTUVA ? QIcon(":/pic/uusitiedosto.png") : QIcon(":/pic/muokkaa.png"),
+                    QString("%1 - %2").arg(kausi.alkupvm().toString("dd.MM.yyyy"), kausi.loppupvm().toString("dd.MM.yyyy")),
+                    kausi.loppupvm());
             }
         }
-        if( ui->kaudelleCombo->count()) {
-            ui->kaudelleCombo->setCurrentIndex( ui->kaudelleCombo->count() - 1 );
+        if (ui->kaudelleCombo->count()) {
+            ui->kaudelleCombo->setCurrentIndex(ui->kaudelleCombo->count() - 1);
 
             ui->ilmoitusGroup->setVisible(true);
 
@@ -265,21 +245,20 @@ void AlvSivu::paivitaKaudet()
         ui->alkaaLabel->setVisible(true);
         ui->paattyyLabel->setVisible(true);
     }
-
 }
 
 void AlvSivu::kausiValittu()
 {
     QDate pvm = ui->kaudelleCombo->currentData().toDate();
-    if( pvm.isValid()) {
+    if (pvm.isValid()) {
         AlvKausi kausi = kp()->alvIlmoitukset()->kaudet()->kausi(pvm);
-        if( kausi.tila() != AlvKausi::EIKAUTTA) {
+        if (kausi.tila() != AlvKausi::EIKAUTTA) {
             ui->alkaaEdit->setDate(kausi.alkupvm());
             ui->paattyyEdit->setDate(kausi.loppupvm());
-            ui->erapaivaLabel->setText( kausi.erapvm().toString("dd.MM.yyyy"));
-            if( kp()->paivamaara().daysTo( kausi.erapvm()) < 1)
+            ui->erapaivaLabel->setText(kausi.erapvm().toString("dd.MM.yyyy"));
+            if (kp()->paivamaara().daysTo(kausi.erapvm()) < 1)
                 ui->erapaivaLabel->setStyleSheet("color: red;");
-            else if( kp()->paivamaara().daysTo( kausi.erapvm()) < 6)
+            else if (kp()->paivamaara().daysTo(kausi.erapvm()) < 6)
                 ui->erapaivaLabel->setStyleSheet("color: yellow;");
             else
                 ui->erapaivaLabel->setStyleSheet("color: black;");
@@ -290,28 +269,28 @@ void AlvSivu::kausiValittu()
 
 void AlvSivu::pyydaYhteenvetoTiedot()
 {
-    if( qobject_cast<PilviModel*>(kp()->yhteysModel())) {
+    if (qobject_cast<PilviModel*>(kp()->yhteysModel())) {
         KpKysely* kysely = kpk("/alv/eu");
         kysely->lisaaAttribuutti("pvm", kp()->paivamaara());
-        connect( kysely, &KpKysely::vastaus, this, &AlvSivu::yhteenvetoTiedotSaapuu);
+        connect(kysely, &KpKysely::vastaus, this, &AlvSivu::yhteenvetoTiedotSaapuu);
         kysely->kysy();
     }
 }
 
-void AlvSivu::yhteenvetoTiedotSaapuu(QVariant *data)
+void AlvSivu::yhteenvetoTiedotSaapuu(QVariant* data)
 {
     QVariantMap map = data->toMap();
-    if( map.contains("tosite")) {
+    if (map.contains("tosite")) {
         ui->yhteenvetoLabel->setText(tr("Yhteenvetoilmoitus edelliseltä kuukaudelta on annettu"));
         ui->yhteenvetoGroup->setVisible(true);
         ui->yhteenvetoButton->setVisible(false);
-    } else if( map.contains("ilmoitus")) {
+    } else if (map.contains("ilmoitus")) {
         ui->yhteenvetoGroup->setVisible(true);
         ui->yhteenvetoButton->setVisible(true);
 
         yhteenvetoIlmoitus_ = map;
         QVariantList lista = map.value("ilmoitus").toList();
-        if( lista.value(0).toMap().value("alvtunnus").toString().isEmpty()) {
+        if (lista.value(0).toMap().value("alvtunnus").toString().isEmpty()) {
             ui->yhteenvetoLabel->setText(tr("Kitsas ei voi muodostaa ilmoitusta, koska kaikkien yhteisömyynnin asiakkaiden ALV-tunnuksia ei ole syötetty."));
             ui->yhteenvetoButton->setEnabled(false);
         } else {
@@ -319,15 +298,12 @@ void AlvSivu::yhteenvetoTiedotSaapuu(QVariant *data)
             ui->yhteenvetoButton->setEnabled(true);
             ui->yhteenvetoButton->setEnabled(true);
         }
-
     }
 }
 
 void AlvSivu::yhteenvetoIlmoitus()
 {
     EuMyyntiYhteenvetoDialogi* dlg = new EuMyyntiYhteenvetoDialogi(this);
-    connect( dlg, &EuMyyntiYhteenvetoDialogi::tallennettu, this, &AlvSivu::pyydaYhteenvetoTiedot);
+    connect(dlg, &EuMyyntiYhteenvetoDialogi::tallennettu, this, &AlvSivu::pyydaYhteenvetoTiedot);
     dlg->naytaIlmoitus(yhteenvetoIlmoitus_);
 }
-
-

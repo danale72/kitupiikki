@@ -25,15 +25,14 @@
 
 class YhteysModel;
 
-class PilviKysely : public KpKysely
-{
+class PilviKysely : public KpKysely {
     Q_OBJECT
 public:
-    PilviKysely(PilviModel* parent, Metodi metodi=GET, QString polku = QString());
+    PilviKysely(PilviModel* parent, Metodi metodi = GET, QString polku = QString());
 
 public slots:
     void kysy(const QVariant& data = QVariant()) override;
-    virtual void lahetaTiedosto(const QByteArray& ba, const QMap<QString,QString>& meta = QMap<QString,QString>()) override;
+    virtual void lahetaTiedosto(const QByteArray& ba, const QMap<QString, QString>& meta = QMap<QString, QString>()) override;
 
 protected slots:
     void vastausSaapuu();
@@ -41,7 +40,6 @@ protected slots:
 
 protected:
     static QRegularExpression turvaRe__;
-
 };
 
 #endif // PILVIKYSELY_H

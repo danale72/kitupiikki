@@ -18,45 +18,44 @@
 
 #include <QComboBox>
 
-KieliDelegaatti::KieliDelegaatti(QObject *parent) :
-    QItemDelegate(parent)
+KieliDelegaatti::KieliDelegaatti(QObject* parent)
+    : QItemDelegate(parent)
 {
-
 }
 
-QWidget *KieliDelegaatti::createEditor(QWidget *parent, const QStyleOptionViewItem & /*option*/, const QModelIndex &/*index*/) const
+QWidget* KieliDelegaatti::createEditor(QWidget* parent, const QStyleOptionViewItem& /*option*/, const QModelIndex& /*index*/) const
 {
-    QComboBox *cbox = new QComboBox(parent);
+    QComboBox* cbox = new QComboBox(parent);
     alustaKieliCombo(cbox);
     return cbox;
 }
 
-void KieliDelegaatti::setEditorData(QWidget *editor, const QModelIndex &index) const
+void KieliDelegaatti::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    QComboBox *cbox = qobject_cast<QComboBox*>(editor);
+    QComboBox* cbox = qobject_cast<QComboBox*>(editor);
     QString kielikoodi = index.data(Qt::EditRole).toString();
     cbox->setCurrentIndex(cbox->findData(kielikoodi));
 }
 
-void KieliDelegaatti::setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const
+void KieliDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
-    QComboBox *cbox = qobject_cast<QComboBox*>(editor);
+    QComboBox* cbox = qobject_cast<QComboBox*>(editor);
     QString kielikoodi = cbox->currentData().toString();
     model->setData(index, kielikoodi, Qt::EditRole);
 }
 
-void KieliDelegaatti::alustaKieliCombo(QComboBox *combo)
+void KieliDelegaatti::alustaKieliCombo(QComboBox* combo)
 {
-    combo->addItem(QIcon(":/liput/fi.png"),tr("suomi"),"FI");
-    combo->addItem(QIcon(":/liput/sv.png"),tr("ruotsi"),"SV");
-    combo->addItem(QIcon(":/liput/en.png"),tr("englanti"),"EN");
+    combo->addItem(QIcon(":/liput/fi.png"), tr("suomi"), "FI");
+    combo->addItem(QIcon(":/liput/sv.png"), tr("ruotsi"), "SV");
+    combo->addItem(QIcon(":/liput/en.png"), tr("englanti"), "EN");
 }
 
-QString KieliDelegaatti::kieliKoodilla(const QString &kielikoodi)
+QString KieliDelegaatti::kieliKoodilla(const QString& kielikoodi)
 {
-    if( kielikoodi == "SV")
+    if (kielikoodi == "SV")
         return tr("ruotsi");
-    else if( kielikoodi == "EN")
+    else if (kielikoodi == "EN")
         return tr("englanti");
     else
         return tr("suomi");

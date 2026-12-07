@@ -20,7 +20,7 @@
 #include "db/tositetyyppimodel.h"
 #include "db/yhteysmodel.h"
 
-MallipohjaModel::MallipohjaModel(QObject *parent)
+MallipohjaModel::MallipohjaModel(QObject* parent)
     : QAbstractListModel(parent)
 {
     connect(kp(), &Kirjanpito::tietokantaVaihtui, this, &MallipohjaModel::tyhjenna);
@@ -37,36 +37,36 @@ void MallipohjaModel::tyhjenna()
 
 void MallipohjaModel::varmistaLadattu()
 {
-    if( !ladattu_ )
+    if (!ladattu_)
         haeLista();
 }
 
-int MallipohjaModel::rowCount(const QModelIndex &/*parent*/) const
+int MallipohjaModel::rowCount(const QModelIndex& /*parent*/) const
 {
     return lista_.count();
 }
 
-QVariant MallipohjaModel::data(const QModelIndex &index, int role) const
+QVariant MallipohjaModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     QVariantMap map = lista_.value(index.row()).toMap();
 
-    if(role == Qt::DisplayRole)
+    if (role == Qt::DisplayRole)
         return map.value("otsikko");
-    if(role == Qt::DecorationRole)
+    if (role == Qt::DecorationRole)
         return kp()->tositeTyypit()->kuvake(map.value("tyyppi").toInt());
-    if(role == Qt::UserRole)
+    if (role == Qt::UserRole)
         return map.value("id");
 
     // FIXME: Implement me!
     return QVariant();
 }
 
-MallipohjaModel *MallipohjaModel::instanssi()
+MallipohjaModel* MallipohjaModel::instanssi()
 {
-    if( !instanssi__) {
+    if (!instanssi__) {
         instanssi__ = new MallipohjaModel();
     }
     return instanssi__;
@@ -74,11 +74,11 @@ MallipohjaModel *MallipohjaModel::instanssi()
 
 void MallipohjaModel::haeLista()
 {
-    if( !kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS) )
+    if (!kp()->yhteysModel() || !kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS))
         return;
 
     KpKysely* kysely = kpk("/tositteet");
-    if(kysely) {
+    if (kysely) {
         ladattu_ = true;
         kysely->lisaaAttribuutti("malli");
         connect(kysely, &KpKysely::vastaus, this, &MallipohjaModel::listaSaapuu);
@@ -86,7 +86,7 @@ void MallipohjaModel::haeLista()
     }
 }
 
-void MallipohjaModel::listaSaapuu(QVariant *data)
+void MallipohjaModel::listaSaapuu(QVariant* data)
 {
     beginResetModel();
     lista_ = data->toList();

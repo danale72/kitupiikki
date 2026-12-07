@@ -26,12 +26,11 @@ namespace Ui {
 class MuuMuokkausDlg;
 }
 
-class MuuMuokkausDlg : public QDialog
-{
+class MuuMuokkausDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit MuuMuokkausDlg(QWidget *parent = nullptr);
+    explicit MuuMuokkausDlg(QWidget* parent = nullptr);
     ~MuuMuokkausDlg();
 
     void uusi(const TositeVienti& v);
@@ -51,7 +50,6 @@ protected:
     void setAlvProssa(double prosentti);
     void setAlvKoodi(int koodi);
 
-
     void pvmMuuttui();
     void tiliMuuttui();
     void kumppaniMuuttui();
@@ -66,8 +64,7 @@ protected:
     double alvProsentti() const;
 
 private:
-
-    Ui::MuuMuokkausDlg *ui;
+    Ui::MuuMuokkausDlg* ui;
     bool ladataan_ = false;
     TositeVienti vienti_;
 };

@@ -17,11 +17,10 @@
 #include "yhdistamisproxymodel.h"
 #include "laskutus/asiakkaatmodel.h"
 
-YhdistamisProxyModel::YhdistamisProxyModel(QObject* parent) :
-    QSortFilterProxyModel(parent)
+YhdistamisProxyModel::YhdistamisProxyModel(QObject* parent)
+    : QSortFilterProxyModel(parent)
 {
     setSortRole(AsiakkaatModel::NimiRooli);
-
 }
 
 void YhdistamisProxyModel::asetaId(int id)
@@ -29,29 +28,28 @@ void YhdistamisProxyModel::asetaId(int id)
     id_ = id;
 }
 
-void YhdistamisProxyModel::suodataNimella(const QString &nimi)
+void YhdistamisProxyModel::suodataNimella(const QString& nimi)
 {
     QStringList raakalista = nimi.split(QRegularExpression("\\W+", QRegularExpression::UseUnicodePropertiesOption));
     nimiPalat_.clear();
-    for(const QString& ehdokas : qAsConst( raakalista )) {
-        if( ehdokas.length() > 3)
+    for (const QString& ehdokas : qAsConst(raakalista)) {
+        if (ehdokas.length() > 3)
             nimiPalat_.append(ehdokas);
     }
     invalidateFilter();
 }
 
-bool YhdistamisProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+bool YhdistamisProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const
 {
     QModelIndex idx = sourceModel()->index(source_row, 0, source_parent);
-    if( idx.data(AsiakkaatModel::IdRooli).toInt() == id_ )
+    if (idx.data(AsiakkaatModel::IdRooli).toInt() == id_)
         return false;
-    if( nimiPalat_.isEmpty())
+    if (nimiPalat_.isEmpty())
         return true;
     QString nimi = idx.data(AsiakkaatModel::NimiRooli).toString();
-    for(const auto& pala : qAsConst( nimiPalat_ )) {
-        if( nimi.contains(pala, Qt::CaseInsensitive))
+    for (const auto& pala : qAsConst(nimiPalat_)) {
+        if (nimi.contains(pala, Qt::CaseInsensitive))
             return true;
     }
     return false;
 }
-

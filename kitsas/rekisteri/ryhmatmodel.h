@@ -19,22 +19,21 @@
 
 #include <QAbstractListModel>
 
-class RyhmatModel : public QAbstractListModel
-{
+class RyhmatModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
     enum { IdRooli = Qt::UserRole };
 
-    explicit RyhmatModel(QObject *parent = nullptr);
+    explicit RyhmatModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     /** Tyhjentää mallin; ryhmät haetaan uudelleen ensimmäisellä käyttökerralla */
     void nollaa();
@@ -44,7 +43,7 @@ public slots:
     void paivita();
 
 protected slots:
-    void tietoSaapuu(QVariant *var);
+    void tietoSaapuu(QVariant* var);
 
 private:
     QVariantList ryhmat_;

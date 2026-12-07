@@ -8,12 +8,11 @@ namespace Ui {
 class KaksivaiheDialog;
 }
 
-class KaksivaiheDialog : public QDialog
-{
+class KaksivaiheDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit KaksivaiheDialog(QWidget *parent = nullptr);
+    explicit KaksivaiheDialog(QWidget* parent = nullptr);
     ~KaksivaiheDialog();
 
     QString askCode(const QString& name);
@@ -26,7 +25,7 @@ private:
 
     static QRegularExpression NumeroRE__;
 
-    Ui::KaksivaiheDialog *ui;
+    Ui::KaksivaiheDialog* ui;
 };
 
 #endif // KAKSIVAIHEDIALOG_H

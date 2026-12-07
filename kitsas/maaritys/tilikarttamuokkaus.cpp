@@ -28,13 +28,11 @@
 #include "db/tili.h"
 #include "tilinmuokkausdialog.h"
 
-
-TilikarttaMuokkaus::TilikarttaMuokkaus(QWidget *parent)
+TilikarttaMuokkaus::TilikarttaMuokkaus(QWidget* parent)
     : MaaritysWidget(parent)
 {
     ui = new Ui::Tilikartta;
     ui->setupUi(this);
-
 
     model = kp()->tilit();
 
@@ -49,33 +47,31 @@ TilikarttaMuokkaus::TilikarttaMuokkaus(QWidget *parent)
     proxy->sort(0);
 
     ui->view->setModel(proxy);
-    ui->view->hideColumn( TiliModel::NRONIMI);
-    ui->view->horizontalHeader()->setSectionResizeMode( TiliModel::NIMI, QHeaderView::Stretch );
+    ui->view->hideColumn(TiliModel::NRONIMI);
+    ui->view->horizontalHeader()->setSectionResizeMode(TiliModel::NIMI, QHeaderView::Stretch);
 
     ui->siirryEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("[1-9][0-9]{0,7}")));
 
+    connect(ui->kaikkiNappi, &QPushButton::clicked, this, [this]() { this->suodataTila(0); });
+    connect(ui->kaytossaNappi, &QPushButton::clicked, this, [this]() { this->suodataTila(1); });
+    connect(ui->suosikitNappi, &QPushButton::clicked, this, [this]() { this->suodataTila(2); });
 
-    connect( ui->kaikkiNappi, &QPushButton::clicked, this, [this]() { this->suodataTila(0);}  );
-    connect( ui->kaytossaNappi, &QPushButton::clicked, this, [this]() {this->suodataTila(1);});
-    connect( ui->suosikitNappi, &QPushButton::clicked, this, [this]() { this->suodataTila(2); });
+    connect(ui->piilotaNappi, &QPushButton::clicked, this, [this]() { this->muutaTila(Tili::TILI_PIILOSSA); });
+    connect(ui->naytaNappi, &QPushButton::clicked, this, [this]() { this->muutaTila(Tili::TILI_KAYTOSSA); });
+    connect(ui->suosikkiNappi, &QPushButton::clicked, this, [this]() { this->muutaTila(Tili::TILI_SUOSIKKI); });
+    connect(ui->normaaliNappi, &QPushButton::clicked, this, [this]() { this->muutaTila(Tili::TILI_NORMAALI); });
 
-    connect( ui->piilotaNappi, &QPushButton::clicked, this, [this] () { this->muutaTila(Tili::TILI_PIILOSSA); } );
-    connect( ui->naytaNappi, &QPushButton::clicked, this, [this] () { this->muutaTila(Tili::TILI_KAYTOSSA); } );
-    connect( ui->suosikkiNappi, &QPushButton::clicked, this, [this] () { this->muutaTila(Tili::TILI_SUOSIKKI); } );
-    connect( ui->normaaliNappi, &QPushButton::clicked, this, [this] () { this->muutaTila(Tili::TILI_NORMAALI); } );
-
-    connect(ui->view->selectionModel(), SIGNAL(currentRowChanged(QModelIndex,QModelIndex)),
-            this, SLOT(riviValittu(QModelIndex)));
+    connect(ui->view->selectionModel(), SIGNAL(currentRowChanged(QModelIndex, QModelIndex)),
+        this, SLOT(riviValittu(QModelIndex)));
 
     connect(ui->muokkaaNappi, SIGNAL(clicked(bool)), this, SLOT(muokkaa()));
 
-    connect( ui->uusiTiliNappi, &QPushButton::clicked, this, &TilikarttaMuokkaus::uusiTili);
-    connect( ui->uusiOtsikkoNappi, &QPushButton::clicked, this, &TilikarttaMuokkaus::uusiOtsikko);
+    connect(ui->uusiTiliNappi, &QPushButton::clicked, this, &TilikarttaMuokkaus::uusiTili);
+    connect(ui->uusiOtsikkoNappi, &QPushButton::clicked, this, &TilikarttaMuokkaus::uusiOtsikko);
 
-
-    connect( ui->view, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(muokkaa()));
-    connect( ui->suodataEdit, SIGNAL(textChanged(QString)), this, SLOT(suodata(QString)));
-    connect(ui->siirryEdit, SIGNAL(textChanged(QString)),this, SLOT(siirry(QString)));
+    connect(ui->view, SIGNAL(doubleClicked(QModelIndex)), this, SLOT(muokkaa()));
+    connect(ui->suodataEdit, SIGNAL(textChanged(QString)), this, SLOT(suodata(QString)));
+    connect(ui->siirryEdit, SIGNAL(textChanged(QString)), this, SLOT(siirry(QString)));
 
     suodataTila(1);
     riviValittu(QModelIndex());
@@ -94,14 +90,12 @@ bool TilikarttaMuokkaus::nollaa()
     return true;
 }
 
-
-
 void TilikarttaMuokkaus::muutaTila(Tili::TiliTila tila)
 {
-    int indeksi = naytaProxy->mapToSource( proxy->mapToSource(ui->view->currentIndex())).row();
-    Tili* tili = kp()->tilit()->tiliPIndeksilla(indeksi);    
+    int indeksi = naytaProxy->mapToSource(proxy->mapToSource(ui->view->currentIndex())).row();
+    Tili* tili = kp()->tilit()->tiliPIndeksilla(indeksi);
 
-    if( tili->otsikkotaso())  {
+    if (tili->otsikkotaso()) {
         paivitaTilatAlta(tili, tila);
     } else {
         model->asetaSuosio(tili->numero(), tila);
@@ -112,11 +106,10 @@ void TilikarttaMuokkaus::muutaTila(Tili::TiliTila tila)
 
 void TilikarttaMuokkaus::riviValittu(const QModelIndex& index)
 {
-    ui->muokkaaNappi->setEnabled( index.isValid());
+    ui->muokkaaNappi->setEnabled(index.isValid());
     ui->view->scrollTo(ui->view->selectionModel()->selection().indexes().value(0));
 
-
-    if( index.isValid() ) {
+    if (index.isValid()) {
 
         bool piilotettavissa = index.data(TiliModel::OtsikkotasoRooli).toInt() != 1;
 
@@ -127,24 +120,21 @@ void TilikarttaMuokkaus::riviValittu(const QModelIndex& index)
 
         int tila = index.data(TiliModel::TilaValintaRooli).toInt();
 
-        ui->piilotaNappi->setChecked( tila == Tili::TILI_PIILOSSA);
-        ui->normaaliNappi->setChecked( tila == Tili::TILI_NORMAALI);
-        ui->naytaNappi->setChecked( tila == Tili::TILI_KAYTOSSA);
-        ui->suosikkiNappi->setChecked( tila == Tili::TILI_SUOSIKKI);
+        ui->piilotaNappi->setChecked(tila == Tili::TILI_PIILOSSA);
+        ui->normaaliNappi->setChecked(tila == Tili::TILI_NORMAALI);
+        ui->naytaNappi->setChecked(tila == Tili::TILI_KAYTOSSA);
+        ui->suosikkiNappi->setChecked(tila == Tili::TILI_SUOSIKKI);
     } else {
         ui->piilotaNappi->setEnabled(false);
         ui->normaaliNappi->setEnabled(false);
         ui->naytaNappi->setEnabled(false);
         ui->suosikkiNappi->setEnabled(false);
     }
-
-
-
 }
 
 void TilikarttaMuokkaus::muokkaa()
 {
-    TilinMuokkausDialog dlg(this, naytaProxy->mapToSource( proxy->mapToSource(ui->view->currentIndex())).row(), TilinMuokkausDialog::MUOKKAA );
+    TilinMuokkausDialog dlg(this, naytaProxy->mapToSource(proxy->mapToSource(ui->view->currentIndex())).row(), TilinMuokkausDialog::MUOKKAA);
     dlg.exec();
 }
 
@@ -154,7 +144,7 @@ void TilikarttaMuokkaus::uusiTili()
     ui->view->scrollTo(ui->view->currentIndex(), QAbstractItemView::PositionAtCenter);
 
     qApp->processEvents();
-    TilinMuokkausDialog dlg(this, naytaProxy->mapToSource( proxy->mapToSource(ui->view->currentIndex())).row(), TilinMuokkausDialog::UUSITILI );
+    TilinMuokkausDialog dlg(this, naytaProxy->mapToSource(proxy->mapToSource(ui->view->currentIndex())).row(), TilinMuokkausDialog::UUSITILI);
 
     dlg.exec();
     proxy->sort(0);
@@ -162,7 +152,7 @@ void TilikarttaMuokkaus::uusiTili()
 
 void TilikarttaMuokkaus::uusiOtsikko()
 {
-    TilinMuokkausDialog dlg(this, naytaProxy->mapToSource( proxy->mapToSource(ui->view->currentIndex())).row(), TilinMuokkausDialog::UUSIOTSIKKO );
+    TilinMuokkausDialog dlg(this, naytaProxy->mapToSource(proxy->mapToSource(ui->view->currentIndex())).row(), TilinMuokkausDialog::UUSIOTSIKKO);
     dlg.exec();
     proxy->sort(0);
 }
@@ -185,26 +175,22 @@ void TilikarttaMuokkaus::suodataTila(int tila)
     }
 }
 
-void TilikarttaMuokkaus::suodata(const QString &teksti)
+void TilikarttaMuokkaus::suodata(const QString& teksti)
 {
-    if( teksti.toInt())
+    if (teksti.toInt())
         proxy->setFilterKeyColumn(TiliModel::NUMERO);
     else
         proxy->setFilterKeyColumn(TiliModel::NIMI);
     proxy->setFilterFixedString(teksti);
 }
 
-void TilikarttaMuokkaus::siirry(const QString &minne)
+void TilikarttaMuokkaus::siirry(const QString& minne)
 {
-    if( !minne.isEmpty())
-    {
-        for(int i=0; i < ui->view->model()->rowCount(QModelIndex()); i++)
-        {
-            QModelIndex index = ui->view->model()->index(i,0);
+    if (!minne.isEmpty()) {
+        for (int i = 0; i < ui->view->model()->rowCount(QModelIndex()); i++) {
+            QModelIndex index = ui->view->model()->index(i, 0);
 
-            if( QString::number(index.data(TiliModel::NroRooli).toInt()).startsWith(minne) ||
-                index.data(TiliModel::NimiRooli).toString().startsWith(minne))
-            {
+            if (QString::number(index.data(TiliModel::NroRooli).toInt()).startsWith(minne) || index.data(TiliModel::NimiRooli).toString().startsWith(minne)) {
                 // Valitsee tämän rivin
                 ui->view->setCurrentIndex(index);
                 // Ja scrollaa rivin näkyviin
@@ -215,12 +201,12 @@ void TilikarttaMuokkaus::siirry(const QString &minne)
     }
 }
 
-void TilikarttaMuokkaus::paivitaTilatAlta(Tili *otsikkoPtr, Tili::TiliTila tila)
+void TilikarttaMuokkaus::paivitaTilatAlta(Tili* otsikkoPtr, Tili::TiliTila tila)
 {
-    for( int i=0; i < model->rowCount(); i++) {
+    for (int i = 0; i < model->rowCount(); i++) {
         Tili* tili = model->tiliPIndeksilla(i);
-        if( tili->tamanOtsikko() == otsikkoPtr) {
-            if( tili->otsikkotaso()) {
+        if (tili->tamanOtsikko() == otsikkoPtr) {
+            if (tili->otsikkotaso()) {
                 paivitaTilatAlta(tili, tila);
             } else {
                 model->asetaSuosio(tili->numero(), tila);
@@ -228,6 +214,3 @@ void TilikarttaMuokkaus::paivitaTilatAlta(Tili *otsikkoPtr, Tili::TiliTila tila)
         }
     }
 }
-
-
-

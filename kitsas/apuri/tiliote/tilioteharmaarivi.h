@@ -20,15 +20,12 @@
 #include "tilioterivi.h"
 #include "model/tositevienti.h"
 
-
-class TilioteHarmaaRivi : public TilioteRivi
-{
+class TilioteHarmaaRivi : public TilioteRivi {
 public:
     TilioteHarmaaRivi();
     TilioteHarmaaRivi(const QVariantMap& data, TilioteModel* model);
 
-
-    QVariant riviData(int sarake, int role=Qt::DisplayRole, bool alternateColor = false) const;
+    QVariant riviData(int sarake, int role = Qt::DisplayRole, bool alternateColor = false) const;
 
     TositeVienti vienti() const;
 

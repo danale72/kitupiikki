@@ -5,17 +5,15 @@
 
 class BannerModel;
 
-
 namespace Ui {
 class BannerDialog;
 }
 
-class BannerDialog : public QDialog
-{
+class BannerDialog : public QDialog {
     Q_OBJECT
 
 public:
-    BannerDialog(QWidget *parent, BannerModel* model);
+    BannerDialog(QWidget* parent, BannerModel* model);
     ~BannerDialog();
 
     void muokkaa(const QModelIndex& indeksi);
@@ -26,9 +24,8 @@ public:
 
     void accept() override;
 
-
 private:
-    Ui::BannerDialog *ui;
+    Ui::BannerDialog* ui;
 
     BannerModel* model_;
     QImage kuva_;

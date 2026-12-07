@@ -20,17 +20,16 @@
 #include <QItemDelegate>
 #include <QComboBox>
 
-class KieliDelegaatti : public QItemDelegate
-{
+class KieliDelegaatti : public QItemDelegate {
     Q_OBJECT
 public:
-    KieliDelegaatti(QObject *parent = nullptr);
+    KieliDelegaatti(QObject* parent = nullptr);
 
-    QWidget * createEditor(QWidget *parent, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
-    void setEditorData(QWidget *editor, const QModelIndex &index) const override;
-    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override;
+    QWidget* createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+    void setEditorData(QWidget* editor, const QModelIndex& index) const override;
+    void setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const override;
 
-    static void alustaKieliCombo(QComboBox *combo);
+    static void alustaKieliCombo(QComboBox* combo);
     static QString kieliKoodilla(const QString& kielikoodi);
 };
 

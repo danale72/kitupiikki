@@ -16,11 +16,10 @@ namespace Ui {
 class PostgresYhteysDlg;
 }
 
-class PostgresYhteysDlg : public QDialog
-{
+class PostgresYhteysDlg : public QDialog {
     Q_OBJECT
 public:
-    explicit PostgresYhteysDlg(QWidget *parent = nullptr);
+    explicit PostgresYhteysDlg(QWidget* parent = nullptr);
     ~PostgresYhteysDlg() override;
 
     void asetaYhteys(const PostgresYhteys& yhteys);
@@ -28,7 +27,7 @@ public:
     void piilotaTietokantaKentta();
 
 private:
-    Ui::PostgresYhteysDlg *ui;
+    Ui::PostgresYhteysDlg* ui;
 };
 
 #endif // POSTGRESYHTEYSDLG_H

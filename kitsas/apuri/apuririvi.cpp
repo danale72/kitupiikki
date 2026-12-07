@@ -19,26 +19,27 @@
 #include "model/tositevienti.h"
 #include "db/kirjanpito.h"
 
-
-ApuriRivi::ApuriRivi(int tili, const QDate &pvm)
+ApuriRivi::ApuriRivi(int tili, const QDate& pvm)
 {
-    if( tili ) {
-        tilinumero_=tili;
+    if (tili) {
+        tilinumero_ = tili;
         Tili* tilini = kp()->tilit()->tili(tili);
         bool alv = kp()->onkoAlvVelvollinen(pvm);
-        if( tilini ) {
+        if (tilini) {
             alvkoodi_ = alv ? tilini->luku("alvlaji") : AlvKoodi::EIALV;
             veroprosentti_ = alv ? tilini->alvprosentti() : 0;
-            if( veroprosentti_ == 24.0 ) veroprosentti_ = yleinenAlv(pvm.isValid() ? pvm : kp()->paivamaara()) / 100.0;
-            if( veroprosentti_ == 14.00 ) veroprosentti_ = keskimainenAlv(pvm.isValid() ? pvm : kp()->paivamaara()) / 100.0;
+            if (veroprosentti_ == 24.0)
+                veroprosentti_ = yleinenAlv(pvm.isValid() ? pvm : kp()->paivamaara()) / 100.0;
+            if (veroprosentti_ == 14.00)
+                veroprosentti_ = keskimainenAlv(pvm.isValid() ? pvm : kp()->paivamaara()) / 100.0;
             poistoaika_ = tilini->luku("menojaannospoisto");
             kohdennus_ = tilini->luku("kohdennus");
         }
     }
 }
 
-ApuriRivi::ApuriRivi(const TositeVienti &vienti, bool plusOnKredit)
-{    
+ApuriRivi::ApuriRivi(const TositeVienti& vienti, bool plusOnKredit)
+{
 
     vientiId_ = vienti.id();
     tilinumero_ = vienti.tili();
@@ -56,21 +57,14 @@ ApuriRivi::ApuriRivi(const TositeVienti &vienti, bool plusOnKredit)
     // Sitten netto/brutto tilanteen mukaan
 
     int verokoodi = alvkoodi();
-    bool nettoon = verokoodi == AlvKoodi::MYYNNIT_NETTO  || verokoodi == AlvKoodi::OSTOT_NETTO ||
-            verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || verokoodi== AlvKoodi::MAKSUPERUSTEINEN_OSTO ||
-            verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi== AlvKoodi::YHTEISOHANKINNAT_TAVARAT ||
-            verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || verokoodi == AlvKoodi::MAAHANTUONTI ||
-            verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;
+    bool nettoon = verokoodi == AlvKoodi::MYYNNIT_NETTO || verokoodi == AlvKoodi::OSTOT_NETTO || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_OSTO || verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT || verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || verokoodi == AlvKoodi::MAAHANTUONTI || verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;
 
-    Euro maara = plusOnKredit ?
-                 vienti.kreditEuro() - vienti.debetEuro() :
-                 vienti.debetEuro() - vienti.kreditEuro();
+    Euro maara = plusOnKredit ? vienti.kreditEuro() - vienti.debetEuro() : vienti.debetEuro() - vienti.kreditEuro();
 
-    if( nettoon )
-        setNetto( maara);
+    if (nettoon)
+        setNetto(maara);
     else
-        setBrutto( maara );
-
+        setBrutto(maara);
 }
 
 int ApuriRivi::alvkoodi() const
@@ -78,7 +72,7 @@ int ApuriRivi::alvkoodi() const
     return alvkoodi_;
 }
 
-void ApuriRivi::setEra(const EraMap &era)
+void ApuriRivi::setEra(const EraMap& era)
 {
     era_ = era;
 }
@@ -90,7 +84,7 @@ int ApuriRivi::poistoaika() const
 
 void ApuriRivi::setAlvkoodi(int koodi)
 {
-    if( kp()->asetukset()->onko(AsetusModel::AlvVelvollinen) )
+    if (kp()->asetukset()->onko(AsetusModel::AlvVelvollinen))
         alvkoodi_ = koodi;
     else
         alvkoodi_ = AlvKoodi::EIALV;
@@ -98,7 +92,7 @@ void ApuriRivi::setAlvkoodi(int koodi)
 
 void ApuriRivi::setAlvprosentti(double prosentti)
 {
-    if(kp()->asetukset()->onko(AsetusModel::AlvVelvollinen))
+    if (kp()->asetukset()->onko(AsetusModel::AlvVelvollinen))
         veroprosentti_ = prosentti;
     else
         veroprosentti_ = 0.0;
@@ -106,26 +100,27 @@ void ApuriRivi::setAlvprosentti(double prosentti)
 
 void ApuriRivi::setAlvvahennys(bool vahennys, int vahennysVientiId)
 {
-   alvvahennys_ = vahennys;
-   if( vahennysVientiId) vahennysVientiId_ = vahennysVientiId;
+    alvvahennys_ = vahennys;
+    if (vahennysVientiId)
+        vahennysVientiId_ = vahennysVientiId;
 }
 
 Euro ApuriRivi::brutto() const
 {
-    if( !brutto_ ) {
-        if( kp()->alvTyypit()->nollaTyyppi(alvkoodi_))
+    if (!brutto_) {
+        if (kp()->alvTyypit()->nollaTyyppi(alvkoodi_))
             return netto_;
-        return Euro::fromCents(qRound64( ( 100 + veroprosentti_) * netto_.cents() / 100.0 ));
+        return Euro::fromCents(qRound64((100 + veroprosentti_) * netto_.cents() / 100.0));
     } else
         return brutto_;
 }
 
 Euro ApuriRivi::netto() const
 {
-    if( !netto_ ) {
-        if( kp()->alvTyypit()->nollaTyyppi(alvkoodi_) )
+    if (!netto_) {
+        if (kp()->alvTyypit()->nollaTyyppi(alvkoodi_))
             return brutto_;
-        Euro vero = Euro::fromCents(qRound64( brutto_.cents() * veroprosentti_ / ( 100 + veroprosentti_) ));
+        Euro vero = Euro::fromCents(qRound64(brutto_.cents() * veroprosentti_ / (100 + veroprosentti_)));
         return brutto_ - vero;
     } else
         return netto_;
@@ -134,7 +129,7 @@ Euro ApuriRivi::netto() const
 Euro ApuriRivi::naytettava() const
 {
     // Näytetään ensisijaisesti bruttosumma
-    if( naytaBrutto())
+    if (naytaBrutto())
         return brutto();
     else
         return netto();
@@ -160,219 +155,194 @@ void ApuriRivi::setNetonVero(Euro eurot, int vientiId)
 
 bool ApuriRivi::naytaBrutto() const
 {
-    return !( alvkoodi() == AlvKoodi::RAKENNUSPALVELU_OSTO || alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_TAVARAT
-                                 || alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || alvkoodi() == AlvKoodi::MAAHANTUONTI
-                                 || alvkoodi() == AlvKoodi::MAAHANTUONTI_VERO || alvkoodi() == AlvKoodi::MAAHANTUONTI_PALVELUT)  ;
-
+    return !(alvkoodi() == AlvKoodi::RAKENNUSPALVELU_OSTO || alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_TAVARAT
+        || alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || alvkoodi() == AlvKoodi::MAAHANTUONTI
+        || alvkoodi() == AlvKoodi::MAAHANTUONTI_VERO || alvkoodi() == AlvKoodi::MAAHANTUONTI_PALVELUT);
 }
 
 bool ApuriRivi::naytaNetto() const
 {
-    return  alvkoodi() == AlvKoodi::OSTOT_NETTO || alvkoodi() == AlvKoodi::MYYNNIT_NETTO ||
-                                 alvkoodi() == AlvKoodi::OSTOT_BRUTTO || alvkoodi() == AlvKoodi::MYYNNIT_BRUTTO ||
-                                 alvkoodi() == AlvKoodi::MAKSUPERUSTEINEN_OSTO || alvkoodi() == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI ||
-            !naytaBrutto() ;
+    return alvkoodi() == AlvKoodi::OSTOT_NETTO || alvkoodi() == AlvKoodi::MYYNNIT_NETTO || alvkoodi() == AlvKoodi::OSTOT_BRUTTO || alvkoodi() == AlvKoodi::MYYNNIT_BRUTTO || alvkoodi() == AlvKoodi::MAKSUPERUSTEINEN_OSTO || alvkoodi() == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || !naytaBrutto();
 }
 
 bool ApuriRivi::naytaVahennysvalinta() const
 {
-    return alvkoodi() == AlvKoodi::RAKENNUSPALVELU_OSTO ||
-            alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_TAVARAT ||
-            alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_PALVELUT ||
-            alvkoodi() == AlvKoodi::MAAHANTUONTI ||
-            alvkoodi() == AlvKoodi::MAAHANTUONTI_VERO ||
-            alvkoodi() == AlvKoodi::MAAHANTUONTI_PALVELUT;
+    return alvkoodi() == AlvKoodi::RAKENNUSPALVELU_OSTO || alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_TAVARAT || alvkoodi() == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || alvkoodi() == AlvKoodi::MAAHANTUONTI || alvkoodi() == AlvKoodi::MAAHANTUONTI_VERO || alvkoodi() == AlvKoodi::MAAHANTUONTI_PALVELUT;
 }
 
 QVariantList ApuriRivi::viennit(const TositeVienti::VientiTyyppi tyyppi, const bool plusOnKredit,
-                                const QString& otsikko, const QVariantMap& kumppani, const QDate& pvm) const
+    const QString& otsikko, const QVariantMap& kumppani, const QDate& pvm) const
 {
     QVariantList vientilista;
     // Ensin varsinainen vienti
 
-    if( !brutto())
+    if (!brutto())
         return vientilista;
 
     Euro maara = this->brutto();
     Euro netto = this->netto();
-    Euro vero = this->brutto() - this->netto() ;
+    Euro vero = this->brutto() - this->netto();
 
-    QString rivinSelite = selite().isEmpty() ?
-                otsikko :
-                selite();
+    QString rivinSelite = selite().isEmpty() ? otsikko : selite();
 
     TositeVienti vienti;
 
     int verokoodi = alvkoodi();
     bool maahantuonninvero = false;
-    if( verokoodi == AlvKoodi::MAAHANTUONTI_VERO) {
+    if (verokoodi == AlvKoodi::MAAHANTUONTI_VERO) {
         maahantuonninvero = true;
         verokoodi = AlvKoodi::MAAHANTUONTI;
     }
 
+    vienti.setTyyppi(tyyppi + TositeVienti::KIRJAUS);
+    if (vientiId_)
+        vienti.setId(vientiId_);
 
-    vienti.setTyyppi( tyyppi + TositeVienti::KIRJAUS );
-    if( vientiId_)
-        vienti.setId( vientiId_);
-
-    vienti.setTili( tilinumero() );
+    vienti.setTili(tilinumero());
     vienti.setPvm(pvm);
-    vienti.setSelite( rivinSelite );
-    vienti.setKohdennus( kohdennus() );
-    vienti.setMerkkaukset( merkkaukset() );
-    vienti.setEra( era() );
+    vienti.setSelite(rivinSelite);
+    vienti.setKohdennus(kohdennus());
+    vienti.setMerkkaukset(merkkaukset());
+    vienti.setEra(era());
 
-    if( jaksoalkaa().isValid())
-        vienti.setJaksoalkaa( jaksoalkaa() );
-    if( jaksoalkaa().isValid() && jaksopaattyy().isValid() && jaksoalkaa().daysTo(jaksopaattyy()) > 0)
-    vienti.setJaksoloppuu( jaksopaattyy());
+    if (jaksoalkaa().isValid())
+        vienti.setJaksoalkaa(jaksoalkaa());
+    if (jaksoalkaa().isValid() && jaksopaattyy().isValid() && jaksoalkaa().daysTo(jaksopaattyy()) > 0)
+        vienti.setJaksoloppuu(jaksopaattyy());
 
-    vienti.setAlvKoodi( verokoodi);
-    if( verokoodi != AlvKoodi::EIALV && verokoodi != AlvKoodi::RAKENNUSPALVELU_MYYNTI &&
-        verokoodi != AlvKoodi::YHTEISOMYYNTI_TAVARAT && verokoodi != AlvKoodi::YHTEISOMYYNTI_PALVELUT &&
-        verokoodi != AlvKoodi::ALV0)
-        vienti.setAlvProsentti( alvprosentti());
+    vienti.setAlvKoodi(verokoodi);
+    if (verokoodi != AlvKoodi::EIALV && verokoodi != AlvKoodi::RAKENNUSPALVELU_MYYNTI && verokoodi != AlvKoodi::YHTEISOMYYNTI_TAVARAT && verokoodi != AlvKoodi::YHTEISOMYYNTI_PALVELUT && verokoodi != AlvKoodi::ALV0)
+        vienti.setAlvProsentti(alvprosentti());
 
-    if( !kumppani.isEmpty() )
-        vienti.set(TositeVienti::KUMPPANI, kumppani );
+    if (!kumppani.isEmpty())
+        vienti.set(TositeVienti::KUMPPANI, kumppani);
 
-    if( poistoaika()) {
+    if (poistoaika()) {
         Tili* tili = kp()->tilit()->tili(tilinumero());
-        if( tili && tili->tyyppi().onko(TiliLaji::TASAERAPOISTO)) {
-            vienti.setTasaerapoisto( poistoaika());
+        if (tili && tili->tyyppi().onko(TiliLaji::TASAERAPOISTO)) {
+            vienti.setTasaerapoisto(poistoaika());
             vienti.setEra(-1);
         }
     }
 
+    const bool kaanteinenAlv = verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT || verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || verokoodi == AlvKoodi::MAAHANTUONTI || verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;
 
-    const bool kaanteinenAlv =
-        verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO ||
-        verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT ||
-        verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT ||
-        verokoodi == AlvKoodi::MAAHANTUONTI ||
-        verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;
+    Euro kirjattava = (verokoodi == AlvKoodi::MYYNNIT_NETTO || verokoodi == AlvKoodi::OSTOT_NETTO || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_OSTO || kaanteinenAlv) && naytaNetto() ? netto : maara;
 
-    Euro kirjattava = ( verokoodi == AlvKoodi::MYYNNIT_NETTO  || verokoodi == AlvKoodi::OSTOT_NETTO ||
-                             verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || verokoodi== AlvKoodi::MAKSUPERUSTEINEN_OSTO ||
-                             kaanteinenAlv
-                        ) && naytaNetto() ? netto : maara;
-
-    if( plusOnKredit )  // Kirjataan tuloa
-        vienti.setKredit( kirjattava );
-    else    // Kirjataan menoa
-        vienti.setDebet( kirjattava );
+    if (plusOnKredit) // Kirjataan tuloa
+        vienti.setKredit(kirjattava);
+    else // Kirjataan menoa
+        vienti.setDebet(kirjattava);
 
     qDebug() << " MAARA " << maara.display() << " NETTO " << netto.display() << " KIRJATTAVA " << kirjattava.display();
 
-    vientilista.append( vienti );
+    vientilista.append(vienti);
 
     // ALV-SAAMINEN
-    if( ( verokoodi == AlvKoodi::OSTOT_NETTO || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_OSTO || kaanteinenAlv )
-        &&  alvvahennys() ) {
+    if ((verokoodi == AlvKoodi::OSTOT_NETTO || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_OSTO || kaanteinenAlv)
+        && alvvahennys()) {
 
         TositeVienti palautus;
-        palautus.setTyyppi( tyyppi + TositeVienti::ALVKIRJAUS );
+        palautus.setTyyppi(tyyppi + TositeVienti::ALVKIRJAUS);
 
         palautus.setPvm(pvm);
-        if( verokoodi == AlvKoodi::MAKSUPERUSTEINEN_OSTO) {
-            palautus.setTili( kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVSAATAVA).numero() );
-            palautus.setAlvKoodi( AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON + AlvKoodi::MAKSUPERUSTEINEN_OSTO );
+        if (verokoodi == AlvKoodi::MAKSUPERUSTEINEN_OSTO) {
+            palautus.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVSAATAVA).numero());
+            palautus.setAlvKoodi(AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON + AlvKoodi::MAKSUPERUSTEINEN_OSTO);
             palautus.setEra(-1);
         } else {
-            palautus.setTili( kp()->tilit()->tiliTyypilla(TiliLaji::ALVSAATAVA).numero());
-            palautus.setAlvKoodi( AlvKoodi::ALVVAHENNYS + verokoodi );
+            palautus.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::ALVSAATAVA).numero());
+            palautus.setAlvKoodi(AlvKoodi::ALVVAHENNYS + verokoodi);
         }
 
-        if(plusOnKredit) {
+        if (plusOnKredit) {
             palautus.setKredit(vero);
         } else {
             palautus.setDebet(vero);
         }
 
-        if( vahennysVientiId_ )
-            palautus.setId( vahennysVientiId_ );
+        if (vahennysVientiId_)
+            palautus.setId(vahennysVientiId_);
 
-        palautus.setAlvProsentti( alvprosentti() );
-        palautus.setSelite( rivinSelite );
-        if( !kumppani.isEmpty() )
-            palautus.set(TositeVienti::KUMPPANI, kumppani );
+        palautus.setAlvProsentti(alvprosentti());
+        palautus.setSelite(rivinSelite);
+        if (!kumppani.isEmpty())
+            palautus.set(TositeVienti::KUMPPANI, kumppani);
         vientilista.append(palautus);
     }
 
     // Alv-veron kirjaaminen
-    if( verokoodi == AlvKoodi::MYYNNIT_NETTO || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || kaanteinenAlv )
-    {
+    if (verokoodi == AlvKoodi::MYYNNIT_NETTO || verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI || kaanteinenAlv) {
         TositeVienti verorivi;
-        verorivi.setTyyppi( tyyppi + TositeVienti::ALVKIRJAUS );
+        verorivi.setTyyppi(tyyppi + TositeVienti::ALVKIRJAUS);
         verorivi.setPvm(pvm);
-        if( verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI) {
-            verorivi.setTili( kp()->tilit()->tiliTyypilla( TiliLaji::KOHDENTAMATONALVVELKA ).numero() );
-            verorivi.setAlvKoodi( AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON + AlvKoodi::MAKSUPERUSTEINEN_MYYNTI);
+        if (verokoodi == AlvKoodi::MAKSUPERUSTEINEN_MYYNTI) {
+            verorivi.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::KOHDENTAMATONALVVELKA).numero());
+            verorivi.setAlvKoodi(AlvKoodi::MAKSUPERUSTEINEN_KOHDENTAMATON + AlvKoodi::MAKSUPERUSTEINEN_MYYNTI);
             verorivi.setEra(-1);
         } else {
-            verorivi.setTili( kp()->tilit()->tiliTyypilla(TiliLaji::ALVVELKA).numero());
-            verorivi.setAlvKoodi( AlvKoodi::ALVKIRJAUS + verokoodi);
+            verorivi.setTili(kp()->tilit()->tiliTyypilla(TiliLaji::ALVVELKA).numero());
+            verorivi.setAlvKoodi(AlvKoodi::ALVKIRJAUS + verokoodi);
         }
 
-        if( kaanteinenAlv == plusOnKredit) {
-            verorivi.setDebet( vero );
+        if (kaanteinenAlv == plusOnKredit) {
+            verorivi.setDebet(vero);
         } else {
-            verorivi.setKredit( vero );
+            verorivi.setKredit(vero);
         }
 
-        verorivi.setAlvProsentti( alvprosentti());
+        verorivi.setAlvProsentti(alvprosentti());
         verorivi.setSelite(rivinSelite);
 
-        if( veroVientiId_ )
+        if (veroVientiId_)
             verorivi.setId(veroVientiId_);
 
-        if( !kumppani.isEmpty() )
-            verorivi.set(TositeVienti::KUMPPANI, kumppani );
+        if (!kumppani.isEmpty())
+            verorivi.set(TositeVienti::KUMPPANI, kumppani);
         vientilista.append(verorivi);
     }
 
     // Mahdollinen maahantuonnin veron kirjaamisen vastakirjaaminen
-    if( maahantuonninvero ) {
+    if (maahantuonninvero) {
         TositeVienti tuonti;
         tuonti.setTyyppi(tyyppi + TositeVienti::MAAHANTUONTIVASTAKIRJAUS);
         tuonti.setPvm(pvm);
-        tuonti.setTili( tilinumero() );
+        tuonti.setTili(tilinumero());
 
-        if( plusOnKredit )  // Kirjataan tuloa
-            tuonti.setDebet( kirjattava );
-        else    // Kirjataan menoa
-            tuonti.setKredit( kirjattava );
+        if (plusOnKredit) // Kirjataan tuloa
+            tuonti.setDebet(kirjattava);
+        else // Kirjataan menoa
+            tuonti.setKredit(kirjattava);
 
         tuonti.setSelite(rivinSelite);
         tuonti.setAlvKoodi(AlvKoodi::MAAHANTUONTI_VERO);
-        if( !kumppani.isEmpty() )
-            tuonti.set(TositeVienti::KUMPPANI, kumppani );
-        if( maahantuontiVastaId_)
-            tuonti.setId( maahantuontiVastaId_ );
+        if (!kumppani.isEmpty())
+            tuonti.set(TositeVienti::KUMPPANI, kumppani);
+        if (maahantuontiVastaId_)
+            tuonti.setId(maahantuontiVastaId_);
         vientilista.append(tuonti);
     }
     // Jos ei oikeuta alv-vähennykseen, kirjataan myös tämä osuus menoksi
-    if( (verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT ||
-            kaanteinenAlv )
-           &&  !alvvahennys()  ) {
+    if ((verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT || kaanteinenAlv)
+        && !alvvahennys()) {
 
         TositeVienti palautus;
-        palautus.setPvm( pvm );
-        palautus.setTyyppi( tyyppi + TositeVienti::VAHENNYSKELVOTON );
-        palautus.setTili( tilinumero() );
-        palautus.setAlvKoodi( AlvKoodi::VAHENNYSKELVOTON);
-        palautus.setAlvProsentti( alvprosentti() );
+        palautus.setPvm(pvm);
+        palautus.setTyyppi(tyyppi + TositeVienti::VAHENNYSKELVOTON);
+        palautus.setTili(tilinumero());
+        palautus.setAlvKoodi(AlvKoodi::VAHENNYSKELVOTON);
+        palautus.setAlvProsentti(alvprosentti());
 
-        if( plusOnKredit )  // Kirjataan tuloa
-            palautus.setKredit( vero );
+        if (plusOnKredit) // Kirjataan tuloa
+            palautus.setKredit(vero);
         else
-            palautus.setDebet( vero );
+            palautus.setDebet(vero);
 
-        palautus.setSelite( rivinSelite );
-        if( !kumppani.isEmpty() )
-            palautus.set(TositeVienti::KUMPPANI, kumppani );
-        if( vahentamatonVientiId_)
-            palautus.setId( vahentamatonVientiId_ );
+        palautus.setSelite(rivinSelite);
+        if (!kumppani.isEmpty())
+            palautus.set(TositeVienti::KUMPPANI, kumppani);
+        if (vahentamatonVientiId_)
+            palautus.setId(vahentamatonVientiId_);
         vientilista.append(palautus);
     }
 
@@ -381,7 +351,7 @@ QVariantList ApuriRivi::viennit(const TositeVienti::VientiTyyppi tyyppi, const b
 
 void ApuriRivi::setMaahantuonninAlv(int vientiId)
 {
-    setAlvkoodi( AlvKoodi::MAAHANTUONTI_VERO);
+    setAlvkoodi(AlvKoodi::MAAHANTUONTI_VERO);
     maahantuontiVastaId_ = vientiId;
 }
 
@@ -396,5 +366,3 @@ void ApuriRivi::vaihdaEtumerkki()
     brutto_ = Euro::Zero - brutto_;
     netto_ = Euro::Zero - netto_;
 }
-
-

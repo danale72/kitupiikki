@@ -17,12 +17,14 @@
 #include "raportteri.h"
 #include "db/kirjanpito.h"
 
-Raportteri::Raportteri(QObject *parent, const QString &kielikoodi) : QObject(parent), kielikoodi_(kielikoodi)
+Raportteri::Raportteri(QObject* parent, const QString& kielikoodi)
+    : QObject(parent)
+    , kielikoodi_(kielikoodi)
 {
     rk.asetaKieli(kielikoodi);
 }
 
-QString Raportteri::kaanna(const QString &teksti) const
+QString Raportteri::kaanna(const QString& teksti) const
 {
     return tulkkaa(teksti, kielikoodi_);
 }

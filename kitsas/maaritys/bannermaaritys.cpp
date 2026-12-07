@@ -11,11 +11,11 @@
 #include <QSortFilterProxyModel>
 #include <QRegularExpression>
 
-BannerMaaritys::BannerMaaritys() :
-    MaaritysWidget(nullptr),
-    ui(new Ui::BannerMaaritys),
-    model( kp()->bannerit() )
-{        
+BannerMaaritys::BannerMaaritys()
+    : MaaritysWidget(nullptr)
+    , ui(new Ui::BannerMaaritys)
+    , model(kp()->bannerit())
+{
     ui->setupUi(this);
 
     QSortFilterProxyModel* proxy = new QSortFilterProxyModel(this);
@@ -27,19 +27,17 @@ BannerMaaritys::BannerMaaritys() :
 
     ui->listView->setModel(proxy);
 
-    connect( ui->uusiNappi, &QPushButton::clicked, this, &BannerMaaritys::uusiBanner);
-    connect( ui->muokkaaNappi, &QPushButton::clicked, this, &BannerMaaritys::muokkaa);
-    connect( ui->poistaNappi, &QPushButton::clicked, this, &BannerMaaritys::poista);
+    connect(ui->uusiNappi, &QPushButton::clicked, this, &BannerMaaritys::uusiBanner);
+    connect(ui->muokkaaNappi, &QPushButton::clicked, this, &BannerMaaritys::muokkaa);
+    connect(ui->poistaNappi, &QPushButton::clicked, this, &BannerMaaritys::poista);
 
-    connect( ui->listView->selectionModel(), &QItemSelectionModel::currentChanged, this, &BannerMaaritys::paivitaNapit);
+    connect(ui->listView->selectionModel(), &QItemSelectionModel::currentChanged, this, &BannerMaaritys::paivitaNapit);
 
     paivitaNapit();
-
 }
 
 BannerMaaritys::~BannerMaaritys()
 {
-
 }
 
 void BannerMaaritys::uusiBanner()
@@ -50,7 +48,7 @@ void BannerMaaritys::uusiBanner()
 
 void BannerMaaritys::muokkaa()
 {
-    if( ui->listView->currentIndex().isValid()) {
+    if (ui->listView->currentIndex().isValid()) {
         BannerDialog dlg(this, model);
         dlg.muokkaa(ui->listView->currentIndex());
     }
@@ -58,8 +56,8 @@ void BannerMaaritys::muokkaa()
 
 void BannerMaaritys::poista()
 {
-    if( ui->listView->currentIndex().isValid()) {
-        model->poista( ui->listView->currentIndex().data(BannerModel::IdRooli).toString() );
+    if (ui->listView->currentIndex().isValid()) {
+        model->poista(ui->listView->currentIndex().data(BannerModel::IdRooli).toString());
     }
 }
 

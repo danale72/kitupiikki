@@ -21,9 +21,9 @@
 
 #include "ui_eranvalintadialog.h"
 
-HuoneistoEranValintaDialog::HuoneistoEranValintaDialog(int nykyinen, QWidget *parent)
-    : EranValintaDialog(parent),
-      nykyinen_(nykyinen)
+HuoneistoEranValintaDialog::HuoneistoEranValintaDialog(int nykyinen, QWidget* parent)
+    : EranValintaDialog(parent)
+    , nykyinen_(nykyinen)
 {
     asetaModel(kp()->huoneistot());
     ui->view->horizontalHeader()->setSectionResizeMode(HuoneistoModel::NIMI, QHeaderView::Stretch);
@@ -34,8 +34,6 @@ HuoneistoEranValintaDialog::HuoneistoEranValintaDialog(int nykyinen, QWidget *pa
     ui->viiva->hide();
     ui->loppuDate->hide();
     ui->avoimetCheck->hide();
-
-
 }
 
 QVariantMap HuoneistoEranValintaDialog::valittu() const
@@ -55,21 +53,18 @@ QVariantMap HuoneistoEranValintaDialog::valittu() const
     huoneistoMap.insert("id", huoneistoId);
     map.insert("huoneisto", huoneistoMap);
 
-
     return map;
 }
 
 void HuoneistoEranValintaDialog::paivitaNykyinen()
 {
-    if( !nykyinen_)
+    if (!nykyinen_)
         return;
 
-    for(int i=0; i < ui->view->model()->rowCount(); i++) {
-        if( ui->view->model()->index(i,0).data(HuoneistoModel::IdRooli).toInt() == nykyinen_) {
+    for (int i = 0; i < ui->view->model()->rowCount(); i++) {
+        if (ui->view->model()->index(i, 0).data(HuoneistoModel::IdRooli).toInt() == nykyinen_) {
             ui->view->selectRow(i);
             return;
         }
     }
-
 }
-

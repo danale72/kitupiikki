@@ -20,24 +20,27 @@
 #include <QFont>
 #include <QRegularExpression>
 
-RaporttiMuokkausModel::RaporttiMuokkausModel(QObject *parent)
+RaporttiMuokkausModel::RaporttiMuokkausModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant RaporttiMuokkausModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( role == Qt::DisplayRole && orientation == Qt::Horizontal) {
+    if (role == Qt::DisplayRole && orientation == Qt::Horizontal) {
         switch (section) {
-        case TEKSTI: return tr("Teksti");
-        case TYYPPI: return tr("Tyyppi");
-        case KAAVA: return tr("Kaava");
+        case TEKSTI:
+            return tr("Teksti");
+        case TYYPPI:
+            return tr("Tyyppi");
+        case KAAVA:
+            return tr("Kaava");
         }
     }
     return QVariant();
 }
 
-int RaporttiMuokkausModel::rowCount(const QModelIndex &parent) const
+int RaporttiMuokkausModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -45,7 +48,7 @@ int RaporttiMuokkausModel::rowCount(const QModelIndex &parent) const
     return rivit_.count();
 }
 
-int RaporttiMuokkausModel::columnCount(const QModelIndex &parent) const
+int RaporttiMuokkausModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -53,71 +56,70 @@ int RaporttiMuokkausModel::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant RaporttiMuokkausModel::data(const QModelIndex &index, int role) const
+QVariant RaporttiMuokkausModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     QVariantMap map = rivit_.value(index.row()).toMap();
 
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
         switch (index.column()) {
         case TEKSTI: {
             int sisennys = map.value("S").toInt();
             QString sstr;
-            for(int i=0; i < sisennys; i++)
+            for (int i = 0; i < sisennys; i++)
                 sstr.append("    ");
             Monikielinen kk(map);
             return sstr + kk.teksti();
         }
         case TYYPPI: {
             QString kaava = map.value("L").toString();
-            if( kaava.contains('H',Qt::CaseInsensitive) )
+            if (kaava.contains('H', Qt::CaseInsensitive))
                 return tr("Otsikko");
-            if( kaava.contains('*'))
+            if (kaava.contains('*'))
                 return tr("Eritelty summa");
-            else if(kaava.contains("=") && !kaava.contains("=="))
+            else if (kaava.contains("=") && !kaava.contains("=="))
                 return tr("Välisumma");
-            else if( map.value("L").toString().isEmpty())
+            else if (map.value("L").toString().isEmpty())
                 return tr("Otsikko");
             else
                 return tr("Summa");
         }
         case KAAVA:
             return map.value("L");
-
         }
     }
 
-    if( role == Qt::FontRole && map.value("M").toString().contains("bold")) {
+    if (role == Qt::FontRole && map.value("M").toString().contains("bold")) {
         QFont font;
         font.setBold(true);
         return font;
     }
 
-    if( role == Qt::EditRole)
+    if (role == Qt::EditRole)
         return map;
 
     // FIXME: Implement me!
     return QVariant();
 }
 
-bool RaporttiMuokkausModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool RaporttiMuokkausModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
-    if( !index.isValid())
+    if (!index.isValid())
         return false;
 
-    if( role != Qt::EditRole)
+    if (role != Qt::EditRole)
         return false;
 
     int rivi = index.row();
 
     rivit_[rivi] = value.toMap();
-    emit dataChanged(this->index(rivi,TEKSTI), this->index(rivi,KAAVA));
+    emit dataChanged(this->index(rivi, TEKSTI), this->index(rivi, KAAVA));
     return true;
 }
 
-void RaporttiMuokkausModel::lisaaRivi(int indeksi, const QVariantMap &data)
+void RaporttiMuokkausModel::lisaaRivi(int indeksi, const QVariantMap& data)
 {
     beginInsertRows(QModelIndex(), indeksi, indeksi);
     rivit_.insert(indeksi, data);
@@ -131,7 +133,7 @@ void RaporttiMuokkausModel::poistaRivi(int indeksi)
     endRemoveRows();
 }
 
-void RaporttiMuokkausModel::lataa(const QVariantList &lista)
+void RaporttiMuokkausModel::lataa(const QVariantList& lista)
 {
     beginResetModel();
     rivit_ = lista;

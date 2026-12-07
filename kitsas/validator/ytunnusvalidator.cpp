@@ -17,75 +17,62 @@
 
 #include "ytunnusvalidator.h"
 
-YTunnusValidator::YTunnusValidator(bool alvtunnuksia, QObject *parent)
-    : QValidator(parent),
-      alvtunnuskelpaa(alvtunnuksia)
+YTunnusValidator::YTunnusValidator(bool alvtunnuksia, QObject* parent)
+    : QValidator(parent)
+    , alvtunnuskelpaa(alvtunnuksia)
 {
-
 }
 
-QValidator::State YTunnusValidator::validate(QString &input, int & /* pos */) const
+QValidator::State YTunnusValidator::validate(QString& input, int& /* pos */) const
 {
     return kelpo(input, alvtunnuskelpaa);
 }
 
-QValidator::State YTunnusValidator::kelpo(const QString &input, bool alvkelpaa)
+QValidator::State YTunnusValidator::kelpo(const QString& input, bool alvkelpaa)
 {
     QString str = alvkelpaa ? input.simplified() : input;
 
-    if( alvkelpaa && str.length() && str.at(0).isLetter() )
-    {
-        if( str.startsWith("FI"))
-        {
+    if (alvkelpaa && str.length() && str.at(0).isLetter()) {
+        if (str.startsWith("FI")) {
             str = str.mid(2);
-            if( str.length() > 7)
-                str.insert(7,'-');
-        }
-        else if( str.length() < 10)
+            if (str.length() > 7)
+                str.insert(7, '-');
+        } else if (str.length() < 10)
             return Intermediate;
 
         else
             return Acceptable;
     }
 
-    if( str.length() > 9 )
+    if (str.length() > 9)
         return Invalid;
 
-    for(int i=0; i < str.length(); i++)
-    {
-        if(( i != 7 && !str.at(i).isDigit() ) ||
-            (i == 7 && str.at(7) != '-') )
+    for (int i = 0; i < str.length(); i++) {
+        if ((i != 7 && !str.at(i).isDigit()) || (i == 7 && str.at(7) != '-'))
             return Invalid;
     }
 
-    if( str.length() < 9)
+    if (str.length() < 9)
         return Intermediate;
 
-
-    int summa = str.at(0).digitValue() * 7 +
-                 str.at(1).digitValue() * 9 +
-                 str.at(2).digitValue() * 10 +
-                 str.at(3).digitValue() * 5 +
-                 str.at(4).digitValue() * 8 +
-                 str.at(5).digitValue() * 4 +
-                 str.at(6).digitValue() * 2 ;
+    int summa = str.at(0).digitValue() * 7 + str.at(1).digitValue() * 9 + str.at(2).digitValue() * 10 + str.at(3).digitValue() * 5 + str.at(4).digitValue() * 8 + str.at(5).digitValue() * 4 + str.at(6).digitValue() * 2;
 
     int jaannos = summa % 11;
     int tarkaste = str.at(8).digitValue();
 
-    if( jaannos == 1)
+    if (jaannos == 1)
         return Invalid;
 
-    if( jaannos == 0 && tarkaste == 0 )
+    if (jaannos == 0 && tarkaste == 0)
         return Acceptable;
 
-    if( 11 - jaannos == tarkaste)
+    if (11 - jaannos == tarkaste)
         return Acceptable;
 
     return Invalid;
 }
 
-bool YTunnusValidator::kelpaako(const QString &input, bool alvtunnuksia)
+bool YTunnusValidator::kelpaako(const QString& input, bool alvtunnuksia)
 {
     return kelpo(input, alvtunnuksia) == Acceptable;
 }

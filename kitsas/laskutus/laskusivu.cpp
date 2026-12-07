@@ -43,24 +43,23 @@
 #include <QHeaderView>
 #include <QSortFilterProxyModel>
 
-LaskuSivu::LaskuSivu(QWidget * parent) :
-    KitupiikkiSivu (parent) ,
-    ryhmaWidget_( new KumppaniTuoteWidget()),
-    kumppaniTuoteWidget_( new KumppaniTuoteWidget()),
-    laskuWidget_( new LaskulistaWidget())
+LaskuSivu::LaskuSivu(QWidget* parent)
+    : KitupiikkiSivu(parent)
+    , ryhmaWidget_(new KumppaniTuoteWidget())
+    , kumppaniTuoteWidget_(new KumppaniTuoteWidget())
+    , laskuWidget_(new LaskulistaWidget())
 
 {
     luoUi();
     paaTab_->setCurrentIndex(MYYNTI);
 
-    connect( paaTab_, &QTabBar::currentChanged, this, &LaskuSivu::paaTab );
+    connect(paaTab_, &QTabBar::currentChanged, this, &LaskuSivu::paaTab);
 
-    connect( asiakasSuodatusEdit_, &QLineEdit::textEdited, kumppaniTuoteWidget_, &KumppaniTuoteWidget::suodata);
-    connect( asiakasSuodatusEdit_, &QLineEdit::textEdited, this, [this] (const QString& teksti) {this->laskuWidget_->suodataAsiakas(teksti,0);});
-    connect( kumppaniTuoteWidget_, &KumppaniTuoteWidget::kumppaniValittu, laskuWidget_, &LaskulistaWidget::suodataAsiakas);
-    connect( kumppaniTuoteWidget_, &KumppaniTuoteWidget::viiteValittu, laskuWidget_, &LaskulistaWidget::suodataViite);
-    connect( ryhmaWidget_, &KumppaniTuoteWidget::ryhmaValittu, kumppaniTuoteWidget_, &KumppaniTuoteWidget::suodataRyhma);
-
+    connect(asiakasSuodatusEdit_, &QLineEdit::textEdited, kumppaniTuoteWidget_, &KumppaniTuoteWidget::suodata);
+    connect(asiakasSuodatusEdit_, &QLineEdit::textEdited, this, [this](const QString& teksti) { this->laskuWidget_->suodataAsiakas(teksti, 0); });
+    connect(kumppaniTuoteWidget_, &KumppaniTuoteWidget::kumppaniValittu, laskuWidget_, &LaskulistaWidget::suodataAsiakas);
+    connect(kumppaniTuoteWidget_, &KumppaniTuoteWidget::viiteValittu, laskuWidget_, &LaskulistaWidget::suodataViite);
+    connect(ryhmaWidget_, &KumppaniTuoteWidget::ryhmaValittu, kumppaniTuoteWidget_, &KumppaniTuoteWidget::suodataRyhma);
 }
 
 LaskuSivu::~LaskuSivu()
@@ -72,26 +71,26 @@ LaskuSivu::~LaskuSivu()
 
 void LaskuSivu::siirrySivulle()
 {
-    paaTab_->setTabEnabled( HUONEISTOT, qobject_cast<PilviModel*>(kp()->yhteysModel()) );
+    paaTab_->setTabEnabled(HUONEISTOT, qobject_cast<PilviModel*>(kp()->yhteysModel()));
 
-    paaTab( paaTab_->currentIndex() );
+    paaTab(paaTab_->currentIndex());
 }
 
 QString LaskuSivu::ohjeSivunNimi()
 {
     switch (paaTab_->currentIndex()) {
-        case OSTO: case TOIMITTAJA:
-            return "laskutus/ostot";
-        case REKISTERI:
-            return "laskutus/rekisteri";
-        case TUOTTEET:
-            return "laskutus/tuotteet";
-        case VAKIOVIITTEET:
-            return "laskutus/vakioviitteet";
-        default:
-            return "laskutus";
+    case OSTO:
+    case TOIMITTAJA:
+        return "laskutus/ostot";
+    case REKISTERI:
+        return "laskutus/rekisteri";
+    case TUOTTEET:
+        return "laskutus/tuotteet";
+    case VAKIOVIITTEET:
+        return "laskutus/vakioviitteet";
+    default:
+        return "laskutus";
     }
-
 }
 
 void LaskuSivu::outbox()
@@ -106,86 +105,79 @@ void LaskuSivu::outbox()
 void LaskuSivu::paaTab(int indeksi)
 {
 
-    if( indeksi == REKISTERI) {
-        if(splitter_->widget(0) != ryhmaWidget_) {
+    if (indeksi == REKISTERI) {
+        if (splitter_->widget(0) != ryhmaWidget_) {
             splitter_->replaceWidget(0, ryhmaWidget_);
         }
-        if(splitter_->widget(1) != kumppaniTuoteWidget_) {
+        if (splitter_->widget(1) != kumppaniTuoteWidget_) {
             splitter_->replaceWidget(1, kumppaniTuoteWidget_);
         }
         ryhmaWidget_->nayta(KumppaniTuoteWidget::RYHMAT);
         kumppaniTuoteWidget_->nayta(KumppaniTuoteWidget::REKISTERI);
     } else {
-        if( splitter_->widget(1) != laskuWidget_)
+        if (splitter_->widget(1) != laskuWidget_)
             splitter_->replaceWidget(1, laskuWidget_);
-        if( splitter_->widget(0) != kumppaniTuoteWidget_)
+        if (splitter_->widget(0) != kumppaniTuoteWidget_)
             splitter_->replaceWidget(0, kumppaniTuoteWidget_);
     }
 
-    kumppaniTuoteWidget_->setVisible( indeksi >= REKISTERI);
-    laskuWidget_->setVisible( indeksi != TUOTTEET && indeksi != REKISTERI );
-    ryhmaWidget_->setVisible( indeksi == REKISTERI );
+    kumppaniTuoteWidget_->setVisible(indeksi >= REKISTERI);
+    laskuWidget_->setVisible(indeksi != TUOTTEET && indeksi != REKISTERI);
+    ryhmaWidget_->setVisible(indeksi == REKISTERI);
 
+    if (indeksi >= REKISTERI)
+        kumppaniTuoteWidget_->nayta(indeksi - 2);
+    else if (indeksi < REKISTERI)
+        kumppaniTuoteWidget_->nayta(indeksi);
 
-    if( indeksi >= REKISTERI )
-        kumppaniTuoteWidget_->nayta( indeksi - 2);    
-    else if( indeksi < REKISTERI)
-        kumppaniTuoteWidget_->nayta( indeksi);
-
-
-
-    if( indeksi!=REKISTERI && indeksi != TUOTTEET)
-    {                
-        laskuWidget_->nayta( indeksi );
-        laskuWidget_->suodataAsiakas( asiakasSuodatusEdit_->text() );
+    if (indeksi != REKISTERI && indeksi != TUOTTEET) {
+        laskuWidget_->nayta(indeksi);
+        laskuWidget_->suodataAsiakas(asiakasSuodatusEdit_->text());
         laskuWidget_->paivita();
     }
 
-    if( indeksi == ASIAKAS || indeksi == MYYNTI)
+    if (indeksi == ASIAKAS || indeksi == MYYNTI)
         asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata asiakkaan nimellä"));
-    else if( indeksi == TOIMITTAJA || indeksi == OSTO)
+    else if (indeksi == TOIMITTAJA || indeksi == OSTO)
         asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata toimittajan nimellä"));
-    else if( indeksi == REKISTERI )
+    else if (indeksi == REKISTERI)
         asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata nimellä"));
-    else if( indeksi == VAKIOVIITTEET) {
-        asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata otsikolla"));        
-    } else if( indeksi == HUONEISTOT) {
-        asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata huoneistotunnuksella"));        
+    else if (indeksi == VAKIOVIITTEET) {
+        asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata otsikolla"));
+    } else if (indeksi == HUONEISTOT) {
+        asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata huoneistotunnuksella"));
     } else
         asiakasSuodatusEdit_->setPlaceholderText(tr("Suodata tuotteen nimellä"));
-
-
 }
 
 void LaskuSivu::luoUi()
 {
     paaTab_ = new QTabBar();
 
-    paaTab_->addTab(QIcon(":/pic/lisaa.png"),tr("&Myynnit"));
-    paaTab_->addTab(QIcon(":/pic/poista.png"),tr("&Ostot") );
-    paaTab_->addTab(QIcon(":/pic/asiakkaat.png"),tr("&Rekisteri"));
-    paaTab_->addTab(QIcon(":/pic/mies.png"),tr("&Asiakkaat"));
-    paaTab_->addTab(QIcon(":/pic/yrittaja.png"),tr("&Toimittajat"));    
-    paaTab_->addTab(QIcon(":/pic/kirjalaatikko.png"),tr("T&uotteet"));
-    paaTab_->addTab(QIcon(":/pic/viivakoodi.png"), tr("&Vakioviitteet"));        
+    paaTab_->addTab(QIcon(":/pic/lisaa.png"), tr("&Myynnit"));
+    paaTab_->addTab(QIcon(":/pic/poista.png"), tr("&Ostot"));
+    paaTab_->addTab(QIcon(":/pic/asiakkaat.png"), tr("&Rekisteri"));
+    paaTab_->addTab(QIcon(":/pic/mies.png"), tr("&Asiakkaat"));
+    paaTab_->addTab(QIcon(":/pic/yrittaja.png"), tr("&Toimittajat"));
+    paaTab_->addTab(QIcon(":/pic/kirjalaatikko.png"), tr("T&uotteet"));
+    paaTab_->addTab(QIcon(":/pic/viivakoodi.png"), tr("&Vakioviitteet"));
     paaTab_->addTab(QIcon(":/pic/talo.png"), tr("&Huoneistot"));
 
     asiakasSuodatusEdit_ = new QLineEdit();
-    asiakasSuodatusEdit_->setPlaceholderText( tr("Etsi asiakkaan nimellä") );
+    asiakasSuodatusEdit_->setPlaceholderText(tr("Etsi asiakkaan nimellä"));
 
-    QHBoxLayout *ylarivi = new QHBoxLayout;
+    QHBoxLayout* ylarivi = new QHBoxLayout;
     ylarivi->addWidget(paaTab_);
     ylarivi->addWidget(asiakasSuodatusEdit_);
 
     splitter_ = new QSplitter(Qt::Vertical);
 
-    splitter_->addWidget( kumppaniTuoteWidget_ );
+    splitter_->addWidget(kumppaniTuoteWidget_);
     splitter_->addWidget(laskuWidget_);
 
-    QVBoxLayout *paaLeiska = new QVBoxLayout;
+    QVBoxLayout* paaLeiska = new QVBoxLayout;
     paaLeiska->addLayout(ylarivi);
     paaLeiska->addWidget(splitter_);
 
     setLayout(paaLeiska);
-
 }

@@ -3,11 +3,9 @@
 
 #include <QStringList>
 
-
 namespace Tuonti {
 
-class TuontiApuInfo
-{
+class TuontiApuInfo {
 public:
     TuontiApuInfo();
 

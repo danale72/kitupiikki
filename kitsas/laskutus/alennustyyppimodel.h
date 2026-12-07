@@ -19,8 +19,7 @@
 
 #include <QAbstractListModel>
 
-class AlennusTyyppiModel : public QAbstractListModel
-{
+class AlennusTyyppiModel : public QAbstractListModel {
     Q_OBJECT
 
 public:
@@ -29,12 +28,12 @@ public:
         KoodiRooli = Qt::UserRole
     };
 
-    explicit AlennusTyyppiModel(QObject *parent = nullptr);
+    explicit AlennusTyyppiModel(QObject* parent = nullptr);
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
 protected:
     void lisaa(int koodi, const QString& nimi);
@@ -44,8 +43,9 @@ private:
     public:
         AlennusTyyppi();
         AlennusTyyppi(int koodi, const QString& nimi);
-        int koodi() const { return koodi_;}
-        QString nimi() const { return nimi_;}
+        int koodi() const { return koodi_; }
+        QString nimi() const { return nimi_; }
+
     private:
         int koodi_;
         QString nimi_;

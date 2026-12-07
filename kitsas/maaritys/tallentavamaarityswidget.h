@@ -20,7 +20,6 @@
 #include "maarityswidget.h"
 #include <QList>
 
-
 /**
  * @brief Määrityksiä tallentavan MaaritysWidgetin kantaluokka
  *
@@ -30,11 +29,10 @@
  * Tuetut widgetit: QLineEdit
  *
  */
-class TallentavaMaaritysWidget : public MaaritysWidget
-{
+class TallentavaMaaritysWidget : public MaaritysWidget {
     Q_OBJECT
 public:
-    TallentavaMaaritysWidget(const QString& ohjesivu = QString(), QWidget *parent = nullptr);
+    TallentavaMaaritysWidget(const QString& ohjesivu = QString(), QWidget* parent = nullptr);
 
 public:
     bool nollaa() override;
@@ -42,16 +40,13 @@ public:
     bool onkoMuokattu() override;
     bool alustettu_ = false;
 
-    QString ohjesivu() override { return ohjesivu_; }   
+    QString ohjesivu() override { return ohjesivu_; }
 
 public slots:
     void ilmoitaMuokattu();
 
-
 protected:
     QString ohjesivu_;
-
-
 };
 
 #endif // TALLENTAVAMAARITYSWIDGET_H

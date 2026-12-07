@@ -23,23 +23,23 @@
 
 class KitsasInterface;
 
-class TilioteViennit : public QAbstractTableModel
-{
+class TilioteViennit : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum { TILI, EURO };
+    enum { TILI,
+        EURO };
 
-    explicit TilioteViennit(KitsasInterface* interface, QObject *parent = nullptr);
+    explicit TilioteViennit(KitsasInterface* interface, QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void tyhjenna();
     void lisaaVienti(const TositeVienti& vienti);
@@ -53,8 +53,6 @@ public:
 private:
     QList<TositeVienti> viennit_;
     KitsasInterface* kitsasInterface_;
-
-
 };
 
 #endif // TILIOTEVIENNIT_H

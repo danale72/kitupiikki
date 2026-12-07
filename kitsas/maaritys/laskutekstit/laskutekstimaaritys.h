@@ -3,15 +3,13 @@
 
 #include "../maarityswidget.h"
 
-
 namespace Ui {
-    class LaskuTekstitMaaritys;
+class LaskuTekstitMaaritys;
 }
 class LaskuTekstitModel;
 class EmailKentanKorostin;
 
-class LaskuTekstiMaaritys : public MaaritysWidget
-{
+class LaskuTekstiMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     LaskuTekstiMaaritys();
@@ -21,7 +19,7 @@ public:
     bool tallenna() override;
     bool onkoMuokattu() override;
 
-    QString ohjesivu() override { return "asetukset/laskutekstit";}
+    QString ohjesivu() override { return "asetukset/laskutekstit"; }
 
     void valitseTeksti();
     void lataaTekstit();

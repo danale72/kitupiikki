@@ -18,8 +18,8 @@
 #include "ryhmatmodel.h"
 #include "db/kirjanpito.h"
 
-RyhmaValintaListWidget::RyhmaValintaListWidget(QWidget *parent) :
-    QListWidget(parent)
+RyhmaValintaListWidget::RyhmaValintaListWidget(QWidget* parent)
+    : QListWidget(parent)
 {
     lataaRyhmat();
 }
@@ -27,30 +27,28 @@ RyhmaValintaListWidget::RyhmaValintaListWidget(QWidget *parent) :
 QVariantList RyhmaValintaListWidget::valitutRyhmat() const
 {
     QVariantList lista;
-    for(int i=0; i<count(); i++) {
+    for (int i = 0; i < count(); i++) {
         QListWidgetItem* ci = item(i);
-        if(ci->checkState() == Qt::Checked) {
+        if (ci->checkState() == Qt::Checked) {
             lista.append(ci->data(Qt::UserRole));
         }
     }
     return lista;
 }
 
-void RyhmaValintaListWidget::valitseRyhmat(const QVariantList &lista)
+void RyhmaValintaListWidget::valitseRyhmat(const QVariantList& lista)
 {
-    for(int i=0; i < count(); i++) {
-        QListWidgetItem *ci = item(i);
-        ci->setCheckState( lista.contains( ci->data(Qt::UserRole) ) ?
-                               Qt::Checked :
-                               Qt::Unchecked);
+    for (int i = 0; i < count(); i++) {
+        QListWidgetItem* ci = item(i);
+        ci->setCheckState(lista.contains(ci->data(Qt::UserRole)) ? Qt::Checked : Qt::Unchecked);
     }
 }
 
 void RyhmaValintaListWidget::lataaRyhmat()
 {
     clear();
-    for(int i=1; i<kp()->ryhmat()->rowCount();i++) {
-        QModelIndex index = kp()->ryhmat()->index(i,0);
+    for (int i = 1; i < kp()->ryhmat()->rowCount(); i++) {
+        QModelIndex index = kp()->ryhmat()->index(i, 0);
         int koodi = index.data(RyhmatModel::IdRooli).toInt();
         QString nimi = index.data(Qt::DisplayRole).toString();
         QListWidgetItem* item = new QListWidgetItem(nimi, this);

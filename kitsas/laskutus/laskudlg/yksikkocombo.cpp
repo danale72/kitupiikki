@@ -21,24 +21,23 @@
 
 #include <QDebug>
 
-YksikkoCombo::YksikkoCombo(QWidget *parent, bool editable)
+YksikkoCombo::YksikkoCombo(QWidget* parent, bool editable)
     : QComboBox(parent)
 {
     setEditable(editable);
 
-    QSortFilterProxyModel *proxy = new QSortFilterProxyModel(this);
+    QSortFilterProxyModel* proxy = new QSortFilterProxyModel(this);
     proxy->setSourceModel(&yksikot_);
     proxy->sort(0);
     setModel(proxy);
 
-    connect( this, &QComboBox::editTextChanged, this, &YksikkoCombo::syotetty);
-    connect( this, qOverload<int>(&QComboBox::currentIndexChanged), this, &YksikkoCombo::vaihtui );
+    connect(this, &QComboBox::editTextChanged, this, &YksikkoCombo::syotetty);
+    connect(this, qOverload<int>(&QComboBox::currentIndexChanged), this, &YksikkoCombo::vaihtui);
 
     setUNkoodi("C62");
-
 }
 
-void YksikkoCombo::setYksikko(const QString &yksikko)
+void YksikkoCombo::setYksikko(const QString& yksikko)
 {
     yksikko_ = yksikko;
     unKoodi_ = "";
@@ -46,13 +45,13 @@ void YksikkoCombo::setYksikko(const QString &yksikko)
     setCurrentText(yksikko);
 }
 
-void YksikkoCombo::setUNkoodi(const QString &koodi)
+void YksikkoCombo::setUNkoodi(const QString& koodi)
 {
     unKoodi_ = koodi;
     yksikko_ = yksikot_.nimi(koodi);
     setCurrentText(yksikko_);
-    if( isEditable())
-        lineEdit()->setText( yksikko_);
+    if (isEditable())
+        lineEdit()->setText(yksikko_);
 }
 
 QString YksikkoCombo::yksikko() const
@@ -65,35 +64,33 @@ QString YksikkoCombo::unKoodi() const
     return unKoodi_;
 }
 
-void YksikkoCombo::focusOutEvent(QFocusEvent *e)
+void YksikkoCombo::focusOutEvent(QFocusEvent* e)
 {
     QComboBox::focusOutEvent(e);
 
-    if( isEditable() )
-        lineEdit()->setText( yksikko_ );
+    if (isEditable())
+        lineEdit()->setText(yksikko_);
 }
 
 void YksikkoCombo::vaihtui(int indeksi)
 {
-    if( indeksi < 0)
+    if (indeksi < 0)
         return;
 
-    const QString koodi = model()->index(indeksi,0).data(YksikkoModel::UNKoodiRooli).toString();
-    const QString nimi = model()->index(indeksi,0).data(Qt::DisplayRole).toString();
+    const QString koodi = model()->index(indeksi, 0).data(YksikkoModel::UNKoodiRooli).toString();
+    const QString nimi = model()->index(indeksi, 0).data(Qt::DisplayRole).toString();
 
     unKoodi_ = koodi;
     yksikko_ = nimi;
 
-    if( isEditable())
-        lineEdit()->setText( yksikko_);
-
+    if (isEditable())
+        lineEdit()->setText(yksikko_);
 }
 
-void YksikkoCombo::syotetty(const QString &teksti)
+void YksikkoCombo::syotetty(const QString& teksti)
 {
-    if( yksikko_ != teksti && !teksti.isEmpty()) {
+    if (yksikko_ != teksti && !teksti.isEmpty()) {
         yksikko_ = teksti;
         unKoodi_ = yksikot_.koodi(teksti);
     }
 }
-

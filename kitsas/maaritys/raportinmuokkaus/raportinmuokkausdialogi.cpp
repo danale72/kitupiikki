@@ -26,13 +26,13 @@
 #include "kieli/monikielinen.h"
 #include "db/kirjanpito.h"
 
-RaportinmuokkausDialogi::RaportinmuokkausDialogi(QWidget *parent) :
-    QDialog(parent),
-    ui(new Ui::RaportinmuokkausDialogi)
+RaportinmuokkausDialogi::RaportinmuokkausDialogi(QWidget* parent)
+    : QDialog(parent)
+    , ui(new Ui::RaportinmuokkausDialogi)
 {
     ui->setupUi(this);
     ui->tilitEdit->setValidator(new QRegularExpressionValidator(
-           QRegularExpression("(\\d{1,8}([.]{1,2}\\d{1,8})?[+-]?[,\\s]?)*"),this));
+        QRegularExpression("(\\d{1,8}([.]{1,2}\\d{1,8})?[+-]?[,\\s]?)*"), this));
 }
 
 RaportinmuokkausDialogi::~RaportinmuokkausDialogi()
@@ -40,14 +40,12 @@ RaportinmuokkausDialogi::~RaportinmuokkausDialogi()
     delete ui;
 }
 
-
-
-QVariantMap RaportinmuokkausDialogi::muokkaa(const QVariantMap &data)
+QVariantMap RaportinmuokkausDialogi::muokkaa(const QVariantMap& data)
 {
     RaportinmuokkausDialogi dlg;
     dlg.lataa(data);
 
-    if( dlg.exec() == Accepted )
+    if (dlg.exec() == Accepted)
         return dlg.data();
 
     return data;
@@ -58,36 +56,35 @@ QVariantMap RaportinmuokkausDialogi::uusi()
     RaportinmuokkausDialogi dlg;
     dlg.alustaKielet();
 
-    if( dlg.exec() == Accepted )
+    if (dlg.exec() == Accepted)
         return dlg.data();
 
     return QVariantMap();
 }
 
-void RaportinmuokkausDialogi::lataa(const QVariantMap &data)
+void RaportinmuokkausDialogi::lataa(const QVariantMap& data)
 {
     Monikielinen kk;
-    QMapIterator<QString,QVariant> iter(data);
-    while( iter.hasNext()) {
-        iter.next();        
-        if( iter.key().at(0).isLower())
+    QMapIterator<QString, QVariant> iter(data);
+    while (iter.hasNext()) {
+        iter.next();
+        if (iter.key().at(0).isLower())
             kk.aseta(iter.value().toString(), iter.key());
     }
     ui->nimike->lataa(kk);
 
-
     QString kaava = data.value("L").toString();
     QString muoto = data.value("M").toString();
 
-    if( kaava.isEmpty() || kaava.contains('H')  || kaava.contains('h'))
+    if (kaava.isEmpty() || kaava.contains('H') || kaava.contains('h'))
         ui->otsikkoRadio->setChecked(true);
-    else if( kaava.contains("=") && !kaava.contains("=="))
+    else if (kaava.contains("=") && !kaava.contains("=="))
         ui->valisummaRadio->setChecked(true);
     else
         ui->summaRadio->setChecked(true);
 
-    ui->tyhjaCheck->setChecked( kaava.isEmpty() || kaava.contains('H') || kaava.contains('S') );
-    ui->laskevalisummaanCheck->setChecked( ui->summaRadio->isChecked() && !kaava.contains("==") );
+    ui->tyhjaCheck->setChecked(kaava.isEmpty() || kaava.contains('H') || kaava.contains('S'));
+    ui->laskevalisummaanCheck->setChecked(ui->summaRadio->isChecked() && !kaava.contains("=="));
     ui->sisennysSpin->setValue(data.value("S").toInt());
     ui->valiCheck->setChecked(data.value("V").toInt());
     ui->lihavoiCheck->setChecked(muoto.contains("bold"));
@@ -98,37 +95,37 @@ void RaportinmuokkausDialogi::lataa(const QVariantMap &data)
 }
 
 void RaportinmuokkausDialogi::alustaKielet()
-{    
+{
     ui->nimike->lataa(Monikielinen());
 }
 
 QVariantMap RaportinmuokkausDialogi::data() const
-{    
+{
     Monikielinen kk = ui->nimike->tekstit();
     QVariantMap map(kk.map());
 
-    if( ui->sisennysSpin->value())
+    if (ui->sisennysSpin->value())
         map.insert("S", ui->sisennysSpin->value());
-    if( ui->valiCheck->isChecked())
-        map.insert("V",1);
-    if( ui->lihavoiCheck->isChecked())
-        map.insert("M","bold");
+    if (ui->valiCheck->isChecked())
+        map.insert("V", 1);
+    if (ui->lihavoiCheck->isChecked())
+        map.insert("M", "bold");
 
     QString kaava = ui->tilitEdit->text();
 
-    if( ui->summaRadio->isChecked() && ui->tyhjaCheck->isChecked()) {
+    if (ui->summaRadio->isChecked() && ui->tyhjaCheck->isChecked()) {
         kaava.append(" S");
 
-    } else if( ui->otsikkoRadio->isChecked() && !kaava.isEmpty()) {
-        if( ui->tyhjaCheck->isChecked())
+    } else if (ui->otsikkoRadio->isChecked() && !kaava.isEmpty()) {
+        if (ui->tyhjaCheck->isChecked())
             kaava.append("H");
         else
             kaava.append("h");
-    } else if( ui->valisummaRadio->isChecked())
+    } else if (ui->valisummaRadio->isChecked())
         kaava.append(" =");
-    if( ui->summaRadio->isChecked() && !ui->laskevalisummaanCheck->isChecked())
+    if (ui->summaRadio->isChecked() && !ui->laskevalisummaanCheck->isChecked())
         kaava.append(" ==");
-    if( ui->erittelyCheck->isChecked())
+    if (ui->erittelyCheck->isChecked())
         kaava.append(" *");
 
     map.insert("L", kaava.simplified());

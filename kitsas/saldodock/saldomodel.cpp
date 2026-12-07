@@ -18,9 +18,9 @@
 
 #include "db/kirjanpito.h"
 
-SaldoModel::SaldoModel(QObject *parent)
+SaldoModel::SaldoModel(QObject* parent)
     : QAbstractTableModel(parent)
-{    
+{
 }
 
 QVariant SaldoModel::headerData(int /*section*/, Qt::Orientation /*orientation*/, int /*role*/) const
@@ -28,7 +28,7 @@ QVariant SaldoModel::headerData(int /*section*/, Qt::Orientation /*orientation*/
     return QVariant();
 }
 
-int SaldoModel::rowCount(const QModelIndex &parent) const
+int SaldoModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -36,7 +36,7 @@ int SaldoModel::rowCount(const QModelIndex &parent) const
     return data_.count();
 }
 
-int SaldoModel::columnCount(const QModelIndex &parent) const
+int SaldoModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -44,32 +44,32 @@ int SaldoModel::columnCount(const QModelIndex &parent) const
     return 3;
 }
 
-QVariant SaldoModel::data(const QModelIndex &index, int role) const
+QVariant SaldoModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    else if( role == Qt::DisplayRole) {
+    else if (role == Qt::DisplayRole) {
         switch (index.column()) {
         case NUMERO:
             return data_.at(index.row()).first;
         case NIMI:
-            return kp()->tilit()->tiliNumerolla( data_.at(index.row()).first ).nimi();
+            return kp()->tilit()->tiliNumerolla(data_.at(index.row()).first).nimi();
         case SALDO:
             double saldo = data_.at(index.row()).second;
-            return QString("%L1 €").arg(saldo,0,'f',2);
+            return QString("%L1 €").arg(saldo, 0, 'f', 2);
         }
     }
 
-    else if( role == Qt::TextAlignmentRole && index.column() == SALDO)
+    else if (role == Qt::TextAlignmentRole && index.column() == SALDO)
         return Qt::AlignRight;
 
-    else if( role == SuosioRooli) {
-        return kp()->tilit()->tiliNumerolla( data_.at(index.row()).first ).tila();
+    else if (role == SuosioRooli) {
+        return kp()->tilit()->tiliNumerolla(data_.at(index.row()).first).tila();
     }
 
-    else if( role == TyyppiRooli) {
-        return kp()->tilit()->tiliNumerolla( data_.at(index.row()).first ).tyyppiKoodi();
+    else if (role == TyyppiRooli) {
+        return kp()->tilit()->tiliNumerolla(data_.at(index.row()).first).tyyppiKoodi();
     }
 
     return QVariant();
@@ -77,22 +77,22 @@ QVariant SaldoModel::data(const QModelIndex &index, int role) const
 
 void SaldoModel::paivitaSaldot()
 {
-    KpKysely *kysely = kpk("/saldot");
-    Tilikausi tk = kp()->tilikaudet()->tilikausiIndeksilla( kp()->tilikaudet()->rowCount()-1 );
+    KpKysely* kysely = kpk("/saldot");
+    Tilikausi tk = kp()->tilikaudet()->tilikausiIndeksilla(kp()->tilikaudet()->rowCount() - 1);
     kysely->lisaaAttribuutti("pvm", tk.paattyy().toString(Qt::ISODate));
     kysely->lisaaAttribuutti("alkupvm", tk.alkaa().toString(Qt::ISODate));
-    connect( kysely, &KpKysely::vastaus, this, &SaldoModel::saldotSaapuu);
+    connect(kysely, &KpKysely::vastaus, this, &SaldoModel::saldotSaapuu);
     kysely->kysy();
 }
 
-void SaldoModel::saldotSaapuu(QVariant *data)
+void SaldoModel::saldotSaapuu(QVariant* data)
 {
     beginResetModel();
     data_.clear();
-    QMapIterator<QString,QVariant> iter(data->toMap());
-    while( iter.hasNext()) {
+    QMapIterator<QString, QVariant> iter(data->toMap());
+    while (iter.hasNext()) {
         iter.next();
-        data_.append( qMakePair(iter.key().toInt(), iter.value().toDouble()) );
+        data_.append(qMakePair(iter.key().toInt(), iter.value().toDouble()));
     }
     endResetModel();
 }

@@ -17,7 +17,6 @@
 #ifndef PILVIMODEL_H
 #define PILVIMODEL_H
 
-
 #include "db/yhteysmodel.h"
 #include <QPixmap>
 #include <QDate>
@@ -37,21 +36,18 @@ class QProgressDialog;
  * Kirjautuminen Kitupiikin pilveen ja kirjanpitojen luettelo
  *
  */
-class PilviModel : public YhteysModel
-{
+class PilviModel : public YhteysModel {
     Q_OBJECT
 public:
-    PilviModel(QObject *parent = nullptr, const QString& token = QString());
+    PilviModel(QObject* parent = nullptr, const QString& token = QString());
 
     enum {
         IdRooli = Qt::UserRole + 1,
         NimiRooli = Qt::UserRole + 2
     };
 
-
-    int rowCount(const QModelIndex &parent=QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
-
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
 
     static QString pilviLoginOsoite();
 
@@ -63,10 +59,10 @@ public:
     void virheUudenPilvenAlustamisessa();
 
     KpKysely* kysely(const QString& polku = QString(),
-                     KpKysely::Metodi metodi = KpKysely::GET) override;
+        KpKysely::Metodi metodi = KpKysely::GET) override;
 
-    KpKysely *loginKysely(const QString& polku,
-                          KpKysely::Metodi metodi = KpKysely::GET);
+    KpKysely* loginKysely(const QString& polku,
+        KpKysely::Metodi metodi = KpKysely::GET);
 
     void sulje() override;
     void poistaNykyinenPilvi();
@@ -74,23 +70,23 @@ public:
     QString token() const;
     AvattuPilvi pilvi() const { return nykyPilvi_; }
     PilviKayttaja kayttaja() const { return kayttaja_; }
-    PaivitysInfo *paivitysInfo() { return paivitysInfo_;}
+    PaivitysInfo* paivitysInfo() { return paivitysInfo_; }
 
     qlonglong oikeudet() const override { return nykyPilvi_.oikeudet(); }
 
     QString service(const QString& serviceName) const;
 
-    static void asetaPilviLoginOsoite(const QString& osoite);    
+    static void asetaPilviLoginOsoite(const QString& osoite);
 
     bool tilausvoimassa() const;
     void asetaAlias(const QString& alias);
-    void poistaNotify(const QString &id);
+    void poistaNotify(const QString& id);
 
-// Yhteensopivuutta varten
-    int pilviId() const { return pilvi().id();}
+    // Yhteensopivuutta varten
+    int pilviId() const { return pilvi().id(); }
     int kayttajaPilvessa() const { return kayttaja().id(); }
-    QString finvoiceOsoite() const { return service("finvoice");}
-    QString kbcOsoite() const { return service("bci");}    
+    QString finvoiceOsoite() const { return service("finvoice"); }
+    QString kbcOsoite() const { return service("bci"); }
 
 public slots:
     void kirjauduUlos();
@@ -103,9 +99,9 @@ signals:
 public:
     void kirjautuminen(const QVariantMap& data, int avaaPilvi = 0);
 
-private:    
+private:
     void pilviLisatty(QVariant* paluu);
-    void poistettu();    
+    void poistettu();
     void tarkistaKirjautuminen();
 
     void alusta();
@@ -117,7 +113,7 @@ private:
 
     void paivitaPilviToken(QVariant* data);
 
-private:    
+private:
     void asetaPilviLista(const QVariantList lista);
 
     QString avaamisVirheTeksti(int koodi) const;
@@ -125,8 +121,7 @@ private:
 
 signals:
     void kirjauduttu(PilviKayttaja kayttaja);
-    void loginvirhe();    
-
+    void loginvirhe();
 
 private:
     PilviKayttaja kayttaja_;
@@ -144,8 +139,7 @@ private:
     QProgressDialog* progressDialog_ = nullptr;
 
 private:
-
-    static QString pilviLoginOsoite__;    
+    static QString pilviLoginOsoite__;
 };
 
 #endif // PILVIMODEL_H

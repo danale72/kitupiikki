@@ -26,8 +26,7 @@
 /**
  * @brief Sähköpostin lähettämiseen liittyvät määritykset
  */
-class EmailMaaritys : public MaaritysWidget
-{
+class EmailMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     EmailMaaritys();
@@ -38,7 +37,7 @@ public:
     bool tallenna() override;
     bool onkoMuokattu() override;
 
-    QString ohjesivu() override { return "asetukset/sahkoposti";}
+    QString ohjesivu() override { return "asetukset/sahkoposti"; }
 
 public slots:
     void ilmoitaMuokattu();
@@ -49,17 +48,15 @@ public slots:
 protected:
     void kokeileSmtp();
     void kokeileKitsas();
-    void liiteLahetetty(QVariant *data);
+    void liiteLahetetty(QVariant* data);
     void kitsasOnnistui();
     void kitsasEpaonnistui(int virhe, const QString& selitys);
 
 private:
-
-    Ui::EMailMaaritys *ui;
-    bool paikallinen_=false;    
+    Ui::EMailMaaritys* ui;
+    bool paikallinen_ = false;
 
     EmailAsetukset asetukset_;
-
 };
 
 #endif // EMAILMAARITYS_H

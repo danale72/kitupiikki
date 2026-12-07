@@ -27,10 +27,9 @@
 /**
  * @brief Yhtä tiliä muokkaava dialogi
  */
-class TilinMuokkausDialog : public QDialog
-{
+class TilinMuokkausDialog : public QDialog {
     Q_OBJECT
-public:    
+public:
     /**
      * @brief Dlg tilin muokkaamiseen
      * @param indeksi jos uusi, otsikon indeksi: muuten muokattavan indeksi
@@ -64,8 +63,6 @@ protected slots:
      */
     void naytettavienPaivitys();
 
-
-
     /**
      * @brief Tarkistaa, ettei numero vain ole jo käytössä
      * @param nroTekstina
@@ -87,14 +84,13 @@ protected:
     static bool onkoIban(const TiliTyyppi tyyppi);
 
 protected:
-
-    Ui::tilinmuokkausDialog *ui;
-    TiliModel *model_;
+    Ui::tilinmuokkausDialog* ui;
+    TiliModel* model_;
     QModelIndex index_;
-    QSortFilterProxyModel *proxy_;
-    QSortFilterProxyModel *veroproxy_;
+    QSortFilterProxyModel* proxy_;
+    QSortFilterProxyModel* veroproxy_;
 
-    QPushButton *poistaNappi_=nullptr;
+    QPushButton* poistaNappi_ = nullptr;
 
     Tila tila_;
     Tili* vanhempi_ = nullptr;
@@ -105,7 +101,6 @@ protected:
     int taso_ = 0;
 
     QStringList varoTyypit;
-
 };
 
 #endif // TILINMUOKKAUSDIALOG_H

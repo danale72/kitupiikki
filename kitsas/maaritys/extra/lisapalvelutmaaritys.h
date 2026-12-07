@@ -6,8 +6,7 @@
 class QVBoxLayout;
 class QLabel;
 
-class LisaPalvelutMaaritys : public MaaritysWidget
-{
+class LisaPalvelutMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     LisaPalvelutMaaritys();
@@ -20,7 +19,7 @@ protected:
     void updateExtras();
     void showExtras(QVariant* data);
 
-    QVBoxLayout* extraLayout;    
+    QVBoxLayout* extraLayout;
 };
 
 #endif // LISAPALVELUTMAARITYS_H

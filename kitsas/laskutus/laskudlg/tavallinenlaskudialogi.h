@@ -21,11 +21,10 @@
 
 class EnnakkoHyvitysModel;
 
-class TavallinenLaskuDialogi : public RivillinenLaskuDialogi
-{
+class TavallinenLaskuDialogi : public RivillinenLaskuDialogi {
     Q_OBJECT
 public:
-    TavallinenLaskuDialogi(Tosite* tosite, QWidget *parent = nullptr);
+    TavallinenLaskuDialogi(Tosite* tosite, QWidget* parent = nullptr);
 
 protected:
     void tositteelle() override;

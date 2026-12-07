@@ -36,7 +36,8 @@
  */
 namespace Vero {
 
-enum Ymparisto { TESTI = 0, TUOTANTO = 1 };
+enum Ymparisto { TESTI = 0,
+    TUOTANTO = 1 };
 
 enum Rajapinta {
     GETTOKEN,
@@ -62,18 +63,18 @@ QUrl osoite(Ymparisto ymparisto, Rajapinta rajapinta);
  */
 QString normalisoiYtunnus(const QString& teksti);
 
-typedef QList<QPair<QByteArray,QByteArray>> Otsikot;
+typedef QList<QPair<QByteArray, QByteArray>> Otsikot;
 
 /// Kutsujen HTTP-otsikot. Valtuutustoken lisätään vain, jos se on annettu.
 Otsikot otsikot(const QString& ohjelmaId, const QString& ohjelmaAvain, const QString& userAgent,
-                bool pdf = false, const QString& valtuutusToken = QString());
+    bool pdf = false, const QString& valtuutusToken = QString());
 
 // ---- ALV-ilmoituksen (FileVATReturn v2) muodostaminen kirjanpidon alv-koodeista
 
 /// Mikä FileVATReturn-kenttä vastaa alv-ilmoituksen kooditunnusta (301-320)
 struct KoodiKentta {
     int koodi;
-    const char* ryhma;   ///< "VATDetails"-alainen ryhmä tai tyhjä (suoraan VATDetails-alla)
+    const char* ryhma; ///< "VATDetails"-alainen ryhmä tai tyhjä (suoraan VATDetails-alla)
     const char* kentta;
 };
 const QList<KoodiKentta>& koodiKentat();
@@ -86,14 +87,14 @@ bool onkoToimintaa(const QVariantMap& koodit);
  * @param kausiLoppu Alv-kauden viimeinen päivä
  */
 QVariantMap fileVatReturn(const QString& ytunnus, const QDate& kausiLoppu, const QVariantMap& koodit,
-                          const QString& yhteyshenkilo, const QString& puhelin,
-                          bool korvaava = false, const QString& korvauksenSyy = QString(),
-                          bool maksuperusteinen = false);
+    const QString& yhteyshenkilo, const QString& puhelin,
+    bool korvaava = false, const QString& korvauksenSyy = QString(),
+    bool maksuperusteinen = false);
 
 /// Palauttaa listan virheistä, tyhjä lista tarkoittaa että sanoman voi lähettää
 QStringList validoiFileVatReturn(const QVariantMap& sanoma);
 
-extern const QStringList korvauksenSyyt;   ///< CLC, LGL, TXA, LAW
+extern const QStringList korvauksenSyyt; ///< CLC, LGL, TXA, LAW
 
 // ---- Vastausten tulkinta
 
@@ -112,14 +113,14 @@ struct Verokausi {
     QDate alkaa;
     QDate loppuu;
     QDate erapaiva;
-    QString tila;      ///< Verohallinnon tila, esim. "Processed"
-    QString tiheys;    ///< VATMON, VATQTR, VATYEAR
+    QString tila; ///< Verohallinnon tila, esim. "Processed"
+    QString tiheys; ///< VATMON, VATQTR, VATYEAR
     bool kasitelty() const { return tila == QLatin1String("Processed"); }
 };
 QList<Verokausi> verokaudet(const QVariantMap& vastaus);
 
 /// GetToken-vastauksen tokenit: asiakkaan Y-tunnus -> token
-QMap<QString,QString> tokenit(const QVariantMap& vastaus);
+QMap<QString, QString> tokenit(const QVariantMap& vastaus);
 
 /// Käyttäjälle näytettävä virheteksti epäonnistuneesta kutsusta
 QString virheteksti(int http, const QVariantMap& runko, const QString& verkkovirhe = QString());
@@ -175,8 +176,8 @@ bool samaAlvIlmoitus(const QVariantMap& lahetetty, const QVariantMap& haettu);
  * @param tapahtuma Yrityksen kirjaus (aika, http, tulos); tyhjä kartta ei lisää riviä
  */
 QVariantMap epaonnistuneenLahetyksenVero(const QVariantMap& aiempiVero,
-                                         const QVariantMap& uudenYrityksenVero,
-                                         const QVariantMap& tapahtuma);
+    const QVariantMap& uudenYrityksenVero,
+    const QVariantMap& tapahtuma);
 
 /**
  * @brief Lähetetyn tositteen tilannekuva
@@ -199,6 +200,6 @@ bool onVarmaHttpHylkays(int http, const QString& verkkovirhe);
 /// jotta tosite voidaan aina tallentaa
 QDate rajattuPvm(const QDate& pvm, const QDate& alku, const QDate& loppu);
 
-}   // namespace Vero
+} // namespace Vero
 
 #endif // VEROAPU_H

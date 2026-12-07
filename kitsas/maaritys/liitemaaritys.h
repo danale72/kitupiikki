@@ -20,11 +20,10 @@
 #include "maarityswidget.h"
 
 namespace Ui {
-    class LiiteMaaritys;
+class LiiteMaaritys;
 }
 
-class LiiteMaaritys : public MaaritysWidget
-{
+class LiiteMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     LiiteMaaritys();
@@ -39,7 +38,7 @@ private:
     void ilmoitaMuokattu();
 
 private:
-    Ui::LiiteMaaritys *ui;
+    Ui::LiiteMaaritys* ui;
 };
 
 #endif // LIITEMAARITYS_H

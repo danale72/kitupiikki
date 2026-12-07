@@ -19,29 +19,31 @@
 
 #include <QAbstractTableModel>
 
-class VakioViiteModel : public QAbstractTableModel
-{
+class VakioViiteModel : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    enum VakioViiteSarake {OTSIKKO, VIITE, TILI, KOHDENNUS};
+    enum VakioViiteSarake { OTSIKKO,
+        VIITE,
+        TILI,
+        KOHDENNUS };
 
     enum {
-      MapRooli = Qt::UserRole,
-      ViiteRooli = Qt::UserRole + 1,
-      TilinumeroRooli = Qt::UserRole + 2
+        MapRooli = Qt::UserRole,
+        ViiteRooli = Qt::UserRole + 1,
+        TilinumeroRooli = Qt::UserRole + 2
     };
 
-    explicit VakioViiteModel(QObject *parent = nullptr);
+    explicit VakioViiteModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;    
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     void lataa();
     void asetaLista(const QVariantList& lista);

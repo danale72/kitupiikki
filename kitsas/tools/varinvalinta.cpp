@@ -5,16 +5,15 @@
 #include <QImage>
 #include <QPixmap>
 
-VarinValinta::VarinValinta(QWidget *parent) :
-    QLabel(parent)
+VarinValinta::VarinValinta(QWidget* parent)
+    : QLabel(parent)
 {
-
 }
 
-void VarinValinta::setColor(const QString &variteksti)
+void VarinValinta::setColor(const QString& variteksti)
 {
     QStringList lista = variteksti.split(",");
-    vari_.setRgb( lista.value(0).toInt(), lista.value(1).toInt(), lista.value(2).toInt() );
+    vari_.setRgb(lista.value(0).toInt(), lista.value(1).toInt(), lista.value(2).toInt());
     paivita();
 }
 
@@ -25,21 +24,21 @@ QString VarinValinta::color() const
 
 void VarinValinta::paivita()
 {
-    QImage image(100,20,QImage::Format_RGB32);
+    QImage image(100, 20, QImage::Format_RGB32);
     image.fill(vari_);
 
-    setPixmap( QPixmap::fromImage(image) );
+    setPixmap(QPixmap::fromImage(image));
 }
 
 void VarinValinta::vaihda()
 {
-    vari_ = QColorDialog::getColor( vari_, this, tr("Valitse väri"), QColorDialog::DontUseNativeDialog );
+    vari_ = QColorDialog::getColor(vari_, this, tr("Valitse väri"), QColorDialog::DontUseNativeDialog);
     paivita();
     emit variVaihtui(vari_);
 }
 
-void VarinValinta::mousePressEvent(QMouseEvent *event)
+void VarinValinta::mousePressEvent(QMouseEvent* event)
 {
-    if( event->button() == Qt::LeftButton)
+    if (event->button() == Qt::LeftButton)
         vaihda();
 }

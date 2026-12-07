@@ -20,12 +20,10 @@
 #include <QDialog>
 
 namespace Ui {
-    class UusiTilikausiDlg;
+class UusiTilikausiDlg;
 }
 
-
-class UusiTilikausiDlg : public QDialog
-{
+class UusiTilikausiDlg : public QDialog {
     Q_OBJECT
 public:
     UusiTilikausiDlg(QWidget* parent = nullptr);

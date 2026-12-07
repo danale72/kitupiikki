@@ -28,18 +28,18 @@
 
 QString SQLiteRoute::kysymysmerkkiLista(int maara)
 {
-    if( maara < 1 )
+    if (maara < 1)
         return QString();
     QStringList paikat;
     paikat.reserve(maara);
-    for( int i = 0; i < maara; ++i )
+    for (int i = 0; i < maara; ++i)
         paikat << QStringLiteral("?");
     return paikat.join(QLatin1Char(','));
 }
 
 void SQLiteRoute::sidoArvot(QSqlQuery& kysely, const QList<int>& arvot)
 {
-    for( int arvo : arvot )
+    for (int arvo : arvot)
         kysely.addBindValue(arvo);
 }
 
@@ -53,22 +53,21 @@ QList<int> SQLiteRoute::idLista(const QSet<int>& arvot)
     return QList<int>(arvot.constBegin(), arvot.constEnd());
 }
 
-SQLiteRoute::SQLiteRoute(SqlModel *model, const QString &polku)
-    : model_(model), polku_(polku)
+SQLiteRoute::SQLiteRoute(SqlModel* model, const QString& polku)
+    : model_(model)
+    , polku_(polku)
 {
-
 }
 
 SQLiteRoute::~SQLiteRoute()
 {
-
 }
 
-QVariant SQLiteRoute::route(SQLiteKysely *kysely, const QVariant &data)
+QVariant SQLiteRoute::route(SQLiteKysely* kysely, const QVariant& data)
 {
-    QString loppu = kysely->polku().mid( polku().length() );
+    QString loppu = kysely->polku().mid(polku().length());
 
-    if( loppu.startsWith(QChar('/')) )
+    if (loppu.startsWith(QChar('/')))
         loppu = loppu.mid(1);
 
     QVariant paluu;
@@ -80,51 +79,51 @@ QVariant SQLiteRoute::route(SQLiteKysely *kysely, const QVariant &data)
     case KpKysely::POST:
         return post(loppu, data);
     case KpKysely::PUT:
-        return  put(loppu, data);
+        return put(loppu, data);
     case KpKysely::PATCH:
         return patch(loppu, data);
     case KpKysely::DELETE:
-        return  doDelete(loppu);
+        return doDelete(loppu);
     }
-    throw SQLiteVirhe("Tuntematon metodi",405);
+    throw SQLiteVirhe("Tuntematon metodi", 405);
 }
 
-QPair<const QVariant, int> SQLiteRoute::byteArray(SQLiteKysely * /*reititettavaKysely*/, const QByteArray & /*ba*/, const QMap<QString, QString> & /*meta*/)
+QPair<const QVariant, int> SQLiteRoute::byteArray(SQLiteKysely* /*reititettavaKysely*/, const QByteArray& /*ba*/, const QMap<QString, QString>& /*meta*/)
 {
-    return qMakePair<const QVariant,int>(QVariant(),0);
+    return qMakePair<const QVariant, int>(QVariant(), 0);
 }
 
-QVariant SQLiteRoute::get(const QString & polku, const QUrlQuery& /*urlquery*/)
+QVariant SQLiteRoute::get(const QString& polku, const QUrlQuery& /*urlquery*/)
 {
-    qWarning() << "* Ei reititetty: GET " << polku ;
+    qWarning() << "* Ei reititetty: GET " << polku;
     return QVariant();
 }
 
-QVariant SQLiteRoute::put(const QString & /*polku*/, const QVariant &/*data*/)
-{
-    return QVariant();
-}
-
-QVariant SQLiteRoute::post(const QString &/*polku*/, const QVariant &/*data*/)
+QVariant SQLiteRoute::put(const QString& /*polku*/, const QVariant& /*data*/)
 {
     return QVariant();
 }
 
-QVariant SQLiteRoute::patch(const QString &/*polku*/, const QVariant &/*data*/)
+QVariant SQLiteRoute::post(const QString& /*polku*/, const QVariant& /*data*/)
 {
     return QVariant();
 }
 
-QVariant SQLiteRoute::doDelete(const QString &/*polku*/)
+QVariant SQLiteRoute::patch(const QString& /*polku*/, const QVariant& /*data*/)
 {
     return QVariant();
 }
 
-bool SQLiteRoute::onTyhja(const QVariant &arvo)
+QVariant SQLiteRoute::doDelete(const QString& /*polku*/)
+{
+    return QVariant();
+}
+
+bool SQLiteRoute::onTyhja(const QVariant& arvo)
 {
     // Sama tulos kuin arvo.toString().isEmpty() || arvo.toString() == "0",
     // mutta lukuja ei muuteta merkkijonoiksi
-    if( arvo.isNull())
+    if (arvo.isNull())
         return true;
     switch (arvo.typeId()) {
     case QMetaType::Int:
@@ -145,41 +144,44 @@ bool SQLiteRoute::onTyhja(const QVariant &arvo)
     }
 }
 
-QVariantList SQLiteRoute::resultList(QSqlQuery &kysely)
+QVariantList SQLiteRoute::resultList(QSqlQuery& kysely)
 {
-    if( kysely.lastError().type() != QSqlError::NoError) {
+    if (kysely.lastError().type() != QSqlError::NoError) {
         qWarning() << " *SQLVIRHE* "
-                  << kysely.lastError().text()
-                  << kysely.lastQuery();
+                   << kysely.lastError().text()
+                   << kysely.lastQuery();
     }
 
-
     // Sarakkeiden käsittely päätellään kerran kyselyä kohden eikä joka rivillä
-    enum Laji { Tavallinen, Ryhma, Sentit, AlvProsentti, Json };
+    enum Laji { Tavallinen,
+        Ryhma,
+        Sentit,
+        AlvProsentti,
+        Json };
     struct Sarake {
         Laji laji = Tavallinen;
-        QString nimi;       // Ryhma: ryhmän nimi, Sentit: kenttä ilman snt-päätettä
+        QString nimi; // Ryhma: ryhmän nimi, Sentit: kenttä ilman snt-päätettä
         QString alakentta;
     };
 
     const QSqlRecord tietue = kysely.record();
     QVector<Sarake> sarakkeet(tietue.count());
     int jsonSarake = -1;
-    for(int i=0; i < tietue.count(); i++) {
+    for (int i = 0; i < tietue.count(); i++) {
         const QString kenttanimi = tietue.fieldName(i);
         Sarake& sarake = sarakkeet[i];
         // Jos kenttänimi esim. era_id, tulee era.id
         const int viivanpaikka = kenttanimi.indexOf(QChar('_'));
-        if( viivanpaikka >= 0 ) {
+        if (viivanpaikka >= 0) {
             sarake.laji = Ryhma;
             sarake.nimi = kenttanimi.left(viivanpaikka);
-            sarake.alakentta = kenttanimi.mid(viivanpaikka+1);
-        } else if( kenttanimi.endsWith("snt")) {
+            sarake.alakentta = kenttanimi.mid(viivanpaikka + 1);
+        } else if (kenttanimi.endsWith("snt")) {
             sarake.laji = Sentit;
-            sarake.nimi = kenttanimi.left( kenttanimi.length() - 3 );
-        } else if( kenttanimi == "alvprosentti") {
+            sarake.nimi = kenttanimi.left(kenttanimi.length() - 3);
+        } else if (kenttanimi == "alvprosentti") {
             sarake.laji = AlvProsentti;
-        } else if( kenttanimi == "json") {
+        } else if (kenttanimi == "json") {
             sarake.laji = Json;
             jsonSarake = i;
         } else {
@@ -188,22 +190,22 @@ QVariantList SQLiteRoute::resultList(QSqlQuery &kysely)
     }
 
     QVariantList lista;
-    while( kysely.next()) {
+    while (kysely.next()) {
         // Sijoitetaan ensin json-kenttä
         QVariantMap map;
-        if( jsonSarake >= 0 ) {
+        if (jsonSarake >= 0) {
             const QVariant json = kysely.value(jsonSarake);
-            if( !json.isNull() )
-                map = QJsonDocument::fromJson( json.toString().toUtf8() ).toVariant().toMap();
+            if (!json.isNull())
+                map = QJsonDocument::fromJson(json.toString().toUtf8()).toVariant().toMap();
         }
 
-        for(int i=0; i < sarakkeet.count(); i++) {
+        for (int i = 0; i < sarakkeet.count(); i++) {
             const Sarake& sarake = sarakkeet.at(i);
-            if( sarake.laji == Json )
+            if (sarake.laji == Json)
                 continue;
             const QVariant arvo = kysely.value(i);
-            if( onTyhja(arvo) )
-                continue;   // Ei tyhjiä kenttiä
+            if (onTyhja(arvo))
+                continue; // Ei tyhjiä kenttiä
 
             switch (sarake.laji) {
             case Ryhma: {
@@ -213,13 +215,13 @@ QVariantList SQLiteRoute::resultList(QSqlQuery &kysely)
                 break;
             }
             case Sentit:
-                map.insert( sarake.nimi, Euro( arvo.toLongLong() ).toString() );
+                map.insert(sarake.nimi, Euro(arvo.toLongLong()).toString());
                 break;
             case AlvProsentti:
-                map.insert("alvprosentti", QString::number( arvo.toDouble(), 'f', 2 ));
+                map.insert("alvprosentti", QString::number(arvo.toDouble(), 'f', 2));
                 break;
             default:
-                map.insert( sarake.nimi, arvo);
+                map.insert(sarake.nimi, arvo);
             }
         }
         lista.append(map);
@@ -227,31 +229,31 @@ QVariantList SQLiteRoute::resultList(QSqlQuery &kysely)
     return lista;
 }
 
-QVariantMap SQLiteRoute::resultMap(QSqlQuery &kysely)
+QVariantMap SQLiteRoute::resultMap(QSqlQuery& kysely)
 {
     // Kyselyssä voi olla vain yksi rivi
     QVariantList lista = resultList(kysely);
-    if( lista.isEmpty())
+    if (lista.isEmpty())
         return QVariantMap();
     else
         return lista.first().toMap();
 }
 
-QString SQLiteRoute::mapToJson(const QVariantMap &map)
+QString SQLiteRoute::mapToJson(const QVariantMap& map)
 {
     // Must return QString, not QByteArray: Qt's QPSQL driver binds QByteArray
     // parameters as Postgres bytea (hex-escaped), which corrupts/rejects json(b) columns.
     return QString::fromUtf8(QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact));
 }
 
-void SQLiteRoute::kirjoitaTapahtumana(const std::function<bool ()> &kirjoitukset)
+void SQLiteRoute::kirjoitaTapahtumana(const std::function<bool()>& kirjoitukset)
 {
     QSqlDatabase tietokanta = db();
-    if( !tietokanta.transaction()) {
+    if (!tietokanta.transaction()) {
         kirjoitukset();
         return;
     }
-    if( kirjoitukset() && tietokanta.commit())
+    if (kirjoitukset() && tietokanta.commit())
         return;
     tietokanta.rollback();
     kirjoitukset();
@@ -262,22 +264,21 @@ QSqlDatabase SQLiteRoute::db()
     return model_->tietokanta();
 }
 
-
-void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList &vientilista)
+void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList& vientilista)
 {
     // Kerätään ensin tarvittavat viennin ja erän id:t, jotta erä- ja merkkaustiedot
     // voidaan hakea yhdellä kyselyllä riviä kohti sen sijaan, että jokaiselle
     // viennille tehtäisiin omat kyselynsä (kallista etäkäytössä olevalla tietokannalla).
     QSet<int> vientiIdt;
     QSet<int> eraIdt;
-    for(const QVariant &v : vientilista) {
+    for (const QVariant& v : vientilista) {
         QVariantMap map = v.toMap();
         int id = map.value("id").toInt();
-        if( id )
+        if (id)
             vientiIdt.insert(id);
-        if( map.contains("era")) {
+        if (map.contains("era")) {
             int eraid = map.value("era").toMap().value("id").toInt();
-            if( eraid )
+            if (eraid)
                 eraIdt.insert(eraid);
         }
     }
@@ -288,27 +289,29 @@ void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList &vientilista)
     QMap<int, qlonglong> eraDebetit;
     QMap<int, qlonglong> eraKreditit;
 
-    if( !eraIdt.isEmpty()) {
+    if (!eraIdt.isEmpty()) {
         const QList<int> eraLista = idLista(eraIdt);
         const QString idehto = kysymysmerkkiLista(eraLista.count());
 
         kysely.prepare(QStringLiteral("SELECT Vienti.id as id, Tosite.tunniste as tunniste, Tosite.sarja as sarja, Tosite.pvm as pvm, Tosite.tyyppi as tositetyyppi "
                                       "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
-                                      "WHERE Vienti.id IN (%1)").arg(idehto));
+                                      "WHERE Vienti.id IN (%1)")
+                           .arg(idehto));
         sidoArvot(kysely, eraLista);
         kysely.exec();
-        for(const QVariant& v : resultList(kysely)) {
+        for (const QVariant& v : resultList(kysely)) {
             QVariantMap m = v.toMap();
-            eratiedot.insert( m.value("id").toInt(), m);
+            eratiedot.insert(m.value("id").toInt(), m);
         }
 
         kysely.prepare(QStringLiteral("SELECT eraid, SUM(debetsnt) as debetit, SUM(kreditsnt) as kreditit "
                                       "FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
                                       "WHERE eraid IN (%1) AND Tosite.tila >= 100 "
-                                      "GROUP BY eraid").arg(idehto));
+                                      "GROUP BY eraid")
+                           .arg(idehto));
         sidoArvot(kysely, eraLista);
         kysely.exec();
-        while( kysely.next()) {
+        while (kysely.next()) {
             int eraid = kysely.value(0).toInt();
             eraDebetit.insert(eraid, kysely.value(1).toLongLong());
             eraKreditit.insert(eraid, kysely.value(2).toLongLong());
@@ -316,38 +319,38 @@ void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList &vientilista)
     }
 
     QMap<int, QVariantList> merkkaukset;
-    if( !vientiIdt.isEmpty()) {
+    if (!vientiIdt.isEmpty()) {
         const QList<int> vientiLista = idLista(vientiIdt);
         kysely.prepare(QStringLiteral("SELECT vienti, kohdennus FROM Merkkaus WHERE vienti IN (%1)")
-                       .arg(kysymysmerkkiLista(vientiLista.count())));
+                           .arg(kysymysmerkkiLista(vientiLista.count())));
         sidoArvot(kysely, vientiLista);
         kysely.exec();
-        while( kysely.next())
-            merkkaukset[ kysely.value(0).toInt() ].append( kysely.value(1).toInt() );
+        while (kysely.next())
+            merkkaukset[kysely.value(0).toInt()].append(kysely.value(1).toInt());
     }
 
-    for(int i=0; i < vientilista.count(); i++) {
+    for (int i = 0; i < vientilista.count(); i++) {
         QVariantMap map = vientilista.at(i).toMap();
 
-        if( map.contains("era")) {
+        if (map.contains("era")) {
             int eraid = map.value("era").toMap().value("id").toInt();
-            if( eraid ) {
-                if( !eratiedot.contains(eraid)) {
+            if (eraid) {
+                if (!eratiedot.contains(eraid)) {
                     map.remove("era");
                 } else {
                     QVariantMap eramap = eratiedot.value(eraid);
                     // Saldo lisätään vain, jos SUM-kysely todella löysi rivin (eli erällä on
                     // vähintään yksi kirjanpidossa oleva vienti) - muuten esim. vasta avatun
                     // luonnoserän puuttuva saldo näkyisi virheellisesti nollasaldona (maksettuna).
-                    if( eraDebetit.contains(eraid))
-                        eramap.insert("saldo", (eraDebetit.value(eraid,0) - eraKreditit.value(eraid,0)) / 100.0);
+                    if (eraDebetit.contains(eraid))
+                        eramap.insert("saldo", (eraDebetit.value(eraid, 0) - eraKreditit.value(eraid, 0)) / 100.0);
                     map.insert("era", eramap);
                 }
             }
         }
 
-        const QVariantList& rivinMerkkaukset = merkkaukset.value( map.value("id").toInt() );
-        if( rivinMerkkaukset.count())
+        const QVariantList& rivinMerkkaukset = merkkaukset.value(map.value("id").toInt());
+        if (rivinMerkkaukset.count())
             map.insert("merkkaukset", rivinMerkkaukset);
 
         vientilista[i] = map;

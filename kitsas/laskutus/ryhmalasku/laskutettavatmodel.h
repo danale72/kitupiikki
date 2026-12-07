@@ -20,8 +20,7 @@
 #include <QAbstractTableModel>
 #include <QSet>
 
-class LaskutettavatModel : public QAbstractTableModel
-{
+class LaskutettavatModel : public QAbstractTableModel {
     Q_OBJECT
 public:
     class Laskutettava {
@@ -30,7 +29,7 @@ public:
         Laskutettava(const QVariantMap& map);
 
         QString kieli() const;
-        void setKieli(const QString &kieli);
+        void setKieli(const QString& kieli);
         int lahetystapa() const;
         void setLahetystapa(const int lahetystapa);
 
@@ -45,29 +44,28 @@ public:
         QString kieli_;
         int lahetystapa_;
         QVariantMap kumppani_;
-
     };
 
-
 public:
-    enum { NIMI, KIELI, LAHETYSTAPA };
+    enum { NIMI,
+        KIELI,
+        LAHETYSTAPA };
     enum { LahetysTavatRooli = Qt::UserRole + 2 };
 
-
-    explicit LaskutettavatModel(QObject *parent = nullptr);
+    explicit LaskutettavatModel(QObject* parent = nullptr);
 
     // Header:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     // Editable:
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 

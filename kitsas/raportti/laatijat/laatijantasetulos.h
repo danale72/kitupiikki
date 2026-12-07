@@ -4,8 +4,7 @@
 #include "laatijanraportti.h"
 #include "model/euro.h"
 
-class LaatijanTaseTulos : public LaatijanRaportti
-{
+class LaatijanTaseTulos : public LaatijanRaportti {
     Q_OBJECT
 public:
     LaatijanTaseTulos(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
@@ -29,11 +28,10 @@ private:
     int tilauslaskuri_ = 0;
     int sarakemaara_ = 0;
 
-    QHash<int, QVector<Euro> > eurot_;   // tili -> sentit  (tot,tot,tot,bud,bud,bud)
-    QMap<int, QHash<int, QVector<Euro> > > kohdennetut_;
+    QHash<int, QVector<Euro>> eurot_; // tili -> sentit  (tot,tot,tot,bud,bud,bud)
+    QMap<int, QHash<int, QVector<Euro>>> kohdennetut_;
 
     QStringList tilit_;
-
 };
 
 #endif // LAATIJANTASETULOS_H

@@ -5,11 +5,10 @@
 
 class LiitteetModel;
 
-class LiitteetView : public QListView
-{
+class LiitteetView : public QListView {
     Q_OBJECT
 public:
-    LiitteetView(QWidget *parent = nullptr);
+    LiitteetView(QWidget* parent = nullptr);
 
     void setLiitteetModel(LiitteetModel* model);
 

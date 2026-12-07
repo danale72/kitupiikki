@@ -20,12 +20,14 @@
 #include "db/kirjanpito.h"
 
 RaporttiRivi::RaporttiRivi(RivinKaytto kaytto)
-    : lihava_(false), ylaviiva_(false), pistekoko_(10), rivinKaytto_(kaytto)
+    : lihava_(false)
+    , ylaviiva_(false)
+    , pistekoko_(10)
+    , rivinKaytto_(kaytto)
 {
-
 }
 
-void RaporttiRivi::lisaa(const QString &teksti, int sarakkeet, bool tasaaOikealle)
+void RaporttiRivi::lisaa(const QString& teksti, int sarakkeet, bool tasaaOikealle)
 {
     RaporttiRiviSarake uusi;
     uusi.arvo = QVariant(teksti);
@@ -35,10 +37,10 @@ void RaporttiRivi::lisaa(const QString &teksti, int sarakkeet, bool tasaaOikeall
     sarakkeet_.append(uusi);
 }
 
-void RaporttiRivi::lisaaLinkilla(RaporttiRiviSarake::Linkki linkkityyppi, int linkkitieto, const QString &teksti, int sarakkeet)
+void RaporttiRivi::lisaaLinkilla(RaporttiRiviSarake::Linkki linkkityyppi, int linkkitieto, const QString& teksti, int sarakkeet)
 {
     RaporttiRiviSarake uusi;
-    uusi.arvo = QVariant( teksti );
+    uusi.arvo = QVariant(teksti);
 
     uusi.leveysSaraketta = sarakkeet;
     uusi.linkkityyppi = linkkityyppi;
@@ -46,42 +48,42 @@ void RaporttiRivi::lisaaLinkilla(RaporttiRiviSarake::Linkki linkkityyppi, int li
     sarakkeet_.append(uusi);
 }
 
-void RaporttiRivi::lisaaTositeTunnus(const QDate &pvm, const QString &sarja, int tunniste, bool samakausi)
+void RaporttiRivi::lisaaTositeTunnus(const QDate& pvm, const QString& sarja, int tunniste, bool samakausi)
 {
     RaporttiRiviSarake uusi;
-    uusi.arvo = kp()->tositeTunnus(tunniste,pvm,sarja,samakausi);
+    uusi.arvo = kp()->tositeTunnus(tunniste, pvm, sarja, samakausi);
     uusi.linkkityyppi = RaporttiRiviSarake::TOSITE_ID;
     uusi.linkkidata = QString("%1-%2-%3")
-            .arg( kp()->tilikaudet()->tilikausiPaivalle(pvm).pitkakausitunnus() )
-            .arg( sarja )
-            .arg( tunniste, 8, 10, QChar('0'));
+                          .arg(kp()->tilikaudet()->tilikausiPaivalle(pvm).pitkakausitunnus())
+                          .arg(sarja)
+                          .arg(tunniste, 8, 10, QChar('0'));
     sarakkeet_.append(uusi);
 }
 
 void RaporttiRivi::lisaa(qlonglong sentit, bool tulostanollat, bool tulostaplus, int leveysSaraketta)
 {
     RaporttiRiviSarake uusi;
-    if( sentit || tulostanollat)
+    if (sentit || tulostanollat)
         uusi.arvo = QVariant(sentit);
 
     uusi.tasaaOikealle = true;
     uusi.tulostaPlus = tulostaplus;
     uusi.leveysSaraketta = leveysSaraketta;
 
-    sarakkeet_.append( uusi );
+    sarakkeet_.append(uusi);
 }
 
 void RaporttiRivi::lisaa(double eurot, bool tulostanollat, bool tulostaplus)
 {
-    lisaa( qRound64( eurot * 100.0), tulostanollat, tulostaplus);
+    lisaa(qRound64(eurot * 100.0), tulostanollat, tulostaplus);
 }
 
-void RaporttiRivi::lisaa(const Euro &eurot, bool tulostanollat, bool tulostaplus, int leveysSaraketta)
+void RaporttiRivi::lisaa(const Euro& eurot, bool tulostanollat, bool tulostaplus, int leveysSaraketta)
 {
-    lisaa( eurot.cents(), tulostanollat, tulostaplus, leveysSaraketta );
+    lisaa(eurot.cents(), tulostanollat, tulostaplus, leveysSaraketta);
 }
 
-void RaporttiRivi::lisaa(const QDate &pvm)
+void RaporttiRivi::lisaa(const QDate& pvm)
 {
     RaporttiRiviSarake uusi;
     uusi.arvo = pvm;
@@ -93,54 +95,40 @@ QString RaporttiRivi::teksti(int sarake)
 {
     QVariant arvo = sarakkeet_.at(sarake).arvo;
 
-    if( arvo.typeId() == QMetaType::LongLong )
-    {
-        if( sarakkeet_.at(sarake).tulostaPlus && arvo.toLongLong() > 0)
-            return QString("+%L1").arg(  arvo.toLongLong()  / 100.0 ,0,'f',2 );
+    if (arvo.typeId() == QMetaType::LongLong) {
+        if (sarakkeet_.at(sarake).tulostaPlus && arvo.toLongLong() > 0)
+            return QString("+%L1").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
 
-        return QString("%L1").arg(  arvo.toLongLong()  / 100.0 ,0,'f',2 );
-    }
-    else if( arvo.typeId() == QMetaType::QDate)
-    {
+        return QString("%L1").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
+    } else if (arvo.typeId() == QMetaType::QDate) {
         return arvo.toDate().toString("dd.MM.yyyy");
-    }
-    else if( arvo.typeId() == QMetaType::QString)
-    {
+    } else if (arvo.typeId() == QMetaType::QString) {
         return arvo.toString();
-    }
-    else
+    } else
         return QString();
-
 }
 
 QString RaporttiRivi::csv(int sarake)
 {
     QVariant arvo = sarakkeet_.at(sarake).arvo;
 
-    if( arvo.type() == QVariant::LongLong )
-    {
+    if (arvo.type() == QVariant::LongLong) {
         QChar despilkku = kp()->settings()->value("CsvDesimaali", QChar(',')).toChar();
-        if( despilkku == ',')
-            return QString("\"%1\"").arg( arvo.toLongLong()  / 100.0 ,0,'f',2 ).replace('.',',');
+        if (despilkku == ',')
+            return QString("\"%1\"").arg(arvo.toLongLong() / 100.0, 0, 'f', 2).replace('.', ',');
         else
-            return QString("\"%1\"").arg( arvo.toLongLong()  / 100.0 ,0,'f',2 );
-    }
-    else if( arvo.type() == QVariant::Date )
-    {
+            return QString("\"%1\"").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
+    } else if (arvo.type() == QVariant::Date) {
         QString pvmmuoto = kp()->settings()->value("CsvPaivays", "dd.MM.yyyy").toString();
         return arvo.toDate().toString(pvmmuoto);
-    }
-    else if( arvo.type() == QVariant::String)
-    {
+    } else if (arvo.type() == QVariant::String) {
         QString str = arvo.toString();
-        if( str.contains(',') || str.contains('\"') || str.contains('\n') || str.contains(';') || str.contains(' ') || str.contains('\t'))
-        {
+        if (str.contains(',') || str.contains('\"') || str.contains('\n') || str.contains(';') || str.contains(' ') || str.contains('\t')) {
             str.replace("\"", "\"\"");
             return QString("\"%1\"").arg(str);
         }
         return arvo.toString();
-    }
-    else
+    } else
         return QString();
 }
 
@@ -148,5 +136,3 @@ void RaporttiRivi::sisenna(int sisennys)
 {
     sisennys_ = sisennys;
 }
-
-

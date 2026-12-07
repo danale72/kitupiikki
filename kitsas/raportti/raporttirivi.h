@@ -28,10 +28,8 @@
 /**
  * @brief Yhden raportin sarakkeen tiedot, RaporttiRivin käyttöön
  */
-struct RaporttiRiviSarake
-{
-    enum Linkki
-    {
+struct RaporttiRiviSarake {
+    enum Linkki {
         EI_LINKKIA = 0,
         TILI_NRO = 1,
         TOSITE_ID = 2,
@@ -49,7 +47,6 @@ struct RaporttiRiviSarake
     Linkki linkkityyppi = EI_LINKKIA;
 
     QString linkkidata;
-
 };
 
 /**
@@ -60,11 +57,16 @@ struct RaporttiRiviSarake
  * @see RaportinKirjoittaja
  *
  */
-class RaporttiRivi
-{
+class RaporttiRivi {
 public:
-
-    enum RivinKaytto { PDF=1, HTML=2, CSV=4, EICSV=3, EIPDF=6, KAIKKI=7, VIIVAKOODI=9, SIVUNVAIHTO=17};
+    enum RivinKaytto { PDF = 1,
+        HTML = 2,
+        CSV = 4,
+        EICSV = 3,
+        EIPDF = 6,
+        KAIKKI = 7,
+        VIIVAKOODI = 9,
+        SIVUNVAIHTO = 17 };
 
     /**
      * @brief Luo uuden raporttirivin
@@ -91,7 +93,7 @@ public:
      * @param sarakkeet Leveys saraketta
      */
     void lisaaLinkilla(RaporttiRiviSarake::Linkki linkkityyppi, int linkkitieto,
-                       const QString& teksti, int sarakkeet = 1);
+        const QString& teksti, int sarakkeet = 1);
 
     void lisaaTositeTunnus(const QDate& pvm, const QString& sarja, int tunniste, bool samakausi = false);
     /**
@@ -159,7 +161,7 @@ public:
      * @brief Lihavoi tämän rivin
      * @param lihavaksi
      */
-    void lihavoi(bool lihavaksi=true) { lihava_ = lihavaksi; }
+    void lihavoi(bool lihavaksi = true) { lihava_ = lihavaksi; }
 
     /**
      * @brief Onko tämä rivi lihavoitu
@@ -171,7 +173,7 @@ public:
      * @brief Piirretään rivin ylle viiva
      * @param viivaksi
      */
-    void viivaYlle(bool viivaksi=true) { ylaviiva_ = viivaksi; }
+    void viivaYlle(bool viivaksi = true) { ylaviiva_ = viivaksi; }
 
     /**
      * @brief Piirretäänkö tämän rivin yläpuolelle viiva
@@ -195,20 +197,19 @@ public:
      * @brief Käytetäänkö tätä riviä csv-, eicsv- vai kaikissa raporteissa
      * @return
      */
-    RivinKaytto kaytto() const { return rivinKaytto_;}
+    RivinKaytto kaytto() const { return rivinKaytto_; }
 
     /**
      * @brief Rivin (ensimmäisen sarakkeen tekstin) sisennys
      * @return Suhteellinen sisennys
      */
-    int sisennys() const { return sisennys_;}
+    int sisennys() const { return sisennys_; }
 
     /**
      * @brief Sisentää riviä (ensimmäisen sarakkeen tekstiä)
      * @param sisennys Suhteellinen sisennys
      */
     void sisenna(int sisennys);
-
 
 protected:
     QList<RaporttiRiviSarake> sarakkeet_;

@@ -21,16 +21,15 @@
 
 class LaskutettavatModel;
 
-class RyhmaanAsiakkaatProxy : public QSortFilterProxyModel
-{
+class RyhmaanAsiakkaatProxy : public QSortFilterProxyModel {
     Q_OBJECT
 public:
-    RyhmaanAsiakkaatProxy(QObject *parent = nullptr);
-    void asetaLaskutettavatModel( LaskutettavatModel *model);
+    RyhmaanAsiakkaatProxy(QObject* parent = nullptr);
+    void asetaLaskutettavatModel(LaskutettavatModel* model);
 
 protected:
-    bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;
-    LaskutettavatModel *laskutettavat_ = nullptr;
+    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override;
+    LaskutettavatModel* laskutettavat_ = nullptr;
 };
 
 #endif // RYHMAANASIAKKAATPROXY_H

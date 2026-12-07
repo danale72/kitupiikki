@@ -25,50 +25,49 @@
 #include <QCheckBox>
 #include <QRadioButton>
 
-MaaritysWidget::MaaritysWidget(QWidget *parent) : QWidget(parent)
+MaaritysWidget::MaaritysWidget(QWidget* parent)
+    : QWidget(parent)
 {
-
 }
 
 MaaritysWidget::~MaaritysWidget()
 {
-
 }
 
 void MaaritysWidget::connectMuutokset()
 {
-    for(QWidget *widget : findChildren<QWidget*>() ) {
+    for (QWidget* widget : findChildren<QWidget*>()) {
 
-        QLineEdit *edit = qobject_cast<QLineEdit*>(widget);
-        if( edit ) {
-            connect( edit, &QLineEdit::textEdited, this, &MaaritysWidget::tarkastaMuokkaus );
+        QLineEdit* edit = qobject_cast<QLineEdit*>(widget);
+        if (edit) {
+            connect(edit, &QLineEdit::textEdited, this, &MaaritysWidget::tarkastaMuokkaus);
             continue;
         }
-        QComboBox *combo = qobject_cast<QComboBox*>(widget);
-        if( combo ) {
-            connect( combo, &QComboBox::currentTextChanged, this, &MaaritysWidget::tarkastaMuokkaus);
+        QComboBox* combo = qobject_cast<QComboBox*>(widget);
+        if (combo) {
+            connect(combo, &QComboBox::currentTextChanged, this, &MaaritysWidget::tarkastaMuokkaus);
             continue;
         }
-        QPlainTextEdit *ptedit = qobject_cast<QPlainTextEdit*>(widget);
-        if( ptedit ) {
-            connect( ptedit, &QPlainTextEdit::textChanged, this, &MaaritysWidget::tarkastaMuokkaus);
+        QPlainTextEdit* ptedit = qobject_cast<QPlainTextEdit*>(widget);
+        if (ptedit) {
+            connect(ptedit, &QPlainTextEdit::textChanged, this, &MaaritysWidget::tarkastaMuokkaus);
             continue;
         }
-        VarinValinta *variv = qobject_cast<VarinValinta*>(widget);
-        if( variv ) {
-            connect( variv, &VarinValinta::variVaihtui, this, &MaaritysWidget::tarkastaMuokkaus);
-            continue;
-        }
-
-        QCheckBox *check = qobject_cast<QCheckBox*>(widget);
-        if(check) {
-            connect( check, &QCheckBox::toggled, this, &MaaritysWidget::tarkastaMuokkaus);
+        VarinValinta* variv = qobject_cast<VarinValinta*>(widget);
+        if (variv) {
+            connect(variv, &VarinValinta::variVaihtui, this, &MaaritysWidget::tarkastaMuokkaus);
             continue;
         }
 
-        QRadioButton *radio = qobject_cast<QRadioButton*>(widget);
-        if( radio ) {
-            connect( radio, &QRadioButton::toggled, this, &MaaritysWidget::tarkastaMuokkaus);
+        QCheckBox* check = qobject_cast<QCheckBox*>(widget);
+        if (check) {
+            connect(check, &QCheckBox::toggled, this, &MaaritysWidget::tarkastaMuokkaus);
+            continue;
+        }
+
+        QRadioButton* radio = qobject_cast<QRadioButton*>(widget);
+        if (radio) {
+            connect(radio, &QRadioButton::toggled, this, &MaaritysWidget::tarkastaMuokkaus);
             continue;
         }
     }
@@ -77,6 +76,5 @@ void MaaritysWidget::connectMuutokset()
 void MaaritysWidget::tarkastaMuokkaus()
 {
     bool muokattu = onkoMuokattu();
-    emit tallennaKaytossa( muokattu );
+    emit tallennaKaytossa(muokattu);
 }
-

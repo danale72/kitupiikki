@@ -27,11 +27,10 @@
 /**
  * @brief Tilikartan muokkaussivu
  */
-class TilikarttaMuokkaus : public MaaritysWidget
-{
+class TilikarttaMuokkaus : public MaaritysWidget {
     Q_OBJECT
 public:
-    TilikarttaMuokkaus(QWidget *parent=nullptr);
+    TilikarttaMuokkaus(QWidget* parent = nullptr);
     ~TilikarttaMuokkaus() override;
 
     bool nollaa() override;
@@ -40,11 +39,10 @@ public:
 
     QString ohjesivu() override { return "asetukset/tililuettelo"; }
 
-
 public slots:
     void muutaTila(Tili::TiliTila tila);
 
-    void riviValittu(const QModelIndex &index);
+    void riviValittu(const QModelIndex& index);
     void muokkaa();
     void uusiTili();
     void uusiOtsikko();
@@ -62,10 +60,10 @@ private:
     void paivitaTilatAlta(Tili* otsikkoPtr, Tili::TiliTila tila);
 
 protected:
-    Ui::Tilikartta *ui;
-    TiliModel *model;
-    QSortFilterProxyModel *proxy;
-    QSortFilterProxyModel *naytaProxy;
+    Ui::Tilikartta* ui;
+    TiliModel* model;
+    QSortFilterProxyModel* proxy;
+    QSortFilterProxyModel* naytaProxy;
 };
 
 #endif // TILIKARTTAMUOKKAUS_H

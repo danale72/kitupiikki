@@ -28,21 +28,18 @@ class MaksutapaMuokkausDlg;
 
 class MaksutapaModel;
 
-class MaksutapaMuokkausDlg : public QDialog
-{
+class MaksutapaMuokkausDlg : public QDialog {
     Q_OBJECT
 
 public:
-    explicit MaksutapaMuokkausDlg(QWidget *parent = nullptr);
+    explicit MaksutapaMuokkausDlg(QWidget* parent = nullptr);
     ~MaksutapaMuokkausDlg();
 
 public:
-    Maksutapa muokkaaMaksutapa(const Maksutapa &muokattava = Maksutapa());
-
+    Maksutapa muokkaaMaksutapa(const Maksutapa& muokattava = Maksutapa());
 
 private:
-    Ui::MaksutapaMuokkausDlg *ui;    
-
+    Ui::MaksutapaMuokkausDlg* ui;
 };
 
 #endif // MAKSUTAPAMUOKKAUSDLG_H

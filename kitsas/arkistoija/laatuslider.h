@@ -22,11 +22,10 @@
 class QLabel;
 class QSlider;
 
-class LaatuSlider : public QWidget
-{
+class LaatuSlider : public QWidget {
     Q_OBJECT
 public:
-    LaatuSlider(QWidget *parent = nullptr);
+    LaatuSlider(QWidget* parent = nullptr);
 
     int value() const;
     void setValue(int dpi);

@@ -48,7 +48,7 @@
 
 #include "laskutus/laskunuusinta.h"
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
     QApplication a(argc, argv);
     a.setApplicationVersion(KITSAS_VERSIO);
@@ -56,13 +56,13 @@ int main(int argc, char *argv[])
     a.setOrganizationName("Kiswas PG");
     a.setApplicationName("Kiswas PG");
 
-#if defined (Q_OS_LINUX)
-    qputenv("QTWEBENGINE_CHROMIUM_FLAGS","--disable-gpu");
+#if defined(Q_OS_LINUX)
+    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu");
 #endif
 
-    KitsasLokiModel::alusta();  
+    KitsasLokiModel::alusta();
 
-#if defined (Q_OS_WIN) || defined (Q_OS_MACX)
+#if defined(Q_OS_WIN) || defined(Q_OS_MACX)
     a.setStyle(QStyleFactory::create("Fusion"));
 #else
     // #120 GNOME-ongelmien takia ei käytetä Linuxissa natiiveja dialogeja
@@ -75,7 +75,7 @@ int main(int argc, char *argv[])
     // Lähtöväristä (napin väri) johdetaan Light/Dark/Mid/Midlight/Shadow-sävyt
     // automaattisesti, jotta esim. palette(mid):iin nojaava työkalupalkin tyyli
     // ei jää oletusarvoisesti mustaksi.
-    QPalette vaaleaPaletti( QColor(239, 239, 239) );
+    QPalette vaaleaPaletti(QColor(239, 239, 239));
     vaaleaPaletti.setColor(QPalette::Window, QColor(239, 239, 239));
     vaaleaPaletti.setColor(QPalette::WindowText, QColor(0, 0, 0));
     vaaleaPaletti.setColor(QPalette::Base, QColor(255, 255, 255));
@@ -96,33 +96,30 @@ int main(int argc, char *argv[])
     a.setPalette(vaaleaPaletti);
 
     QCommandLineParser parser;
-    parser.addOptions({
-                          {"api",
-                           "Pilvipalvelun osoite",
-                           "url",
-                           KITSAS_API},
-                          {"log",
-                          "Lokitiedosto",
-                          "tiedostopolku",
-                          QString()},
-                          {"pro",
-                          "Kirjautuminen suoraan pilveen"},
-                           {"demo",
-                           "Demo-tila"},
-                            {"noweb","Käytä aina ulkoista selainta"}
-                      });
+    parser.addOptions({ { "api",
+                            "Pilvipalvelun osoite",
+                            "url",
+                            KITSAS_API },
+        { "log",
+            "Lokitiedosto",
+            "tiedostopolku",
+            QString() },
+        { "pro",
+            "Kirjautuminen suoraan pilveen" },
+        { "demo",
+            "Demo-tila" },
+        { "noweb", "Käytä aina ulkoista selainta" } });
     parser.addVersionOption();
     parser.process(a);
 
 #ifndef Q_OS_MACX
-    a.setWindowIcon( parser.isSet("pro") || PRO_VERSIO ? QIcon(":/pic/propossu-64.png") : QIcon(":/pic/Possu64.png") );
+    a.setWindowIcon(parser.isSet("pro") || PRO_VERSIO ? QIcon(":/pic/propossu-64.png") : QIcon(":/pic/Possu64.png"));
 #endif
-
 
     Kielet::alustaKielet(":/tr/tulkki.json");
 
-    PilviModel::asetaPilviLoginOsoite( parser.value("api") );
-    KitsasLokiModel::setLoggingToFile( parser.value("log") );
+    PilviModel::asetaPilviLoginOsoite(parser.value("api"));
+    KitsasLokiModel::setLoggingToFile(parser.value("log"));
     a.setProperty("noweb", parser.isSet("noweb"));
 
     QStringList argumentit = qApp->arguments();
@@ -130,7 +127,7 @@ int main(int argc, char *argv[])
     // Windowsin asentamattomalla versiolla
     // asetukset kirjoitetaan kitupiikki.ini -tiedostoon
 
-#if defined  (Q_OS_WIN) && defined (KITSAS_PORTABLE)
+#if defined(Q_OS_WIN) && defined(KITSAS_PORTABLE)
 
     QFileInfo info(argumentit.at(0));
     QString polku = info.absoluteDir().absolutePath();
@@ -142,20 +139,20 @@ int main(int argc, char *argv[])
 
     Kirjanpito::asetaInstanssi(&kirjanpito);
 
-#if defined (Q_OS_WIN)
+#if defined(Q_OS_WIN)
     // Kierretään Qt:n bugi resurssitiedostosta ladattujen fonttien käytössä
     // PDF-tiedostoa luotaessa kopioimalla fontti ensin tilapäistiedostoon
 
     QTemporaryDir dir;
 
-    if (dir.isValid())    {
+    if (dir.isValid()) {
 
         dir.setAutoRemove(true);
 
         QString tempPolku = dir.path();
 
         QString sansPolku = tempPolku + "/FreeSans.ttf";
-        QFile::copy(":/aloitus/FreeSans.ttf",sansPolku);
+        QFile::copy(":/aloitus/FreeSans.ttf", sansPolku);
         QFontDatabase::addApplicationFont(sansPolku);
 
         QString monoPolku = tempPolku + "/FreeMono.ttf";
@@ -185,38 +182,38 @@ int main(int argc, char *argv[])
     // Fonttimääritykset
     UlkoasuMaaritys::oletusfontti__ = a.font();
     QString fonttinimi = kp()->settings()->value("Fontti").toString();
-    if( !fonttinimi.isEmpty()) {
-        a.setFont( QFont( fonttinimi, kp()->settings()->value("FonttiKoko").toInt()) );
+    if (!fonttinimi.isEmpty()) {
+        a.setFont(QFont(fonttinimi, kp()->settings()->value("FonttiKoko").toInt()));
     }
 
-    if( parser.isSet("pro") ||  PRO_VERSIO ) {
+    if (parser.isSet("pro") || PRO_VERSIO) {
         PilviKayttaja::asetaVersioMoodi(PilviKayttaja::PRO);
         ToffeeLogin loginDlg;
-        if(loginDlg.keyExec() != QDialog::Accepted) {
+        if (loginDlg.keyExec() != QDialog::Accepted) {
             return 0;
-        }        
-    } else if( kp()->settings()->value("ViimeksiVersiolla").toString() != a.applicationVersion()  ) {
+        }
+    } else if (kp()->settings()->value("ViimeksiVersiolla").toString() != a.applicationVersion()) {
         TervetuloDialogi tervetuloa;
-        if( tervetuloa.exec() != QDialog::Accepted)
+        if (tervetuloa.exec() != QDialog::Accepted)
             return 0;
         kp()->settings()->setValue("ViimeksiVersiolla", a.applicationVersion());
     }
     a.setProperty("demo", parser.isSet("demo"));
 
-    QSplashScreen *splash = new QSplashScreen;
-    splash->setPixmap( QPixmap(":/pic/splash_" + Kielet::instanssi()->uiKieli() + ".png"));
+    QSplashScreen* splash = new QSplashScreen;
+    splash->setPixmap(QPixmap(":/pic/splash_" + Kielet::instanssi()->uiKieli() + ".png"));
     splash->show();
 
     KitupiikkiIkkuna ikkuna;
     ikkuna.show();
 
     // Avaa argumenttina olevan tiedostonnimen
-    if( !parser.positionalArguments().isEmpty() && QFile(parser.positionalArguments().value(0)).exists())
-        kirjanpito.sqlite()->avaaTiedosto( parser.positionalArguments().value(0) );
+    if (!parser.positionalArguments().isEmpty() && QFile(parser.positionalArguments().value(0)).exists())
+        kirjanpito.sqlite()->avaaTiedosto(parser.positionalArguments().value(0));
 
     new LaskunUusinta(&kirjanpito);
 
-    splash->finish( &ikkuna );
+    splash->finish(&ikkuna);
     delete splash;
 
     return a.exec();

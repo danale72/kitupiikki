@@ -38,8 +38,7 @@
  * tästä luokasta)
  *
  */
-class Kielet : public QObject
-{    
+class Kielet : public QObject {
     Q_OBJECT
 
 private:
@@ -51,13 +50,12 @@ public:
     virtual ~Kielet();
 
 public slots:
-    void asetaKielet(const QString &json);
-    void valitseKieli(const QString &kieli);
+    void asetaKielet(const QString& json);
+    void valitseKieli(const QString& kieli);
     void valitseUiKieli(const QString& kieli);
 
-
 public:
-    QString kaanna(const QString &avain, const QString &kieli = QString())  const;
+    QString kaanna(const QString& avain, const QString& kieli = QString()) const;
     QList<Kieli> kielet() const;
     QStringList kieliKoodit() const;
     QString nykyinen() const;
@@ -67,8 +65,8 @@ signals:
     void kieliVaihtui(const QString& kieli);
 
 private:
-    QHash<QString,QMap<QString,QString>> kaannokset_;
-    QList<QPair<QString,Monikielinen>> kielet_;
+    QHash<QString, QMap<QString, QString>> kaannokset_;
+    QList<QPair<QString, Monikielinen>> kielet_;
     QString nykykieli_;
     QString uiKieli_;
 
@@ -77,7 +75,6 @@ private:
 
 private:
     static Kielet* instanssi__;
-
 };
 
 #endif // KIELET_H

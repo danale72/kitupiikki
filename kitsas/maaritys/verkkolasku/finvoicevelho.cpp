@@ -14,9 +14,9 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 
-FinvoiceVelho::FinvoiceVelho(QWidget *parent) :
-    QWizard(parent),
-    alkusivu(new Alkusivu)
+FinvoiceVelho::FinvoiceVelho(QWidget* parent)
+    : QWizard(parent)
+    , alkusivu(new Alkusivu)
 {
     addPage(alkusivu);
     addPage(new TiedotSivu);
@@ -36,8 +36,8 @@ void FinvoiceVelho::kitsasKaytossa(bool onko)
     alkusivu->kitsasKaytossa(onko);
 }
 
-FinvoiceVelho::Alkusivu::Alkusivu() :
-    ui( new Ui::FinvoiceVelhoAlku)
+FinvoiceVelho::Alkusivu::Alkusivu()
+    : ui(new Ui::FinvoiceVelhoAlku)
 {
     ui->setupUi(this);
     setTitle(FinvoiceVelho::tr("Ota verkkolaskutus käyttöön"));
@@ -62,42 +62,39 @@ void FinvoiceVelho::Alkusivu::initializePage()
 {
     const bool pilvessa = qobject_cast<PilviModel*>(kp()->yhteysModel());
 
-    ui->kitsasRadio->setEnabled( kitsasKaytossa_ && pilvessa && kp()->pilvi()->pilvi().planId() );
+    ui->kitsasRadio->setEnabled(kitsasKaytossa_ && pilvessa && kp()->pilvi()->pilvi().planId());
     ui->uusiLabel->setVisible(kitsasKaytossa_ && pilvessa);
-    ui->onjoLabel->setVisible( !kitsasKaytossa_);
+    ui->onjoLabel->setVisible(!kitsasKaytossa_);
     ui->eiPilviLabel->setVisible(!pilvessa);
-    ui->kitsasRadio->setChecked( kitsasKaytossa_);
-    ui->maventaRadio->setChecked( !kitsasKaytossa_ || !pilvessa);
+    ui->kitsasRadio->setChecked(kitsasKaytossa_);
+    ui->maventaRadio->setChecked(!kitsasKaytossa_ || !pilvessa);
 }
 
 bool FinvoiceVelho::Alkusivu::validatePage()
 {
-    if( ui->kitsasRadio->isChecked()) {
+    if (ui->kitsasRadio->isChecked()) {
         return true;
     }
 
     QWizard* velho = wizard();
-    QTimer::singleShot(0, [velho] { velho->accept(); } );
+    QTimer::singleShot(0, [velho] { velho->accept(); });
     return true;
 }
 
-
-FinvoiceVelho::TiedotSivu::TiedotSivu() :
-    ui( new Ui::FinvoiceVelhoTiedot)
+FinvoiceVelho::TiedotSivu::TiedotSivu()
+    : ui(new Ui::FinvoiceVelhoTiedot)
 {
     setTitle(FinvoiceVelho::tr("Tarkasta tiedot"));
     setSubTitle(FinvoiceVelho::tr("Jos tiedot ovat puutteelliset, korjaa oikeat tiedot ohjelman asetuksiin ennen jatkamista."));
     ui->setupUi(this);
 
     const ToiminimiModel* tnimi = kp()->toiminimet();
-    ui->nimiLabel->setText( tnimi->tieto() );
-    ui->ytnnusLabel->setText( kp()->asetukset()->asetus(AsetusModel::Ytunnus) );
-    ui->osoiteLabel->setText( tnimi->tieto(ToiminimiModel::Katuosoite) + "\n" +
-                              tnimi->tieto(ToiminimiModel::Postinumero) + " " +
-                              tnimi->tieto(ToiminimiModel::Kaupunki));
-    ui->kotipaikkaLabel->setText( kp()->asetukset()->asetus(AsetusModel::Kotipaikka) );
-    ui->emailLabel->setText( tnimi->tieto(ToiminimiModel::Sahkoposti) );
-    ui->kotisivuLabel->setText( tnimi->tieto(ToiminimiModel::Kotisivu));
+    ui->nimiLabel->setText(tnimi->tieto());
+    ui->ytnnusLabel->setText(kp()->asetukset()->asetus(AsetusModel::Ytunnus));
+    ui->osoiteLabel->setText(tnimi->tieto(ToiminimiModel::Katuosoite) + "\n" + tnimi->tieto(ToiminimiModel::Postinumero) + " " + tnimi->tieto(ToiminimiModel::Kaupunki));
+    ui->kotipaikkaLabel->setText(kp()->asetukset()->asetus(AsetusModel::Kotipaikka));
+    ui->emailLabel->setText(tnimi->tieto(ToiminimiModel::Sahkoposti));
+    ui->kotisivuLabel->setText(tnimi->tieto(ToiminimiModel::Kotisivu));
 }
 
 FinvoiceVelho::TiedotSivu::~TiedotSivu()
@@ -105,19 +102,18 @@ FinvoiceVelho::TiedotSivu::~TiedotSivu()
     delete ui;
 }
 
-FinvoiceVelho::EmailSivu::EmailSivu() :
-    ui(new Ui::FinvoiceVelhoEmail)
+FinvoiceVelho::EmailSivu::EmailSivu()
+    : ui(new Ui::FinvoiceVelhoEmail)
 {
     ui->setupUi(this);
 
-    setTitle( FinvoiceVelho::tr("Sähköinen allekirjoitus"));
+    setTitle(FinvoiceVelho::tr("Sähköinen allekirjoitus"));
     setSubTitle(FinvoiceVelho::tr("Anna sähköpostiosoite sähköistä allekirjoitusta varten"));
 
-    registerField("auth*", ui->authemail);    
+    registerField("auth*", ui->authemail);
 
     QRegularExpression emailRe(R"(^.*@.*\.\w+$)");
     ui->authemail->setValidator(new QRegularExpressionValidator(emailRe, this));
-
 }
 
 FinvoiceVelho::EmailSivu::~EmailSivu()
@@ -127,11 +123,11 @@ FinvoiceVelho::EmailSivu::~EmailSivu()
 
 void FinvoiceVelho::EmailSivu::initializePage()
 {
-    ui->authemail->setText( kp()->asetukset()->asetus(AsetusModel::Email) );
+    ui->authemail->setText(kp()->asetukset()->asetus(AsetusModel::Email));
 }
 
-FinvoiceVelho::ValmisSivu::ValmisSivu() :
-    ui( new Ui::FinvoiceVelhoValmis)
+FinvoiceVelho::ValmisSivu::ValmisSivu()
+    : ui(new Ui::FinvoiceVelhoValmis)
 {
     ui->setupUi(this);
 
@@ -141,7 +137,6 @@ FinvoiceVelho::ValmisSivu::ValmisSivu() :
     registerField("saapunut", ui->ilmoitus);
     registerField("virhe", ui->virhemail);
     registerField("postitus", ui->postiCheck);
-
 }
 
 FinvoiceVelho::ValmisSivu::~ValmisSivu()

@@ -21,20 +21,24 @@
 
 #include "tositevienti.h"
 
-class TositeViennit : public QAbstractTableModel
-{
+class TositeViennit : public QAbstractTableModel {
     Q_OBJECT
 
 public:
-    explicit TositeViennit(QObject *parent = nullptr);
+    explicit TositeViennit(QObject* parent = nullptr);
 
-    enum VientiSarake
-    {
-        PVM, TILI, DEBET, KREDIT, KOHDENNUS, ALV, KUMPPANI, SELITE
+    enum VientiSarake {
+        PVM,
+        TILI,
+        DEBET,
+        KREDIT,
+        KOHDENNUS,
+        ALV,
+        KUMPPANI,
+        SELITE
     };
 
-    enum
-    {
+    enum {
         IdRooli = Qt::UserRole + 1,
         PvmRooli = Qt::UserRole + 2,
         TiliNumeroRooli = Qt::UserRole + 3,
@@ -56,26 +60,25 @@ public:
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
     // Basic functionality:
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    int columnCount(const QModelIndex &parent = QModelIndex()) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent = QModelIndex()) const override;
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
     // Editable:
-    bool setData(const QModelIndex &index, const QVariant &value,
-                 int role = Qt::EditRole) override;
+    bool setData(const QModelIndex& index, const QVariant& value,
+        int role = Qt::EditRole) override;
 
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
     // Add data:
-    bool insertRows(int row, int count, const QModelIndex &parent = QModelIndex()) override;
+    bool insertRows(int row, int count, const QModelIndex& parent = QModelIndex()) override;
 
     // Remove data:
-    bool removeRows(int row, int count, const QModelIndex &parent = QModelIndex()) override;
+    bool removeRows(int row, int count, const QModelIndex& parent = QModelIndex()) override;
 
     TositeVienti uusi(int indeksi) const;
     QModelIndex lisaaVienti(int indeksi);
-
 
     TositeVienti vienti(int indeksi) const;
     void asetaVienti(int indeksi, const TositeVienti& vienti);
@@ -87,11 +90,11 @@ public:
     void tyhjenna();
     void pohjaksi(const QDate& pvm, const QString& vanhaOtsikko, const QString& uusiOtsikko, bool sailytaErat = false);
 
-    QList<TositeVienti> viennit() const { return viennit_;}
+    QList<TositeVienti> viennit() const { return viennit_; }
     QVariantList tallennettavat() const;
 
     void asetaMuokattavissa(bool muokattavissa);
-    bool muokattavissa() const { return muokattavissa_;}
+    bool muokattavissa() const { return muokattavissa_; }
 
     QString alvTarkastus() const;
     bool onkoKaanteistaAlvia() const;
@@ -113,7 +116,6 @@ public:
 private:
     QList<TositeVienti> viennit_;
     bool muokattavissa_ = true;
-
 };
 
 #endif // TOSITEVIENNIT_H

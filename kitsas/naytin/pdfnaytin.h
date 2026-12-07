@@ -10,20 +10,18 @@ class QBuffer;
 
 namespace Naytin {
 
-class PdfNaytin : public Naytin::AbstraktiNaytin
-{
+class PdfNaytin : public Naytin::AbstraktiNaytin {
     Q_OBJECT
 public:
-    explicit PdfNaytin(const QByteArray& ba, QObject *parent = nullptr);
+    explicit PdfNaytin(const QByteArray& ba, QObject* parent = nullptr);
 
-    QWidget *widget() override;
-    QString tiedostonMuoto() const override { return tr("Pdf-tiedosto (*.pdf)");}
+    QWidget* widget() override;
+    QString tiedostonMuoto() const override { return tr("Pdf-tiedosto (*.pdf)"); }
     QString tiedostonPaate() const override { return "pdf"; }
 
     QByteArray data() const override;
 
     bool voikoZoomata() const override { return true; }
-
 
 public slots:
     void paivita() const override;
@@ -35,12 +33,11 @@ public slots:
 
     void testaaTekstit(QPdfDocument::Status status);
 
-
 protected:
-    QPdfDocument *doc_;
+    QPdfDocument* doc_;
     QByteArray data_;
-    QBuffer *buff_;
-    QPdfView *view_;
+    QBuffer* buff_;
+    QPdfView* view_;
     qreal skaala_;
 };
 

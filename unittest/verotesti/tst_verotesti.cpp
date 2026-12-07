@@ -61,7 +61,7 @@ struct Palvelin {
                     const int kaksoispiste = rivit.at(i).indexOf(':');
                     if (kaksoispiste > 0)
                         kentat.insert(rivit.at(i).left(kaksoispiste).trimmed().toLower(),
-                                      rivit.at(i).mid(kaksoispiste + 1).trimmed());
+                            rivit.at(i).mid(kaksoispiste + 1).trimmed());
                 }
                 const int pituus = kentat.value("content-length").toInt();
                 if (puskuri->size() < paaLoppu + 4 + pituus)
@@ -74,9 +74,11 @@ struct Palvelin {
                 pyyntoja++;
 
                 QByteArray paketti = "HTTP/1.1 " + QByteArray::number(status) + " X\r\n"
-                        "Content-Type: application/json\r\n"
-                        "Content-Length: " + QByteArray::number(vastaus.size() + (katkaise ? 1000 : 0)) + "\r\n"
-                        "Connection: close\r\n\r\n" + vastaus;
+                                                                                "Content-Type: application/json\r\n"
+                                                                                "Content-Length: "
+                    + QByteArray::number(vastaus.size() + (katkaise ? 1000 : 0)) + "\r\n"
+                                                                                   "Connection: close\r\n\r\n"
+                    + vastaus;
                 socket->write(paketti);
                 socket->disconnectFromHost();
             });
@@ -92,26 +94,25 @@ struct Palvelin {
 
 QVariantMap esimerkkiKoodit()
 {
-    return QVariantMap{
-        {"301", 100000},    // 1000,00 e
-        {"302", 5050},
-        {"304", 1200},
-        {"305", 2500},
-        {"307", 30000},
-        {"309", 77700},
-        {"310", 1000},
-        {"311", 2000},
-        {"318", 1250},
-        {"319", 4000},
-        {"308", 99999},     // Maksettava vero lasketaan Verohallinnossa, ei ilmoiteta
-        {"337", 1}          // Maksuperusteisuuden merkintä, ei rahamäärä
+    return QVariantMap {
+        { "301", 100000 }, // 1000,00 e
+        { "302", 5050 },
+        { "304", 1200 },
+        { "305", 2500 },
+        { "307", 30000 },
+        { "309", 77700 },
+        { "310", 1000 },
+        { "311", 2000 },
+        { "318", 1250 },
+        { "319", 4000 },
+        { "308", 99999 }, // Maksettava vero lasketaan Verohallinnossa, ei ilmoiteta
+        { "337", 1 } // Maksuperusteisuuden merkintä, ei rahamäärä
     };
 }
 
-}   // namespace
+} // namespace
 
-class VeroTesti : public QObject
-{
+class VeroTesti : public QObject {
     Q_OBJECT
 
 private slots:
@@ -187,21 +188,21 @@ void VeroTesti::ytunnus()
 void VeroTesti::osoitteet()
 {
     QCOMPARE(Vero::osoite(Vero::TESTI, Vero::FILE_VAT_RETURN).toString(),
-             QStringLiteral("https://apitest.vero.fi/FIS/Return/SAT/Test/FileVATReturn/v2"));
+        QStringLiteral("https://apitest.vero.fi/FIS/Return/SAT/Test/FileVATReturn/v2"));
     QCOMPARE(Vero::osoite(Vero::TUOTANTO, Vero::FILE_VAT_RETURN).toString(),
-             QStringLiteral("https://api.vero.fi/Return/SAT/FileVATReturn/v2"));
+        QStringLiteral("https://api.vero.fi/Return/SAT/FileVATReturn/v2"));
     QCOMPARE(Vero::osoite(Vero::TESTI, Vero::GET_FILED_VAT_RETURN).toString(),
-             QStringLiteral("https://apitest.vero.fi/FIS/Return/SAT/Test/GetFiledVATReturn/v2"));
+        QStringLiteral("https://apitest.vero.fi/FIS/Return/SAT/Test/GetFiledVATReturn/v2"));
     QCOMPARE(Vero::osoite(Vero::TUOTANTO, Vero::GET_VAT_PERIODS).toString(),
-             QStringLiteral("https://api.vero.fi/Return/SAT/GetVATPeriods/v1"));
+        QStringLiteral("https://api.vero.fi/Return/SAT/GetVATPeriods/v1"));
     QCOMPARE(Vero::osoite(Vero::TESTI, Vero::LIST_LETTERS).toString(),
-             QStringLiteral("https://apitest.vero.fi/FIS/Customer/Letters/Test/ListLetters/v1"));
+        QStringLiteral("https://apitest.vero.fi/FIS/Customer/Letters/Test/ListLetters/v1"));
     QCOMPARE(Vero::osoite(Vero::TUOTANTO, Vero::GET_LETTER).toString(),
-             QStringLiteral("https://api.vero.fi/Customer/Letters/GetLetter/v1"));
+        QStringLiteral("https://api.vero.fi/Customer/Letters/GetLetter/v1"));
     QCOMPARE(Vero::osoite(Vero::TESTI, Vero::GETTOKEN).toString(),
-             QStringLiteral("https://apitest.vero.fi/FIS/General/Authorization/Test/GetToken/v1"));
+        QStringLiteral("https://apitest.vero.fi/FIS/General/Authorization/Test/GetToken/v1"));
     QCOMPARE(Vero::osoite(Vero::TUOTANTO, Vero::GETTOKEN).toString(),
-             QStringLiteral("https://api.vero.fi/General/Authorization/GetToken/v1"));
+        QStringLiteral("https://api.vero.fi/General/Authorization/GetToken/v1"));
 
     // Testi- ja tuotantoosoitteet eivät saa mennä sekaisin
     for (int rajapinta = Vero::GETTOKEN; rajapinta <= Vero::FILE_VAT_RETURN; rajapinta++) {
@@ -244,7 +245,7 @@ void VeroTesti::otsikot()
 void VeroTesti::ilmoitus_kenttienKohdistus()
 {
     const QVariantMap sanoma = Vero::fileVatReturn("1234567-1", QDate(2025, 6, 30), esimerkkiKoodit(),
-                                                   "Maija Meikalainen", "0401234567");
+        "Maija Meikalainen", "0401234567");
 
     QCOMPARE(sanoma.value("BusinessId").toString(), QStringLiteral("1234567-1"));
     QCOMPARE(sanoma.value("FilingPeriod").toString(), QStringLiteral("2025-06-30"));
@@ -294,13 +295,13 @@ void VeroTesti::ilmoitus_kenttienKohdistus()
 void VeroTesti::ilmoitus_eiToimintaa()
 {
     QVERIFY(!Vero::onkoToimintaa(QVariantMap()));
-    QVERIFY(!Vero::onkoToimintaa(QVariantMap{{"301", 0}, {"307", 0}}));
+    QVERIFY(!Vero::onkoToimintaa(QVariantMap { { "301", 0 }, { "307", 0 } }));
     // Pelkkä lasketun veron koodi tai merkintä ei ole toimintaa
-    QVERIFY(!Vero::onkoToimintaa(QVariantMap{{"308", 500}, {"337", 1}}));
-    QVERIFY(Vero::onkoToimintaa(QVariantMap{{"307", 1}}));
+    QVERIFY(!Vero::onkoToimintaa(QVariantMap { { "308", 500 }, { "337", 1 } }));
+    QVERIFY(Vero::onkoToimintaa(QVariantMap { { "307", 1 } }));
 
     const QVariantMap sanoma = Vero::fileVatReturn("1234567-1", QDate(2025, 3, 31), QVariantMap(),
-                                                   "Maija", "040");
+        "Maija", "040");
     QCOMPARE(sanoma.value("NoActivity").toBool(), true);
     QVERIFY(!sanoma.contains("VATDetails"));
     QVERIFY(Vero::validoiFileVatReturn(sanoma).isEmpty());
@@ -309,16 +310,16 @@ void VeroTesti::ilmoitus_eiToimintaa()
 void VeroTesti::ilmoitus_korvaava()
 {
     const QVariantMap sanoma = Vero::fileVatReturn("1234567-1", QDate(2025, 6, 30), esimerkkiKoodit(),
-                                                   "Maija", "040", true, "CLC");
+        "Maija", "040", true, "CLC");
     QCOMPARE(sanoma.value("ReplacementReturn").toBool(), true);
     QCOMPARE(sanoma.value("ReplacementReason").toString(), QStringLiteral("CLC"));
     QVERIFY(Vero::validoiFileVatReturn(sanoma).isEmpty());
 
     const QVariantMap ilmanSyyta = Vero::fileVatReturn("1234567-1", QDate(2025, 6, 30), esimerkkiKoodit(),
-                                                       "Maija", "040", true, QString());
+        "Maija", "040", true, QString());
     QVERIFY(!Vero::validoiFileVatReturn(ilmanSyyta).isEmpty());
     const QVariantMap vaaraSyy = Vero::fileVatReturn("1234567-1", QDate(2025, 6, 30), esimerkkiKoodit(),
-                                                     "Maija", "040", true, "XYZ");
+        "Maija", "040", true, "XYZ");
     QVERIFY(!Vero::validoiFileVatReturn(vaaraSyy).isEmpty());
 }
 
@@ -326,7 +327,7 @@ void VeroTesti::ilmoitus_maksuperusteisuusVainEnnen2025()
 {
     const auto kaytossa = [](const QDate& kausi, bool maksuperusteinen) {
         const QVariantMap sanoma = Vero::fileVatReturn("1234567-1", kausi, esimerkkiKoodit(),
-                                                       "Maija", "040", false, QString(), maksuperusteinen);
+            "Maija", "040", false, QString(), maksuperusteinen);
         return sanoma.value("VATDetails").toMap().value("VATOnCashBasis").toBool();
     };
     QVERIFY(kaytossa(QDate(2024, 12, 31), true));
@@ -338,11 +339,11 @@ void VeroTesti::ilmoitus_maksuperusteisuusVainEnnen2025()
 
 void VeroTesti::ilmoitus_lahtevaSanomaLapaiseeTarkistuksen()
 {
-    for (int vuosi : {2024, 2025, 2026}) {
+    for (int vuosi : { 2024, 2025, 2026 }) {
         const QVariantMap sanoma = Vero::fileVatReturn("1234567-1", QDate(vuosi, 6, 30), esimerkkiKoodit(),
-                                                       "Maija", "040", false, QString(), true);
+            "Maija", "040", false, QString(), true);
         QVERIFY2(Vero::validoiFileVatReturn(sanoma).isEmpty(),
-                 qPrintable(Vero::validoiFileVatReturn(sanoma).join("; ")));
+            qPrintable(Vero::validoiFileVatReturn(sanoma).join("; ")));
     }
 }
 
@@ -391,7 +392,7 @@ void VeroTesti::validointi_2025Rajoitukset()
     QVERIFY(!Vero::validoiFileVatReturn(sanoma).isEmpty());
 
     tiedot.insert("VATOnCashBasis", false);
-    tiedot.insert("VATRelief", QVariantMap{{"FileVATRelief", true}});
+    tiedot.insert("VATRelief", QVariantMap { { "FileVATRelief", true } });
     sanoma.insert("VATDetails", tiedot);
     QVERIFY(!Vero::validoiFileVatReturn(sanoma).isEmpty());
 
@@ -428,9 +429,14 @@ void VeroTesti::kirjeet_vanhinPaivays()
     QList<Vero::Kirje> lista;
     QVERIFY(!Vero::vanhinPaivays(lista).isValid());
 
-    Vero::Kirje a; a.numero = "A"; a.paivays = QDate(2026, 3, 4);
-    Vero::Kirje b; b.numero = "B"; b.paivays = QDate(2026, 1, 9);
-    Vero::Kirje c; c.numero = "C";      // Ei päivää
+    Vero::Kirje a;
+    a.numero = "A";
+    a.paivays = QDate(2026, 3, 4);
+    Vero::Kirje b;
+    b.numero = "B";
+    b.paivays = QDate(2026, 1, 9);
+    Vero::Kirje c;
+    c.numero = "C"; // Ei päivää
     lista << a << b << c;
     QCOMPARE(Vero::vanhinPaivays(lista), QDate(2026, 1, 9));
 }
@@ -476,7 +482,7 @@ void VeroTesti::virheteksti()
     const QString verkko = Vero::virheteksti(0, QVariantMap(), "Connection refused");
     QVERIFY(verkko.contains("Connection refused"));
 
-    const QString http = Vero::virheteksti(400, QVariantMap{{"ErrorCode", "E123"}, {"ErrorText", "Virheellinen kausi"}});
+    const QString http = Vero::virheteksti(400, QVariantMap { { "ErrorCode", "E123" }, { "ErrorText", "Virheellinen kausi" } });
     QVERIFY(http.contains("400"));
     QVERIFY(http.contains("E123"));
     QVERIFY(http.contains("Virheellinen kausi"));
@@ -526,10 +532,10 @@ void VeroTesti::tukemattomatKoodit_alarajahuojennus()
     // Nollasta poikkeava alarajahuojennus estää lähetyksen
     QVariantMap koodit = esimerkkiKoodit();
     koodit.insert("316", 1500);
-    QCOMPARE(Vero::tukemattomatKoodit(koodit), QStringList{QStringLiteral("316")});
+    QCOMPARE(Vero::tukemattomatKoodit(koodit), QStringList { QStringLiteral("316") });
     koodit.insert("315", -200);
     koodit.insert("317", 10);
-    QCOMPARE(Vero::tukemattomatKoodit(koodit), (QStringList{"315", "316", "317"}));
+    QCOMPARE(Vero::tukemattomatKoodit(koodit), (QStringList { "315", "316", "317" }));
 
     // Nolla ei ole huojennusta
     QVariantMap nollat = esimerkkiKoodit();
@@ -541,10 +547,10 @@ void VeroTesti::tukemattomatKoodit_alarajahuojennus()
 void VeroTesti::puuttuvatLiitteet_vainPuuttuvatNimet()
 {
     QCOMPARE(Vero::puuttuvatLiitteet({}, {}), QStringList());
-    QCOMPARE(Vero::puuttuvatLiitteet({QStringLiteral("a.pdf")}, {QStringLiteral("a.pdf")}), QStringList());
-    QCOMPARE(Vero::puuttuvatLiitteet({QStringLiteral("a.pdf"), QStringLiteral("b.json")},
-                                    {QStringLiteral("a.pdf")}),
-             QStringList{QStringLiteral("b.json")});
+    QCOMPARE(Vero::puuttuvatLiitteet({ QStringLiteral("a.pdf") }, { QStringLiteral("a.pdf") }), QStringList());
+    QCOMPARE(Vero::puuttuvatLiitteet({ QStringLiteral("a.pdf"), QStringLiteral("b.json") },
+                 { QStringLiteral("a.pdf") }),
+        QStringList { QStringLiteral("b.json") });
 }
 
 void VeroTesti::harjoitus_eiSaaKayttaaTuotantoa()
@@ -558,7 +564,7 @@ void VeroTesti::harjoitus_eiSaaKayttaaTuotantoa()
 void VeroTesti::samaAlvIlmoitus_vertaaVakaatKentat()
 {
     const QVariantMap lahetetty = Vero::fileVatReturn("1234567-1", QDate(2026, 10, 31), esimerkkiKoodit(),
-                                                      "Maija Mallikas", "0401234567", false, QString(), false);
+        "Maija Mallikas", "0401234567", false, QString(), false);
     QVariantMap haettu = lahetetty;
     haettu.insert("AcceptedTime", "2026-11-01T08:00:00");
     QVERIFY(Vero::samaAlvIlmoitus(lahetetty, haettu));
@@ -595,22 +601,22 @@ void VeroTesti::samaAlvIlmoitus_vertaaVakaatKentat()
 
 void VeroTesti::epaonnistunutLahetys_sailyttaaHyvaksytyn()
 {
-    const QVariantMap tapahtuma{{"http", 400}, {"tulos", "hylatty"},
-                                {"sanoma", QVariantMap{{"BusinessId", "9999999-9"}}}};
-    const QVariantMap hyvaksytty{
-        {"tila", "kasittelyssa"},
-        {"sanoma", QVariantMap{{"BusinessId", "1234567-8"}}},
-        {"vastaus", QVariantMap{{"Accepted", true}}},
-        {"lahetetty", "2026-11-01T08:00:00"},
-        {"korvaava", false},
-        {"lahetykset", QVariantList{QVariantMap{{"tulos", "kasittelyssa"}}}}
+    const QVariantMap tapahtuma { { "http", 400 }, { "tulos", "hylatty" },
+        { "sanoma", QVariantMap { { "BusinessId", "9999999-9" } } } };
+    const QVariantMap hyvaksytty {
+        { "tila", "kasittelyssa" },
+        { "sanoma", QVariantMap { { "BusinessId", "1234567-8" } } },
+        { "vastaus", QVariantMap { { "Accepted", true } } },
+        { "lahetetty", "2026-11-01T08:00:00" },
+        { "korvaava", false },
+        { "lahetykset", QVariantList { QVariantMap { { "tulos", "kasittelyssa" } } } }
     };
-    const QVariantMap uusi{
-        {"tila", "lahettamassa"},
-        {"sanoma", QVariantMap{{"BusinessId", "9999999-9"}}},
-        {"korvaava", true},
-        {"korvauksenSyy", "CLC"},
-        {"lahetykset", QVariantList{QVariantMap{{"tulos", "lahettamassa"}}}}
+    const QVariantMap uusi {
+        { "tila", "lahettamassa" },
+        { "sanoma", QVariantMap { { "BusinessId", "9999999-9" } } },
+        { "korvaava", true },
+        { "korvauksenSyy", "CLC" },
+        { "lahetykset", QVariantList { QVariantMap { { "tulos", "lahettamassa" } } } }
     };
 
     const QVariantMap sailytetty = Vero::epaonnistuneenLahetyksenVero(hyvaksytty, uusi, tapahtuma);
@@ -622,15 +628,15 @@ void VeroTesti::epaonnistunutLahetys_sailyttaaHyvaksytyn()
     QCOMPARE(sailytetty.value("lahetykset").toList().size(), 2);
     QCOMPARE(sailytetty.value("lahetykset").toList().last().toMap().value("http").toInt(), 400);
     QCOMPARE(sailytetty.value("lahetykset").toList().last().toMap().value("sanoma").toMap().value("BusinessId").toString(),
-             QStringLiteral("9999999-9"));
+        QStringLiteral("9999999-9"));
 
     const QVariantMap kasitelty = Vero::epaonnistuneenLahetyksenVero(
-                QVariantMap{{"tila", "kasitelty"}, {"sanoma", hyvaksytty.value("sanoma")}}, uusi, tapahtuma);
+        QVariantMap { { "tila", "kasitelty" }, { "sanoma", hyvaksytty.value("sanoma") } }, uusi, tapahtuma);
     QCOMPARE(kasitelty.value("tila").toString(), QStringLiteral("kasitelty"));
     QCOMPARE(kasitelty.value("sanoma").toMap().value("BusinessId").toString(), QStringLiteral("1234567-8"));
 
     const QVariantMap tuntematon = Vero::epaonnistuneenLahetyksenVero(
-                QVariantMap{{"tila", "tuntematon"}, {"sanoma", hyvaksytty.value("sanoma")}}, uusi, tapahtuma);
+        QVariantMap { { "tila", "tuntematon" }, { "sanoma", hyvaksytty.value("sanoma") } }, uusi, tapahtuma);
     QCOMPARE(tuntematon.value("tila").toString(), QStringLiteral("tuntematon"));
     QCOMPARE(tuntematon.value("sanoma").toMap().value("BusinessId").toString(), QStringLiteral("1234567-8"));
 
@@ -639,15 +645,15 @@ void VeroTesti::epaonnistunutLahetys_sailyttaaHyvaksytyn()
     QCOMPARE(ensimmainen.value("sanoma").toMap().value("BusinessId").toString(), QStringLiteral("9999999-9"));
 
     const QVariantMap aiemminHylatty = Vero::epaonnistuneenLahetyksenVero(
-                QVariantMap{{"tila", "hylatty"}, {"sanoma", hyvaksytty.value("sanoma")}}, uusi, tapahtuma);
+        QVariantMap { { "tila", "hylatty" }, { "sanoma", hyvaksytty.value("sanoma") } }, uusi, tapahtuma);
     QCOMPARE(aiemminHylatty.value("tila").toString(), QStringLiteral("hylatty"));
     QCOMPARE(aiemminHylatty.value("sanoma").toMap().value("BusinessId").toString(), QStringLiteral("9999999-9"));
 }
 
 void VeroTesti::lahetysVahvistus_huomaaUudenYrityksen()
 {
-    const QVariantMap aiempi{{"tila", "tuntematon"}, {"yritetty", "2026-11-11T10:00:00"},
-                             {"lahetykset", QVariantList{QVariantMap{{"tulos", "tuntematon"}}}}};
+    const QVariantMap aiempi { { "tila", "tuntematon" }, { "yritetty", "2026-11-11T10:00:00" },
+        { "lahetykset", QVariantList { QVariantMap { { "tulos", "tuntematon" } } } } };
     const QString vanha = Vero::lahetysVahvistus(4, aiempi);
     QVERIFY(!vanha.isEmpty());
     QCOMPARE(Vero::lahetysVahvistus(0, aiempi), QString());
@@ -655,7 +661,7 @@ void VeroTesti::lahetysVahvistus_huomaaUudenYrityksen()
     QVariantMap uusiYritys = aiempi;
     uusiYritys.insert("yritetty", "2026-11-11T10:05:00");
     QVariantList lahetykset = uusiYritys.value("lahetykset").toList();
-    lahetykset.append(QVariantMap{{"tulos", "lahettamassa"}});
+    lahetykset.append(QVariantMap { { "tulos", "lahettamassa" } });
     uusiYritys.insert("lahetykset", lahetykset);
     QVERIFY(Vero::lahetysVahvistus(4, uusiYritys) != vanha);
 
@@ -792,16 +798,16 @@ void VeroTesti::varmenne_rsaJaEcSekaVaaraAvain()
         p.start(QStringLiteral("openssl"), args);
         return p.waitForFinished(15000) && p.exitCode() == 0;
     };
-    QVERIFY(aja({QStringLiteral("req"), QStringLiteral("-x509"), QStringLiteral("-newkey"),
-                 QStringLiteral("rsa:2048"), QStringLiteral("-keyout"), rsaAvain,
-                 QStringLiteral("-out"), rsaPem, QStringLiteral("-days"), QStringLiteral("1"),
-                 QStringLiteral("-nodes"), QStringLiteral("-subj"), QStringLiteral("/CN=1234567-1")}));
-    QVERIFY(aja({QStringLiteral("ecparam"), QStringLiteral("-name"), QStringLiteral("prime256v1"),
-                 QStringLiteral("-genkey"), QStringLiteral("-noout"), QStringLiteral("-out"), ecAvain}));
-    QVERIFY(aja({QStringLiteral("req"), QStringLiteral("-new"), QStringLiteral("-x509"),
-                 QStringLiteral("-key"), ecAvain, QStringLiteral("-out"), ecPem,
-                 QStringLiteral("-days"), QStringLiteral("1"), QStringLiteral("-subj"),
-                 QStringLiteral("/CN=1234567-1")}));
+    QVERIFY(aja({ QStringLiteral("req"), QStringLiteral("-x509"), QStringLiteral("-newkey"),
+        QStringLiteral("rsa:2048"), QStringLiteral("-keyout"), rsaAvain,
+        QStringLiteral("-out"), rsaPem, QStringLiteral("-days"), QStringLiteral("1"),
+        QStringLiteral("-nodes"), QStringLiteral("-subj"), QStringLiteral("/CN=1234567-1") }));
+    QVERIFY(aja({ QStringLiteral("ecparam"), QStringLiteral("-name"), QStringLiteral("prime256v1"),
+        QStringLiteral("-genkey"), QStringLiteral("-noout"), QStringLiteral("-out"), ecAvain }));
+    QVERIFY(aja({ QStringLiteral("req"), QStringLiteral("-new"), QStringLiteral("-x509"),
+        QStringLiteral("-key"), ecAvain, QStringLiteral("-out"), ecPem,
+        QStringLiteral("-days"), QStringLiteral("1"), QStringLiteral("-subj"),
+        QStringLiteral("/CN=1234567-1") }));
 
     VeroClient asiakas;
     QString virhe;
@@ -812,8 +818,8 @@ void VeroTesti::varmenne_rsaJaEcSekaVaaraAvain()
     virhe.clear();
     QVERIFY(!asiakas.asetaVarmenne(rsaPem, ecAvain, &virhe));
     QVERIFY(virhe.contains(QStringLiteral("vastaa"), Qt::CaseInsensitive)
-            || virhe.contains(QStringLiteral("RSA"), Qt::CaseInsensitive)
-            || virhe.contains(QStringLiteral("EC"), Qt::CaseInsensitive));
+        || virhe.contains(QStringLiteral("RSA"), Qt::CaseInsensitive)
+        || virhe.contains(QStringLiteral("EC"), Qt::CaseInsensitive));
     QVERIFY(asiakas.varmenne().isNull());
 
     virhe.clear();
@@ -836,7 +842,7 @@ void VeroTesti::client_lahettaaOtsikotJaRungon()
     Vero::Vastaus tulos;
     const QVariantMap sanoma = Vero::fileVatReturn("1234567-1", QDate(2025, 6, 30), esimerkkiKoodit(), "Maija", "040");
     asiakas.kutsu(Vero::osoite(Vero::TESTI, Vero::FILE_VAT_RETURN), sanoma, "valtuutus-token", false,
-                  [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
+        [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
     QTRY_VERIFY_WITH_TIMEOUT(valmis, 5000);
 
     QVERIFY(tulos.ok());
@@ -871,8 +877,8 @@ void VeroTesti::client_httpVirheKulkeeVastauksena()
 
     bool valmis = false;
     Vero::Vastaus tulos;
-    asiakas.kutsu(Vero::osoite(Vero::TESTI, Vero::GET_VAT_PERIODS), QVariantMap{{"BusinessId", "1234567-1"}},
-                  QString(), false, [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
+    asiakas.kutsu(Vero::osoite(Vero::TESTI, Vero::GET_VAT_PERIODS), QVariantMap { { "BusinessId", "1234567-1" } },
+        QString(), false, [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
     QTRY_VERIFY_WITH_TIMEOUT(valmis, 5000);
 
     QVERIFY(!tulos.ok());
@@ -889,15 +895,15 @@ void VeroTesti::client_katkennutVastausEiOleOnnistunut()
     Palvelin palvelin;
     QVERIFY(palvelin.kaynnista());
     palvelin.katkaise = true;
-    palvelin.vastaus = R"({"Result":"ok")";     // Katkennut JSON
+    palvelin.vastaus = R"({"Result":"ok")"; // Katkennut JSON
 
     VeroClient asiakas;
     asiakas.asetaTestipalvelin(palvelin.osoite());
 
     bool valmis = false;
     Vero::Vastaus tulos;
-    asiakas.kutsu(Vero::osoite(Vero::TESTI, Vero::FILE_VAT_RETURN), QVariantMap{{"BusinessId", "1234567-1"}},
-                  "token", false, [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
+    asiakas.kutsu(Vero::osoite(Vero::TESTI, Vero::FILE_VAT_RETURN), QVariantMap { { "BusinessId", "1234567-1" } },
+        "token", false, [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
     QTRY_VERIFY_WITH_TIMEOUT(valmis, 10000);
 
     QCOMPARE(tulos.http, 200);
@@ -915,7 +921,7 @@ void VeroTesti::client_verkkovirheEiOleHttpVastaus()
     bool valmis = false;
     Vero::Vastaus tulos;
     asiakas.kutsu(Vero::osoite(Vero::TESTI, Vero::LIST_LETTERS), QVariantMap(), QString(), false,
-                  [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
+        [&](const Vero::Vastaus& vastaus) { tulos = vastaus; valmis = true; });
     QTRY_VERIFY_WITH_TIMEOUT(valmis, 10000);
 
     QVERIFY(!tulos.ok());

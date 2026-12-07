@@ -21,11 +21,9 @@
 #include <QObject>
 #include <QSet>
 
-class TilivalintaDialogiFiltteri : public QSortFilterProxyModel
-{
+class TilivalintaDialogiFiltteri : public QSortFilterProxyModel {
     Q_OBJECT
 public:
-
     enum Suodatus {
         KAIKKI = 0,
         KAYTOSSA = 1,
@@ -56,8 +54,6 @@ private:
     bool otsikot_ = true;
 
     QSet<int> suodatusSet_;
-
-
 };
 
 #endif // TILIVALINTADIALOGIFILTTERI_H

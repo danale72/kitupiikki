@@ -26,16 +26,16 @@
 #include "validator/viitevalidator.h"
 #include "vakioviitemodel.h"
 
-VakioViiteDlg::VakioViiteDlg(VakioViiteModel *model, QWidget *parent) :
-    QDialog(parent),
-    model_(model),
-    ui(new Ui::VakioViiteDlg)
+VakioViiteDlg::VakioViiteDlg(VakioViiteModel* model, QWidget* parent)
+    : QDialog(parent)
+    , model_(model)
+    , ui(new Ui::VakioViiteDlg)
 {
     ui->setupUi(this);
 
     ui->tiliEdit->suodataTyypilla("C.*");
     ui->kohdennusCombo->valitseNaytettavat(KohdennusProxyModel::KOHDENNUKSET_PROJEKTIT);
-    connect( ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("laskutus/vakioviitteet/");} );
+    connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("laskutus/vakioviitteet/"); });
     ui->viiteEdit->setValidator(new QRegularExpressionValidator(QRegularExpression("^[1-9]\\d{3,6}")));
 
     ui->varoKuva->hide();
@@ -44,7 +44,7 @@ VakioViiteDlg::VakioViiteDlg(VakioViiteModel *model, QWidget *parent) :
     bool onkoKohdennuksia = kp()->kohdennukset()->kohdennuksia();
     ui->kohdennusLabel->setVisible(onkoKohdennuksia);
     ui->kohdennusCombo->setVisible(onkoKohdennuksia);
-    ui->kohdennusCombo->suodataValilla( kp()->paivamaara().addYears(-1), kp()->paivamaara() );
+    ui->kohdennusCombo->suodataValilla(kp()->paivamaara().addYears(-1), kp()->paivamaara());
 }
 
 VakioViiteDlg::~VakioViiteDlg()
@@ -52,8 +52,8 @@ VakioViiteDlg::~VakioViiteDlg()
     delete ui;
 }
 
-void VakioViiteDlg::muokkaa(const QVariantMap &map)
-{    
+void VakioViiteDlg::muokkaa(const QVariantMap& map)
+{
     ui->viiteEdit->setText(map.value("viite").toString());
     ui->viiteEdit->setReadOnly(true);
     ui->numerointiGroup->setVisible(false);
@@ -67,17 +67,16 @@ void VakioViiteDlg::muokkaa(const QVariantMap &map)
 void VakioViiteDlg::uusi()
 {
     ui->kohdennusCombo->setCurrentIndex(
-                ui->kohdennusCombo->findData(0, KohdennusModel::IdRooli));
+        ui->kohdennusCombo->findData(0, KohdennusModel::IdRooli));
     ui->tiliEdit->valitseTiliNumerolla(kp()->asetukset()->luku("OletusMyyntitili"));
     ui->viiteEdit->setText(model_->seuraava());
 
-    ui->valitseRadio->setChecked( kp()->settings()->value("NumeroiVakioviiteItse").toBool() );
-    ui->viiteEdit->setEnabled( ui->valitseRadio->isChecked() );
+    ui->valitseRadio->setChecked(kp()->settings()->value("NumeroiVakioviiteItse").toBool());
+    ui->viiteEdit->setEnabled(ui->valitseRadio->isChecked());
 
-
-    connect( ui->viiteEdit, &QLineEdit::textChanged, this, &VakioViiteDlg::tarkasta );
-    connect( ui->valitseRadio, &QRadioButton::toggled, ui->viiteEdit, &QLineEdit::setEnabled);
-    connect( ui->valitseRadio, &QRadioButton::toggled, this, &VakioViiteDlg::tarkasta);
+    connect(ui->viiteEdit, &QLineEdit::textChanged, this, &VakioViiteDlg::tarkasta);
+    connect(ui->valitseRadio, &QRadioButton::toggled, ui->viiteEdit, &QLineEdit::setEnabled);
+    connect(ui->valitseRadio, &QRadioButton::toggled, this, &VakioViiteDlg::tarkasta);
 
     exec();
 }
@@ -86,10 +85,7 @@ void VakioViiteDlg::tarkasta()
 {
     bool onkoviitejo = model_->onkoViitetta(ui->viiteEdit->text());
 
-    bool kelpo =
-            ui->seuraavaRadio->isChecked() || (
-            ViiteValidator::kelpaako(ui->viiteEdit->text()) &&
-            !onkoviitejo );
+    bool kelpo = ui->seuraavaRadio->isChecked() || (ViiteValidator::kelpaako(ui->viiteEdit->text()) && !onkoviitejo);
 
     bool varoita = ui->valitseRadio->isChecked() && onkoviitejo;
     ui->varoKuva->setVisible(varoita);
@@ -106,12 +102,11 @@ void VakioViiteDlg::accept()
     map.insert("tili", ui->tiliEdit->valittuTilinumero());
     map.insert("kohdennus", ui->kohdennusCombo->kohdennus());
 
-    KpKysely *kysely = ui->valitseRadio->isChecked() || !ui->numerointiGroup->isVisible() ? kpk(QString("/vakioviitteet/%1").arg(ui->viiteEdit->text()), KpKysely::PUT) :
-                                                    kpk("/vakioviitteet", KpKysely::POST);
-    connect( kysely, &KpKysely::vastaus, this, &VakioViiteDlg::tallennettu );
+    KpKysely* kysely = ui->valitseRadio->isChecked() || !ui->numerointiGroup->isVisible() ? kpk(QString("/vakioviitteet/%1").arg(ui->viiteEdit->text()), KpKysely::PUT) : kpk("/vakioviitteet", KpKysely::POST);
+    connect(kysely, &KpKysely::vastaus, this, &VakioViiteDlg::tallennettu);
     kysely->kysy(map);
 
-    if(ui->numerointiGroup->isVisible())
+    if (ui->numerointiGroup->isVisible())
         kp()->settings()->setValue("NumeroiVakioviiteItse", ui->valitseRadio->isChecked());
 }
 

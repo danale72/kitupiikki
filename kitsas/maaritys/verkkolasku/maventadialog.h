@@ -20,14 +20,13 @@
 #include <QDialog>
 
 namespace Ui {
-    class MaventaDialog;
+class MaventaDialog;
 };
 
-class MaventaDialog : public QDialog
-{
+class MaventaDialog : public QDialog {
     Q_OBJECT
 public:
-    MaventaDialog(QWidget *parent = nullptr);
+    MaventaDialog(QWidget* parent = nullptr);
 
     void accept() override;
     void lataa(const QVariantMap& data);
@@ -42,7 +41,7 @@ private:
     void virhe(int koodi);
     void muokattu();
 
-    Ui::MaventaDialog *ui;
+    Ui::MaventaDialog* ui;
 };
 
 #endif // MAVENTADIALOG_H

@@ -3,11 +3,10 @@
 
 #include "laatijanraportti.h"
 
-class LaatijanMyynti : public LaatijanRaportti
-{
+class LaatijanMyynti : public LaatijanRaportti {
     Q_OBJECT
 public:
-    LaatijanMyynti(RaportinLaatija *laatija, const RaporttiValinnat& valinnat);
+    LaatijanMyynti(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
 
     void laadi() override;
 

@@ -21,14 +21,13 @@
 
 class QSortFilterProxyModel;
 
-class TiliCombo : public QComboBox
-{
+class TiliCombo : public QComboBox {
     Q_OBJECT
 public:
-    TiliCombo(QWidget *parent = nullptr);
+    TiliCombo(QWidget* parent = nullptr);
 
-    QSortFilterProxyModel *proxyTyyppi_;
-    QSortFilterProxyModel *proxyTila_;
+    QSortFilterProxyModel* proxyTyyppi_;
+    QSortFilterProxyModel* proxyTila_;
 
     void suodataTyypilla(const QString& regexp, bool naytaKaikki = false);
 

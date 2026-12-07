@@ -20,15 +20,14 @@
 #include "../sqliteroute.h"
 #include "db/tilikausi.h"
 
-class TilikaudetRoute : public SQLiteRoute
-{
+class TilikaudetRoute : public SQLiteRoute {
 public:
-    TilikaudetRoute(SqlModel *model);
+    TilikaudetRoute(SqlModel* model);
 
-    QVariant get(const QString &polku, const QUrlQuery &urlquery = QUrlQuery()) override;
-    QVariant put(const QString &polku, const QVariant &data) override;
-    QVariant doDelete(const QString &polku) override;
-    QVariant post(const QString &polku, const QVariant &data) override;
+    QVariant get(const QString& polku, const QUrlQuery& urlquery = QUrlQuery()) override;
+    QVariant put(const QString& polku, const QVariant& data) override;
+    QVariant doDelete(const QString& polku) override;
+    QVariant post(const QString& polku, const QVariant& data) override;
 
 protected:
     QVariant laskelma(const Tilikausi& kausi);

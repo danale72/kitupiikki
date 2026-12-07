@@ -19,7 +19,7 @@
 #include "db/kirjanpito.h"
 #include "pilvi/pilvimodel.h"
 
-PlanModel::PlanModel(QObject *parent)
+PlanModel::PlanModel(QObject* parent)
     : QAbstractTableModel(parent)
 
 {
@@ -28,11 +28,11 @@ PlanModel::PlanModel(QObject *parent)
 
 QVariant PlanModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( orientation == Qt::Horizontal && role == Qt::DisplayRole)
-    {
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
 
         switch (section) {
-            case NIMI: return tr("Paketti");
+        case NIMI:
+            return tr("Paketti");
         case HINTA:
             return tr("Hinta");
         }
@@ -40,7 +40,7 @@ QVariant PlanModel::headerData(int section, Qt::Orientation orientation, int rol
     return QVariant();
 }
 
-int PlanModel::rowCount(const QModelIndex &parent) const
+int PlanModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -48,7 +48,7 @@ int PlanModel::rowCount(const QModelIndex &parent) const
     return plans_.count();
 }
 
-int PlanModel::columnCount(const QModelIndex &parent) const
+int PlanModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -56,75 +56,72 @@ int PlanModel::columnCount(const QModelIndex &parent) const
     return 2;
 }
 
-QVariant PlanModel::data(const QModelIndex &index, int role) const
+QVariant PlanModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
     QVariantMap map = plans_.at(index.row()).toMap();
 
-    if( role == Qt::DisplayRole) {
+    if (role == Qt::DisplayRole) {
 
         switch (index.column()) {
-        case NIMI: return map.value("planname").toString() + "\n" +
-                    map.value("info").toString();
+        case NIMI:
+            return map.value("planname").toString() + "\n" + map.value("info").toString();
         case HINTA:
-            if( puolivuosittain_ )
+            if (puolivuosittain_)
                 return tr("%L1 € / 6 kk")
-                        .arg( map.value("annually").toDouble() / 2,0,'f',2 );
+                    .arg(map.value("annually").toDouble() / 2, 0, 'f', 2);
             else
                 return tr("%L1 € / vuosi")
-                        .arg( map.value("annually").toDouble(),0,'f',2 );
+                    .arg(map.value("annually").toDouble(), 0, 'f', 2);
         }
     }
 
-    else if( role == PlanRooli)
+    else if (role == PlanRooli)
         return map.value("planid");
-    else if( role == HintaRooli)
+    else if (role == HintaRooli)
         return puolivuosittain_ ? map.value("annually").toDouble() / 2.0 : map.value("annually");
-    else if( role == NimiRooli)
+    else if (role == NimiRooli)
         return map.value("planname");
-    else if( role == PilviaRooli)
+    else if (role == PilviaRooli)
         return map.value("clouds");
-    else if( role == LisaPilviHinta)
+    else if (role == LisaPilviHinta)
         return puolivuosittain_ ? map.value("extraprice").toDouble() / 2.0 : map.value("extraprice");
-    else if( role == InfoRooli)
+    else if (role == InfoRooli)
         return map.value("info");
-    else if( role == LisaPilviKkHinta)
+    else if (role == LisaPilviKkHinta)
         return map.value("extramonthly");
-
-
 
     return QVariant();
 }
 
-Qt::ItemFlags PlanModel::flags(const QModelIndex &/*index*/) const
+Qt::ItemFlags PlanModel::flags(const QModelIndex& /*index*/) const
 {
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
 int PlanModel::rowForPlan(int plan) const
 {
-    for(int i=0; i < rowCount(); i++) {
+    for (int i = 0; i < rowCount(); i++) {
         QVariantMap map = plans_.at(i).toMap();
-        if( map.value("planid").toInt() == plan)
+        if (map.value("planid").toInt() == plan)
             return i;
     }
     return -1;
 }
 
-void PlanModel::alusta(const QVariantList &plans, bool puolivuosittain)
+void PlanModel::alusta(const QVariantList& plans, bool puolivuosittain)
 {
     beginResetModel();
     plans_ = plans;
-    puolivuosittain_ =puolivuosittain;
+    puolivuosittain_ = puolivuosittain;
     endResetModel();
 }
-
 
 void PlanModel::naytaPuolivuosittain(bool puolivuosittain)
 {
     puolivuosittain_ = puolivuosittain;
-    emit dataChanged( index(0, HINTA),
-                      index(rowCount()-1, HINTA));
+    emit dataChanged(index(0, HINTA),
+        index(rowCount() - 1, HINTA));
 }

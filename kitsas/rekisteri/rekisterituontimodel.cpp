@@ -22,15 +22,15 @@
 #include "rekisteri/postinumerot.h"
 #include "asiakastoimittajadlg.h"
 
-RekisteriTuontiModel::RekisteriTuontiModel(QObject *parent)
+RekisteriTuontiModel::RekisteriTuontiModel(QObject* parent)
     : QAbstractTableModel(parent)
 {
 }
 
 QVariant RekisteriTuontiModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if( orientation == Qt::Horizontal && role == Qt::DisplayRole) {
-        if( section == MALLI)
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
+        if (section == MALLI)
             return tr("Sarake");
         else
             return tr("Tuonti");
@@ -38,8 +38,7 @@ QVariant RekisteriTuontiModel::headerData(int section, Qt::Orientation orientati
     return QVariant();
 }
 
-
-int RekisteriTuontiModel::rowCount(const QModelIndex &parent) const
+int RekisteriTuontiModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -47,7 +46,7 @@ int RekisteriTuontiModel::rowCount(const QModelIndex &parent) const
     return csv_.value(0).count();
 }
 
-int RekisteriTuontiModel::columnCount(const QModelIndex &parent) const
+int RekisteriTuontiModel::columnCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
@@ -55,28 +54,28 @@ int RekisteriTuontiModel::columnCount(const QModelIndex &parent) const
     return 2;
 }
 
-QVariant RekisteriTuontiModel::data(const QModelIndex &index, int role) const
+QVariant RekisteriTuontiModel::data(const QModelIndex& index, int role) const
 {
     if (!index.isValid())
         return QVariant();
 
-    if( role == Qt::DisplayRole) {
-        if( index.column() == MALLI ) {
+    if (role == Qt::DisplayRole) {
+        if (index.column() == MALLI) {
             return csv_.value(0).value(index.row());
         } else {
             return otsikkoTekstini(sarakkeet_.value(index.row()));
         }
-    } else if( role == Qt::EditRole) {
+    } else if (role == Qt::EditRole) {
         return sarakkeet_.value(index.row());
     }
 
     return QVariant();
 }
 
-bool RekisteriTuontiModel::setData(const QModelIndex &index, const QVariant &value, int role)
+bool RekisteriTuontiModel::setData(const QModelIndex& index, const QVariant& value, int role)
 {
     if (data(index, role) != value) {
-        if( role == Qt::EditRole) {
+        if (role == Qt::EditRole) {
             sarakkeet_[index.row()] = value.toInt();
             emit dataChanged(index, index, QVector<int>() << role);
             return true;
@@ -85,12 +84,12 @@ bool RekisteriTuontiModel::setData(const QModelIndex &index, const QVariant &val
     return false;
 }
 
-Qt::ItemFlags RekisteriTuontiModel::flags(const QModelIndex &index) const
+Qt::ItemFlags RekisteriTuontiModel::flags(const QModelIndex& index) const
 {
     if (!index.isValid())
         return Qt::NoItemFlags;
 
-    if(index.column() == MUOTO)
+    if (index.column() == MUOTO)
         return Qt::ItemIsEditable | Qt::ItemIsEnabled;
 
     return Qt::ItemIsEnabled;
@@ -99,54 +98,68 @@ Qt::ItemFlags RekisteriTuontiModel::flags(const QModelIndex &index) const
 QString RekisteriTuontiModel::otsikkoTeksti(int sarake)
 {
     switch (sarake) {
-        case NIMI: return tr("Nimi");
-        case LAHIOSOITE: return tr("Lähiosoite");
-        case POSTINUMERO: return tr("Postinumero");
-        case KAUPUNKI: return tr("Kaupunki");
-        case POSTIOSOITE: return tr("Postiosoite");
-        case SAHKOPOSTI: return tr("Sähköposti");
-        case PUHELIN: return tr("Puhelin");
-        case YTUNNUS: return tr("Y-tunnus");
-        case VERKKOLASKUOSOITE: return tr("Verkkolaskuosoite");
-        case VERKKOLASKUVALITTAJA: return tr("Verkkolaskuvälittäjä");
-        case MAA: return tr("Maa");
-        case KIELI: return tr("Kieli");
-        case LISATIETO: return tr("Lisätieto");
-    default: return QString();
+    case NIMI:
+        return tr("Nimi");
+    case LAHIOSOITE:
+        return tr("Lähiosoite");
+    case POSTINUMERO:
+        return tr("Postinumero");
+    case KAUPUNKI:
+        return tr("Kaupunki");
+    case POSTIOSOITE:
+        return tr("Postiosoite");
+    case SAHKOPOSTI:
+        return tr("Sähköposti");
+    case PUHELIN:
+        return tr("Puhelin");
+    case YTUNNUS:
+        return tr("Y-tunnus");
+    case VERKKOLASKUOSOITE:
+        return tr("Verkkolaskuosoite");
+    case VERKKOLASKUVALITTAJA:
+        return tr("Verkkolaskuvälittäjä");
+    case MAA:
+        return tr("Maa");
+    case KIELI:
+        return tr("Kieli");
+    case LISATIETO:
+        return tr("Lisätieto");
+    default:
+        return QString();
     }
 }
 
-int RekisteriTuontiModel::lataaCsv(const QString &tiedostonnimi)
+int RekisteriTuontiModel::lataaCsv(const QString& tiedostonnimi)
 {
-     QFile tiedosto(tiedostonnimi);
-     if( !tiedosto.open(QIODevice::ReadOnly))
-         return 0;
+    QFile tiedosto(tiedostonnimi);
+    if (!tiedosto.open(QIODevice::ReadOnly))
+        return 0;
 
-     beginResetModel();
-     csv_ = Tuonti::CsvTuonti::csvListana(tiedosto.readAll());
-     if( !csv_.isEmpty()) {
-         sarakkeet_.resize(csv_.value(0).count());
-         arvaaSarakkeet();
-     }
+    beginResetModel();
+    csv_ = Tuonti::CsvTuonti::csvListana(tiedosto.readAll());
+    if (!csv_.isEmpty()) {
+        sarakkeet_.resize(csv_.value(0).count());
+        arvaaSarakkeet();
+    }
 
-     endResetModel();
-     return csv_.count();
+    endResetModel();
+    return csv_.count();
 }
 
 QVariantList RekisteriTuontiModel::lista() const
 {
     QVariantList lista;
-    for(int r=otsikkorivi_ ? 1 : 0 ; r < csv_.count(); r++) {
+    for (int r = otsikkorivi_ ? 1 : 0; r < csv_.count(); r++) {
         QVariantMap map;
         QStringList rivi = csv_.value(r);
 
-        for(int i=0; i < rivi.count(); i++) {
+        for (int i = 0; i < rivi.count(); i++) {
             QString txt = rivi.value(i);
             int tyyppi = sarakkeet_.value(i);
 
             switch (tyyppi) {
             case NIMI:
-                if( map.contains("nimi"))
+                if (map.contains("nimi"))
                     map.insert("nimi", map.value("nimi").toString() + " " + txt);
                 else
                     map.insert("nimi", txt);
@@ -189,9 +202,8 @@ QVariantList RekisteriTuontiModel::lista() const
                 map.insert("alvtunnus", AsiakasToimittajaDlg::yToAlv(txt));
                 break;
             }
-
         }
-        if( map.contains("postinumero") && !map.contains("kaupunki")) {
+        if (map.contains("postinumero") && !map.contains("kaupunki")) {
             map.insert("kaupunki", Postinumerot::toimipaikka(map.value("postinumero").toString()));
         }
 
@@ -203,7 +215,7 @@ QVariantList RekisteriTuontiModel::lista() const
 
 void RekisteriTuontiModel::asetaOtsikkorivi(bool otsikkorivi)
 {
-    if( otsikkorivi != otsikkorivi_) {
+    if (otsikkorivi != otsikkorivi_) {
         beginResetModel();
         otsikkorivi_ = otsikkorivi;
         endResetModel();
@@ -211,40 +223,38 @@ void RekisteriTuontiModel::asetaOtsikkorivi(bool otsikkorivi)
     }
 }
 
-
 void RekisteriTuontiModel::arvaaSarakkeet()
 {
     // Yritetään ensin löytää otsikkoja
     bool otsikkoja = false;
     QStringList rivi = csv_.value(0);
 
-    for(int i=0; i < rivi.count(); i++) {
+    for (int i = 0; i < rivi.count(); i++) {
         QString txt = rivi.value(i);
-        if( txt.contains("nimi", Qt::CaseInsensitive)) {
+        if (txt.contains("nimi", Qt::CaseInsensitive)) {
             sarakkeet_[i] = NIMI;
             otsikkoja = true;
-        } else if( txt.contains("postiosoite", Qt::CaseInsensitive)) {
+        } else if (txt.contains("postiosoite", Qt::CaseInsensitive)) {
             sarakkeet_[i] = POSTIOSOITE;
             otsikkoja = true;
-        } else if( txt.contains("osoite", Qt::CaseInsensitive)) {
+        } else if (txt.contains("osoite", Qt::CaseInsensitive)) {
             sarakkeet_[i] = LAHIOSOITE;
             otsikkoja = true;
-        } else if( txt.contains("postinumero", Qt::CaseInsensitive)) {
+        } else if (txt.contains("postinumero", Qt::CaseInsensitive)) {
             sarakkeet_[i] = POSTINUMERO;
             otsikkoja = true;
-        } else if( txt.contains("toimipaikka", Qt::CaseInsensitive)) {
+        } else if (txt.contains("toimipaikka", Qt::CaseInsensitive)) {
             sarakkeet_[i] = KAUPUNKI;
             otsikkoja = true;
-        } else if( txt.contains("puhelin", Qt::CaseInsensitive)) {
+        } else if (txt.contains("puhelin", Qt::CaseInsensitive)) {
             sarakkeet_[i] = PUHELIN;
             otsikkoja = true;
-        } else if( txt.contains("email", Qt::CaseInsensitive) ||
-                   txt.contains("sähköposti", Qt::CaseInsensitive)) {
+        } else if (txt.contains("email", Qt::CaseInsensitive) || txt.contains("sähköposti", Qt::CaseInsensitive)) {
             sarakkeet_[i] = SAHKOPOSTI;
             otsikkoja = true;
         }
     }
-    if( otsikkoja ) {
+    if (otsikkoja) {
         asetaOtsikkorivi(true);
         return;
     }
@@ -253,16 +263,16 @@ void RekisteriTuontiModel::arvaaSarakkeet()
     QRegularExpression postiRe(R"(^\d{5}\s\S+)");
     QRegularExpression ytunnusRe(R"(^\d{7}-\d$)");
 
-    for( int i=0; i < rivi.count(); i++) {
+    for (int i = 0; i < rivi.count(); i++) {
         QString txt = rivi.value(i);
 
-        if(emailRe.match(txt).hasMatch())
+        if (emailRe.match(txt).hasMatch())
             sarakkeet_[i] = SAHKOPOSTI;
-        else if( nroRe.match(txt).hasMatch())
+        else if (nroRe.match(txt).hasMatch())
             sarakkeet_[i] = POSTINUMERO;
-        else if( ytunnusRe.match(txt).hasMatch())
+        else if (ytunnusRe.match(txt).hasMatch())
             sarakkeet_[i] = YTUNNUS;
-        else if( postiRe.match(txt).hasMatch())
+        else if (postiRe.match(txt).hasMatch())
             sarakkeet_[i] = POSTIOSOITE;
     }
 }

@@ -23,13 +23,18 @@
 
 class TilioteModel;
 
-class TilioteRivi
-{
+class TilioteRivi {
 public:
     virtual ~TilioteRivi();
 
     enum Sarakkeet {
-        PVM, SAAJAMAKSAJA, SELITE, TILI, ALV, KOHDENNUS, EURO
+        PVM,
+        SAAJAMAKSAJA,
+        SELITE,
+        TILI,
+        ALV,
+        KOHDENNUS,
+        EURO
     };
 
     enum {
@@ -43,16 +48,14 @@ public:
         TiliRooli = Qt::UserRole + 8,
     };
 
-
     TilioteRivi();
     TilioteRivi(TilioteModel* model);
 
-    int lisaysIndeksi() const { return lisaysIndeksi_;}
+    int lisaysIndeksi() const { return lisaysIndeksi_; }
     virtual void asetaLisaysIndeksi(const int indeksi);
 
 protected:
-    TilioteModel* model() const { return model_;}
-
+    TilioteModel* model() const { return model_; }
 
 private:
     TilioteModel* model_ = nullptr;

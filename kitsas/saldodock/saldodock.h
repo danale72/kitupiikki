@@ -24,14 +24,15 @@ class QTableView;
 class QToolButton;
 class QSortFilterProxyModel;
 
-class SaldoDock : public QDockWidget
-{
+class SaldoDock : public QDockWidget {
     Q_OBJECT
 
 public:
     static SaldoDock* dock();
 
-    enum { RAHAVARAT, SUOSIKIT, KAIKKI };
+    enum { RAHAVARAT,
+        SUOSIKIT,
+        KAIKKI };
     void alusta();
 
 private:
@@ -46,11 +47,11 @@ private:
     QTableView* view_;
     SaldoModel* model_;
 
-    QToolButton *rahavarat_;
-    QToolButton *suosikit_;
-    QToolButton *kaikki_;
+    QToolButton* rahavarat_;
+    QToolButton* suosikit_;
+    QToolButton* kaikki_;
 
-    QSortFilterProxyModel *proxy_;
+    QSortFilterProxyModel* proxy_;
 
     static SaldoDock* instanssi__;
 };

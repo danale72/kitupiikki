@@ -21,26 +21,26 @@
 
 #include "viitenumero.h"
 
-LaskuProxyModel::LaskuProxyModel(QObject *parent) :
-    QSortFilterProxyModel(parent)
+LaskuProxyModel::LaskuProxyModel(QObject* parent)
+    : QSortFilterProxyModel(parent)
 {
     setSortRole(Qt::EditRole);
 }
 
-void LaskuProxyModel::suodataNumerolla(const QString &numero)
+void LaskuProxyModel::suodataNumerolla(const QString& numero)
 {
     numero_ = numero;
     invalidateFilter();
 }
 
-void LaskuProxyModel::suodataTekstilla(const QString &teksti)
+void LaskuProxyModel::suodataTekstilla(const QString& teksti)
 {
     teksti_ = teksti;
     kumppani_ = 0;
     invalidateFilter();
 }
 
-void LaskuProxyModel::suodataViittella(const QString &viite)
+void LaskuProxyModel::suodataViittella(const QString& viite)
 {
     viite_ = viite;
     invalidateFilter();
@@ -73,40 +73,36 @@ void LaskuProxyModel::nollaaSuodatus()
     invalidateFilter();
 }
 
-bool LaskuProxyModel::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const
+bool LaskuProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const
 {
     QModelIndex idx = sourceModel()->index(source_row, 0, source_parent);
 
-    if( !teksti_.isEmpty()
-            && !idx.data(LaskuTauluModel::AsiakasToimittajaNimiRooli).toString().contains(teksti_, Qt::CaseInsensitive)
-            && !idx.data(LaskuTauluModel::OtsikkoRooli).toString().contains(teksti_, Qt::CaseInsensitive))
+    if (!teksti_.isEmpty()
+        && !idx.data(LaskuTauluModel::AsiakasToimittajaNimiRooli).toString().contains(teksti_, Qt::CaseInsensitive)
+        && !idx.data(LaskuTauluModel::OtsikkoRooli).toString().contains(teksti_, Qt::CaseInsensitive))
         return false;
 
-    if( kumppani_ && idx.data(LaskuTauluModel::AsiakasToimittajaIdRooli).toInt() != kumppani_)
+    if (kumppani_ && idx.data(LaskuTauluModel::AsiakasToimittajaIdRooli).toInt() != kumppani_)
         return false;
 
-    if( !numero_.isEmpty() &&
-            !idx.data(LaskuTauluModel::ViiteRooli).toString().contains(numero_, Qt::CaseInsensitive)    &&
-            !idx.data(LaskuTauluModel::NumeroRooli).toString().contains(numero_, Qt::CaseInsensitive))
+    if (!numero_.isEmpty() && !idx.data(LaskuTauluModel::ViiteRooli).toString().contains(numero_, Qt::CaseInsensitive) && !idx.data(LaskuTauluModel::NumeroRooli).toString().contains(numero_, Qt::CaseInsensitive))
         return false;
 
-    if( vainLaskut_ && !idx.data(LaskuTauluModel::OstoLaskutTieto).toBool()) {
+    if (vainLaskut_ && !idx.data(LaskuTauluModel::OstoLaskutTieto).toBool()) {
         int tyyppi = idx.data(LaskuTauluModel::TyyppiRooli).toInt();
-        if( tyyppi < TositeTyyppi::MYYNTILASKU || tyyppi > TositeTyyppi::MAKSUMUISTUTUS)
+        if (tyyppi < TositeTyyppi::MYYNTILASKU || tyyppi > TositeTyyppi::MAKSUMUISTUTUS)
             return false;
     }
 
     const QString& viiteNumero = idx.data(LaskuTauluModel::ViiteRooli).toString();
 
-    if( !viite_.isEmpty() &&
-         viiteNumero != viite_ )
+    if (!viite_.isEmpty() && viiteNumero != viite_)
         return false;
 
-    if( viitetyyppi_ ) {
-        ViiteNumero viite( viiteNumero );
-        if( viite.tyyppi() != viitetyyppi_ )
+    if (viitetyyppi_) {
+        ViiteNumero viite(viiteNumero);
+        if (viite.tyyppi() != viitetyyppi_)
             return false;
-
     }
 
     return true;

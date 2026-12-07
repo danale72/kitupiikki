@@ -37,26 +37,27 @@
 #include <QMenu>
 #include <QMessageBox>
 
-RivillinenLaskuDialogi::RivillinenLaskuDialogi(Tosite *tosite, QWidget *parent)
-    : YksittainenLaskuDialogi(tosite, parent), alv_(tosite->rivit())
+RivillinenLaskuDialogi::RivillinenLaskuDialogi(Tosite* tosite, QWidget* parent)
+    : YksittainenLaskuDialogi(tosite, parent)
+    , alv_(tosite->rivit())
 {
     alustaRiviTab();
     alustaRiviTyypit();
 
-    connect( tosite->rivit(), &TositeRivit::dataChanged, this, &RivillinenLaskuDialogi::paivitaSumma);
-    connect( tosite->rivit(), &TositeRivit::rowsInserted, this, &RivillinenLaskuDialogi::paivitaSumma);
-    connect( tosite->rivit(), &TositeRivit::rowsRemoved, this, &RivillinenLaskuDialogi::paivitaSumma);
-    connect( tosite->rivit(), &TositeRivit::modelReset, this, &RivillinenLaskuDialogi::paivitaSumma);
-    connect( ui->riviTyyppiCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &RivillinenLaskuDialogi::riviTyyppiVaihtui);
+    connect(tosite->rivit(), &TositeRivit::dataChanged, this, &RivillinenLaskuDialogi::paivitaSumma);
+    connect(tosite->rivit(), &TositeRivit::rowsInserted, this, &RivillinenLaskuDialogi::paivitaSumma);
+    connect(tosite->rivit(), &TositeRivit::rowsRemoved, this, &RivillinenLaskuDialogi::paivitaSumma);
+    connect(tosite->rivit(), &TositeRivit::modelReset, this, &RivillinenLaskuDialogi::paivitaSumma);
+    connect(ui->riviTyyppiCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &RivillinenLaskuDialogi::riviTyyppiVaihtui);
 
-    connect( ui->rivitView->selectionModel(), &QItemSelectionModel::currentRowChanged , this, &RivillinenLaskuDialogi::paivitaRiviNapit);
+    connect(ui->rivitView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &RivillinenLaskuDialogi::paivitaRiviNapit);
 
-    connect( ui->uusiRiviNappi, &QPushButton::clicked, this, &RivillinenLaskuDialogi::uusiRivi);
-    connect( ui->riviLisatiedotNappi, &QPushButton::clicked, this, &RivillinenLaskuDialogi::rivinLisaTiedot);
+    connect(ui->uusiRiviNappi, &QPushButton::clicked, this, &RivillinenLaskuDialogi::uusiRivi);
+    connect(ui->riviLisatiedotNappi, &QPushButton::clicked, this, &RivillinenLaskuDialogi::rivinLisaTiedot);
 
-    ui->tabWidget->removeTab( ui->tabWidget->indexOf( ui->tabWidget->findChild<QWidget*>("maksumuistutus") ) );
+    ui->tabWidget->removeTab(ui->tabWidget->indexOf(ui->tabWidget->findChild<QWidget*>("maksumuistutus")));
 
-    tosite->rivit()->lisaaRivi( tosite->laskupvm() );
+    tosite->rivit()->lisaaRivi(tosite->laskupvm());
     paivitaRiviNapit();
     paivitaSumma();
 }
@@ -65,9 +66,9 @@ LaskuAlvCombo::AsiakasVeroLaji RivillinenLaskuDialogi::asiakasverolaji() const
 {
     const QString& alvtunnus = asiakkaanAlvTunnus();
 
-    if( alvtunnus.isEmpty())
-        return LaskuAlvCombo::YKSITYINEN ;
-    else if( alvtunnus.startsWith("FI"))
+    if (alvtunnus.isEmpty())
+        return LaskuAlvCombo::YKSITYINEN;
+    else if (alvtunnus.startsWith("FI"))
         return LaskuAlvCombo::KOTIMAA;
     else
         return LaskuAlvCombo::EU;
@@ -76,14 +77,13 @@ LaskuAlvCombo::AsiakasVeroLaji RivillinenLaskuDialogi::asiakasverolaji() const
 Lasku::Rivityyppi RivillinenLaskuDialogi::rivityyppi() const
 {
     int tyyppi = ui->riviTyyppiCombo->currentData().toInt();
-    if( tyyppi == Lasku::NETTORIVIT)
+    if (tyyppi == Lasku::NETTORIVIT)
         return Lasku::NETTORIVIT;
-    else if( tyyppi == Lasku::PITKATRIVIT)
+    else if (tyyppi == Lasku::PITKATRIVIT)
         return Lasku::PITKATRIVIT;
     else
         return Lasku::BRUTTORIVIT;
 }
-
 
 void RivillinenLaskuDialogi::tuotteidenKonteksiValikko(QPoint pos)
 {
@@ -91,49 +91,49 @@ void RivillinenLaskuDialogi::tuotteidenKonteksiValikko(QPoint pos)
     int tuoteid = index.data(TuoteModel::IdRooli).toInt();
     QVariantMap tuoteMap = index.data(TuoteModel::MapRooli).toMap();
 
-    QMenu *menu = new QMenu(this);
+    QMenu* menu = new QMenu(this);
     menu->addAction(QIcon(":/pic/muokkaa.png"), tr("Muokkaa"), [this, tuoteMap] {
         TuoteDialogi* dlg = new TuoteDialogi(this);
-        dlg->muokkaa( tuoteMap );
+        dlg->muokkaa(tuoteMap);
     });
     menu->addAction(QIcon(":/pic/refresh.png"), tr("Päivitä luettelo"), [] {
         kp()->tuotteet()->lataa();
     });
-    if( tuoteid )
-        menu->popup( ui->tuoteView->viewport()->mapToGlobal(pos));
+    if (tuoteid)
+        menu->popup(ui->tuoteView->viewport()->mapToGlobal(pos));
 }
 
 void RivillinenLaskuDialogi::uusiRivi()
 {
     TositeRivi rivi;
-    rivi.setTili( kp()->asetukset()->luku(AsetusModel::OletusMyyntitili) );
-    if( kp()->asetukset()->onko(AsetusModel::AlvVelvollinen) ) {
+    rivi.setTili(kp()->asetukset()->luku(AsetusModel::OletusMyyntitili));
+    if (kp()->asetukset()->onko(AsetusModel::AlvVelvollinen)) {
         rivi.setAlvKoodi(AlvKoodi::MYYNNIT_NETTO);
         rivi.setAlvProsentti(yleinenAlv(ui->toimitusDate->date()));
     }
 
     LaskuRiviDialogi dlg(this);
     dlg.lataa(rivi, ui->laskuPvm->date(), asiakasverolaji(),
-              maksutapa() == Lasku::ENNAKKOLASKU, kp());
-    if( dlg.exec() == QDialog::Accepted ) {
+        maksutapa() == Lasku::ENNAKKOLASKU, kp());
+    if (dlg.exec() == QDialog::Accepted) {
         tosite()->rivit()->lisaaRivi(dlg.rivi());
     }
 }
 
 void RivillinenLaskuDialogi::rivinLisaTiedot()
 {
-    if( !ui->rivitView->currentIndex().isValid() )
+    if (!ui->rivitView->currentIndex().isValid())
         return;
 
     LaskuRiviDialogi dlg(this);
 
-    int riviIndeksi = ui->rivitView->currentIndex().row();    
+    int riviIndeksi = ui->rivitView->currentIndex().row();
 
-    const TositeRivi& rivi = tosite()->rivit()->rivi( riviIndeksi );
-    dlg.lataa( rivi, ui->laskuPvm->date(), asiakasverolaji(),
-               maksutapa() == Lasku::ENNAKKOLASKU, kp() );
+    const TositeRivi& rivi = tosite()->rivit()->rivi(riviIndeksi);
+    dlg.lataa(rivi, ui->laskuPvm->date(), asiakasverolaji(),
+        maksutapa() == Lasku::ENNAKKOLASKU, kp());
 
-    if( dlg.exec() == QDialog::Accepted) {
+    if (dlg.exec() == QDialog::Accepted) {
         tosite()->rivit()->asetaRivi(riviIndeksi, dlg.rivi());
         tarkastaJakso();
     }
@@ -143,22 +143,20 @@ void RivillinenLaskuDialogi::paivitaRiviNapit()
 {
     const QModelIndex& index = ui->rivitView->currentIndex();
 
-    ui->riviLisatiedotNappi->setEnabled( index.isValid() );
-    ui->poistaRiviNappi->setEnabled( index.isValid() );
+    ui->riviLisatiedotNappi->setEnabled(index.isValid());
+    ui->poistaRiviNappi->setEnabled(index.isValid());
 }
 
 void RivillinenLaskuDialogi::tositteelle()
 {
     KantaLaskuDialogi::tositteelle();
 
+    tosite()->lasku().setRiviTyyppi(rivityyppi());
 
-    tosite()->lasku().setRiviTyyppi( rivityyppi() );
-
-    alvTaulu()->asetaBruttoPeruste( ui->riviTyyppiCombo->currentData() !=  Lasku::NETTORIVIT );
+    alvTaulu()->asetaBruttoPeruste(ui->riviTyyppiCombo->currentData() != Lasku::NETTORIVIT);
     alvTaulu()->paivita();
-    tosite()->lasku().setSumma( alvTaulu()->brutto()  );
+    tosite()->lasku().setSumma(alvTaulu()->brutto());
 }
-
 
 void RivillinenLaskuDialogi::valmisteleTallennus()
 {
@@ -169,33 +167,29 @@ void RivillinenLaskuDialogi::valmisteleTallennus()
 bool RivillinenLaskuDialogi::tarkasta()
 {
     const QString& alvtunnus = ladattuAsiakas_.value("alvtunnus").toString();
-    const QDate& pvm = maksutapa() == Lasku::SUORITEPERUSTE ?
-                        ui->toimitusDate->date() :
-                        ui->laskuPvm->date();
+    const QDate& pvm = maksutapa() == Lasku::SUORITEPERUSTE ? ui->toimitusDate->date() : ui->laskuPvm->date();
     const bool alvVelvollinen = kp()->onkoAlvVelvollinen(pvm);
 
-    for(int c=0; c < tosite()->rivit()->rowCount(); c++) {
+    for (int c = 0; c < tosite()->rivit()->rowCount(); c++) {
         const TositeRivi& rivi = tosite()->rivit()->rivi(c);
-        if( !rivi.bruttoYhteensa() )
+        if (!rivi.bruttoYhteensa())
             continue;
-        if( !alvVelvollinen && rivi.alvkoodi() != AlvKoodi::EIALV ) {
+        if (!alvVelvollinen && rivi.alvkoodi() != AlvKoodi::EIALV) {
             QMessageBox::critical(this, tr("Ei arvonlisäverovelvollinen"),
-                                  tr("Arvonlisäveroa ei voi määrittää riville, koska "
-                                     "yritystäsi ei ole määritelty arvonlisäverovelvolliseksi."));
+                tr("Arvonlisäveroa ei voi määrittää riville, koska "
+                   "yritystäsi ei ole määritelty arvonlisäverovelvolliseksi."));
             return false;
         }
-        if( rivi.alvkoodi() == AlvKoodi::RAKENNUSPALVELU_MYYNTI && alvtunnus.isEmpty() ) {
+        if (rivi.alvkoodi() == AlvKoodi::RAKENNUSPALVELU_MYYNTI && alvtunnus.isEmpty()) {
             QMessageBox::critical(this, tr("Käänteinen arvonlisävero"),
-                                  tr("Rakennuspalveluiden myynti voidaan laskuttaa vain "
-                                     "yritykseltä, jolla on ALV-tunnus"));
+                tr("Rakennuspalveluiden myynti voidaan laskuttaa vain "
+                   "yritykseltä, jolla on ALV-tunnus"));
             return false;
         }
-        if( ( rivi.alvkoodi() == AlvKoodi::YHTEISOMYYNTI_PALVELUT ||
-              rivi.alvkoodi() == AlvKoodi::YHTEISOMYYNTI_TAVARAT) &&
-              (alvtunnus.isEmpty() || alvtunnus.startsWith("FI"))) {
+        if ((rivi.alvkoodi() == AlvKoodi::YHTEISOMYYNTI_PALVELUT || rivi.alvkoodi() == AlvKoodi::YHTEISOMYYNTI_TAVARAT) && (alvtunnus.isEmpty() || alvtunnus.startsWith("FI"))) {
             QMessageBox::critical(this, tr("Yhteisömyynti"),
-                                  tr("Yhteisömyynti voidaan laskuttaa vain "
-                                     "toiseen EU-maahan"));
+                tr("Yhteisömyynti voidaan laskuttaa vain "
+                   "toiseen EU-maahan"));
             return false;
         }
     }
@@ -205,23 +199,22 @@ bool RivillinenLaskuDialogi::tarkasta()
     return YksittainenLaskuDialogi::tarkasta();
 }
 
-void RivillinenLaskuDialogi::lisaaTuote(const QModelIndex &index)
+void RivillinenLaskuDialogi::lisaaTuote(const QModelIndex& index)
 {
-    tosite()->rivit()->lisaaTuote( index.data(TuoteModel::MapRooli).toMap(), "1",
-                                   ui->kieliCombo->currentData().toString().toLower(),
-                                   ui->toimitusDate->date() );
+    tosite()->rivit()->lisaaTuote(index.data(TuoteModel::MapRooli).toMap(), "1",
+        ui->kieliCombo->currentData().toString().toLower(),
+        ui->toimitusDate->date());
 }
 
-void RivillinenLaskuDialogi::vaihdaRivilajia(const QString &asiakkaanAlvTunnus)
+void RivillinenLaskuDialogi::vaihdaRivilajia(const QString& asiakkaanAlvTunnus)
 {
-    if( !asiakkaanAlvTunnus.isEmpty() &&
-        ui->riviTyyppiCombo->currentData().toInt() == Lasku::BRUTTORIVIT)
-        ui->riviTyyppiCombo->setCurrentIndex( ui->riviTyyppiCombo->findData(Lasku::NETTORIVIT) );
+    if (!asiakkaanAlvTunnus.isEmpty() && ui->riviTyyppiCombo->currentData().toInt() == Lasku::BRUTTORIVIT)
+        ui->riviTyyppiCombo->setCurrentIndex(ui->riviTyyppiCombo->findData(Lasku::NETTORIVIT));
 }
 
 void RivillinenLaskuDialogi::riviTyyppiVaihtui()
 {
-    tosite()->rivit()->asetaRivityyppi( rivityyppi() );
+    tosite()->rivit()->asetaRivityyppi(rivityyppi());
     paivitaSumma();
 }
 
@@ -230,24 +223,29 @@ void RivillinenLaskuDialogi::tarkastaJakso()
     QDate pienin = ui->toimitusDate->date();
     QDate isoin = ui->jaksoDate->date();
 
-    for(int i=0; i < tosite()->rivit()->rowCount(); i++) {
+    for (int i = 0; i < tosite()->rivit()->rowCount(); i++) {
         const TositeRivi& rivi = tosite()->rivit()->rivi(i);
-        if( rivi.jaksoAlkaa().isValid()) {
-            if( pienin.isNull() || rivi.jaksoAlkaa() < pienin) pienin = rivi.jaksoAlkaa();
-            if( isoin.isNull() || rivi.jaksoAlkaa() > isoin) isoin = rivi.jaksoAlkaa();
-            if( rivi.jaksoLoppuu().isValid()) {
-                if( rivi.jaksoLoppuu() > isoin) isoin = rivi.jaksoLoppuu();
+        if (rivi.jaksoAlkaa().isValid()) {
+            if (pienin.isNull() || rivi.jaksoAlkaa() < pienin)
+                pienin = rivi.jaksoAlkaa();
+            if (isoin.isNull() || rivi.jaksoAlkaa() > isoin)
+                isoin = rivi.jaksoAlkaa();
+            if (rivi.jaksoLoppuu().isValid()) {
+                if (rivi.jaksoLoppuu() > isoin)
+                    isoin = rivi.jaksoLoppuu();
             }
         }
     }
-    if( pienin.isValid()) ui->toimitusDate->setDate(pienin);
-    if( isoin.isValid() && isoin != pienin) ui->jaksoDate->setDate(isoin);
+    if (pienin.isValid())
+        ui->toimitusDate->setDate(pienin);
+    if (isoin.isValid() && isoin != pienin)
+        ui->jaksoDate->setDate(isoin);
 }
 
 void RivillinenLaskuDialogi::alustaRiviTab()
 {
-    QSortFilterProxyModel *proxy = new QSortFilterProxyModel(this);
-    proxy->setSourceModel( kp()->tuotteet() );
+    QSortFilterProxyModel* proxy = new QSortFilterProxyModel(this);
+    proxy->setSourceModel(kp()->tuotteet());
 
     ui->tuoteView->setModel(proxy);
     proxy->setSortLocaleAware(true);
@@ -255,12 +253,11 @@ void RivillinenLaskuDialogi::alustaRiviTab()
     ui->tuoteView->sortByColumn(TuoteModel::NIMIKE, Qt::AscendingOrder);
     ui->tuoteView->horizontalHeader()->setSectionResizeMode(TuoteModel::NIMIKE, QHeaderView::Stretch);
     ui->tuoteView->setContextMenuPolicy(Qt::CustomContextMenu);
-    if( !kp()->asetukset()->onko(AsetusModel::AlvVelvollinen))
+    if (!kp()->asetukset()->onko(AsetusModel::AlvVelvollinen))
         ui->tuoteView->hideColumn(TuoteModel::BRUTTO);
 
-    connect( ui->tuoteView, &QTableView::customContextMenuRequested,
-             this, &RivillinenLaskuDialogi::tuotteidenKonteksiValikko);
-
+    connect(ui->tuoteView, &QTableView::customContextMenuRequested,
+        this, &RivillinenLaskuDialogi::tuotteidenKonteksiValikko);
 
     ui->rivitView->setModel(tosite()->rivit());
 
@@ -271,63 +268,61 @@ void RivillinenLaskuDialogi::alustaRiviTab()
     ui->rivitView->setItemDelegateForColumn(TositeRivit::YKSIKKO, new YksikkoDelegaatti);
     ui->rivitView->setItemDelegateForColumn(TositeRivit::ALE, new AleProsenttiDelegaatti);
 
-    KohdennusDelegaatti *kohdennusDelegaatti = new KohdennusDelegaatti(this);
+    KohdennusDelegaatti* kohdennusDelegaatti = new KohdennusDelegaatti(this);
     kohdennusDelegaatti->asetaKohdennusPaiva(ui->toimitusDate->date());
-    ui->rivitView->setItemDelegateForColumn(TositeRivit::KOHDENNUS, kohdennusDelegaatti );
+    ui->rivitView->setItemDelegateForColumn(TositeRivit::KOHDENNUS, kohdennusDelegaatti);
 
-    connect( ui->toimitusDate , SIGNAL(dateChanged(QDate)), kohdennusDelegaatti, SLOT(asetaKohdennusPaiva(QDate)));
-    connect( ui->tuoteFiltterinEditori, &QLineEdit::textChanged, proxy, &QSortFilterProxyModel::setFilterFixedString);
+    connect(ui->toimitusDate, SIGNAL(dateChanged(QDate)), kohdennusDelegaatti, SLOT(asetaKohdennusPaiva(QDate)));
+    connect(ui->tuoteFiltterinEditori, &QLineEdit::textChanged, proxy, &QSortFilterProxyModel::setFilterFixedString);
 
     ui->rivitView->setItemDelegateForColumn(TositeRivit::YHTEENSA, new EuroDelegaatti());
     ui->rivitView->setItemDelegateForColumn(TositeRivit::ALV, new LaskutusVeroDelegaatti(this));
 
-    ui->rivitView->setColumnHidden( TositeRivit::ALV, !kp()->asetukset()->onko(AsetusModel::AlvVelvollinen) );
-    ui->rivitView->setColumnHidden( TositeRivit::KOHDENNUS, !kp()->kohdennukset()->kohdennuksia());
+    ui->rivitView->setColumnHidden(TositeRivit::ALV, !kp()->asetukset()->onko(AsetusModel::AlvVelvollinen));
+    ui->rivitView->setColumnHidden(TositeRivit::KOHDENNUS, !kp()->kohdennukset()->kohdennuksia());
 
-    connect( ui->uusituoteNappi, &QPushButton::clicked, this, [this] { (new TuoteDialogi(this))->uusi(); } );
-    connect( ui->lisaaRiviNappi, &QPushButton::clicked, this, [this] { this->tosite()->rivit()->lisaaRivi(this->paivamaara());} );
-    connect( ui->poistaRiviNappi, &QPushButton::clicked, this, [this] {
-        if( this->ui->rivitView->currentIndex().isValid())
-                this->tosite()->rivit()->poistaRivi( ui->rivitView->currentIndex().row());
+    connect(ui->uusituoteNappi, &QPushButton::clicked, this, [this] { (new TuoteDialogi(this))->uusi(); });
+    connect(ui->lisaaRiviNappi, &QPushButton::clicked, this, [this] { this->tosite()->rivit()->lisaaRivi(this->paivamaara()); });
+    connect(ui->poistaRiviNappi, &QPushButton::clicked, this, [this] {
+        if (this->ui->rivitView->currentIndex().isValid())
+            this->tosite()->rivit()->poistaRivi(ui->rivitView->currentIndex().row());
     });
 
-    ui->splitter->setStretchFactor(0,1);
-    ui->splitter->setStretchFactor(1,3);
+    ui->splitter->setStretchFactor(0, 1);
+    ui->splitter->setStretchFactor(1, 3);
 
-    connect( ui->tuoteView, &QTableView::clicked, this, &RivillinenLaskuDialogi::lisaaTuote);
-
+    connect(ui->tuoteView, &QTableView::clicked, this, &RivillinenLaskuDialogi::lisaaTuote);
 }
 
-void RivillinenLaskuDialogi::alustaRivityyppiCombo(QComboBox *combo)
+void RivillinenLaskuDialogi::alustaRivityyppiCombo(QComboBox* combo)
 {
     combo->addItem(QIcon(":/pic/netto-m.svg"), tr("Verottomat rivit"), Lasku::NETTORIVIT);
     combo->addItem(QIcon(":/pic/brutto-m.svg"), tr("Verolliset rivit"), Lasku::BRUTTORIVIT);
     combo->addItem(QIcon(":/pic/vientilista.png"), tr("Pitkät rivit"), Lasku::PITKATRIVIT);
 }
 
-
 void RivillinenLaskuDialogi::alustaRiviTyypit()
 {
-    if( kp()->asetukset()->onko(AsetusModel::AlvVelvollinen) ) {
+    if (kp()->asetukset()->onko(AsetusModel::AlvVelvollinen)) {
         ui->riviTyyppiCombo->setVisible(true);
         alustaRivityyppiCombo(ui->riviTyyppiCombo);
-        ui->riviTyyppiCombo->setCurrentIndex( ui->riviTyyppiCombo->findData( tosite()->lasku().riviTyyppi() ) );
+        ui->riviTyyppiCombo->setCurrentIndex(ui->riviTyyppiCombo->findData(tosite()->lasku().riviTyyppi()));
     }
     riviTyyppiVaihtui();
 }
 
 void RivillinenLaskuDialogi::paivitaSumma()
 {
-    alvTaulu()->yhdistaRiveihin( tosite()->rivit() );
-    alvTaulu()->asetaBruttoPeruste( ui->riviTyyppiCombo->currentData() != Lasku::NETTORIVIT );
+    alvTaulu()->yhdistaRiveihin(tosite()->rivit());
+    alvTaulu()->asetaBruttoPeruste(ui->riviTyyppiCombo->currentData() != Lasku::NETTORIVIT);
     alvTaulu()->paivita();
 
-    if( !alvTaulu()->brutto() )
+    if (!alvTaulu()->brutto())
         ui->summaLabel->clear();
-    else if( rivityyppi() == Lasku::BRUTTORIVIT ||
-             ui->riviTyyppiCombo->isHidden() )
-        ui->summaLabel->setText( QString("<b>%1</b>").arg(alvTaulu()->brutto().display() ));
-    else ui->summaLabel->setText( tr("%1 + ALV %2 = <b>%3</b>")
-                                  .arg(alvTaulu()->netto().display(), alvTaulu()->vero().display(), alvTaulu()->brutto().display()) );
-    salliTallennus( !tosite()->rivit()->onkoTyhja() );
+    else if (rivityyppi() == Lasku::BRUTTORIVIT || ui->riviTyyppiCombo->isHidden())
+        ui->summaLabel->setText(QString("<b>%1</b>").arg(alvTaulu()->brutto().display()));
+    else
+        ui->summaLabel->setText(tr("%1 + ALV %2 = <b>%3</b>")
+                                    .arg(alvTaulu()->netto().display(), alvTaulu()->vero().display(), alvTaulu()->brutto().display()));
+    salliTallennus(!tosite()->rivit()->onkoTyhja());
 }

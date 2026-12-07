@@ -8,9 +8,9 @@
 
 namespace Naytin {
 
-NaytinScene::NaytinScene(QObject *parent) : QGraphicsScene(parent)
+NaytinScene::NaytinScene(QObject* parent)
+    : QGraphicsScene(parent)
 {
-
 }
 
 void NaytinScene::salliPudotus(bool sallittu)
@@ -18,34 +18,34 @@ void NaytinScene::salliPudotus(bool sallittu)
     pudotusSallittu_ = sallittu;
 }
 
-void NaytinScene::dragEnterEvent(QGraphicsSceneDragDropEvent *event)
+void NaytinScene::dragEnterEvent(QGraphicsSceneDragDropEvent* event)
 {
-    if( !pudotusSallittu()) {
+    if (!pudotusSallittu()) {
         return;
     }
 
-    for(const QUrl& url : event->mimeData()->urls()) {
-        if( url.isLocalFile()) {
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (url.isLocalFile()) {
             event->accept();
             return;
         }
     }
 }
 
-void NaytinScene::dragMoveEvent(QGraphicsSceneDragDropEvent *event)
+void NaytinScene::dragMoveEvent(QGraphicsSceneDragDropEvent* event)
 {
     event->accept();
 }
 
-void NaytinScene::dropEvent(QGraphicsSceneDragDropEvent *event)
+void NaytinScene::dropEvent(QGraphicsSceneDragDropEvent* event)
 {
-    for(const QUrl& url : event->mimeData()->urls()) {
-        if( url.isLocalFile()) {
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (url.isLocalFile()) {
             QString polku = url.path();
 
 #ifdef Q_OS_WIN
-                if( polku.startsWith(QChar('/')))
-                    polku = polku.mid(1);
+            if (polku.startsWith(QChar('/')))
+                polku = polku.mid(1);
 #endif
             emit tiedostoPudotettu(polku);
         }

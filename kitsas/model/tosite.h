@@ -17,7 +17,6 @@
 #ifndef TOSITE_H
 #define TOSITE_H
 
-
 #include <QObject>
 #include <QVariant>
 #include <map>
@@ -38,8 +37,7 @@ class LiitteetModel;
  * @author Arto Hyvättinen
  * @since 2.0
  */
-class Tosite : public QObject
-{
+class Tosite : public QObject {
     Q_OBJECT
 public:
     enum Avain {
@@ -64,76 +62,80 @@ public:
         KOMMENTTI,
         TILIOTERIVI,
         MAVENTAID,
-        VERO        ///< Verohallinnon kanssa vaihdetun sanoman tiedot (vero-kirjeet ja alv-ilmoitukset)
+        VERO ///< Verohallinnon kanssa vaihdetun sanoman tiedot (vero-kirjeet ja alv-ilmoitukset)
     };
 
     enum Virheet {
-        PVMPUUTTUU      = 0b1,
-        PVMLUKITTU      = 0b10,
-        PVMALV          = 0b100,
-        EITASMAA        = 0b1000,
-        TILIPUUTTUU     = 0b100000,
-        EIAVOINTAKUTTA  = 0b1000000,
-        EITASMAAPVM     = 0b10000000
+        PVMPUUTTUU = 0b1,
+        PVMLUKITTU = 0b10,
+        PVMALV = 0b100,
+        EITASMAA = 0b1000,
+        TILIPUUTTUU = 0b100000,
+        EIAVOINTAKUTTA = 0b1000000,
+        EITASMAAPVM = 0b10000000
     };
 
     enum Tila {
-        POISTETTU       = 0,
-        MALLIPOHJA      = 5,
-        HYLATTY         = 10,
-        SAAPUNUT        = 20,
-        TARKASTETTU     = 30,
-        HYVAKSYTTY      = 40,
-        LUONNOS         = 50,
-        VALMISLASKU     = 80,
-        LAHETETAAN      = 101,
-        LAHETYSVIRHE    = 102,
-        KIRJANPIDOSSA   = 100,
-        LAHETETTYLASKU  = 110,
+        POISTETTU = 0,
+        MALLIPOHJA = 5,
+        HYLATTY = 10,
+        SAAPUNUT = 20,
+        TARKASTETTU = 30,
+        HYVAKSYTTY = 40,
+        LUONNOS = 50,
+        VALMISLASKU = 80,
+        LAHETETAAN = 101,
+        LAHETYSVIRHE = 102,
+        KIRJANPIDOSSA = 100,
+        LAHETETTYLASKU = 110,
         TOIMITETTULASKU = 113,
-        AVATTULASKU     = 114,
-        MUISTUTETTU     = 120
+        AVATTULASKU = 114,
+        MUISTUTETTU = 120
     };
 
-
-    Tosite(QObject *parent = nullptr);
+    Tosite(QObject* parent = nullptr);
 
     QVariant data(int kentta) const;
     void setData(int kentta, QVariant arvo);
 
     TositeViennit* viennit() { return viennit_; }
-    LiitteetModel* liitteet() { return liitteet_;}
+    LiitteetModel* liitteet() { return liitteet_; }
 
-
-    TositeLoki* loki() { return loki_;}
-    TositeRivit* rivit() { return rivit_;}
-    Lasku& lasku() { return lasku_;}
-    Lasku constLasku() const { return lasku_;}
+    TositeLoki* loki() { return loki_; }
+    TositeRivit* rivit() { return rivit_; }
+    Lasku& lasku() { return lasku_; }
+    Lasku constLasku() const { return lasku_; }
 
     bool resetoidaanko() const { return resetointiKaynnissa_; }
-    bool muutettu() const { return muutettu_;}
+    bool muutettu() const { return muutettu_; }
 
     static QString tilateksti(int tila);
     static QIcon tilakuva(int tila);
 
-    int id() const { return data(ID).toInt();}
-    int tyyppi() const { return data(TYYPPI).toInt();}
+    int id() const { return data(ID).toInt(); }
+    int tyyppi() const { return data(TYYPPI).toInt(); }
     QDate pvm() const;
-    QString otsikko() const { return data(OTSIKKO).toString();}
-    int kumppani() const { return data(KUMPPANI).toMap().value("id").toInt();}
-    QString kumppaninimi() const { return data(KUMPPANI).toMap().value("nimi").toString();}
-    QVariantMap kumppanimap() const { return data(KUMPPANI).toMap();}
-    int tunniste() const { return data(TUNNISTE).toInt();}
-    QString kommentti() const { return data(LISATIEDOT).toString();}
-    QString sarja() const { return data(SARJA).toString();}
-    int tositetila() const { return data(TILA).toInt();}
-    QDate laskupvm() const { if(data(LASKUPVM).toDate().isValid()) return data(LASKUPVM).toDate(); else return pvm();}
-    QDate erapvm() const { return data(ERAPVM).toDate();}
-    QString viite() const { return data(VIITE).toString();}
-    int kierto() const { return data(KIERTO).toInt();}
-    int tila() const { return data(TILA).toInt();}
+    QString otsikko() const { return data(OTSIKKO).toString(); }
+    int kumppani() const { return data(KUMPPANI).toMap().value("id").toInt(); }
+    QString kumppaninimi() const { return data(KUMPPANI).toMap().value("nimi").toString(); }
+    QVariantMap kumppanimap() const { return data(KUMPPANI).toMap(); }
+    int tunniste() const { return data(TUNNISTE).toInt(); }
+    QString kommentti() const { return data(LISATIEDOT).toString(); }
+    QString sarja() const { return data(SARJA).toString(); }
+    int tositetila() const { return data(TILA).toInt(); }
+    QDate laskupvm() const
+    {
+        if (data(LASKUPVM).toDate().isValid())
+            return data(LASKUPVM).toDate();
+        else
+            return pvm();
+    }
+    QDate erapvm() const { return data(ERAPVM).toDate(); }
+    QString viite() const { return data(VIITE).toString(); }
+    int kierto() const { return data(KIERTO).toInt(); }
+    int tila() const { return data(TILA).toInt(); }
     bool huomio() const { return data_.contains(avaimet__.at(HUOMIO)); }
-    int tilioterivi() const { return data(TILIOTERIVI).toInt();}
+    int tilioterivi() const { return data(TILIOTERIVI).toInt(); }
 
     void asetaOtsikko(const QString& otsikko);
     void asetaTyyppi(int tyyppi);
@@ -141,11 +143,11 @@ public:
     void asetaKommentti(const QString& kommentti);
     void asetaSarja(const QString& sarja);
     void asetaLaskupvm(const QDate& pvm);
-    void asetaErapvm(const QDate& pvm) { setData(ERAPVM, pvm);}
-    void asetaViite(const QString& viite) { setData(VIITE, viite.left(64));}
-    void asetaViite(const ViiteNumero& viite) { setData(VIITE, viite.viite());}
-    void asetaKierto(int kierto) { setData(KIERTO, kierto);}
-    void asetaTila(int tila) { setData(TILA, tila);}
+    void asetaErapvm(const QDate& pvm) { setData(ERAPVM, pvm); }
+    void asetaViite(const QString& viite) { setData(VIITE, viite.left(64)); }
+    void asetaViite(const ViiteNumero& viite) { setData(VIITE, viite.viite()); }
+    void asetaKierto(int kierto) { setData(KIERTO, kierto); }
+    void asetaTila(int tila) { setData(TILA, tila); }
 
     void asetaKumppani(int id);
     void asetaKumppani(const QString& nimi);
@@ -168,7 +170,7 @@ signals:
     void ladattu();
     void latausvirhe(int virhe);
     void laskuTallennettu(QVariantMap data);
-    void talletettu(int id, int tunniste, const QDate& pvm, const QString& sarja, int tila);    
+    void talletettu(int id, int tunniste, const QDate& pvm, const QString& sarja, int tila);
     void tallennusvirhe(int virhe);
     void tilaTieto(bool muokattu, int virheet, const Euro& debet, const Euro& kredit);
 
@@ -178,24 +180,23 @@ signals:
     void sarjaMuuttui(const QString& sarja);
     void tyyppiMuuttui(int tyyppi);
     void eraPvmMuuttui(const QDate& erapvm);
-    void kommenttiMuuttui(const QString& kommentti);    
+    void kommenttiMuuttui(const QString& kommentti);
 
     void tarkastaSarja(bool kateinen);
     void huomioMuuttui(bool onko);
     void viiteMuuttui(const QString& viite);
 
-
 public slots:
     void lataa(int tositeid);
     void lataa(const QVariantMap& map);
-    void lataaData(QVariant *variant);
+    void lataaData(QVariant* variant);
     void tallennaLasku(int tilaan = Tosite::KIRJANPIDOSSA);
     void tallenna(int tilaan = Tosite::KIRJANPIDOSSA);
     void tarkasta();
     void nollaa(const QDate& pvm, int tyyppi);
 
 protected slots:
-    void tallennusValmis(QVariant *variant);
+    void tallennusValmis(QVariant* variant);
     void tallennuksessaVirhe(int virhe);
     void liitteetTallennettu();
     void laitaTalteen();
@@ -204,8 +205,6 @@ protected slots:
     void tallennaLaskuliite(QVariant* data);
 
 private:
-
-
 private:
     QVariantMap data_;
     QVariantMap tallennettu_;
@@ -215,8 +214,8 @@ private:
     bool muutettu_ = false;
 
     TositeViennit* viennit_;
-    LiitteetModel* liitteet_;    
-    TositeLoki* loki_;    
+    LiitteetModel* liitteet_;
+    TositeLoki* loki_;
     TositeRivit* rivit_;
 
     Lasku lasku_;
@@ -224,7 +223,7 @@ private:
     bool resetointiKaynnissa_ = false;
     bool tallennusKaynnissa_ = false;
 
-    static std::map<int,QString> avaimet__;
+    static std::map<int, QString> avaimet__;
 };
 
 #endif // TOSITE_H

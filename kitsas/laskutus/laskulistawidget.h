@@ -27,15 +27,25 @@ namespace Ui {
 class LaskulistaWidget;
 }
 
-class LaskulistaWidget : public QWidget
-{
+class LaskulistaWidget : public QWidget {
     Q_OBJECT
 
-    enum PaaLehdet { MYYNTI, OSTO, REKISTERI, ASIAKAS, TOIMITTAJA, TUOTTEET, VAKIOVIITE, HUONEISTO };
-    enum LajiLehdet { LUONNOKSET, LAHETETTAVAT, KAIKKI, AVOIMET, ERAANTYNEET };
+    enum PaaLehdet { MYYNTI,
+        OSTO,
+        REKISTERI,
+        ASIAKAS,
+        TOIMITTAJA,
+        TUOTTEET,
+        VAKIOVIITE,
+        HUONEISTO };
+    enum LajiLehdet { LUONNOKSET,
+        LAHETETTAVAT,
+        KAIKKI,
+        AVOIMET,
+        ERAANTYNEET };
 
 public:
-    explicit LaskulistaWidget(QWidget *parent = nullptr);
+    explicit LaskulistaWidget(QWidget* parent = nullptr);
     ~LaskulistaWidget();
 
 public slots:
@@ -61,7 +71,7 @@ private slots:
     void muistuta();
     void poista();
 
-    void naytaLasku();    
+    void naytaLasku();
 
     void raportti();
 
@@ -69,11 +79,11 @@ protected:
     void showEvent(QShowEvent* event) override;
 
 private:
-    Ui::LaskulistaWidget *ui;
+    Ui::LaskulistaWidget* ui;
     bool vanhentunut_ = false;
 
-    LaskuTauluModel *laskut_;
-    LaskuProxyModel *proxy_;
+    LaskuTauluModel* laskut_;
+    LaskuProxyModel* proxy_;
 
     int paalehti_ = 0;
     int asiakas_ = 0;

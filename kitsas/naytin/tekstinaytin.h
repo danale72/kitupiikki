@@ -26,15 +26,14 @@ namespace Naytin {
 /**
  * @brief Näytin tekstille
  */
-class TekstiNaytin : public AbstraktiNaytin
-{
+class TekstiNaytin : public AbstraktiNaytin {
     Q_OBJECT
 public:
-    TekstiNaytin(const QString& teksti, QObject *parent = nullptr);
+    TekstiNaytin(const QString& teksti, QObject* parent = nullptr);
 
-    QWidget *widget() override;
+    QWidget* widget() override;
 
-    QString tiedostonMuoto() const override { return tr("tekstitiedosto (*.txt)");}
+    QString tiedostonMuoto() const override { return tr("tekstitiedosto (*.txt)"); }
     QString tiedostonPaate() const override { return "txt"; }
 
     QByteArray data() const override;
@@ -47,11 +46,9 @@ public slots:
     void tulosta(QPrinter* printer) const override;
 
 protected:
-    QTextEdit *editori_;
+    QTextEdit* editori_;
 };
 
 }
-
-
 
 #endif // TEKSTINAYTIN_H

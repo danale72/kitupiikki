@@ -24,8 +24,7 @@
 /**
  * @brief Dialogi tositenumeron perusteella siirtymiseen
  */
-class SiirryDlg : public QDialog
-{
+class SiirryDlg : public QDialog {
     Q_OBJECT
 protected:
     SiirryDlg();
@@ -38,10 +37,10 @@ protected slots:
     void dataSaapui(QVariant* data);
 
 public:
-    static int tositeId(QDate pvm, const QString &tositelaji);
+    static int tositeId(QDate pvm, const QString& tositelaji);
 
 protected:
-    Ui::SiirryDlg *ui;
+    Ui::SiirryDlg* ui;
     int tosite = 0;
 
     QVariantList lista_;

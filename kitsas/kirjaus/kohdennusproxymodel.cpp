@@ -20,84 +20,80 @@
 #include "kohdennusproxymodel.h"
 #include "db/kirjanpito.h"
 
-KohdennusProxyModel::KohdennusProxyModel(QObject *parent, QDate paiva, int kohdennus, Naytettavat naytetaan)
-    : QSortFilterProxyModel(parent),
-      nykyinenPaiva(paiva),
-      nykyinenKohdennus(kohdennus),
-      naytettavat(naytetaan)
+KohdennusProxyModel::KohdennusProxyModel(QObject* parent, QDate paiva, int kohdennus, Naytettavat naytetaan)
+    : QSortFilterProxyModel(parent)
+    , nykyinenPaiva(paiva)
+    , nykyinenKohdennus(kohdennus)
+    , naytettavat(naytetaan)
 {
-    setSourceModel( kp()->kohdennukset());
+    setSourceModel(kp()->kohdennukset());
     sort(KohdennusModel::NIMI);
 }
 
-void KohdennusProxyModel::asetaVali(const QDate &alkupvm, const QDate &loppupvm)
+void KohdennusProxyModel::asetaVali(const QDate& alkupvm, const QDate& loppupvm)
 {
     nykyinenPaiva = alkupvm;
     nykyinenPaattyy = loppupvm;
     invalidate();
 }
 
-QVariantList KohdennusProxyModel::tagiValikko(const QDate &pvm, const QVariantList &valitut, QPoint sijainti)
+QVariantList KohdennusProxyModel::tagiValikko(const QDate& pvm, const QVariantList& valitut, QPoint sijainti)
 {
     // Valikko tägien valitsemiseen
-        QMenu tagvalikko;
+    QMenu tagvalikko;
 
-        KohdennusProxyModel proxy(nullptr, pvm, -1, MERKKAUKSET);
-        for(int i=0; i < proxy.rowCount(QModelIndex()); i++)
-        {
-            QModelIndex pInd = proxy.index(i, 0);
-            QAction *aktio = tagvalikko.addAction( QIcon(":/pic/tag.png"), pInd.data(KohdennusModel::NimiRooli).toString());
-            aktio->setData( pInd.data(KohdennusModel::IdRooli) );
-            aktio->setCheckable(true);
-            if( valitut.contains( QVariant( pInd.data(KohdennusModel::IdRooli) ) ) )
-                aktio->setChecked(true);
-        }
+    KohdennusProxyModel proxy(nullptr, pvm, -1, MERKKAUKSET);
+    for (int i = 0; i < proxy.rowCount(QModelIndex()); i++) {
+        QModelIndex pInd = proxy.index(i, 0);
+        QAction* aktio = tagvalikko.addAction(QIcon(":/pic/tag.png"), pInd.data(KohdennusModel::NimiRooli).toString());
+        aktio->setData(pInd.data(KohdennusModel::IdRooli));
+        aktio->setCheckable(true);
+        if (valitut.contains(QVariant(pInd.data(KohdennusModel::IdRooli))))
+            aktio->setChecked(true);
+    }
 
-        tagvalikko.exec( sijainti );
+    tagvalikko.exec(sijainti);
 
-        // Uusi valinta, jossa valitut tagit
-        QVariantList uusivalinta;
-        for( QAction* aktio : tagvalikko.actions() )
-        {
-            if( aktio->isChecked())
-                uusivalinta.append( aktio->data());
-        }
-        return uusivalinta;
+    // Uusi valinta, jossa valitut tagit
+    QVariantList uusivalinta;
+    for (QAction* aktio : tagvalikko.actions()) {
+        if (aktio->isChecked())
+            uusivalinta.append(aktio->data());
+    }
+    return uusivalinta;
 }
 
-bool KohdennusProxyModel::filterAcceptsRow(int source_row, const QModelIndex & source_parent) const
+bool KohdennusProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const
 {
     QModelIndex index = sourceModel()->index(source_row, 0, source_parent);
 
-    if( index.data(KohdennusModel::IdRooli) == nykyinenKohdennus)
-        return true;    // Valittu kohdennus on aina valittavissa ;)
+    if (index.data(KohdennusModel::IdRooli) == nykyinenKohdennus)
+        return true; // Valittu kohdennus on aina valittavissa ;)
 
     QDate alkaa = index.data(KohdennusModel::AlkaaRooli).toDate();
     QDate paattyy = index.data(KohdennusModel::PaattyyRooli).toDate();
 
-    if( nykyinenPaattyy.isValid()) {
-        if( alkaa.isValid() && nykyinenPaattyy < alkaa )
+    if (nykyinenPaattyy.isValid()) {
+        if (alkaa.isValid() && nykyinenPaattyy < alkaa)
             return false;
-        if( paattyy.isValid() && nykyinenPaiva > paattyy)
+        if (paattyy.isValid() && nykyinenPaiva > paattyy)
             return false;
     } else {
         // Ei näytetä, jos ennen alkupäivää taikka loppupäivän jälkeen!
-        if( alkaa.isValid() && nykyinenPaiva < alkaa)
+        if (alkaa.isValid() && nykyinenPaiva < alkaa)
             return false;
-        if( paattyy.isValid() && nykyinenPaiva > paattyy)
+        if (paattyy.isValid() && nykyinenPaiva > paattyy)
             return false;
     }
 
     int tyyppi = index.data(KohdennusModel::TyyppiRooli).toInt();
 
-    if( (naytettavat == KOHDENNUKSET_PROJEKTIT || naytettavat == KUSTANNUSPAIKAT) && tyyppi == Kohdennus::MERKKAUS )
+    if ((naytettavat == KOHDENNUKSET_PROJEKTIT || naytettavat == KUSTANNUSPAIKAT) && tyyppi == Kohdennus::MERKKAUS)
         return false;
-    else if( naytettavat == MERKKAUKSET && tyyppi != Kohdennus::MERKKAUS)
+    else if (naytettavat == MERKKAUKSET && tyyppi != Kohdennus::MERKKAUS)
         return false;
-    else if( naytettavat == KUSTANNUSPAIKAT && tyyppi != Kohdennus::KUSTANNUSPAIKKA)
+    else if (naytettavat == KUSTANNUSPAIKAT && tyyppi != Kohdennus::KUSTANNUSPAIKKA)
         return false;
-
-
 
     return true;
 }

@@ -26,13 +26,13 @@
 #include "saldodock/saldodock.h"
 #include <QMessageBox>
 
-UlkoasuMaaritys::UlkoasuMaaritys() :
-    MaaritysWidget(),
-    ui(new Ui::Ulkoasu)
+UlkoasuMaaritys::UlkoasuMaaritys()
+    : MaaritysWidget()
+    , ui(new Ui::Ulkoasu)
 {
     ui->setupUi(this);
 
-    for(int i=8; i < 21; i++) {
+    for (int i = 8; i < 21; i++) {
         ui->kokoCombo->addItem(QString("%1 pt").arg(i), i);
     }
 
@@ -45,12 +45,12 @@ UlkoasuMaaritys::UlkoasuMaaritys() :
     connect(ui->kokoCombo, &QComboBox::currentTextChanged, this, &UlkoasuMaaritys::asetaFontti);
     connect(ui->saldotCheck, &QCheckBox::clicked, this, &UlkoasuMaaritys::naytaSaldot);
 
-    connect( ui->fiKieli, &QRadioButton::clicked, this, &UlkoasuMaaritys::vaihdaKieli);
-    connect( ui->svKieli, &QRadioButton::clicked, this, &UlkoasuMaaritys::vaihdaKieli);
-    connect( ui->enKieli, &QRadioButton::clicked, this, &UlkoasuMaaritys::vaihdaKieli);
-    connect( ui->tilikarttaKieli, &KieliCombo::currentTextChanged, this, &UlkoasuMaaritys::vaihdaTilikarttaKieli);
+    connect(ui->fiKieli, &QRadioButton::clicked, this, &UlkoasuMaaritys::vaihdaKieli);
+    connect(ui->svKieli, &QRadioButton::clicked, this, &UlkoasuMaaritys::vaihdaKieli);
+    connect(ui->enKieli, &QRadioButton::clicked, this, &UlkoasuMaaritys::vaihdaKieli);
+    connect(ui->tilikarttaKieli, &KieliCombo::currentTextChanged, this, &UlkoasuMaaritys::vaihdaTilikarttaKieli);
 
-    connect( ui->pikaPdfCheck, &QRadioButton::clicked, this, [] (bool checked) { kp()->settings()->setValue("PikaPdf", checked); });
+    connect(ui->pikaPdfCheck, &QRadioButton::clicked, this, [](bool checked) { kp()->settings()->setValue("PikaPdf", checked); });
 }
 
 UlkoasuMaaritys::~UlkoasuMaaritys()
@@ -64,41 +64,40 @@ bool UlkoasuMaaritys::nollaa()
     QString fonttinimi = kp()->settings()->value("Fontti").toString();
     int koko = kp()->settings()->value("FonttiKoko").toInt();
 
-    if( fonttinimi.isEmpty()) {
+    if (fonttinimi.isEmpty()) {
         ui->oletusfontti->setChecked(true);
 
-    }
-    else {
+    } else {
         ui->omafontti->setChecked(true);
         ui->fonttiCombo->setCurrentFont(QFont(fonttinimi));
         ui->kokoCombo->setCurrentText(QString("%1 pt").arg(koko));
     }
 
-    ui->fonttiCombo->setEnabled( !fonttinimi.isEmpty() );
-    ui->kokoCombo->setEnabled( !fonttinimi.isEmpty());
+    ui->fonttiCombo->setEnabled(!fonttinimi.isEmpty());
+    ui->kokoCombo->setEnabled(!fonttinimi.isEmpty());
 
-    ui->fiKieli->setChecked( Kielet::instanssi()->uiKieli() == "fi" );
-    ui->svKieli->setChecked( Kielet::instanssi()->uiKieli() == "sv" );
-    ui->enKieli->setChecked( Kielet::instanssi()->uiKieli() == "en" );
+    ui->fiKieli->setChecked(Kielet::instanssi()->uiKieli() == "fi");
+    ui->svKieli->setChecked(Kielet::instanssi()->uiKieli() == "sv");
+    ui->enKieli->setChecked(Kielet::instanssi()->uiKieli() == "en");
 
-    ui->karttakieliGroup->setVisible( kp()->yhteysModel() );
-    ui->tilikarttaKieli->valitse( Kielet::instanssi()->nykyinen() );
+    ui->karttakieliGroup->setVisible(kp()->yhteysModel());
+    ui->tilikarttaKieli->valitse(Kielet::instanssi()->nykyinen());
 
-    ui->saldotCheck->setChecked( kp()->settings()->value("SaldoDock").toBool() );
+    ui->saldotCheck->setChecked(kp()->settings()->value("SaldoDock").toBool());
 
-    ui->pikaPdfCheck->setChecked( kp()->settings()->value("PikaPdf").toBool() );
+    ui->pikaPdfCheck->setChecked(kp()->settings()->value("PikaPdf").toBool());
 
     return true;
 }
 
 void UlkoasuMaaritys::asetaFontti()
 {
-    if( ui->oletusfontti->isChecked()) {
+    if (ui->oletusfontti->isChecked()) {
         kp()->settings()->remove("Fontti");
-        qApp->setFont( oletusfontti__ );
+        qApp->setFont(oletusfontti__);
     } else {
         QFont fontti = ui->fonttiCombo->currentFont();
-        qApp->setFont( QFont( fontti.family(), ui->kokoCombo->currentData().toInt() ) );
+        qApp->setFont(QFont(fontti.family(), ui->kokoCombo->currentData().toInt()));
         kp()->settings()->setValue("Fontti", fontti.family());
         kp()->settings()->setValue("FonttiKoko", ui->kokoCombo->currentData().toInt());
     }
@@ -112,10 +111,10 @@ void UlkoasuMaaritys::naytaSaldot(bool naytetaanko)
 
 void UlkoasuMaaritys::vaihdaKieli()
 {
-    if( ui->svKieli->isChecked()) {
+    if (ui->svKieli->isChecked()) {
         Kielet::instanssi()->valitseUiKieli("sv");
         ui->tilikarttaKieli->valitse("sv");
-    } else if( ui->enKieli->isChecked()) {
+    } else if (ui->enKieli->isChecked()) {
         Kielet::instanssi()->valitseUiKieli("en");
         ui->tilikarttaKieli->valitse("en");
     } else {
@@ -124,15 +123,15 @@ void UlkoasuMaaritys::vaihdaKieli()
     }
 
     QMessageBox::information(this, tr("Kieli vaihdettu"),
-                             tr("Käynnistä kielen vaihtamisen jälkeen ohjelma uudelleen, "
-                                "jotta valitsemasi kieli tulee käyttöön kaikissa näkymissä."));
+        tr("Käynnistä kielen vaihtamisen jälkeen ohjelma uudelleen, "
+           "jotta valitsemasi kieli tulee käyttöön kaikissa näkymissä."));
 }
 
 void UlkoasuMaaritys::vaihdaTilikarttaKieli()
 {
-    Kielet::instanssi()->valitseKieli( ui->tilikarttaKieli->kieli() );
+    Kielet::instanssi()->valitseKieli(ui->tilikarttaKieli->kieli());
     QString kieliAvain = kp()->asetukset()->uid() + "/kieli";
-    if( ui->tilikarttaKieli->kieli() == Kielet::instanssi()->uiKieli())
+    if (ui->tilikarttaKieli->kieli() == Kielet::instanssi()->uiKieli())
         kp()->settings()->remove(kieliAvain);
     else
         kp()->settings()->setValue(kieliAvain, ui->tilikarttaKieli->kieli());
