@@ -1,0 +1,15 @@
+# clangd reads Meson's compile_commands (symlink at repo root → build-clang).
+# Matches meson -Dweverything=true -Drelax_qt_warnings=true on the Clang build.
+CompileFlags:
+  CompilationDatabase: build-clang
+
+Diagnostics:
+  # Show compiler warnings from compile_commands (-Weverything + suppressions).
+  UnusedIncludes: None
+  MissingIncludes: None
+  ClangTidy:
+    # Keep the Problems panel on compiler warnings for now; tidy is separate.
+    Remove: "*"
+
+Index:
+  Background: Build

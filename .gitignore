@@ -59,3 +59,8 @@ xcuserdata
 Debug/
 Release/
 
+
+# Editor / local tooling
+.cache/
+compile_commands.json
+.cursor/

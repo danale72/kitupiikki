@@ -4,7 +4,11 @@ project(
   version: '6.0.0',
   license: 'GPL-3.0-or-later',
   meson_version: '>=1.3.0',
-  default_options: ['cpp_std=c++17'],
+  # warning_level=3 → -Wall -Wextra -Wpedantic (plus -Winvalid-pch from Meson).
+  default_options: [
+    'cpp_std=c++17',
+    'warning_level=3',
+  ],
 )
 
 # Qt's Meson dependency has no CMake finder (through Meson 1.12). qmake is
@@ -14,6 +18,51 @@ qt_method = 'config-tool'
 qt6 = import('qt6')
 fs = import('fs')
 py = find_program('python3', 'python', version: '>=3')
+
+cpp = meson.get_compiler('cpp')
+
+# Clang-only: -Weverything is a proper superset of -Wall/-Wextra/-Wpedantic.
+# GCC ignores unknown -Weverything unless -Werror=unknown-warning-option.
+if cpp.get_id() == 'clang' and get_option('weverything')
+  add_project_arguments('-Weverything', language: 'cpp')
+endif
+
+# Policy suppressions. Keep the list here (not a free-form meson.options string):
+# it is project policy and must stay reviewable.
+# Toggle with -Drelax_qt_warnings=false to audit silenced categories.
+if get_option('relax_qt_warnings')
+  add_project_arguments(
+    # qAsConst, QSqlDatabase::exec, QVariant::Type, invalidateFilter, …
+    '-Wno-deprecated-declarations',
+    # Qt overrides / slots with unused signature parameters.
+    '-Wno-unused-parameter',
+    language: 'cpp',
+  )
+  if cpp.get_id() == 'clang'
+    add_project_arguments(
+      # C++17 project: c++98/c++20 compat noise from -Weverything is useless.
+      '-Wno-c++98-compat',
+      '-Wno-c++98-compat-pedantic',
+      '-Wno-c++20-compat',
+      # Struct layout / ABI padding — not actionable day-to-day.
+      '-Wno-padded',
+      # Qt metaclasses, Q_OBJECT, static Qt types.
+      '-Wno-weak-vtables',
+      '-Wno-exit-time-destructors',
+      '-Wno-global-constructors',
+      # Missing/unknown doxygen on Qt-shaped code.
+      '-Wno-documentation',
+      '-Wno-documentation-unknown-command',
+      # Qt headers + macros trip these constantly via -I (not -isystem).
+      '-Wno-reserved-identifier',
+      '-Wno-reserved-id-macro',
+      '-Wno-disabled-macro-expansion',
+      '-Wno-gnu-zero-variadic-macro-arguments',
+      '-Wno-used-but-marked-unused',
+      language: 'cpp',
+    )
+  endif
+endif
 
 qt_modules = [
   'Core',
