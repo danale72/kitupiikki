@@ -16,6 +16,7 @@
 */
 #include "pilveensiirto.h"
 #include "ui_pilveensiirto.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 #include "pilvimodel.h"
@@ -218,7 +219,7 @@ void PilveenSiirto::haeKumppaniLista()
 void PilveenSiirto::kumppaniListaSaapuu(QVariant* data)
 {
     const QVariantList& lista = data->toList();
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         int id = map.value("id").toInt();
         QString nimi = map.value("nimi").toString();
@@ -297,8 +298,8 @@ void PilveenSiirto::tallennaTosite(QVariant* data)
         if (laskuMap.value("viivkorko").toDouble() > 1e-5) {
             laskuMap.insert("viivkorko", laskuMap.value("viivkorko").toDouble());
         }
-        QStringList keys = laskuMap.keys();
-        for (const auto& key : qAsConst(keys)) {
+        const QStringList keys = laskuMap.keys();
+        for (const auto& key : keys) {
             if (laskuMap.value(key).isNull())
                 laskuMap.remove(key);
         }
@@ -371,7 +372,7 @@ void PilveenSiirto::liiteEpaonnistui(int virhe)
 
 void PilveenSiirto::tallennaBudjetit()
 {
-    for (const QString& kausi : qAsConst(tilikaudet)) {
+    for (const QString& kausi : std::as_const(tilikaudet)) {
         KpKysely* haku = kpk(QString("/budjetti/%1").arg(kausi));
         haku->lisaaAttribuutti("kohdennukset");
         connect(haku, &KpKysely::vastaus, this, [this, kausi](QVariant* data) { this->tallennaBudjetti(kausi, data); });

@@ -99,7 +99,7 @@ void LaatijanPaivakirja::laadi()
 
 void LaatijanPaivakirja::dataSaapuu(QVariant* data)
 {
-    QVariantList lista = data->toList();
+    const QVariantList lista = data->toList();
     QDate edpaiva;
 
     const int EITYYPPIA = -99;
@@ -111,7 +111,7 @@ void LaatijanPaivakirja::dataSaapuu(QVariant* data)
     Euro debetvalisumma;
     Euro kreditvalisumma;
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
 
         int tositetyyppi = map.value("tosite").toMap().value("tyyppi").toInt();

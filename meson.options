@@ -23,7 +23,7 @@ option(
   'relax_qt_warnings',
   type: 'boolean',
   value: true,
-  description: 'Silence agreed noisy categories (see meson.build). Includes -Wdeprecated-declarations / -Wunused-parameter, plus Clang -Weverything compat/padding/docs/macro noise. Set false to audit.',
+  description: 'Silence agreed noisy categories (see meson.build). Includes -Wunused-parameter, plus Clang -Weverything compat/padding/docs/macro noise. Set false to audit.',
 )
 
 option(

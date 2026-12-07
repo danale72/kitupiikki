@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "tositerivit.h"
+#include <utility>
 
 #include "db/verotyyppimodel.h"
 #include "db/kohdennus.h"
@@ -308,7 +309,7 @@ QVariantList TositeRivit::rivit() const
 Euro TositeRivit::yhteensa() const
 {
     Euro summa;
-    for (const auto& rivi : qAsConst(rivit_))
+    for (const auto& rivi : std::as_const(rivit_))
         summa += rivi.bruttoYhteensa();
     return summa;
 }

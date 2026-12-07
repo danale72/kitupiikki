@@ -60,8 +60,8 @@ void LaatijanTositeLuettelo::dataSaapuu(QVariant* data)
 
     const bool samakausi = kp()->tilikaudet()->tilikausiPaivalle(valinnat().arvo(RaporttiValinnat::AlkuPvm).toDate()).alkaa() == kp()->tilikaudet()->tilikausiPaivalle(valinnat().arvo(RaporttiValinnat::LoppuPvm).toDate()).alkaa();
 
-    QVariantList lista = data->toList();
-    for (const auto& item : qAsConst(lista)) {
+    const QVariantList lista = data->toList();
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         int tamatyyppi = map.value("tyyppi").toInt();
 

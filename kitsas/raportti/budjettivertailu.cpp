@@ -52,12 +52,12 @@ Budjettivertailu::~Budjettivertailu()
 
 void Budjettivertailu::paivitaMuodot()
 {
-    QStringList muodot = kp()->asetukset()->avaimet("tulos/");
+    const QStringList muodot = kp()->asetukset()->avaimet("tulos/");
 
     ui->muotoCombo->clear();
     int nykyinen = ui->muotoCombo->currentIndex() > -1 ? ui->muotoCombo->currentIndex() : 0;
 
-    for (const auto& muoto : qAsConst(muodot)) {
+    for (const auto& muoto : muodot) {
         QString kaava = kp()->asetukset()->asetus(muoto);
         QJsonDocument doc = QJsonDocument::fromJson(kaava.toUtf8());
         Monikielinen muotoKielinen(doc.toVariant().toMap().value("muoto"));

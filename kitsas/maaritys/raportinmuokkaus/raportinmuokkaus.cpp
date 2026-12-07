@@ -18,6 +18,7 @@
 #include "ui_raportinmuokkaus.h"
 #include "raporttimuokkausmodel.h"
 #include "db/kirjanpito.h"
+#include <utility>
 
 #include "ui_raporttinimikedialogi.h"
 #include "raportinmuokkausdialogi.h"
@@ -53,7 +54,7 @@ bool RaportinMuokkaus::nollaa()
     QStringList lista = kp()->asetukset()->avaimet("tase/");
     lista.append(kp()->asetukset()->avaimet("tulos/"));
 
-    for (const auto& item : qAsConst(lista))
+    for (const QString& item : std::as_const(lista))
         ui->raporttiCombo->addItem(item);
 
     paivitaNapit(QModelIndex());

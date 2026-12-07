@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "laskuinfolaatikko.h"
+#include <utility>
 
 #include <QPainter>
 #include "db/kirjanpito.h"
@@ -33,7 +34,7 @@ qreal LaskuInfoLaatikko::laskeKoko(QPainter* painter, qreal leveys)
     painter->save();
     qreal korkeus = 0;
     qreal tleveys = 0.0;
-    for (const auto& teksti : qAsConst(tekstit_)) {
+    for (const auto& teksti : std::as_const(tekstit_)) {
         const QString& otsikko = teksti.first.isEmpty() ? QString() : teksti.first + " ";
         const QString& leipa = teksti.second;
 
@@ -57,7 +58,7 @@ qreal LaskuInfoLaatikko::laskeKoko(QPainter* painter, qreal leveys)
 void LaskuInfoLaatikko::piirra(QPainter* painter, qreal x, qreal y, const QColor& vari)
 {
     painter->save();
-    for (const auto& teksti : qAsConst(tekstit_)) {
+    for (const auto& teksti : std::as_const(tekstit_)) {
         const QString& otsikko = teksti.first.isEmpty() ? QString() : teksti.first + " ";
         const QString& leipa = teksti.second;
 

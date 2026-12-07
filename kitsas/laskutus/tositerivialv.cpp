@@ -18,6 +18,7 @@
 #include "db/verotyyppimodel.h"
 #include "model/tositerivit.h"
 #include "model/lasku.h"
+#include <utility>
 
 TositeriviAlv::TositeriviAlv(TositeRivit* rivit)
     : rivit_(rivit)
@@ -103,7 +104,7 @@ void TositeriviAlv::paivita()
     vero_ = Euro(0);
     brutto_ = Euro(0);
 
-    for (const auto& tieto : qAsConst(tiedot_)) {
+    for (const auto& tieto : std::as_const(tiedot_)) {
         netto_ += tieto.netto();
         vero_ += tieto.vero();
         brutto_ += tieto.brutto();

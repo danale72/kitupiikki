@@ -22,6 +22,7 @@
 #include "rekisteri/asiakastoimittajadlg.h"
 #include "model/tositeviennit.h"
 #include "model/toiminimimodel.h"
+#include <utility>
 
 #include <QDebug>
 #include <QPainter>
@@ -171,7 +172,7 @@ qreal LaskunTietoLaatikko::laskeLaatikko(QPainter* painter, qreal leveys)
     const int rivilisa = metrics.xHeight() / 5;
 
     QRect otsikkoLaskuRect(0, 0, leveys, painter->window().height());
-    for (const auto& rivi : qAsConst(rivit_)) {
+    for (const auto& rivi : std::as_const(rivit_)) {
         int leveys = painter->boundingRect(otsikkoLaskuRect, rivi.otsikko()).width();
         if (leveys > otsikkoleveys_)
             otsikkoleveys_ = leveys;
@@ -184,7 +185,7 @@ qreal LaskunTietoLaatikko::laskeLaatikko(QPainter* painter, qreal leveys)
     qreal laatikonKorkeus = metrics.horizontalAdvance("ii");
     painter->setFont(QFont("FreeSans", fonttikoko_, QFont::Normal));
 
-    for (const auto& rivi : qAsConst(rivit_)) {
+    for (const auto& rivi : std::as_const(rivit_)) {
         laatikonKorkeus += painter->boundingRect(tietoLaskuRect, Qt::TextWordWrap, rivi.tieto()).height() + rivilisa;
     }
     laatikonKorkeus -= rivilisa;
@@ -254,7 +255,7 @@ void LaskunTietoLaatikko::piirraTekstit(QPainter* painter)
 
     qreal y = laatikko_.y() + marginaali;
 
-    for (const auto& rivi : qAsConst(rivit_)) {
+    for (const auto& rivi : std::as_const(rivit_)) {
         QRectF otsikkoRect(laatikko_.x() + marginaali, y,
             laatikko_.width(), laatikko_.height());
         painter->drawText(otsikkoRect, rivi.otsikko());

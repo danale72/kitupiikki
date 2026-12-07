@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "avauskohdennusmodel.h"
+#include <utility>
 
 AvausKohdennusModel::AvausKohdennusModel(QObject* parent)
     : AvausEraKantaModel(parent)
@@ -60,7 +61,7 @@ QVariant AvausKohdennusModel::data(const QModelIndex& index, int role) const
         else {
             int kohdid = kohdennukset_.at(index.row()).id();
             Euro saldo = Euro::Zero;
-            for (const auto& era : qAsConst(erat_)) {
+            for (const auto& era : std::as_const(erat_)) {
                 if (era.kohdennus() == kohdid) {
                     saldo = era.saldo();
                     break;

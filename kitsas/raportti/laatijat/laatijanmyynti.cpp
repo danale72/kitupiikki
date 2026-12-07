@@ -41,12 +41,12 @@ void LaatijanMyynti::laadi()
 
 void LaatijanMyynti::dataSaapuu(QVariant* data)
 {
-    QVariantList lista = data->toList();
+    const QVariantList lista = data->toList();
     QVariantMap epatuotteet;
     double yhteensa = 0;
     double bruttoyhteensa = 0;
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         const QVariantMap& map = item.toMap();
         if (!map.contains("tuote") || map.value("tuote").toInt() == 0) {
             epatuotteet = map;

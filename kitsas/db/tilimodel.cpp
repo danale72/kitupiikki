@@ -22,6 +22,7 @@
 #include <QFont>
 #include <QIcon>
 #include <QStack>
+#include <utility>
 
 #include <QMessageBox>
 
@@ -299,14 +300,14 @@ Tili TiliModel::tiliTyypilla(const QString& tyyppikoodi) const
     return Tili();
 }
 
-void TiliModel::lataa(QVariantList lista)
+void TiliModel::lataa(const QVariantList& lista)
 {
     beginResetModel();
     tyhjenna();
 
     QStack<Tili*> otsikkopino;
 
-    for (const auto& variant : qAsConst(lista)) {
+    for (const auto& variant : lista) {
         QVariantMap map = variant.toMap();
 
         Tili* tili = new Tili(map);
@@ -366,19 +367,19 @@ void TiliModel::asetaSuosio(int tili, Tili::TiliTila tila)
 
     // Tallennetaan suosiot
     QStringList piilolista;
-    for (int piilossa : qAsConst(piilotetut_)) {
+    for (int piilossa : std::as_const(piilotetut_)) {
         piilolista.append(QString::number(piilossa));
     }
     kp()->asetukset()->aseta("piilotilit", piilolista.join(","));
 
     QStringList suosikkilista;
-    for (int suosiossa : qAsConst(suosikit_)) {
+    for (int suosiossa : std::as_const(suosikit_)) {
         suosikkilista.append(QString::number(suosiossa));
     }
     kp()->asetukset()->aseta("suosikkitilit", suosikkilista.join(","));
 
     QStringList nayttolista;
-    for (int naytetaan : qAsConst(naytettavat_))
+    for (int naytetaan : std::as_const(naytettavat_))
         nayttolista.append(QString::number((naytetaan)));
     kp()->asetukset()->aseta("naytetaantilit", nayttolista.join(","));
 
@@ -409,7 +410,7 @@ void TiliModel::saldotSaapuu(QVariant* saldot)
 
 void TiliModel::tyhjenna()
 {
-    for (Tili* tili : qAsConst(tiliLista_))
+    for (Tili* tili : std::as_const(tiliLista_))
         delete tili;
 
     tiliLista_.clear();
@@ -422,7 +423,7 @@ void TiliModel::paivitaTilat()
     int laajuus = kp()->asetukset()->luku(AsetusModel::Laajuus, 3);
     QString muoto = kp()->asetukset()->asetus(AsetusModel::Muoto);
 
-    for (Tili* tili : qAsConst(tiliLista_)) {
+    for (Tili* tili : std::as_const(tiliLista_)) {
         if (tili->otsikkotaso()) {
             tili->asetaTila(Tili::TILI_PIILOSSA);
             continue;

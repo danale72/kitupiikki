@@ -64,8 +64,8 @@ void InboxLista::paivita()
     QDir dir(polku_);
     dir.setFilter(QDir::Files);
     dir.setSorting(QDir::Name);
-    QFileInfoList list = dir.entryInfoList();
-    for (const QFileInfo& info : qAsConst(list)) {
+    const QFileInfoList list = dir.entryInfoList();
+    for (const QFileInfo& info : list) {
         QString tiedostonimi = info.fileName().toLower();
         if (tiedostonimi.endsWith(".pdf") || tiedostonimi.endsWith(".jpg") || tiedostonimi.endsWith(".jpeg") || tiedostonimi.endsWith(".png")) {
             QListWidgetItem* item = new QListWidgetItem(info.fileName(), this);

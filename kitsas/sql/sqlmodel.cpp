@@ -104,7 +104,7 @@ void SqlModel::sulje()
     if (tietokanta_.isOpen()) {
         // Poistetaan vain tositetta odottamaan jääneet nimettömät liitteet: roolinimellinen
         // tosite=NULL -rivi on koko kirjanpidon liite (tilinpäätös, logo...), ks. LiitteetRoute
-        tietokanta_.exec("DELETE FROM Liite WHERE tosite IS NULL AND roolinimi IS NULL");
+        QSqlQuery(tietokanta_).exec("DELETE FROM Liite WHERE tosite IS NULL AND roolinimi IS NULL");
         tietokanta_.close();
     }
 }
@@ -179,7 +179,7 @@ void SqlModel::varmistaUid()
 
 void SqlModel::merkitseAvatuksi()
 {
-    tietokanta_.exec("UPDATE Asetus SET arvo=CURRENT_TIMESTAMP WHERE avain='Avattu'");
+    QSqlQuery(tietokanta_).exec("UPDATE Asetus SET arvo=CURRENT_TIMESTAMP WHERE avain='Avattu'");
 }
 
 QList<QPair<QString, QString>> SqlModel::lisaIndeksit()

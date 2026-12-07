@@ -244,9 +244,9 @@ void UusiMaksumuistutusDialogi::merkkaaMuistutetuksi(const QVariantMap& data)
     QVariantMap muistutettuTila;
     muistutettuTila.insert("tila", Tosite::MUISTUTETTU);
 
-    QVariantList lista = data.value("lasku").toMap().value("aiemmat").toList();
+    const QVariantList lista = data.value("lasku").toMap().value("aiemmat").toList();
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         if (map.value("tila").toInt() != Tosite::MUISTUTETTU) {
             KpKysely* mkysely = kpk(QString("/tositteet/%1").arg(map.value("id").toInt()), KpKysely::PATCH);

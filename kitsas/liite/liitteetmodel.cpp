@@ -116,7 +116,7 @@ void LiitteetModel::lataa(const QVariantList& data)
 
     // Kirjausnäkymässä haetaan vain näytettävän liitteen sisältö; muut haetaan
     // vasta tarvittaessa. Muut käyttäjät (esim. laskun lähetys) tarvitsevat kaikki.
-    for (const auto& item : qAsConst(data)) {
+    for (const auto& item : data) {
         const QVariantMap& map = item.toMap();
         liitteet_.append(new Liite(this, map, !interaktiivinen_));
     }
@@ -378,8 +378,8 @@ bool LiitteetModel::dropMimeData(const QMimeData* data, Qt::DropAction action, i
     int lisatty = 0;
     // Liitetiedosto pudotettu
     if (data->hasUrls()) {
-        QList<QUrl> urlit = data->urls();
-        for (const auto& url : qAsConst(urlit)) {
+        const QList<QUrl> urlit = data->urls();
+        for (const auto& url : urlit) {
             if (url.isLocalFile()) {
                 QFileInfo info(url.toLocalFile());
                 lisaaHetiTiedosto(info.absoluteFilePath());

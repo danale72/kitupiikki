@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "vakioviitemodel.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 
@@ -100,7 +101,7 @@ void VakioViiteModel::lataa()
 
 bool VakioViiteModel::onkoViitetta(const QString& viite) const
 {
-    for (const auto& item : qAsConst(lista_)) {
+    for (const auto& item : std::as_const(lista_)) {
         if (viite == item.toMap().value("viite").toString())
             return true;
     }

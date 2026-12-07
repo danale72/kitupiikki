@@ -16,6 +16,7 @@
 */
 #include "laskumaksulaatikko.h"
 #include "db/kirjanpito.h"
+#include <utility>
 
 #include <QPainter>
 
@@ -70,7 +71,7 @@ void LaskuMaksuLaatikko::piirra(QPainter* painter, qreal x, qreal y)
         x += koko_.width() - 2 * ileveys - sarakkeet_.at(0).koko().width();
     }
 
-    for (const auto& sarake : qAsConst(sarakkeet_)) {
+    for (const auto& sarake : std::as_const(sarakkeet_)) {
         sarake.piirra(painter, x, y);
         x += sarake.koko().width() + vali_;
     }

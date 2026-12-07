@@ -19,6 +19,7 @@
 #include "db/tositetyyppimodel.h"
 #include <QDate>
 #include <QDateTime>
+#include <QTimeZone>
 #include <QHash>
 #include <QJsonDocument>
 #include <QVariant>
@@ -164,7 +165,7 @@ QVariant TilikaudetRoute::get(const QString& polku, const QUrlQuery& /*urlquery*
 
         // Tilikauden päivitys
         QDateTime paivitetty = l.paivitetty;
-        paivitetty.setTimeSpec(Qt::UTC);
+        paivitetty.setTimeZone(QTimeZone::utc());
         map.insert("paivitetty", paivitetty.toLocalTime());
 
         list[i] = map;

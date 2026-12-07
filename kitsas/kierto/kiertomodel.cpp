@@ -17,6 +17,7 @@
 #include "kiertomodel.h"
 #include "db/kirjanpito.h"
 #include "db/tositetyyppimodel.h"
+#include <utility>
 
 #include <QIcon>
 #include <QDebug>
@@ -76,7 +77,7 @@ void KiertoModel::lataa(const QVariantList& lista)
     endResetModel();
 
     int portaalissa = 0;
-    for (const auto& item : qAsConst(lista_)) {
+    for (const auto& item : std::as_const(lista_)) {
         const QVariantMap& map = item.toMap();
         if (map.value("portaalissa").toBool())
             portaalissa++;

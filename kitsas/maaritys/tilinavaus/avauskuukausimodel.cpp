@@ -1,4 +1,5 @@
 #include "avauskuukausimodel.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 
@@ -93,7 +94,7 @@ void AvausKuukausiModel::lataa(QList<AvausEra> erat)
 {
     beginResetModel();
     alustaKuukaudet();
-    for (const AvausEra& era : qAsConst(erat)) {
+    for (const AvausEra& era : erat) {
         for (int i = 0; i < kuukaudet_.count(); i++) {
             if (kuukaudet_.at(i).pvm() == era.pvm()) {
                 kuukaudet_[i].lisaaEra(era);
@@ -118,7 +119,7 @@ void AvausKuukausiModel::asetaKuukaudenErat(const int kuukausi, const QList<Avau
 QList<AvausEra> AvausKuukausiModel::erat() const
 {
     QList<AvausEra> erat;
-    for (const AvausKuukausi& kuukausi : qAsConst(kuukaudet_)) {
+    for (const AvausKuukausi& kuukausi : std::as_const(kuukaudet_)) {
         for (const AvausEra& era : kuukausi.erat()) {
             if (era.saldo())
                 erat.append(era);
@@ -130,7 +131,7 @@ QList<AvausEra> AvausKuukausiModel::erat() const
 Euro AvausKuukausiModel::summa() const
 {
     Euro s;
-    for (const AvausKuukausi& kuukausi : qAsConst(kuukaudet_)) {
+    for (const AvausKuukausi& kuukausi : std::as_const(kuukaudet_)) {
         s += kuukausi.saldo();
     }
     return s;
@@ -157,7 +158,7 @@ AvausKuukausiModel::AvausKuukausi::AvausKuukausi(const QDate& pvm)
 Euro AvausKuukausiModel::AvausKuukausi::saldo() const
 {
     Euro summa;
-    for (const AvausEra& era : qAsConst(erat_)) {
+    for (const AvausEra& era : std::as_const(erat_)) {
         summa += era.saldo();
     }
     return summa;

@@ -162,7 +162,7 @@ void MaksutModel::loadReady(const QVariant* reply)
     beginResetModel();
     data_.clear();
 
-    for (const auto& item : std::as_const(list)) {
+    for (const auto& item : list) {
         MaksatusItem mItem(item);
         data_.append(mItem);
     }

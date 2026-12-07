@@ -149,8 +149,8 @@ void KirjausSivu::lisaaKirjattavienKansiosta()
     QDir dir(kp()->settings()->value(kp()->asetukset()->uid() + "/KirjattavienKansio").toString());
     dir.setFilter(QDir::Files);
     dir.setSorting(QDir::Name);
-    QFileInfoList list = dir.entryInfoList();
-    for (const QFileInfo& info : qAsConst(list)) {
+    const QFileInfoList list = dir.entryInfoList();
+    for (const QFileInfo& info : list) {
         QString tiedostonimi = info.fileName().toLower();
         if (tiedostonimi.endsWith(".pdf") || tiedostonimi.endsWith(".jpg") || tiedostonimi.endsWith(".jpeg") || tiedostonimi.endsWith(".png")) {
             kirjausWg()->lisaaLiite(info.absoluteFilePath());

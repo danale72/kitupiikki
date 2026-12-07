@@ -16,7 +16,6 @@
 */
 #include "tilivalintadialogifiltteri.h"
 #include "db/tilimodel.h"
-
 TilivalintaDialogiFiltteri::TilivalintaDialogiFiltteri(QObject* parent)
     : QSortFilterProxyModel(parent)
 {

@@ -237,9 +237,9 @@ void LaskulistaWidget::paivitaNapit()
 
 void LaskulistaWidget::laheta()
 {
-    QModelIndexList lista = ui->view->selectionModel()->selectedRows();
+    const QModelIndexList lista = ui->view->selectionModel()->selectedRows();
     QList<int> idLista;
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         idLista.append(item.data(LaskuTauluModel::TositeIdRooli).toInt());
     }
     LaskunToimittaja::toimita(idLista);

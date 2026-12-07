@@ -207,10 +207,10 @@ void AlvSivu::tallennaIlmoitinAineisto()
 void AlvSivu::paivitaKaudet()
 {
     ui->kaudelleCombo->clear();
-    QList<AlvKausi> kaudet = kp()->alvIlmoitukset()->kaudet()->kaudet();
+    const QList<AlvKausi> kaudet = kp()->alvIlmoitukset()->kaudet()->kaudet();
     const QDate alvAlkaa = kp()->asetukset()->pvm(AsetusModel::AlvAlkaa);
     if (kaudet.count()) {
-        for (const auto& kausi : qAsConst(kaudet)) {
+        for (const auto& kausi : kaudet) {
             if (!kp()->alvIlmoitukset()->onkoIlmoitettu(kausi.loppupvm()) && kp()->tilitpaatetty() < kausi.loppupvm() && kausi.tila() != AlvKausi::ERAANTYNYT && (!alvAlkaa.isValid() || kausi.loppupvm() >= alvAlkaa)) {
                 ui->kaudelleCombo->addItem(
                     kausi.tila() == AlvKausi::PUUTTUVA ? QIcon(":/pic/uusitiedosto.png") : QIcon(":/pic/muokkaa.png"),

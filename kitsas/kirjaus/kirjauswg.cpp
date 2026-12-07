@@ -731,12 +731,12 @@ void KirjausWg::tarkastaTuplatJaTallenna(int tila)
 
 void KirjausWg::tuplaTietoSaapuu(QVariant* data, int tila)
 {
-    QVariantList lista = data->toList();
+    const QVariantList lista = data->toList();
     QString tuplat;
 
     Euro summa = tosite()->viennit()->summa();
 
-    for (const auto& item : qAsConst(lista)) {
+    for (const auto& item : lista) {
         QVariantMap map = item.toMap();
         if (map.value("id").toInt() == tosite()->id()) {
             // Sallii aina saman tositteen muokkaamisen

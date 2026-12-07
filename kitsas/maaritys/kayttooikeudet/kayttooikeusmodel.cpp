@@ -99,8 +99,8 @@ KayttooikeusModel::Kayttaja::Kayttaja(const QVariant& data)
     nimi_ = map.value("name").toString();
     email_ = map.value("email").toString();
     vahvistettu_ = map.value("confirmed").toBool();
-    QVariantList list = map.value("rights").toList();
-    for (const auto& item : qAsConst(list)) {
+    const QVariantList list = map.value("rights").toList();
+    for (const auto& item : list) {
         oikeudet_.append(item.toString());
     }
 }

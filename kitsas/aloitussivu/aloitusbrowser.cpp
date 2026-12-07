@@ -1,4 +1,5 @@
 #include "aloitusbrowser.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 #include "pilvi/pilvimodel.h"
@@ -362,7 +363,7 @@ QString AloitusBrowser::saldoTaulu()
     // Tarkastaa täsmäävätkö saldot
     Euro vastaavaa;
     Euro vastattavaa;
-    for (const auto& saldo : qAsConst(saldot_)) {
+    for (const auto& saldo : std::as_const(saldot_)) {
         const QString numero = QString::number(saldo.tilinumero());
         if (numero.startsWith('1'))
             vastattavaa += saldo.saldo();
@@ -387,9 +388,9 @@ QString AloitusBrowser::saldoTaulu()
     QString edellinen = "0";
     Euro tulossaldo;
 
-    for (const auto& saldo : qAsConst(saldot_)) {
+    for (const auto& saldo : std::as_const(saldot_)) {
 
-        if (saldo.tili() == 0 and saldo.saldo()) {
+        if (saldo.tili() == nullptr && saldo.saldo()) {
             txt.append(QString("<tr class=nollatili><td><a class=nollatililinkki href=\"ktp:/huomio\">Tiliöimättä</a></td><td class=euro>%1</td></tr>")
                            .arg(saldo.saldo().display(true)));
         }

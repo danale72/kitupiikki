@@ -17,6 +17,7 @@
 #include "tulomenoapuri.h"
 #include "ui_tulomenoapuri.h"
 #include "apuririvit.h"
+#include <utility>
 
 #include "db/kirjanpito.h"
 #include "model/tosite.h"
@@ -76,7 +77,7 @@ TuloMenoApuri::TuloMenoApuri(QWidget* parent, Tosite* tosite)
     connect(ui->tilellaView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &TuloMenoApuri::haeRivi);
     connect(ui->seliteEdit, &QLineEdit::textChanged, this, &TuloMenoApuri::seliteMuuttui);
     connect(ui->alvCombo, &QComboBox::currentTextChanged, this, &TuloMenoApuri::verolajiMuuttui);
-    connect(ui->vahennysCheck, &QCheckBox::stateChanged, this, &TuloMenoApuri::alvVahennettavaMuuttui);
+    connect(ui->vahennysCheck, &QCheckBox::checkStateChanged, this, &TuloMenoApuri::alvVahennettavaMuuttui);
 
     connect(ui->kohdennusCombo, &KohdennusCombo::kohdennusVaihtui, this, &TuloMenoApuri::kohdennusMuuttui);
     connect(ui->merkkauksetCC, &CheckCombo::currentTextChanged, this, &TuloMenoApuri::merkkausMuuttui);
@@ -293,7 +294,7 @@ bool TuloMenoApuri::teeTositteelle()
 
     QVariantList viennit = rivit_->viennit(tosite());
 
-    for (const auto& vienti : qAsConst(viennit)) {
+    for (const auto& vienti : std::as_const(viennit)) {
         QVariantMap map = vienti.toMap();
         summa += qRound64(map.value("kredit", 0).toDouble() * 100.0);
         summa -= qRound64(map.value("debet", 0).toDouble() * 100.0);

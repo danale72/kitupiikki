@@ -84,7 +84,7 @@ bool SqliteAlustaja::alustaTietokanta(const QString& polku)
     progress->setValue(2);
 
     // Kirjanpidon luomisen ajaksi synkronointi pois käytöstä
-    db.exec("PRAGMA SYNCHRONOUS = OFF");
+    QSqlQuery(db).exec("PRAGMA SYNCHRONOUS = OFF");
 
     if (!SqlAlustaja::suoritaSqlResurssi(db, QStringLiteral(":/sqlite/luo.sql")))
         return false;
@@ -95,10 +95,11 @@ bool SqliteAlustaja::alustaTietokanta(const QString& polku)
 
 bool SqliteAlustaja::lopputoimet()
 {
-    db.exec("PRAGMA SYNCHRONOUS = NORMAL");
-    db.exec("PRAGMA JOURNAL_MODE = DELETE");
+    QSqlQuery pragma(db);
+    pragma.exec("PRAGMA SYNCHRONOUS = NORMAL");
+    pragma.exec("PRAGMA JOURNAL_MODE = DELETE");
 #ifndef KITSAS_DEVEL
-    db.exec("PRAGMA LOCKING_MODE = EXCLUSIVE");
+    pragma.exec("PRAGMA LOCKING_MODE = EXCLUSIVE");
 #endif
     progress->setValue(10);
     return true;

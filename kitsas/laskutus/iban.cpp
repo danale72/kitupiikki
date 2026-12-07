@@ -157,11 +157,11 @@ QString Iban::lisaaValit(const QString& iban)
 int Iban::ibanModulo(const QString& iban)
 {
     // Siirretään neljä ensimmäistä merkkiä loppuun
-    QString siirto = iban.mid(4) + iban.left(4);
+    const QString siirto = iban.mid(4) + iban.left(4);
 
     // Muunnetaan kirjaimet numeropareiksi
     QString apu;
-    for (const QChar& merkki : qAsConst(siirto)) {
+    for (const QChar& merkki : siirto) {
         if (merkki.isDigit())
             apu.append(merkki);
         else if (merkki.isUpper())

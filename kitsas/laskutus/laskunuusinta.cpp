@@ -55,7 +55,7 @@ void LaskunUusinta::uusiLaskut()
 
 void LaskunUusinta::listaSaapuu(QVariant* lista)
 {
-    QVariantList laskut = lista->toList();
+    const QVariantList laskut = lista->toList();
     qDebug() << laskut.count() << " uusittavaa laskua ";
 
     if (laskut.count() && (!kp()->tilikaudet()->onkoTilikautta(kp()->paivamaara()) || kp()->tilitpaatetty() >= kp()->paivamaara())) {
@@ -65,7 +65,7 @@ void LaskunUusinta::listaSaapuu(QVariant* lista)
         return;
     }
 
-    for (const auto& item : qAsConst(laskut)) {
+    for (const auto& item : laskut) {
         jono_.enqueue(item.toMap().value("id").toInt());
     }
     if (!jono_.isEmpty() && !busy_) {

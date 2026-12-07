@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 #include "avauserakantamodel.h"
+#include <utility>
 
 AvausEraKantaModel::AvausEraKantaModel(QObject* parent)
     : QAbstractTableModel { parent }
@@ -24,7 +25,7 @@ AvausEraKantaModel::AvausEraKantaModel(QObject* parent)
 QList<AvausEra> AvausEraKantaModel::erat() const
 {
     QList<AvausEra> erat;
-    for (const auto& era : qAsConst(erat_))
+    for (const auto& era : std::as_const(erat_))
         if (era.saldo())
             erat.append(era);
     return erat;
@@ -33,7 +34,7 @@ QList<AvausEra> AvausEraKantaModel::erat() const
 Euro AvausEraKantaModel::summa() const
 {
     Euro s;
-    for (const auto& era : qAsConst(erat_))
+    for (const auto& era : std::as_const(erat_))
         s += era.saldo();
     return s;
 }
