@@ -591,21 +591,29 @@ void DbParityTest::route_asetukset()
 
 void DbParityTest::route_asetuksetPoistoNullArvolla()
 {
-    // PATCH null-arvolla poistaa avaimen (DELETE … avain='%1'). Poiston jälkeen
-    // avainta ei ole, mutta muut asetukset säilyvät.
+    // PATCH null-arvolla poistaa avaimen. Kahden poiston + yhden upsertin sama
+    // PATCH ei saa jättää toista avainta jäljelle (prepare+addBindValue-kertymä).
     const auto toiminto = [this]() -> QVariant {
         db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap{
             {QStringLiteral("PoistoTesti"), QStringLiteral("arvo")},
+            {QStringLiteral("PoistoTesti2"), QStringLiteral("arvo2")},
             {QStringLiteral("SailyTesti"), QStringLiteral("jaa")},
         });
         QVariantMap ennen = db_.kysy(QStringLiteral("/asetukset")).toMap();
-        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH,
-                 QVariantMap{{QStringLiteral("PoistoTesti"), QVariant()}});
+        db_.kysy(QStringLiteral("/asetukset"), KpKysely::PATCH, QVariantMap{
+            {QStringLiteral("PoistoTesti"), QVariant()},
+            {QStringLiteral("PoistoTesti2"), QVariant()},
+            {QStringLiteral("SailyTesti"), QStringLiteral("paivitetty")},
+        });
         QVariantMap jalkeen = db_.kysy(QStringLiteral("/asetukset")).toMap();
 
         QVariantMap tulos;
-        tulos.insert(QStringLiteral("ennenOli"), ennen.contains(QStringLiteral("PoistoTesti")));
-        tulos.insert(QStringLiteral("jalkeenPoissa"), !jalkeen.contains(QStringLiteral("PoistoTesti")));
+        tulos.insert(QStringLiteral("ennenOli"),
+                     ennen.contains(QStringLiteral("PoistoTesti"))
+                     && ennen.contains(QStringLiteral("PoistoTesti2")));
+        tulos.insert(QStringLiteral("jalkeenPoissa"),
+                     !jalkeen.contains(QStringLiteral("PoistoTesti"))
+                     && !jalkeen.contains(QStringLiteral("PoistoTesti2")));
         tulos.insert(QStringLiteral("sailyi"), jalkeen.value(QStringLiteral("SailyTesti")).toString());
         return tulos;
     };
@@ -614,7 +622,7 @@ void DbParityTest::route_asetuksetPoistoNullArvolla()
         return;
     QVERIFY(tulos.value(QStringLiteral("ennenOli")).toBool());
     QVERIFY(tulos.value(QStringLiteral("jalkeenPoissa")).toBool());
-    QCOMPARE(tulos.value(QStringLiteral("sailyi")).toString(), QStringLiteral("jaa"));
+    QCOMPARE(tulos.value(QStringLiteral("sailyi")).toString(), QStringLiteral("paivitetty"));
 }
 
 void DbParityTest::route_asetuksetPoistoAvaimellaJossaLainausmerkki()

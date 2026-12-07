@@ -270,15 +270,25 @@ QVariant TilikaudetRoute::post(const QString &polku, const QVariant &data)
         uudet.append(qMakePair(id, tunniste));
     }
 
-    // Parametrisoitu rivipäivitys yhdessä tapahtumassa. CASE WHEN ? -eräkaava
-    // ei toimi QPSQL:n prepared-lauseissa ("unnamed prepared statement does not exist").
+    // Päivitetään useita tositteita kerralla, ettei jokaisesta tarvita omaa kyselyä
+    // (etäpalvelimella jokainen kysely on verkkokierros). Id ja tunniste ovat
+    // kokonaislukuja — ei injektiovektoria — joten ne upotetaan CASE-lauseeseen.
+    // Parametrisoitu CASE WHEN ? -erä ei toimi QPSQL:n prepared-lauseissa
+    // ("unnamed prepared statement does not exist").
+    const int erakoko = 500;
     db().transaction();
     QSqlQuery update(db());
-    update.prepare(QStringLiteral("UPDATE Tosite SET tunniste=? WHERE id=?"));
-    for(const auto& pari : uudet) {
-        update.bindValue(0, pari.second);
-        update.bindValue(1, pari.first);
-        if( !update.exec()) {
+    for(int alku = 0; alku < uudet.count(); alku += erakoko) {
+        QStringList tapaukset;
+        QStringList idt;
+        for(int i = alku; i < qMin(alku + erakoko, uudet.count()); i++) {
+            tapaukset << QStringLiteral("WHEN %1 THEN %2")
+                             .arg(uudet.at(i).first)
+                             .arg(uudet.at(i).second);
+            idt << QString::number(uudet.at(i).first);
+        }
+        if( !update.exec(QStringLiteral("UPDATE Tosite SET tunniste = CASE id %1 END WHERE id IN (%2)")
+                         .arg(tapaukset.join(QLatin1Char(' ')), idt.join(QLatin1Char(','))))) {
             db().rollback();
             throw SQLiteVirhe(update);
         }

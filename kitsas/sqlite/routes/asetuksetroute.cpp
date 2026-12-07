@@ -211,11 +211,13 @@ QVariant AsetuksetRoute::patch(const QString &/*polku*/, const QVariant &data)
         while(iter.hasNext()) {
             iter.next();
             if( iter.value().isNull()) {
-                poistaja.addBindValue(iter.key());
+                // bindValue(0), ei addBindValue: prepare on kerran, ja
+                // addBindValue kertyy seuraavaan indeksiin joka kierroksella.
+                poistaja.bindValue(0, iter.key());
                 kaikki &= poistaja.exec();
             } else {
-                lisaaja.addBindValue(iter.key());
-                lisaaja.addBindValue(iter.value());
+                lisaaja.bindValue(0, iter.key());
+                lisaaja.bindValue(1, iter.value());
                 kaikki &= lisaaja.exec();
             }
         }
