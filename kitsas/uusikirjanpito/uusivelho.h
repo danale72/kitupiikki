@@ -91,7 +91,7 @@ protected:
     class Harjoitussivu : public QWizardPage {
     public:
         Harjoitussivu(UusiVelho* wizard);
-        void cleanupPage() override { ; }
+        void cleanupPage() override { }
 
     protected:
         Ui::UusiHarjoitus* ui;
@@ -120,7 +120,7 @@ protected:
         Tilikarttasivu(UusiVelho* wizard);
         bool validatePage() override;
         void initializePage() override;
-        void cleanupPage() override { ; }
+        void cleanupPage() override { }
 
     protected:
         void tiedostosta();
@@ -133,7 +133,7 @@ protected:
     class NumerointiSivu : public QWizardPage {
     public:
         NumerointiSivu();
-        void cleanupPage() override { ; }
+        void cleanupPage() override { }
 
     protected:
         Ui::UusiNumerointi* ui;

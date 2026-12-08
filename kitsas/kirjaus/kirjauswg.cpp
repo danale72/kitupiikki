@@ -382,7 +382,8 @@ void KirjausWg::tulostaTosite()
         QByteArray ba = arkistoija.tositeRunko(tosite()->tallennettava(), true);
         QTextDocument doc;
         QFile css(":/arkisto/print.css");
-        css.open(QIODevice::ReadOnly);
+        if (!css.open(QIODevice::ReadOnly))
+            return;
         doc.setDefaultStyleSheet(QString::fromUtf8(css.readAll()));
 
         QString teksti = "<div class=kirjanpito>" + kp()->asetukset()->asetus(AsetusModel::OrganisaatioNimi) + "</div>" + QString::fromUtf8(ba);

@@ -100,7 +100,6 @@ void ApuriRivit::lisaa(const QVariantMap& map)
     if (vienti.tyyppi() % 100 == TositeVienti::KIRJAUS) {
         rivit_.append(ApuriRivi(vienti, plusOnKredit()));
     } else if (!rivit_.count()) {
-        ;
     } else if (vienti.alvKoodi() / 100 == AlvKoodi::ALVKIRJAUS / 100) {
         const int verokoodi = vienti.alvKoodi() % 100;
         const bool kaanteinenAlv = verokoodi == AlvKoodi::RAKENNUSPALVELU_OSTO || verokoodi == AlvKoodi::YHTEISOHANKINNAT_TAVARAT || verokoodi == AlvKoodi::YHTEISOHANKINNAT_PALVELUT || verokoodi == AlvKoodi::MAAHANTUONTI || verokoodi == AlvKoodi::MAAHANTUONTI_PALVELUT;

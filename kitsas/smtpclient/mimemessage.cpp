@@ -98,8 +98,8 @@ void MimeMessage::setSubject(const QString& subject)
 void MimeMessage::addPart(MimePart* part)
 {
     if (typeid(*content) == typeid(MimeMultiPart)) {
-        ((MimeMultiPart*)content)->addPart(part);
-    };
+        static_cast<MimeMultiPart*>(content)->addPart(part);
+    }
 }
 
 void MimeMessage::setHeaderEncoding(MimePart::Encoding hEnc)
@@ -133,7 +133,7 @@ QString MimeMessage::getSubject() const
 const QList<MimePart*>& MimeMessage::getParts() const
 {
     if (typeid(*content) == typeid(MimeMultiPart)) {
-        return ((MimeMultiPart*)content)->getParts();
+        return static_cast<MimeMultiPart*>(content)->getParts();
     } else {
         QList<MimePart*>* res = new QList<MimePart*>();
         res->append(content);

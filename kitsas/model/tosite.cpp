@@ -432,7 +432,7 @@ void Tosite::tallenna(int tilaan)
             if (QMessageBox::warning(nullptr, tr("Virheellinen tosite"), tr("Arvonlisäverottomaan kirjanpitoon ei pitäisi tehdä arvonlisäverollista kirjausta. \n Tallennetaanko tosite silti?"), QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
                 tallennuksessaVirhe(0);
                 return;
-            };
+            }
         }
 
         Tili* tili = kp()->tilit()->tili(vienti.tili());

@@ -29,7 +29,7 @@ public:
     ApuriWidget(QWidget* parent, Tosite* pTosite);
 
     Tosite* tosite() { return pTosite_; }
-    virtual void otaFokus() { ; }
+    virtual void otaFokus() { }
 
     virtual void tuo(QVariantMap map);
 

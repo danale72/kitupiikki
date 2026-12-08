@@ -95,11 +95,13 @@ bool Arkistoija::luoHakemistot()
     }
 
     QFile cssFile(":/arkisto/arkisto.css");
-    cssFile.open(QIODevice::ReadOnly);
+    if (!cssFile.open(QIODevice::ReadOnly))
+        return false;
     arkistoiByteArray("static/arkisto.css", cssFile.readAll());
 
     QFile jqFile(":/arkisto/jquery.js");
-    jqFile.open(QIODevice::ReadOnly);
+    if (!jqFile.open(QIODevice::ReadOnly))
+        return false;
     arkistoiByteArray("static/jquery.js", jqFile.readAll());
 
     return true;
@@ -184,7 +186,8 @@ void Arkistoija::arkistoiByteArray(const QString& tiedostonnimi, const QByteArra
 {
     QDir hakemisto(hakemistoPolku_);
     QFile tiedosto(hakemisto.absoluteFilePath(tiedostonnimi));
-    tiedosto.open(QIODevice::WriteOnly);
+    if (!tiedosto.open(QIODevice::WriteOnly))
+        return;
     tiedosto.write(array);
     tiedosto.close();
 
@@ -198,7 +201,8 @@ void Arkistoija::kirjoitaHash() const
 {
     QDir hakemisto(hakemistoPolku_);
     QFile tiedosto(hakemisto.absoluteFilePath("arkisto.sha256"));
-    tiedosto.open(QIODevice::WriteOnly);
+    if (!tiedosto.open(QIODevice::WriteOnly))
+        return;
     tiedosto.write(shaBytes);
     tiedosto.close();
 }
@@ -413,7 +417,8 @@ void Arkistoija::viimeistele()
 
     QDir hakemisto(hakemistoPolku_);
     QFile tiedosto(hakemisto.absoluteFilePath("index.html"));
-    tiedosto.open(QIODevice::WriteOnly);
+    if (!tiedosto.open(QIODevice::WriteOnly))
+        return;
     QTextStream out(&tiedosto);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     out.setCodec("UTF-8");

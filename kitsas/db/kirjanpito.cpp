@@ -422,7 +422,8 @@ QString Kirjanpito::satujono(int pituus)
 void Kirjanpito::paivita(int versioon)
 {
     QFile sqltiedosto(QString(":/sql/update%1.sql").arg(versioon));
-    sqltiedosto.open(QIODevice::ReadOnly);
+    if (!sqltiedosto.open(QIODevice::ReadOnly))
+        return;
     QTextStream in(&sqltiedosto);
     QString sqluonti = in.readAll();
     sqluonti.replace("\n", " ");

@@ -40,9 +40,9 @@ add_project_arguments(
     # '-Werror=suggest-destructor-override', # 654
     # '-Werror=shorten-64-to-32', # 568
     # '-Werror=unsafe-buffer-usage', # 557
-    # '-Werror=extra-semi', # 473
+    '-Werror=extra-semi', # 473
     # '-Werror=inconsistent-missing-destructor-override', # 437
-    # '-Werror=extra-semi-stmt', # 152
+    '-Werror=extra-semi-stmt', # 152
     # '-Werror=switch-default', # 121
     # '-Werror=implicit-int-float-conversion', # 102
     # '-Werror=float-conversion', # 96
@@ -50,7 +50,7 @@ add_project_arguments(
     # '-Werror=sign-conversion', # 35
     # '-Werror=shadow-field-in-constructor', # 24
     # '-Werror=unused-result', # 24
-    # '-Werror=old-style-cast', # 19
+    '-Werror=old-style-cast', # 19
     # '-Werror=deprecated-declarations', # 17
     # '-Werror=shadow-uncaptured-local', # 10
     # '-Werror=shadow-field', # 8
@@ -69,9 +69,9 @@ add_project_arguments(
     # '-Werror=enum-float-conversion', # 1
     # '-Werror=unused-value', # 1
     # '-Werror=deprecated-copy-with-user-provided-copy', # 1
-    # '-Werror=unused-private-field', # 1
+    '-Werror=unused-private-field', # 1
     # '-Werror=string-conversion', # 1
-    # '-Werror=newline-eof', # 1
+    '-Werror=newline-eof', # 1
   ),
   language: 'cpp',
 )

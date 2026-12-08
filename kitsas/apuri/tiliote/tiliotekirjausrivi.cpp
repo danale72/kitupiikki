@@ -248,7 +248,7 @@ QVariant TilioteKirjausRivi::riviData(int sarake, int role, const QDate& alkuPvm
         case EURO:
             return summa().toDouble();
         case ALV:
-            return rivit_.value(0).alvkoodi() + (int)(rivit_.value(0).alvprosentti() * 100) * 100;
+            return rivit_.value(0).alvkoodi() + static_cast<int>(rivit_.value(0).alvprosentti() * 100) * 100;
         case KOHDENNUS:
             return rivit_.value(0).kohdennus();
         case SAAJAMAKSAJA:
@@ -604,7 +604,6 @@ void TilioteKirjausRivi::lisaaVienti(const QVariantMap& map)
         vienti.setTyyppi(tyyppi_ + TositeVienti::KIRJAUS);
         rivit_.append(ApuriRivi(vienti, summa_ > Euro::Zero));
     } else if (!rivit_.count()) {
-        ;
     } else if (!vienti.tyyppi()) {
         if (vienti.alvKoodi() == AlvKoodi::TILITYS)
             taydennys_.asetaDebetId(vienti.id());

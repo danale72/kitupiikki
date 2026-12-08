@@ -136,7 +136,7 @@ void TuoteTuontiModel::arvaaSarakkeet()
         } else if (txt.contains("netto", Qt::CaseInsensitive)) {
             sarakkeet_[i] = NETTOHINTA;
             otsikkoja = true;
-        } else if (txt.contains("brutto", Qt::CaseInsensitive) || txt.contains("hinta"), Qt::CaseInsensitive) {
+        } else if (txt.contains("brutto", Qt::CaseInsensitive) || txt.contains("hinta", Qt::CaseInsensitive)) {
             sarakkeet_[i] = BRUTTOHINTA;
             otsikkoja = true;
         } else if (txt.contains("tili", Qt::CaseInsensitive)) {

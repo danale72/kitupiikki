@@ -43,7 +43,8 @@ MimeFile::~MimeFile()
 
 void MimeFile::writeContent(QIODevice& device) const
 {
-    file->open(QIODevice::ReadOnly);
+    if (!file->open(QIODevice::ReadOnly))
+        return;
     const QByteArray& fileContent = file->readAll();
     file->close();
 

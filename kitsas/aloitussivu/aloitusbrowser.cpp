@@ -438,7 +438,8 @@ void AloitusBrowser::naytaTervetuloa()
     const QString tiedostonnimi = kp()->pilvi()->kayttaja().moodi() == PilviKayttaja::PRO ? (":/aloitus/pro.html") : (Kielet::instanssi()->uiKieli() == "sv" ? ":/aloitus/svenska.html" : ":/aloitus/tervetuloa.html");
 
     QFile tttiedosto(tiedostonnimi);
-    tttiedosto.open(QIODevice::ReadOnly);
+    if (!tttiedosto.open(QIODevice::ReadOnly))
+        return;
     QTextStream in(&tttiedosto);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     in.setCodec("utf8");

@@ -578,7 +578,7 @@ void RaportinKirjoittaja::tulostaYlatunniste(QPainter* painter, int sivu, bool n
     QRect logoRect;
 
     if (!kp()->logo().isNull()) {
-        double skaala = ((double)kp()->logo().width()) / kp()->logo().height();
+        double skaala = (static_cast<double>(kp()->logo().width())) / kp()->logo().height();
         double skaalattu = skaala < 5.0 ? skaala : 5.0;
         logoRect = QRect(0, 0, rivinkorkeus * 2 * skaalattu, rivinkorkeus * 2);
         painter->drawPixmap(logoRect, QPixmap::fromImage(kp()->logo()));

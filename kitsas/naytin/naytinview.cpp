@@ -184,7 +184,11 @@ void NaytinView::avaaOhjelmalla()
     QString tiedostonnimi = kp()->tilapainen(QString("liite-XXXX.").append(tiedostoPaate()));
 
     QFile tiedosto(tiedostonnimi);
-    tiedosto.open(QIODevice::WriteOnly);
+    if (!tiedosto.open(QIODevice::WriteOnly)) {
+        QMessageBox::critical(this, tr("Tiedoston tallentaminen"),
+            tr("Tiedostoon %1 kirjoittaminen epäonnistui.").arg(tiedostonnimi));
+        return;
+    }
     tiedosto.write(data());
     tiedosto.close();
 
@@ -214,7 +218,8 @@ void NaytinView::avaaHtml()
     QString tiedostonnimi = kp()->tilapainen("XXXX.html");
 
     QFile tiedosto(tiedostonnimi);
-    tiedosto.open(QIODevice::WriteOnly);
+    if (!tiedosto.open(QIODevice::WriteOnly))
+        return;
 
     QTextStream out(&tiedosto);
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)

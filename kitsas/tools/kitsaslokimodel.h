@@ -48,7 +48,7 @@ public:
     enum { TypeRole = Qt::UserRole };
 
     static void alusta();
-    static KitsasLokiModel* instanssi() { return instanssi__; };
+    static KitsasLokiModel* instanssi() { return instanssi__; }
     static void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& message);
 
     static void setLoggingToFile(const QString& filename);

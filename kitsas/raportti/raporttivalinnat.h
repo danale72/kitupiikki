@@ -77,7 +77,7 @@ public:
 
     void aseta(Valinta valinta, QVariant arvo = true);
 
-    QVariant arvo(Valinta valinta) const { return valinnat_.value(valinta); };
+    QVariant arvo(Valinta valinta) const { return valinnat_.value(valinta); }
     bool onko(Valinta valinta) const { return valinnat_.value(valinta, QVariant(false)).toBool(); }
 
     void tyhjennaSarakkeet();

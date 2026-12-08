@@ -266,7 +266,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
             socket->connectToHost(host, port);
             break;
         case SslConnection:
-            ((QSslSocket*)socket)->connectToHostEncrypted(host, port);
+            static_cast<QSslSocket*>(socket)->connectToHostEncrypted(host, port);
             break;
         }
         break;
@@ -312,7 +312,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
         break;
 
     case _TLS_1_ENCRYPT:
-        ((QSslSocket*)socket)->startClientEncryption();
+        static_cast<QSslSocket*>(socket)->startClientEncryption();
         break;
 
     case _TLS_2_EHLO:
@@ -327,7 +327,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
     /* --- AUTH --- */
     case _AUTH_PLAIN_0:
         // Sending command: AUTH PLAIN base64('\0' + username + '\0' + password)
-        sendMessage("AUTH PLAIN " + QByteArray().append((char)0).append(authInfo.username.toUtf8()).append((char)0).append(authInfo.password.toUtf8()).toBase64());
+        sendMessage("AUTH PLAIN " + QByteArray().append('\0').append(authInfo.username.toUtf8()).append('\0').append(authInfo.password.toUtf8()).toBase64());
         break;
 
     case _AUTH_LOGIN_0:

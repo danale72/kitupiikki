@@ -19,10 +19,10 @@ PdfPala::PdfPala(PdfPala* kopioitava)
 }
 
 PdfPala::PdfPala(const QPdfSelection& selection)
-    : yla_ { (int)selection.boundingRectangle().top() }
-    , ala_ { (int)selection.boundingRectangle().bottom() }
-    , vasen_ { (int)selection.boundingRectangle().left() }
-    , oikea_ { (int)selection.boundingRectangle().right() }
+    : yla_ { static_cast<int>(selection.boundingRectangle().top()) }
+    , ala_ { static_cast<int>(selection.boundingRectangle().bottom()) }
+    , vasen_ { static_cast<int>(selection.boundingRectangle().left()) }
+    , oikea_ { static_cast<int>(selection.boundingRectangle().right()) }
     , teksti_ { selection.text() }
 {
 

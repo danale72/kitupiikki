@@ -47,7 +47,6 @@ void YksityistilienPaattaja::accept()
     tosite->asetaPvm(kausi_.paattyy().addDays(1));
     tosite->asetaOtsikko(tr("Yksityistilien %1 päättäminen").arg(kausi_.kausivaliTekstina()));
     tosite->asetaSarja(kp()->tositeTyypit()->sarja(TositeTyyppi::YKSITYISTILIEN_PAATTAMINEN));
-    ;
 
     if (ui->paataTilit->isChecked()) {
         Euro summa;
