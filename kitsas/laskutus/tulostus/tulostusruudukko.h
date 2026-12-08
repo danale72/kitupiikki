@@ -27,6 +27,8 @@ class QPagedPaintDevice;
 
 class SivunVaihtaja {
 public:
+    virtual ~SivunVaihtaja() = default;
+
     virtual qreal vaihdaSivua(QPainter* painter, QPagedPaintDevice* device) = 0;
 };
 

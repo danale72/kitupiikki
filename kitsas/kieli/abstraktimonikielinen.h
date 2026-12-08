@@ -21,6 +21,8 @@
 
 class AbstraktiMonikielinen {
 public:
+    virtual ~AbstraktiMonikielinen() = default;
+
     virtual void aseta(const QVariant& var) = 0;
     virtual void aseta(const QString& nimi, const QString& kieli) = 0;
 

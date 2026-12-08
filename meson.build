@@ -36,7 +36,7 @@ add_project_arguments(
     '-Werror=covered-switch-default', # 0
     '-Werror=suggest-override', # 6743
     # '-Werror=ctad-maybe-unsupported', # 1320
-    # '-Werror=non-virtual-dtor', # 736
+    '-Werror=non-virtual-dtor', # 736
     # '-Werror=suggest-destructor-override', # 654
     # '-Werror=shorten-64-to-32', # 568
     # '-Werror=unsafe-buffer-usage', # 557
