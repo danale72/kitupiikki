@@ -27,7 +27,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeInlineFile(QFile* f);
-    ~MimeInlineFile();
+    ~MimeInlineFile() override;
 
     /* [1] --- */
 

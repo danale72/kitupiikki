@@ -10,7 +10,7 @@ class LisaosaLokiIkkuna : public QMainWindow {
     Q_OBJECT
 public:
     explicit LisaosaLokiIkkuna(QWidget* parent = nullptr);
-    ~LisaosaLokiIkkuna();
+    ~LisaosaLokiIkkuna() override;
 
     void lataaLoki(const QString& lisaosaId, const QString& lisaosanimi);
 

@@ -82,7 +82,7 @@ class Kirjanpito : public QObject, public KitsasInterface {
 
 public:
     Kirjanpito(const QString& portableDir = QString());
-    ~Kirjanpito();
+    ~Kirjanpito() override;
 
     enum Onni { Onnistui = 0,
         Verkkovirhe = 2,

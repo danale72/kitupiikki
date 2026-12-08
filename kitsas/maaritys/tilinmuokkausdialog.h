@@ -51,7 +51,7 @@ public:
 
     TilinMuokkausDialog(QWidget* parent, int indeksi, Tila tila);
 
-    ~TilinMuokkausDialog();
+    ~TilinMuokkausDialog() override;
 
 protected:
     void lataa();

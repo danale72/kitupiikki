@@ -14,7 +14,7 @@ class YksityistilienPaattaja : public QDialog {
 
 public:
     explicit YksityistilienPaattaja(QWidget* parent = nullptr);
-    ~YksityistilienPaattaja();
+    ~YksityistilienPaattaja() override;
 
     void alusta(const Tilikausi& kausi, const QVariantMap& data);
 

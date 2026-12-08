@@ -30,7 +30,7 @@ class LisaIkkuna : public QMainWindow {
     Q_OBJECT
 public:
     LisaIkkuna(QWidget* parent = nullptr);
-    ~LisaIkkuna();
+    ~LisaIkkuna() override;
 
     KirjausSivu* kirjaa(int tositeId = -1, int tyyppi = TositeTyyppi::TULO, QList<int> selauslista = QList<int>(), KirjausSivu::Takaisinpaluu paluu = KirjausSivu::PALATAAN_HYLATYSTA);
     void selaa();

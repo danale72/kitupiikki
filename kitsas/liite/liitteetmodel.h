@@ -22,7 +22,7 @@ public:
     };
 
     explicit LiitteetModel(QObject* parent = nullptr);
-    ~LiitteetModel();
+    ~LiitteetModel() override;
 
     int rowCount(const QModelIndex& parent = QModelIndex()) const override;
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;

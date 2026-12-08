@@ -45,7 +45,7 @@ class TilinpaatosEditori : public QMainWindow {
     Q_OBJECT
 public:
     explicit TilinpaatosEditori(const Tilikausi& tilikausi, QWidget* parent = nullptr);
-    ~TilinpaatosEditori();
+    ~TilinpaatosEditori() override;
 
 signals:
 

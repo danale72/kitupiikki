@@ -13,7 +13,7 @@ class LiiteCache : public QObject {
     Q_OBJECT
 public:
     explicit LiiteCache(QObject* parent, KitsasInterface* kitsas);
-    ~LiiteCache();
+    ~LiiteCache() override;
 
     CacheLiite* liite(int liiteId);
     /**

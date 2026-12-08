@@ -35,7 +35,7 @@ class MaaritysWidget : public QWidget {
     Q_OBJECT
 public:
     MaaritysWidget(QWidget* parent = nullptr);
-    ~MaaritysWidget();
+    ~MaaritysWidget() override;
 
 signals:
     /**

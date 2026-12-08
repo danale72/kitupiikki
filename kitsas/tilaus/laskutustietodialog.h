@@ -13,7 +13,7 @@ class LaskutustietoDialog : public QDialog {
     Q_OBJECT
 public:
     LaskutustietoDialog(QWidget* parent = nullptr);
-    ~LaskutustietoDialog();
+    ~LaskutustietoDialog() override;
 
     void accept() override;
 

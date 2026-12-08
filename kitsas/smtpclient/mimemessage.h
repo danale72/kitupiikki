@@ -39,7 +39,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeMessage(bool createAutoMimeContent = true);
-    ~MimeMessage();
+    ~MimeMessage() override;
 
     /* [1] --- */
 

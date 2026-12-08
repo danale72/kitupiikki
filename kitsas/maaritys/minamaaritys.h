@@ -12,7 +12,7 @@ class MinaMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     MinaMaaritys();
-    ~MinaMaaritys();
+    ~MinaMaaritys() override;
 
     virtual bool nollaa() override;
     virtual bool onkoMuokattu() override;

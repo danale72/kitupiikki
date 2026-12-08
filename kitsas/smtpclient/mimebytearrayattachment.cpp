@@ -5,7 +5,7 @@ MimeByteArrayAttachment::MimeByteArrayAttachment(const QString& name, const QByt
 {
     this->cType = "application/octet-stream";
     this->cEncoding = Base64;
-    this->cName = name,
+    this->cName = name;
     this->content = content;
 }
 

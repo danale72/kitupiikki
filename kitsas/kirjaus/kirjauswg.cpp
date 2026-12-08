@@ -417,7 +417,7 @@ void KirjausWg::pohjaksi()
             tosite_->disconnect(apuri_);
             apuri_->hide();
             apuri_->deleteLater();
-            apuri_ = 0;
+            apuri_ = nullptr;
         }
         tosite_->pohjaksi(ui.pvmEdit->date(), ui.otsikkoEdit->text(), ui.sailytaErat->isChecked());
         tositeTyyppiVaihtui(tosite()->tyyppi());

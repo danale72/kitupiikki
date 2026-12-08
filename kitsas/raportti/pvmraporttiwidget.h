@@ -11,7 +11,7 @@ class PvmRaporttiWidget : public RaporttiWidget {
     Q_OBJECT
 public:
     PvmRaporttiWidget(const QString& tyyppi);
-    virtual ~PvmRaporttiWidget();
+    virtual ~PvmRaporttiWidget() override;
 
     QString tyyppi() const { return tyyppi_; }
 

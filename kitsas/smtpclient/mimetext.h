@@ -27,7 +27,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeText(const QString& text = "");
-    ~MimeText();
+    ~MimeText() override;
 
     /* [1] --- */
 

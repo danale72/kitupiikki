@@ -28,7 +28,7 @@ class KutsuDialog : public QDialog {
 
 public:
     explicit KutsuDialog(QWidget* parent = nullptr);
-    ~KutsuDialog();
+    ~KutsuDialog() override;
 
     void accept() override;
 

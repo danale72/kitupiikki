@@ -13,7 +13,7 @@ class BannerMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     BannerMaaritys();
-    ~BannerMaaritys();
+    ~BannerMaaritys() override;
 
     void uusiBanner();
     void muokkaa();

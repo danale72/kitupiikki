@@ -33,7 +33,7 @@ class LaskuRiviDialogi : public QDialog {
 
 public:
     explicit LaskuRiviDialogi(QWidget* parent);
-    ~LaskuRiviDialogi();
+    ~LaskuRiviDialogi() override;
 
     void lataa(const TositeRivi& rivi, const QDate& pvm,
         LaskuAlvCombo::AsiakasVeroLaji asiakasVerolaji, bool ennakkolasku,

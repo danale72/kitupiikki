@@ -30,7 +30,7 @@ class MaksutapaMuokkaus : public QWidget {
 
 public:
     explicit MaksutapaMuokkaus(QWidget* parent = nullptr);
-    ~MaksutapaMuokkaus();
+    ~MaksutapaMuokkaus() override;
 
     void setModel(MaksutapaModel* model);
 

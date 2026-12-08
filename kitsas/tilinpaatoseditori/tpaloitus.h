@@ -45,7 +45,7 @@ class TpAloitus : public QDialog {
 
 public:
     explicit TpAloitus(Tilikausi kausi, QWidget* parent = nullptr);
-    ~TpAloitus();
+    ~TpAloitus() override;
 
     bool kaytetaankoTiedostoa() const { return kaytaTiedostoa_; }
 

@@ -26,7 +26,7 @@ protected:
     class Alkusivu : public QWizardPage {
     public:
         Alkusivu();
-        ~Alkusivu();
+        ~Alkusivu() override;
 
         void initializePage() override;
         bool validatePage() override;
@@ -40,7 +40,7 @@ protected:
     class TiedotSivu : public QWizardPage {
     public:
         TiedotSivu();
-        ~TiedotSivu();
+        ~TiedotSivu() override;
 
     protected:
         Ui::FinvoiceVelhoTiedot* ui;
@@ -49,7 +49,7 @@ protected:
     class EmailSivu : public QWizardPage {
     public:
         EmailSivu();
-        ~EmailSivu();
+        ~EmailSivu() override;
 
         void initializePage() override;
 
@@ -60,7 +60,7 @@ protected:
     class ValmisSivu : public QWizardPage {
     public:
         ValmisSivu();
-        ~ValmisSivu();
+        ~ValmisSivu() override;
 
     protected:
         Ui::FinvoiceVelhoValmis* ui;

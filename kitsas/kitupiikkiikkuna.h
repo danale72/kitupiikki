@@ -62,7 +62,7 @@ class KitupiikkiIkkuna : public QMainWindow {
     Q_OBJECT
 public:
     KitupiikkiIkkuna(QWidget* parent = nullptr);
-    ~KitupiikkiIkkuna();
+    ~KitupiikkiIkkuna() override;
 
     enum Sivu { ALOITUSSIVU,
         KIRJAUSSIVU,

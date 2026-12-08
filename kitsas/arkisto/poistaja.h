@@ -38,7 +38,7 @@ class Poistaja : public QDialog {
 
 public:
     explicit Poistaja(QWidget* parent = nullptr);
-    ~Poistaja();
+    ~Poistaja() override;
 
     bool teepoistot(const Tilikausi& kausi, const QVariantList& poistot);
 

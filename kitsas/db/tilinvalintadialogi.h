@@ -41,7 +41,7 @@ class TilinValintaDialogi : public QDialog {
 
 public:
     explicit TilinValintaDialogi(QWidget* parent = nullptr);
-    ~TilinValintaDialogi();
+    ~TilinValintaDialogi() override;
 
     Tili valittu() const;
 

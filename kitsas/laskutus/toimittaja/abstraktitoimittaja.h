@@ -27,7 +27,7 @@ class AbstraktiToimittaja : public QObject {
     Q_OBJECT
 public:
     explicit AbstraktiToimittaja(QObject* parent = nullptr);
-    virtual ~AbstraktiToimittaja();
+    virtual ~AbstraktiToimittaja() override;
 
     void toimitaLasku(Tosite* tosite);
 

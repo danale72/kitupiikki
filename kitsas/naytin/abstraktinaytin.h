@@ -31,7 +31,7 @@ class AbstraktiNaytin : public QObject {
     Q_OBJECT
 public:
     explicit AbstraktiNaytin(QObject* parent = nullptr);
-    virtual ~AbstraktiNaytin();
+    virtual ~AbstraktiNaytin() override;
 
     virtual QWidget* widget() = 0;
 

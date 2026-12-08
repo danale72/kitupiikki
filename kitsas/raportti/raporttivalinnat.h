@@ -74,6 +74,7 @@ public:
     RaporttiValinnat();
     RaporttiValinnat(const QString& tyyppi);
     RaporttiValinnat(const RaporttiValinnat& toinen);
+    RaporttiValinnat& operator=(const RaporttiValinnat&) = default;
 
     void aseta(Valinta valinta, QVariant arvo = true);
 

@@ -52,7 +52,7 @@ public:
         PALATAAN_AINA };
 
     KirjausSivu(KitupiikkiIkkuna* ikkuna, QList<int> selausLista = QList<int>());
-    ~KirjausSivu();
+    ~KirjausSivu() override;
 
     void siirrySivulle() override;
     bool poistuSivulta(int minne) override;

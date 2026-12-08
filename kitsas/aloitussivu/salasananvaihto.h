@@ -28,7 +28,7 @@ class Salasananvaihto : public QDialog {
 
 public:
     explicit Salasananvaihto(QWidget* parent = nullptr);
-    ~Salasananvaihto();
+    ~Salasananvaihto() override;
 
     void accept() override;
     void check();

@@ -6,7 +6,7 @@ class TuontiTesti : public QObject
 
 public:
     TuontiTesti();
-    ~TuontiTesti();
+    ~TuontiTesti() override;
 
 private slots:
     void initTestCase();

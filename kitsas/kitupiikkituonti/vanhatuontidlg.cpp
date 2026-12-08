@@ -774,9 +774,9 @@ void VanhatuontiDlg::siirraTositteet()
             Tili tilio = kp()->tilit()->tiliNumerolla(tili);
             if (vientiid == vientikysely.value("eraid").toInt()) {
                 if (tilio.onko(TiliLaji::OSTOVELKA))
-                    vienti.setTyyppi(TositeTyyppi::MENO + TositeVienti::VASTAKIRJAUS);
+                    vienti.setTyyppi(static_cast<int>(TositeTyyppi::MENO) + TositeVienti::VASTAKIRJAUS);
                 else if (tilio.onko(TiliLaji::MYYNTISAATAVA))
-                    vienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::VASTAKIRJAUS);
+                    vienti.setTyyppi(static_cast<int>(TositeTyyppi::TULO) + TositeVienti::VASTAKIRJAUS);
             }
 
             // Merkkaukset

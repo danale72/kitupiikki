@@ -53,6 +53,7 @@ QVariant ExtraLogModel::data(const QModelIndex& index, int role) const
         case INFO:
             return rivi.info();
         }
+        return QVariant();
     }
     case Qt::DecorationRole: {
         if (index.column() == AIKA) {
@@ -65,6 +66,7 @@ QVariant ExtraLogModel::data(const QModelIndex& index, int role) const
             else
                 return QIcon(":/pic/tyhja.png");
         }
+        return QVariant();
     }
     default:
         return QVariant();

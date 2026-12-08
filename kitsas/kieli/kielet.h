@@ -47,7 +47,7 @@ private:
 public:
     static void alustaKielet(const QString& kaannostiedostonnimi);
     static Kielet* instanssi();
-    virtual ~Kielet();
+    virtual ~Kielet() override;
 
 public slots:
     void asetaKielet(const QString& json);

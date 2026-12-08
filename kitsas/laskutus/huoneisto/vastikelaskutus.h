@@ -35,7 +35,7 @@ class VastikeLaskutus : public QDialog {
 public:
     explicit VastikeLaskutus(QWidget* parent = nullptr);
     void laskuta(const QList<int>& huoneistot);
-    ~VastikeLaskutus();
+    ~VastikeLaskutus() override;
 
 protected:
     void laskutaSeuraava();

@@ -32,7 +32,7 @@ class TilikausiMuokkausDlg : public QDialog {
 
 public:
     explicit TilikausiMuokkausDlg(QWidget* parent = nullptr);
-    ~TilikausiMuokkausDlg();
+    ~TilikausiMuokkausDlg() override;
 
     void muokkaa(Tilikausi kausi);
 

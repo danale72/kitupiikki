@@ -46,7 +46,7 @@ class LaskulistaWidget : public QWidget {
 
 public:
     explicit LaskulistaWidget(QWidget* parent = nullptr);
-    ~LaskulistaWidget();
+    ~LaskulistaWidget() override;
 
 public slots:
     void nayta(int paalehti);

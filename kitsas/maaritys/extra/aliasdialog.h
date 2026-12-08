@@ -12,7 +12,7 @@ class AliasDialog : public QDialog {
 
 public:
     explicit AliasDialog(QWidget* parent = nullptr);
-    ~AliasDialog();
+    ~AliasDialog() override;
 
     void asetaAlias(const QString& alias);
     void tarkasta();

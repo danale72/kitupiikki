@@ -13,7 +13,7 @@ class KaksivaiheDialog : public QDialog {
 
 public:
     explicit KaksivaiheDialog(QWidget* parent = nullptr);
-    ~KaksivaiheDialog();
+    ~KaksivaiheDialog() override;
 
     QString askCode(const QString& name);
     QString askEmailCode(const QString& email);

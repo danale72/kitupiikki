@@ -198,7 +198,6 @@ QVariant TilioteKirjausRivi::riviData(int sarake, int role, const QDate& alkuPvm
             } else {
                 return "...";
             }
-            break;
         }
         case KOHDENNUS: {
             if (rivit_.count() > 1)

@@ -34,7 +34,7 @@ class VanhatuontiDlg : public QDialog {
 
 public:
     explicit VanhatuontiDlg(QWidget* parent = nullptr);
-    ~VanhatuontiDlg();
+    ~VanhatuontiDlg() override;
 
 protected:
     enum { VALITSE,

@@ -40,7 +40,7 @@ class AlvLaskelmaTest : public QObject {
 
 public:
     AlvLaskelmaTest();
-    ~AlvLaskelmaTest();
+    ~AlvLaskelmaTest() override = default;
 
 private slots:
     void initTestCase();
@@ -57,10 +57,6 @@ protected:
 };
 
 AlvLaskelmaTest::AlvLaskelmaTest()
-{
-}
-
-AlvLaskelmaTest::~AlvLaskelmaTest()
 {
 }
 

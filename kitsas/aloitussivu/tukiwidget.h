@@ -14,7 +14,7 @@ class TukiWidget : public QWidget {
 
 public:
     explicit TukiWidget(QWidget* parent = nullptr);
-    ~TukiWidget();
+    ~TukiWidget() override;
 
     void kirjauduttu(PilviKayttaja kayttaja);
 

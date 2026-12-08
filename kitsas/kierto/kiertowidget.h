@@ -29,7 +29,7 @@ class KiertoWidget : public QWidget {
     Q_OBJECT
 public:
     explicit KiertoWidget(Tosite* tosite, QWidget* parent = nullptr);
-    ~KiertoWidget();
+    ~KiertoWidget() override;
 
     QString kululaskuVirtuaalikoodi() const;
     QByteArray kululaskuQr() const;

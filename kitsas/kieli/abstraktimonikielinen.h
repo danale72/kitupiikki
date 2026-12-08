@@ -21,6 +21,9 @@
 
 class AbstraktiMonikielinen {
 public:
+    AbstraktiMonikielinen() = default;
+    AbstraktiMonikielinen(const AbstraktiMonikielinen&) = default;
+    AbstraktiMonikielinen& operator=(const AbstraktiMonikielinen&) = default;
     virtual ~AbstraktiMonikielinen() = default;
 
     virtual void aseta(const QVariant& var) = 0;

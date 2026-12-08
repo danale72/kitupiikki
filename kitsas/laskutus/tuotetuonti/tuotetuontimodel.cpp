@@ -59,7 +59,7 @@ QVariantList TuoteTuontiModel::lista() const
         QStringList rivi = csv_.value(r);
 
         double alvprosentti = alvvelvollisuus ? 25.5 : 0;
-        double alvkoodi = alvvelvollisuus ? AlvKoodi::MYYNNIT_NETTO : AlvKoodi::EIALV;
+        int alvkoodi = alvvelvollisuus ? AlvKoodi::MYYNNIT_NETTO : AlvKoodi::EIALV;
         int tili = 3000;
         double nettohinta = 0;
         double bruttohinta = 0;

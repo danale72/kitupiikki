@@ -15,7 +15,7 @@ class ProcountorTuontiDialog : public QDialog {
 
 public:
     explicit ProcountorTuontiDialog(QWidget* parent, TilinavausModel* tilinavaus);
-    ~ProcountorTuontiDialog();
+    ~ProcountorTuontiDialog() override;
 
 protected:
     void avaaTiedosto();

@@ -31,7 +31,7 @@ class MuuMuokkausDlg : public QDialog {
 
 public:
     explicit MuuMuokkausDlg(QWidget* parent = nullptr);
-    ~MuuMuokkausDlg();
+    ~MuuMuokkausDlg() override;
 
     void uusi(const TositeVienti& v);
     void muokkaa(const TositeVienti& v);

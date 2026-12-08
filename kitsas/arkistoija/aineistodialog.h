@@ -41,7 +41,7 @@ class AineistoDialog : public QDialog {
 
 public:
     explicit AineistoDialog(QWidget* parent = nullptr);
-    ~AineistoDialog();
+    ~AineistoDialog() override;
 
     void aineisto(const QDate& pvm, const QString& kieli = QString());
 

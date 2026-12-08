@@ -28,7 +28,7 @@ class KommentitWidget : public QSplitter {
     Q_OBJECT
 public:
     KommentitWidget(Tosite* tosite, QWidget* parent = nullptr);
-    ~KommentitWidget();
+    ~KommentitWidget() override;
 
 public slots:
     void lataa();

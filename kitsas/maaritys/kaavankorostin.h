@@ -27,7 +27,7 @@
 class KaavanKorostin : public QSyntaxHighlighter {
     Q_OBJECT
 public:
-    KaavanKorostin(QTextDocument* parent = 0);
+    KaavanKorostin(QTextDocument* parent = nullptr);
 
 protected:
     void highlightBlock(const QString& text) override;

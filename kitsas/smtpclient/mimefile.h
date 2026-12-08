@@ -29,7 +29,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeFile(QFile* f);
-    ~MimeFile();
+    ~MimeFile() override;
 
     /* [1] --- */
 

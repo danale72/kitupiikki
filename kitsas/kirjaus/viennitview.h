@@ -28,7 +28,7 @@ class ViennitView : public QTableView {
     Q_OBJECT
 public:
     ViennitView(QWidget* parent = nullptr);
-    ~ViennitView();
+    ~ViennitView() override;
 
     void setTosite(Tosite* tosite);
 

@@ -81,7 +81,7 @@ void MaksumuistutusMuodostaja::muistutusMaksu(Tosite* tosite, Euro maksu, const 
         TositeVienti mmvienti;
         mmvienti.setPvm(pvm);
         mmvienti.setTili(kitsas_->asetukset()->luku("LaskuMaksumuistutustili", 9170)); // Tämä asetuksiin
-        mmvienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::KIRJAUS);
+        mmvienti.setTyyppi(static_cast<int>(TositeTyyppi::TULO) + TositeVienti::KIRJAUS);
         mmvienti.setKredit(maksu);
         mmvienti.setKumppani(tosite->kumppani());
         tosite->viennit()->lisaa(mmvienti);
@@ -113,7 +113,7 @@ void MaksumuistutusMuodostaja::kirjaaKorko(Tosite* tosite, Euro korkosaldo, cons
         TositeVienti korkovienti;
         korkovienti.setPvm(pvm);
         korkovienti.setTili(kitsas_->asetukset()->luku("LaskuViivastyskorkotili", 9170));
-        korkovienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::KIRJAUS);
+        korkovienti.setTyyppi(static_cast<int>(TositeTyyppi::TULO) + TositeVienti::KIRJAUS);
         korkovienti.setKredit(yhteensa);
         korkovienti.setSelite(selite);
         korkovienti.setKumppani(tosite->kumppani());
@@ -152,7 +152,7 @@ void MaksumuistutusMuodostaja::vastakirjaus(Tosite* tosite, const Euro& euro, in
     vienti.setEra(era);
     vienti.setPvm(pvm);
     vienti.setTili(vastatili);
-    vienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::VASTAKIRJAUS);
+    vienti.setTyyppi(static_cast<int>(TositeTyyppi::TULO) + TositeVienti::VASTAKIRJAUS);
     vienti.setKumppani(tosite->kumppani());
     vienti.setSelite(tosite->otsikko());
     vienti.setDebet(euro);

@@ -54,6 +54,7 @@ QVariant LisaosaLokiModel::data(const QModelIndex& index, int role) const
         case INFO:
             return rivi.viesti();
         }
+        return QVariant();
     }
     case Qt::DecorationRole: {
         if (index.column() == AIKA) {
@@ -66,6 +67,7 @@ QVariant LisaosaLokiModel::data(const QModelIndex& index, int role) const
             else
                 return QIcon(":/pic/tyhja.png");
         }
+        return QVariant();
     }
     default:
         return QVariant();

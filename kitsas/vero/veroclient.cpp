@@ -27,6 +27,9 @@
 
 namespace Vero {
 
+QSslKey lueYksityisavain(const QByteArray& pem);
+bool avainVastaaVarmennetta(const QSslCertificate& varmenne, const QSslKey& avain);
+
 QVariantMap Vastaus::json() const
 {
     QJsonParseError virhe;

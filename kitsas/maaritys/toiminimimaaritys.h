@@ -13,7 +13,7 @@ class ToiminimiMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     ToiminimiMaaritys();
-    ~ToiminimiMaaritys();
+    ~ToiminimiMaaritys() override;
 
     bool nollaa() override;
     bool onkoMuokattu() override;

@@ -14,7 +14,7 @@ class VarmenneDialog : public QDialog {
 
 public:
     explicit VarmenneDialog(QWidget* parent = nullptr);
-    ~VarmenneDialog();
+    ~VarmenneDialog() override;
 
     int pilviVarmenne();
 

@@ -48,7 +48,7 @@ class KirjausWg : public QWidget {
     Q_OBJECT
 public:
     KirjausWg(KirjausSivu* parent = nullptr, QList<int> selauslista = QList<int>());
-    ~KirjausWg();
+    ~KirjausWg() override;
 
     enum Valilehdet { VIENNIT,
         MUISTIINPANOT,

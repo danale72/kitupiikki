@@ -13,7 +13,7 @@ class VeroMaaritys : public TallentavaMaaritysWidget {
     Q_OBJECT
 public:
     VeroMaaritys();
-    ~VeroMaaritys();
+    ~VeroMaaritys() override;
 
     bool nollaa() override;
     bool onkoMuokattu() override;

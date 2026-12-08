@@ -13,7 +13,7 @@ class DebugTiedotDlg : public QDialog {
 
 public:
     explicit DebugTiedotDlg(QWidget* parent = nullptr);
-    ~DebugTiedotDlg();
+    ~DebugTiedotDlg() override;
 
     void accept() override;
 

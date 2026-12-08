@@ -25,6 +25,8 @@ class TilioteModel;
 
 class TilioteRivi {
 public:
+    TilioteRivi(const TilioteRivi&) = default;
+    TilioteRivi& operator=(const TilioteRivi&) = default;
     virtual ~TilioteRivi();
 
     enum Sarakkeet {

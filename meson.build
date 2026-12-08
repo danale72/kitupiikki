@@ -37,11 +37,11 @@ add_project_arguments(
     '-Werror=suggest-override', # 6743
     # '-Werror=ctad-maybe-unsupported', # 1320
     '-Werror=non-virtual-dtor', # 736
-    # '-Werror=suggest-destructor-override', # 654
+    '-Werror=suggest-destructor-override', # 654
     # '-Werror=shorten-64-to-32', # 568
     # '-Werror=unsafe-buffer-usage', # 557
     '-Werror=extra-semi', # 473
-    # '-Werror=inconsistent-missing-destructor-override', # 437
+    '-Werror=inconsistent-missing-destructor-override', # 437
     '-Werror=extra-semi-stmt', # 152
     # '-Werror=switch-default', # 121
     # '-Werror=implicit-int-float-conversion', # 102
@@ -54,24 +54,25 @@ add_project_arguments(
     # '-Werror=deprecated-declarations', # 17
     # '-Werror=shadow-uncaptured-local', # 10
     # '-Werror=shadow-field', # 8
-    # '-Werror=enum-enum-conversion', # 7
+    '-Werror=enum-enum-conversion', # 7
     # '-Werror=delete-non-abstract-non-virtual-dtor', # 6
-    # '-Werror=zero-as-null-pointer-constant', # 5
+    '-Werror=zero-as-null-pointer-constant', # 5
     # '-Werror=float-equal', # 5
-    # '-Werror=deprecated-copy-with-user-provided-dtor', # 4
+    '-Werror=deprecated-copy-with-user-provided-dtor', # 4
     # '-Werror=implicit-int-conversion', # 3
-    # '-Werror=missing-prototypes', # 3
-    # '-Werror=date-time', # 2
-    # '-Werror=comma', # 2
-    # '-Werror=implicit-fallthrough', # 2
-    # '-Werror=unreachable-code-break', # 1
+    '-Werror=missing-prototypes', # 3
+    # '-Werror=date-time', # 2  (__DATE__ build stamp; leave until compile-time define)
+    '-Werror=comma', # 2
+    '-Werror=implicit-fallthrough', # 2
+    '-Werror=unreachable-code-break', # 1
     # '-Werror=cast-loop-bind-reference', # 1
-    # '-Werror=enum-float-conversion', # 1
+    '-Werror=enum-float-conversion', # 1
     # '-Werror=unused-value', # 1
-    # '-Werror=deprecated-copy-with-user-provided-copy', # 1
+    '-Werror=deprecated-copy-with-user-provided-copy', # 1
     '-Werror=unused-private-field', # 1
-    # '-Werror=string-conversion', # 1
+    '-Werror=string-conversion', # 1
     '-Werror=newline-eof', # 1
+    '-Werror=deprecated-copy-with-dtor',
   ),
   language: 'cpp',
 )
@@ -138,6 +139,9 @@ qt_modules = [
 
 # include_type: 'system' → -isystem for Qt headers so -Weverything/-Wall do not
 # flood the build with third-party diagnostics (qmake still emits plain -I).
+# On macOS Qt is frameworks: Meson also emits -F$QT_INSTALL_LIBS, and
+# include_type only rewrites -I → -isystem (not -F → -iframework). Framework
+# lookups would still warn/error inside Qt headers — see -iframework below.
 qt_dep = dependency(
   'qt6',
   modules: qt_modules,
@@ -196,6 +200,13 @@ endif
 app_rpath = qt_build_rpath
 if host_machine.system() == 'darwin'
   app_rpath = '@executable_path/../Frameworks'
+  # Treat Qt framework Headers as system includes. Meson's -F (from the Qt
+  # dependency) stays; Clang still marks the match as system when -iframework
+  # is present, so -Werror=inconsistent-missing-destructor-override and friends
+  # no longer fire on ~QSpacerItem et al. Project sources keep the Werrors.
+  if qt_build_rpath != '' and cpp.get_id() == 'clang'
+    add_project_arguments('-iframework' + qt_build_rpath, language: 'cpp')
+  endif
 endif
 
 qt_translations_dir = get_option('qt_translations_dir')

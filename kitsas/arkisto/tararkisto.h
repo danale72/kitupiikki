@@ -27,7 +27,7 @@
 class TarArkisto : protected QFile {
 public:
     TarArkisto(const QString& polku);
-    ~TarArkisto();
+    ~TarArkisto() override;
 
     /**
      * @brief Aloittaa tar-arkiston kirjoittamisen

@@ -26,7 +26,7 @@ class ValidatorTest : public QObject {
 
 public:
     ValidatorTest();
-    ~ValidatorTest();
+    ~ValidatorTest() override = default;
 
 private slots:
     void test_iban();
@@ -36,10 +36,6 @@ private slots:
 };
 
 ValidatorTest::ValidatorTest()
-{
-}
-
-ValidatorTest::~ValidatorTest()
 {
 }
 

@@ -278,7 +278,7 @@ bool Kirjanpito::onkoPilvessa() const
 
 QString Kirjanpito::tositeTunnus(int tunniste, const QDate& pvm, bool vertailu)
 {
-    Q_ASSERT("Vanha tositetunnus");
+    Q_ASSERT_X(false, "Kirjanpito::tositeTunnus", "Vanha tositetunnus");
     QString vuositunnus = tilikaudetModel_->tilikausiPaivalle(pvm).kausitunnus();
 
     // Tässä voidaan siivota pois laji jos ollaan yhdessä sarjassa

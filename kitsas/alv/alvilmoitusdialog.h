@@ -39,7 +39,7 @@ class AlvIlmoitusDialog : public QDialog {
 
 public:
     explicit AlvIlmoitusDialog(QWidget* parent = nullptr);
-    ~AlvIlmoitusDialog();
+    ~AlvIlmoitusDialog() override;
 
 public:
     void accept() override;

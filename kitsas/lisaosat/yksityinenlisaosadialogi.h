@@ -12,7 +12,7 @@ class YksityinenLisaosaDialogi : public QDialog {
 
 public:
     explicit YksityinenLisaosaDialogi(QWidget* parent = nullptr);
-    ~YksityinenLisaosaDialogi();
+    ~YksityinenLisaosaDialogi() override;
 
     static QString getId(QWidget* parent = nullptr);
 

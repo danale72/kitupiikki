@@ -41,7 +41,7 @@ public:
     /* [1] Constructors and Destructors */
     MimeMultiPart(const MultiPartType type = Related);
 
-    ~MimeMultiPart();
+    ~MimeMultiPart() override;
 
     /* [1] --- */
 
