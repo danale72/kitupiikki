@@ -140,7 +140,7 @@ QString AlvKausi::tilaInfo() const
         return AlvKaudet::tr("Arvioitu");
     case ERAANTYNYT:
         return AlvKaudet::tr("Erääntynyt");
-    default:
+    case EIKAUTTA:
         return QString();
     }
 }

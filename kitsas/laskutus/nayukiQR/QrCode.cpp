@@ -48,9 +48,8 @@ int QrCode::getFormatBits(Ecc ecl)
         return 3;
     case Ecc::HIGH:
         return 2;
-    default:
-        throw "Assertion error";
     }
+    throw "Assertion error";
 }
 
 QrCode QrCode::encodeText(const char* text, Ecc ecl)

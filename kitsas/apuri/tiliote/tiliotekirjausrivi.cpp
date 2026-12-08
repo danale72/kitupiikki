@@ -300,7 +300,16 @@ QVariant TilioteKirjausRivi::riviData(int sarake, int role, const QDate& alkuPvm
                 return QIcon(":/pic/lasku.png");
             case TositeVienti::SIIRTO:
                 return eur > Euro::Zero ? QIcon(":/pic/tilille.png") : QIcon(":/pic/tililta.png");
-            default:
+            case TositeVienti::TUNTEMATON:
+            case TositeVienti::KIRJAUS:
+            case TositeVienti::VASTAKIRJAUS:
+            case TositeVienti::ALVKIRJAUS:
+            case TositeVienti::MAAHANTUONTIVASTAKIRJAUS:
+            case TositeVienti::VAHENNYSKELVOTON:
+            case TositeVienti::BRUTTOOIKAISU:
+            case TositeVienti::POISTO:
+            case TositeVienti::JAKSOTUS_TP:
+            case TositeVienti::JAKSOTUS_TA:
                 return QIcon(":/pic/tyhja.png");
             }
         } else if (sarake == ALV) {

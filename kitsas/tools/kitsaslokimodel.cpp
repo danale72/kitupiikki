@@ -54,9 +54,8 @@ QColor KitsasLokiModel::levelColor(QtMsgType type)
         return Qt::red;
     case QtFatalMsg:
         return Qt::darkRed;
-    default:
-        return Qt::gray;
     }
+    return Qt::gray;
 }
 
 void KitsasLokiModel::alusta()
@@ -216,9 +215,8 @@ QString KitsasLokiModel::levelText(QtMsgType type)
         return "critical";
     case QtFatalMsg:
         return "fatal";
-    default:
-        return QString();
     }
+    return QString();
 }
 
 KitsasLokiModel* KitsasLokiModel::instanssi__ = nullptr;

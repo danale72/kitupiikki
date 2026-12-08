@@ -115,7 +115,6 @@ EmailAddress MimeMessage::getSender() const
 const QList<EmailAddress>& MimeMessage::getRecipients(RecipientType type) const
 {
     switch (type) {
-    default:
     case To:
         return recipientsTo;
     case Cc:
@@ -123,6 +122,7 @@ const QList<EmailAddress>& MimeMessage::getRecipients(RecipientType type) const
     case Bcc:
         return recipientsBcc;
     }
+    return recipientsTo;
 }
 
 QString MimeMessage::getSubject() const
@@ -172,8 +172,10 @@ QByteArray MimeMessage::format(const QString& text, MimePart::Encoding encoding)
         case MimePart::QuotedPrintable:
             result.append(" =?utf-8?Q?" + QuotedPrintable::encode(text.toUtf8()).toLocal8Bit().replace(' ', "_").replace(':', "=3A") + "?=");
             break;
-        default:
+        case MimePart::_7Bit:
+        case MimePart::_8Bit:
             result.append(" ").append(text.toLocal8Bit());
+            break;
         }
     }
     return result;

@@ -310,7 +310,7 @@ void TilinMuokkausDialog::ibanCheck()
     case IbanValidator::Invalid:
         ui->ibanLine->setStyleSheet("color: red;");
         break;
-    default:
+    case IbanValidator::Intermediate:
         ui->ibanLine->setStyleSheet("color: palette(text);");
         break;
     }

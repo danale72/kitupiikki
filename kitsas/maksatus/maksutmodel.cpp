@@ -116,7 +116,7 @@ QString MaksutModel::tilaTeksti(const MaksatusItem::MaksatusTila tila)
         return tr("Odottaa maksupäivää");
     case MaksatusItem::MaksatusTila::ERROR:
         return tr("Hylätty (virhe)");
-    default:
+    case MaksatusItem::MaksatusTila::UNKNOWN:
         return QString();
     }
 }
@@ -138,7 +138,7 @@ QIcon MaksutModel::tilaIcon(const MaksatusItem::MaksatusTila tila)
         return QIcon(":/pic/keltainen.png");
     case MaksatusItem::MaksatusTila::ERROR:
         return QIcon(":/pic/peru.png");
-    default:
+    case MaksatusItem::MaksatusTila::UNKNOWN:
         return QIcon(":/pic/tyhja.png");
     }
 }
@@ -150,7 +150,7 @@ QIcon MaksutModel::evaluationIcon(const MaksatusItem::IbanEvaluation evaluation)
         return QIcon(":/pic/ok.png");
     case MaksatusItem::IbanEvaluation::CHANGED:
         return QIcon(":/pic/varoitus.png");
-    default:
+    case MaksatusItem::IbanEvaluation::ADDED:
         return QIcon(":/pic/lisaa.png");
     }
 }

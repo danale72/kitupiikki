@@ -621,8 +621,10 @@ void AloitusSivu::kirjauduttu(const PilviKayttaja& kayttaja)
         case PilviKayttaja::KAYTTAJAN_PYYNNOSTA:
             ui->planLabel->setText(tr("Käyttäjätunnus suljettu tilapäisesti käyttäjän pyynnöstä"));
             break;
-        default:
+        case PilviKayttaja::KAYTOSSA:
+        case PilviKayttaja::MUU_SYY:
             ui->planLabel->setText(tr("Käyttäjätunnus suljettu"));
+            break;
         }
         ui->planLabel->setStyleSheet("color: red; font-weight: bold;");
     } else if (kayttaja.planId()) {

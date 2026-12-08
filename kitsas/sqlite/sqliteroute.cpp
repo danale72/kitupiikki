@@ -221,8 +221,11 @@ QVariantList SQLiteRoute::resultList(QSqlQuery& kysely)
             case AlvProsentti:
                 map.insert("alvprosentti", QString::number(arvo.toDouble(), 'f', 2));
                 break;
-            default:
+            case Tavallinen:
                 map.insert(sarake.nimi, arvo);
+                break;
+            case Json:
+                break;
             }
         }
         lista.append(map);

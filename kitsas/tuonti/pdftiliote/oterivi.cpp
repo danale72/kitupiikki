@@ -67,7 +67,7 @@ void OteRivi::kasittele(const QString& teksti, TilioteOtsake::Tyyppi tyyppi, int
     case TilioteOtsake::TUNTEMATON:
         kasitteleTuntematon(teksti, rivi, loppupvm);
         break;
-    default:
+    case TilioteOtsake::OHITA:
         break;
     }
 }

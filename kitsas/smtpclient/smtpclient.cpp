@@ -407,7 +407,10 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
         emit mailSent();
         break;
 
-    default:;
+    case UnconnectedState:
+    case ConnectedState:
+    case ReadyState:
+        break;
     }
 }
 
@@ -529,7 +532,20 @@ void SmtpClient::processResponse()
         changeState(_READY_MailSent);
         break;
 
-    default:;
+    case UnconnectedState:
+    case ConnectingState:
+    case ReadyState:
+    case AuthenticatingState:
+    case MailSendingState:
+    case DisconnectingState:
+    case _TLS_State:
+    case _READY_Connected:
+    case _READY_Authenticated:
+    case _READY_MailSent:
+    case _READY_Encrypted:
+    case _TLS_1_ENCRYPT:
+    case _MAIL_1_RCPT_INIT:
+        break;
     }
 }
 
@@ -584,7 +600,12 @@ void SmtpClient::socketStateChanged(QAbstractSocket::SocketState state)
     case QAbstractSocket::UnconnectedState:
         changeState(UnconnectedState);
         break;
-    default:;
+    case QAbstractSocket::HostLookupState:
+    case QAbstractSocket::ConnectingState:
+    case QAbstractSocket::BoundState:
+    case QAbstractSocket::ListeningState:
+    case QAbstractSocket::ClosingState:
+        break;
     }
 }
 
