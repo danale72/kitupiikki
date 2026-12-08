@@ -28,7 +28,7 @@ class YTunnusValidator : public QValidator {
 public:
     YTunnusValidator(bool alvtunnuksia = false, QObject* parent = nullptr);
 
-    State validate(QString& input, int& pos) const;
+    State validate(QString& input, int& pos) const override;
 
     static QValidator::State kelpo(const QString& input, bool alvkelpaa = false);
     static bool kelpaako(const QString& input, bool alvtunnuksia = false);

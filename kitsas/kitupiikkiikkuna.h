@@ -127,10 +127,10 @@ protected slots:
     void paivitaPossu();
 
 protected:
-    void mousePressEvent(QMouseEvent* event);
-    bool eventFilter(QObject* watched, QEvent* event);
-    void closeEvent(QCloseEvent* event);
-    void resizeEvent(QResizeEvent* event);
+    void mousePressEvent(QMouseEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
+    void closeEvent(QCloseEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 protected:
     QStackedWidget* pino;

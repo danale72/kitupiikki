@@ -13,8 +13,8 @@ public:
     void setLineLength(int l);
 
 protected:
-    qint64 readData(char* data, qint64 maxlen);
-    qint64 writeData(const char* data, qint64 len) = 0;
+    qint64 readData(char* data, qint64 maxlen) override;
+    qint64 writeData(const char* data, qint64 len) override = 0;
 
     QIODevice* output;
     int lineLength;

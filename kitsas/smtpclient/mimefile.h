@@ -46,7 +46,7 @@ protected:
 
     /* [4] Protected methods */
 
-    void writeContent(QIODevice& device) const;
+    void writeContent(QIODevice& device) const override;
 
     /* [4] --- */
 };

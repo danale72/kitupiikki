@@ -14,9 +14,9 @@ public:
     MinaMaaritys();
     ~MinaMaaritys();
 
-    virtual bool nollaa();
-    virtual bool onkoMuokattu();
-    virtual bool tallenna();
+    virtual bool nollaa() override;
+    virtual bool onkoMuokattu() override;
+    virtual bool tallenna() override;
 
 protected:
     void paivitaMoodi();

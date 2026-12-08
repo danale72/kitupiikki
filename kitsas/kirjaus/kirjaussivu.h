@@ -54,10 +54,10 @@ public:
     KirjausSivu(KitupiikkiIkkuna* ikkuna, QList<int> selausLista = QList<int>());
     ~KirjausSivu();
 
-    void siirrySivulle();
-    bool poistuSivulta(int minne);
+    void siirrySivulle() override;
+    bool poistuSivulta(int minne) override;
 
-    QString ohjeSivunNimi() { return "kirjaus"; }
+    QString ohjeSivunNimi() override { return "kirjaus"; }
 
     KirjausWg* kirjausWg() { return kirjauswg; }
 

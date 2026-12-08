@@ -71,7 +71,7 @@ protected slots:
 
     void ibanCheck();
     void numeroCheck();
-    void accept();
+    void accept() override;
     void poista();
 
     void viennitSaapuu(QVariant* data);

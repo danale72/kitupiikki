@@ -8,7 +8,7 @@ public:
     MimeQPFormatter(QIODevice*);
 
 protected:
-    virtual qint64 writeData(const char* data, qint64 len);
+    virtual qint64 writeData(const char* data, qint64 len) override;
 };
 
 #endif // MIMEQPFORMATTER_H

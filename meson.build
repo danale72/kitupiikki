@@ -34,7 +34,7 @@ add_project_arguments(
   cpp.get_supported_arguments(
     '-Werror=switch-enum', # 0
     '-Werror=covered-switch-default', # 0
-    # '-Werror=suggest-override', # 6743
+    '-Werror=suggest-override', # 6743
     # '-Werror=ctad-maybe-unsupported', # 1320
     # '-Werror=non-virtual-dtor', # 736
     # '-Werror=suggest-destructor-override', # 654

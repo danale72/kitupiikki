@@ -7,7 +7,7 @@ class MimeQpEncoder : public MimeContentEncoder {
 public:
     MimeQpEncoder();
 
-    QByteArray encode(const QByteArray& data);
+    QByteArray encode(const QByteArray& data) override;
 };
 
 #endif // MIMEQPENCODER_H

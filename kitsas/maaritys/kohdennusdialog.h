@@ -46,7 +46,7 @@ protected slots:
     void tarkennaLoppuMinimi();
     void tyyppiMuuttuu();
 
-    void accept();
+    void accept() override;
 
 protected:
     void lataa();

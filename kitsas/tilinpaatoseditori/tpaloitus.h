@@ -51,7 +51,7 @@ public:
 
 private slots:
     void valintaMuuttui(QStandardItem* item);
-    void accept();
+    void accept() override;
     void lataaTiedosto();
     void tiedostoLadattu();
     void ohje();

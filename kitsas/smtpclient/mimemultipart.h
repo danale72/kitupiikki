@@ -58,7 +58,7 @@ public:
 
     void addPart(MimePart* part);
 
-    void writeContent(QIODevice& device) const;
+    void writeContent(QIODevice& device) const override;
 
     /* [3] --- */
 

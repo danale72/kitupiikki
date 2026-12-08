@@ -163,7 +163,7 @@ protected:
      * @param event
      * @return
      */
-    bool eventFilter(QObject* watched, QEvent* event);
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void paivitaLiiteNapit();
 
     void tarkastaTuplatJaTallenna(int tila);
