@@ -220,10 +220,10 @@ void QrCode::drawFunctionPatterns()
     drawVersion();
 }
 
-void QrCode::drawFormatBits(int mask)
+void QrCode::drawFormatBits(int maskValue)
 {
     // Calculate error correction code and pack bits
-    int data = getFormatBits(errorCorrectionLevel) << 3 | mask; // errCorrLvl is uint2, mask is uint3
+    int data = getFormatBits(errorCorrectionLevel) << 3 | maskValue; // errCorrLvl is uint2, mask is uint3
     int rem = data;
     for (int i = 0; i < 10; i++)
         rem = (rem << 1) ^ ((rem >> 9) * 0x537);
@@ -369,14 +369,14 @@ void QrCode::drawCodewords(const vector<uint8_t>& data)
         throw "Assertion error";
 }
 
-void QrCode::applyMask(int mask)
+void QrCode::applyMask(int maskValue)
 {
-    if (mask < 0 || mask > 7)
+    if (maskValue < 0 || maskValue > 7)
         throw "Mask value out of range";
     for (int y = 0; y < size; y++) {
         for (int x = 0; x < size; x++) {
             bool invert;
-            switch (mask) {
+            switch (maskValue) {
             case 0:
                 invert = (x + y) % 2 == 0;
                 break;
@@ -409,26 +409,26 @@ void QrCode::applyMask(int mask)
     }
 }
 
-int QrCode::handleConstructorMasking(int mask)
+int QrCode::handleConstructorMasking(int maskValue)
 {
-    if (mask == -1) { // Automatically choose best mask
+    if (maskValue == -1) { // Automatically choose best mask
         long minPenalty = LONG_MAX;
         for (int i = 0; i < 8; i++) {
             drawFormatBits(i);
             applyMask(i);
             long penalty = getPenaltyScore();
             if (penalty < minPenalty) {
-                mask = i;
+                maskValue = i;
                 minPenalty = penalty;
             }
             applyMask(i); // Undoes the mask due to XOR
         }
     }
-    if (mask < 0 || mask > 7)
+    if (maskValue < 0 || maskValue > 7)
         throw "Assertion error";
-    drawFormatBits(mask); // Overwrite old format bits
-    applyMask(mask); // Apply the final choice of mask
-    return mask; // The caller shall assign this value to the final-declared field
+    drawFormatBits(maskValue); // Overwrite old format bits
+    applyMask(maskValue); // Apply the final choice of mask
+    return maskValue; // The caller shall assign this value to the final-declared field
 }
 
 long QrCode::getPenaltyScore() const

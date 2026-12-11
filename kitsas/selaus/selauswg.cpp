@@ -328,15 +328,15 @@ void SelausWg::paivitaSuodattimet()
 void SelausWg::paivitaSummat(QVariant* data)
 {
 
-    QAbstractItemModel* model = ui->selausView->model();
+    QAbstractItemModel* nakymaModel = ui->selausView->model();
 
     if (ui->valintaTab->currentIndex() == VIENNIT) {
         Euro debetSumma = 0;
         Euro kreditSumma = 0;
 
-        for (int i = 0; i < model->rowCount(QModelIndex()); i++) {
-            debetSumma += model->index(i, SelausModel::DEBET).data(Qt::EditRole).toLongLong();
-            kreditSumma += model->index(i, SelausModel::KREDIT).data(Qt::EditRole).toLongLong();
+        for (int i = 0; i < nakymaModel->rowCount(QModelIndex()); i++) {
+            debetSumma += nakymaModel->index(i, SelausModel::DEBET).data(Qt::EditRole).toLongLong();
+            kreditSumma += nakymaModel->index(i, SelausModel::KREDIT).data(Qt::EditRole).toLongLong();
         }
 
         if (data && data->toMap().count()) {
@@ -345,22 +345,22 @@ void SelausWg::paivitaSummat(QVariant* data)
 
         if (saldo_) {
             ui->summaLabel->setText(tr("Debet %L1\tKredit %L2 \nLoppusaldo %L3\tLkm %L4")
-                                        .arg(debetSumma.display(), kreditSumma.display(), saldo_.display(), QString::number(model->rowCount())));
+                                        .arg(debetSumma.display(), kreditSumma.display(), saldo_.display(), QString::number(nakymaModel->rowCount())));
         } else {
             ui->summaLabel->setText(tr("Debet %L1\tKredit %L2\tLkm %L3")
-                                        .arg(debetSumma.display(), kreditSumma.display(), QString::number(model->rowCount())));
+                                        .arg(debetSumma.display(), kreditSumma.display(), QString::number(nakymaModel->rowCount())));
         }
 
     } else {
 
         // Lasketaan summat
         Euro summa = 0;
-        for (int i = 0; i < model->rowCount(QModelIndex()); i++) {
-            summa += model->index(i, TositeSelausModel::SUMMA).data(Qt::EditRole).toLongLong();
+        for (int i = 0; i < nakymaModel->rowCount(QModelIndex()); i++) {
+            summa += nakymaModel->index(i, TositeSelausModel::SUMMA).data(Qt::EditRole).toLongLong();
         }
-        ui->summaLabel->setText(tr("Summa %1 \tLkm %L2").arg(summa.display(), QString::number(model->rowCount())));
+        ui->summaLabel->setText(tr("Summa %1 \tLkm %L2").arg(summa.display(), QString::number(nakymaModel->rowCount())));
 
-        ui->poistaNappi->setEnabled(model->rowCount() > 0);
+        ui->poistaNappi->setEnabled(nakymaModel->rowCount() > 0);
     }
 }
 
@@ -457,8 +457,8 @@ void SelausWg::contextMenu(const QPoint& pos)
             if (tyyppi >= TositeTyyppi::MYYNTILASKU && tyyppi < TositeTyyppi::SIIRTO) {
                 naytaTositeRivilta(index);
             } else {
-                LisaIkkuna* ikkuna = new LisaIkkuna;
-                ikkuna->kirjaa(id);
+                LisaIkkuna* lisaIkkuna = new LisaIkkuna;
+                lisaIkkuna->kirjaa(id);
             }
         }
     }

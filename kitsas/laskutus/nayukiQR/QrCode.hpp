@@ -173,7 +173,7 @@ private:
     // Draws two copies of the format bits (with its own error correction code)
     // based on the given mask and this object's error correction level field.
 private:
-    void drawFormatBits(int mask);
+    void drawFormatBits(int maskValue);
 
     // Draws two copies of the version bits (with its own error correction code),
     // based on this object's version field (which only has an effect for 7 <= version <= 40).
@@ -214,13 +214,13 @@ private:
     // This means it is possible to apply a mask, undo it, and try another mask. Note that a final
     // well-formed QR Code symbol needs exactly one mask applied (not zero, not two, etc.).
 private:
-    void applyMask(int mask);
+    void applyMask(int maskValue);
 
     // A messy helper function for the constructors. This QR Code must be in an unmasked state when this
     // method is called. The given argument is the requested mask, which is -1 for auto or 0 to 7 for fixed.
     // This method applies and returns the actual mask chosen, from 0 to 7.
 private:
-    int handleConstructorMasking(int mask);
+    int handleConstructorMasking(int maskValue);
 
     // Calculates and returns the penalty score based on state of this QR Code's current modules.
     // This is used by the automatic mask choice algorithm to find the mask pattern that yields the lowest score.

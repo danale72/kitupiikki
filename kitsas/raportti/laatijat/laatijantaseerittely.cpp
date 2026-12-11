@@ -84,10 +84,10 @@ void LaatijanTaseErittely::dataSaapuu(QVariant* data)
             rk.lisaaTyhjaRivi();
             yhteensa = Euro::Zero;
 
-            RaporttiRivi otsikkoRivi;
-            otsikkoRivi.lisaa(kaanna("VASTATTAVAA"), 4);
-            otsikkoRivi.asetaKoko(14);
-            rk.lisaaRivi(otsikkoRivi);
+            RaporttiRivi vastattavaOtsikko;
+            vastattavaOtsikko.lisaa(kaanna("VASTATTAVAA"), 4);
+            vastattavaOtsikko.asetaKoko(14);
+            rk.lisaaRivi(vastattavaOtsikko);
             vastattavaa = true;
         }
 
@@ -165,14 +165,14 @@ void LaatijanTaseErittely::dataSaapuu(QVariant* data)
                 rivit.append(RaporttiRivi());
 
                 for (const QVariant& era : tieto.toList()) {
-                    QVariantMap map = era.toMap();
+                    QVariantMap eraMap = era.toMap();
 
-                    Euro saldo = Euro::fromVariant(map.value("saldo"));
+                    Euro saldo = Euro::fromVariant(eraMap.value("saldo"));
                     if (piilotaNollat_ && !saldo)
                         continue;
 
-                    QVariantMap eramap = map.value("era").toMap();
-                    Euro ennenKautta = Euro::fromVariant(map.value("ennen"));
+                    QVariantMap eramap = eraMap.value("era").toMap();
+                    Euro ennenKautta = Euro::fromVariant(eraMap.value("ennen"));
                     Euro alkuSaldo = Euro::fromVariant(eramap.value("eur"));
 
                     RaporttiRivi nimirivi;
@@ -216,7 +216,7 @@ void LaatijanTaseErittely::dataSaapuu(QVariant* data)
                     }
 
                     // Muutokset
-                    for (const QVariant& muutos : map.value("kausi").toList()) {
+                    for (const QVariant& muutos : eraMap.value("kausi").toList()) {
                         QVariantMap mmap = muutos.toMap();
                         RaporttiRivi rr;
                         lisaaTositeTunnus(&rr, mmap);
@@ -247,11 +247,11 @@ void LaatijanTaseErittely::dataSaapuu(QVariant* data)
                 }
 
             } else if (tyyppi == 'M') {
-                QVariantMap map = tieto.toMap();
-                Euro loppusaldo = Euro::fromVariant(map.value("saldo"));
+                QVariantMap tiliMap = tieto.toMap();
+                Euro loppusaldo = Euro::fromVariant(tiliMap.value("saldo"));
 
                 if (loppusaldo || !piilotaNollat_) {
-                    Euro ennen = Euro::fromVariant(map.value("ennen"));
+                    Euro ennen = Euro::fromVariant(tiliMap.value("ennen"));
                     tilinLoppusaldo += loppusaldo;
 
                     RaporttiRivi saldorivi;
@@ -261,7 +261,7 @@ void LaatijanTaseErittely::dataSaapuu(QVariant* data)
                     rivit.append(saldorivi);
 
                     // Muutokset
-                    for (const QVariant& muutos : map.value("kausi").toList()) {
+                    for (const QVariant& muutos : tiliMap.value("kausi").toList()) {
                         QVariantMap mmap = muutos.toMap();
                         RaporttiRivi rr;
                         lisaaTositeTunnus(&rr, mmap);

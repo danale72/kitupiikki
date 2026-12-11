@@ -65,8 +65,8 @@ void YhteysModel::lataaInit(QVariant* reply)
             QStringList lista;
             for (auto& item : iter.value().toList())
                 lista.append(item.toString());
-            QVariantMap map = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::Tositesarjat).toUtf8()).toVariant().toMap();
-            QVariantList values = map.values();
+            QVariantMap sarjaMap = QJsonDocument::fromJson(kp()->asetukset()->asetus(AsetusModel::Tositesarjat).toUtf8()).toVariant().toMap();
+            QVariantList values = sarjaMap.values();
             for (auto& value : values) {
                 QString laji = value.toString();
                 if (!lista.contains(laji))

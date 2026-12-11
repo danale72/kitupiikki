@@ -38,12 +38,8 @@ add_project_arguments(
     '-Wno-error=implicit-int-float-conversion', # 122
     '-Wno-error=switch-default', # 122
     '-Wno-error=float-conversion', # 104
-    '-Wno-error=shadow', # 48
     '-Wno-error=sign-conversion', # 35
-    # '-Wno-error=shadow-field-in-constructor', # 0
     '-Wno-error=deprecated-declarations', # 17
-    '-Wno-error=shadow-uncaptured-local', # 10
-    '-Wno-error=shadow-field', # 6
     '-Wno-error=float-equal', # 4
     '-Wno-error=implicit-int-conversion', # 3
     '-Wno-error=date-time', # 2  (__DATE__ build stamp)

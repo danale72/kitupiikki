@@ -405,21 +405,20 @@ void KirjausWg::naytaLoki()
 void KirjausWg::pohjaksi()
 {
     QDialog dlg;
-    Ui::KopioiDlg ui;
-    ui.setupUi(&dlg);
-    ui.pvmEdit->setDate(kp()->paivamaara());
-    ui.otsikkoEdit->setText(tosite()->otsikko());
+    Ui::KopioiDlg dlgUi;
+    dlgUi.setupUi(&dlg);
+    dlgUi.pvmEdit->setDate(kp()->paivamaara());
+    dlgUi.otsikkoEdit->setText(tosite()->otsikko());
     if (dlg.exec() == QDialog::Accepted) {
         if (apuri_) {
-            // Paikallinen ui (KopioiDlg) peittää jäsenmuuttujan ui
-            this->ui->tabWidget->removeTab(this->ui->tabWidget->indexOf(apuri_));
+            ui->tabWidget->removeTab(ui->tabWidget->indexOf(apuri_));
             apuri_->disconnect();
             tosite_->disconnect(apuri_);
             apuri_->hide();
             apuri_->deleteLater();
             apuri_ = nullptr;
         }
-        tosite_->pohjaksi(ui.pvmEdit->date(), ui.otsikkoEdit->text(), ui.sailytaErat->isChecked());
+        tosite_->pohjaksi(dlgUi.pvmEdit->date(), dlgUi.otsikkoEdit->text(), dlgUi.sailytaErat->isChecked());
         tositeTyyppiVaihtui(tosite()->tyyppi());
         tosite()->tarkasta();
         tunnisteVaihtui(0);

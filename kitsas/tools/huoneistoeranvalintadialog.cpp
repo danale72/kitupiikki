@@ -23,8 +23,8 @@
 
 HuoneistoEranValintaDialog::HuoneistoEranValintaDialog(int nykyinen, QWidget* parent)
     : EranValintaDialog(parent)
-    , nykyinen_(nykyinen)
 {
+    asetaNykyinen(nykyinen);
     asetaModel(kp()->huoneistot());
     ui->view->horizontalHeader()->setSectionResizeMode(HuoneistoModel::NIMI, QHeaderView::Stretch);
 

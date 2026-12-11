@@ -124,7 +124,7 @@ void LaatijanTilikartta::saldotSaapuu(QVariant* data)
                 csvr.lisaa(" ");
 
             QString nimistr;
-            for (int i = 0; i < tili->otsikkotaso(); i++)
+            for (int taso = 0; taso < tili->otsikkotaso(); taso++)
                 nimistr.append("  ");
             nimistr.append(tili->nimi(kielikoodi()));
             rr.lisaa(nimistr, 3);

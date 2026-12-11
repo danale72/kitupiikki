@@ -27,7 +27,7 @@ class SMTP_MIME_EXPORT MimeAttachment : public MimeFile {
 public:
     /* [1] Constructors and Destructors */
 
-    MimeAttachment(QFile* file);
+    MimeAttachment(QFile* attachmentFile);
     ~MimeAttachment() override;
 
     /* [1] --- */

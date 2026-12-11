@@ -76,10 +76,10 @@ void MimeMultiPart::writeContent(QIODevice& device) const
     device.write("--\r\n");
 }
 
-void MimeMultiPart::setMimeType(const MultiPartType type)
+void MimeMultiPart::setMimeType(const MultiPartType partType)
 {
-    this->type = type;
-    this->cType = MULTI_PART_NAMES[type];
+    this->type = partType;
+    this->cType = MULTI_PART_NAMES[partType];
 }
 
 MimeMultiPart::MultiPartType MimeMultiPart::getMimeType() const

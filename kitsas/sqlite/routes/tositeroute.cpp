@@ -451,7 +451,7 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
         qlonglong debet = qRound64(vientimap.take("debet").toDouble() * 100);
         qlonglong kredit = qRound64(vientimap.take("kredit").toDouble() * 100);
         rivi.merkkaukset = vientimap.take("merkkaukset").toList();
-        int kumppani = kumppaniMapista(vientimap);
+        int vientiKumppani = kumppaniMapista(vientimap);
         QDate jaksoalkaa = vientimap.take("jaksoalkaa").toDate();
         QDate jaksoloppuu = vientimap.take("jaksoloppuu").toDate();
         int vientityyppi = vientimap.take("tyyppi").toInt();
@@ -483,7 +483,7 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
                    << alvkoodi
                    << (alvkoodi ? QString::number(alvprosentti, 'f', 2) : QVariant())
                    << rivinumero
-                   << (kumppani ? kumppani : QVariant())
+                   << (vientiKumppani ? vientiKumppani : QVariant())
                    << jaksoalkaa
                    << jaksoloppuu
                    << vientityyppi

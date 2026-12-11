@@ -137,8 +137,8 @@ void TilinPaattaja::lukitse()
     }
     // Sitten kirjanpidon lukitseminen ja siihen liittyvä varoitus
     QDialog dlg(this);
-    Ui::LukitseTilikausi ui;
-    ui.setupUi(&dlg);
+    Ui::LukitseTilikausi dlgUi;
+    dlgUi.setupUi(&dlg);
     if (dlg.exec() != QDialog::Accepted)
         return;
 

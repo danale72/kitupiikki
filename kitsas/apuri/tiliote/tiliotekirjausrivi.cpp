@@ -204,17 +204,17 @@ QVariant TilioteKirjausRivi::riviData(int sarake, int role, const QDate& alkuPvm
                 return QVariant();
             const EraMap& era = rivit_.value(0).era();
             if (era.id()) {
-                const EraMap& era = rivit_.value(0).era();
-                if (era.id() > 0) {
-                    return model()->kitsas()->tositeTunnus(era.tunniste(),
-                        era.pvm(),
-                        era.sarja());
-                } else if (era.id() == EraMap::Uusi) {
+                const EraMap& eraKartta = rivit_.value(0).era();
+                if (eraKartta.id() > 0) {
+                    return model()->kitsas()->tositeTunnus(eraKartta.tunniste(),
+                        eraKartta.pvm(),
+                        eraKartta.sarja());
+                } else if (eraKartta.id() == EraMap::Uusi) {
                     return TilioteModel::tr("Uusi erä");
-                } else if (era.eratyyppi() == EraMap::Huoneisto) {
-                    return era.huoneistoNimi();
-                } else if (era.eratyyppi() == EraMap::Asiakas) {
-                    return era.asiakasNimi();
+                } else if (eraKartta.eratyyppi() == EraMap::Huoneisto) {
+                    return eraKartta.huoneistoNimi();
+                } else if (eraKartta.eratyyppi() == EraMap::Asiakas) {
+                    return eraKartta.asiakasNimi();
                 }
             } else {
                 const int kohd = kohdennus();

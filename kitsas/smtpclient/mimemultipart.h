@@ -47,7 +47,7 @@ public:
 
     /* [2] Getters and Setters */
 
-    void setMimeType(const MultiPartType type);
+    void setMimeType(const MultiPartType partType);
     MultiPartType getMimeType() const;
 
     const QList<MimePart*>& getParts() const;

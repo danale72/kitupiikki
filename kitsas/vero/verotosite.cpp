@@ -153,9 +153,9 @@ void VeroTosite::tallenna(QObject* konteksti, int tositeId, const Vero::TositeTi
                         lopeta(0, QCoreApplication::translate("Vero", "Kirjanpito vaihtui kesken tallennuksen, tositetta ei tallennettu"));
                         return;
                     }
-                    QVariantMap vero = tosite->data(Tosite::VERO).toMap();
-                    vero.remove(QStringLiteral("kesken"));
-                    tosite->setData(Tosite::VERO, vero);
+                    QVariantMap veroMap = tosite->data(Tosite::VERO).toMap();
+                    veroMap.remove(QStringLiteral("kesken"));
+                    tosite->setData(Tosite::VERO, veroMap);
                     tosite->tallenna(Tosite::KIRJANPIDOSSA);
                 });
                 return;

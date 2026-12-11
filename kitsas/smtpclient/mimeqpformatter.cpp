@@ -1,7 +1,7 @@
 #include "mimeqpformatter.h"
 
-MimeQPFormatter::MimeQPFormatter(QIODevice* output)
-    : MimeContentFormatter(output)
+MimeQPFormatter::MimeQPFormatter(QIODevice* outDevice)
+    : MimeContentFormatter(outDevice)
 {
 }
 

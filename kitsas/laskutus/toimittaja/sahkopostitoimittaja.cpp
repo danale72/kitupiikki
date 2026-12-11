@@ -166,14 +166,14 @@ void SahkopostiToimittaja::lahetaKitsas()
             continue;
         }
 
-        QVariantMap map;
+        QVariantMap liiteMap;
 
         const QModelIndex index = tosite()->liitteet()->index(liiteIndeksi);
-        map.insert("content", index.data(LiitteetModel::SisaltoRooli).toByteArray().toBase64());
-        map.insert("filename", index.data(LiitteetModel::NimiRooli).toString());
-        map.insert("contentType", index.data(LiitteetModel::TyyppiRooli).toString());
+        liiteMap.insert("content", index.data(LiitteetModel::SisaltoRooli).toByteArray().toBase64());
+        liiteMap.insert("filename", index.data(LiitteetModel::NimiRooli).toString());
+        liiteMap.insert("contentType", index.data(LiitteetModel::TyyppiRooli).toString());
 
-        liitteet_.append(map);
+        liitteet_.append(liiteMap);
     }
 
     lahetaViesti();

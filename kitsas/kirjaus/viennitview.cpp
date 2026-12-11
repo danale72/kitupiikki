@@ -101,9 +101,9 @@ void ViennitView::seuraavaSarake()
 
     if (index.row() == model()->rowCount() - 1 && index.column() == model()->columnCount() - 1 && vientiModel && vientiModel->muokattavissa()) {
         // Lisätään uusi rivi
-        TositeViennit* vientiModel = tosite_->viennit();
-        vientiModel->lisaaVienti(model()->rowCount());
-        setCurrentIndex(vientiModel->index(model()->rowCount() - 1, TositeViennit::TILI));
+        TositeViennit* tositeViennit = tosite_->viennit();
+        tositeViennit->lisaaVienti(model()->rowCount());
+        setCurrentIndex(tositeViennit->index(model()->rowCount() - 1, TositeViennit::TILI));
     } else if (index.column() == model()->columnCount() - 1) {
         setCurrentIndex(model()->index(index.row() + 1, TositeViennit::PVM));
     } else if (index.column() == TositeViennit::TILI) {

@@ -45,14 +45,14 @@ MimePart& MimeMessage::getContent()
     return *content;
 }
 
-void MimeMessage::setContent(MimePart* content)
+void MimeMessage::setContent(MimePart* contentPart)
 {
-    this->content = content;
+    this->content = contentPart;
 }
 
-void MimeMessage::setSender(const EmailAddress& sender)
+void MimeMessage::setSender(const EmailAddress& newSender)
 {
-    this->sender = sender;
+    this->sender = newSender;
 }
 
 void MimeMessage::addRecipient(const EmailAddress& rcpt, RecipientType type)
@@ -90,9 +90,9 @@ void MimeMessage::addCustomHeader(const QString& header)
     this->customHeaders << header;
 }
 
-void MimeMessage::setSubject(const QString& subject)
+void MimeMessage::setSubject(const QString& subjectValue)
 {
-    this->subject = subject;
+    this->subject = subjectValue;
 }
 
 void MimeMessage::addPart(MimePart* part)
