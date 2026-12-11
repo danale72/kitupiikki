@@ -64,3 +64,9 @@ Release/
 .cache/
 compile_commands.json
 .cursor/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+aqtinstall.log
