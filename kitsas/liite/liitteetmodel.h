@@ -93,7 +93,7 @@ private:
 
     bool interaktiivinen_ = false;
     int naytettavaIndeksi_ = -1;
-    int pdfTuontiIndeksi_ = -1;
+    qsizetype pdfTuontiIndeksi_ = -1;
 
     bool tallennetaanko_ = false;
 };

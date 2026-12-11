@@ -119,7 +119,7 @@ void LaskunUusinta::uusittavaLadattu()
 
     if (uusi_->lasku().jaksopvm() <= lasku.toistoLoppuu() || !lasku.toistoLoppuu().isValid()) {
         const QDate vanhaToistoPvm = lasku.toistoPvm();
-        const int paivaa = lasku.jaksopvm().daysTo(vanhaToistoPvm);
+        const qint64 paivaa = lasku.jaksopvm().daysTo(vanhaToistoPvm);
         const QDate uusiToisto = uusi_->lasku().jaksopvm().addDays(paivaa);
         uusi_->lasku().setToisto(uusiToisto, lasku.toistoJaksoPituus(),
             lasku.toistoHinnastonMukaan(), lasku.toistoLoppuu());

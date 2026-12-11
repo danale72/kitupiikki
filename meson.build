@@ -27,55 +27,42 @@ if cpp.get_id() == 'clang' and get_option('weverything')
   add_project_arguments('-Weverything', language: 'cpp')
 endif
 
-# Promote selected diagnostics to errors. -Werror=foo also enables -Wfoo.
-# Commented entries are a Clang -Weverything inventory from a clean kiswaspg
-# rebuild (counts = warning instances); uncomment to harden further.
+# All diagnostics are errors; demote only categories that still fire on a clean
+# Clang -Weverything rebuild (counts = warning instances across all TUs).
+# Drop a -Wno-error=… line once that category is cleaned up.
 add_project_arguments(
   cpp.get_supported_arguments(
-    '-Werror=switch-enum', # 0
-    '-Werror=covered-switch-default', # 0
-    '-Werror=suggest-override', # 6743
-    # '-Werror=ctad-maybe-unsupported', # 1320
-    '-Werror=non-virtual-dtor', # 736
-    '-Werror=suggest-destructor-override', # 654
-    # '-Werror=shorten-64-to-32', # 568
-    # '-Werror=unsafe-buffer-usage', # 557
-    '-Werror=extra-semi', # 473
-    '-Werror=inconsistent-missing-destructor-override', # 437
-    '-Werror=extra-semi-stmt', # 152
-    # '-Werror=switch-default', # 121
-    # '-Werror=implicit-int-float-conversion', # 102
-    # '-Werror=float-conversion', # 96
-    # '-Werror=shadow', # 48
-    # '-Werror=sign-conversion', # 35
-    # '-Werror=shadow-field-in-constructor', # 24
-    # '-Werror=unused-result', # 24
-    '-Werror=old-style-cast', # 19
-    # '-Werror=deprecated-declarations', # 17
-    # '-Werror=shadow-uncaptured-local', # 10
-    # '-Werror=shadow-field', # 8
-    '-Werror=enum-enum-conversion', # 7
-    # '-Werror=delete-non-abstract-non-virtual-dtor', # 6
-    '-Werror=zero-as-null-pointer-constant', # 5
-    # '-Werror=float-equal', # 5
-    '-Werror=deprecated-copy-with-user-provided-dtor', # 4
-    # '-Werror=implicit-int-conversion', # 3
-    '-Werror=missing-prototypes', # 3
-    # '-Werror=date-time', # 2  (__DATE__ build stamp; leave until compile-time define)
-    '-Werror=comma', # 2
-    '-Werror=implicit-fallthrough', # 2
-    '-Werror=unreachable-code-break', # 1
-    # '-Werror=cast-loop-bind-reference', # 1
-    '-Werror=enum-float-conversion', # 1
-    # '-Werror=unused-value', # 1
-    '-Werror=deprecated-copy-with-user-provided-copy', # 1
-    '-Werror=unused-private-field', # 1
-    '-Werror=string-conversion', # 1
-    '-Werror=newline-eof', # 1
-    '-Werror=deprecated-copy-with-dtor',
+    '-Werror',
+    '-Wno-error=shorten-64-to-32', # 127 (mostly QAbstractItemModel/Qt APIs that take int)
+    '-Wno-error=unsafe-buffer-usage', # 577
+    '-Wno-error=implicit-int-float-conversion', # 122
+    '-Wno-error=switch-default', # 122
+    '-Wno-error=float-conversion', # 104
+    '-Wno-error=shadow', # 48
+    '-Wno-error=sign-conversion', # 35
+    # '-Wno-error=shadow-field-in-constructor', # 0
+    '-Wno-error=deprecated-declarations', # 17
+    '-Wno-error=shadow-uncaptured-local', # 10
+    '-Wno-error=shadow-field', # 6
+    '-Wno-error=float-equal', # 4
+    '-Wno-error=implicit-int-conversion', # 3
+    '-Wno-error=date-time', # 2  (__DATE__ build stamp)
+    '-Wno-error=range-loop-bind-reference', # 1
   ),
   language: 'cpp',
 )
+
+# moc emits CTAD on QtMocHelpers::UintData / StringRefStorage with no deduction
+# guides (Clang -Wctad-maybe-unsupported). Every hit is in generated moc_*.cpp /
+# *.moc — not fixable here; needs Qt moc/helpers to add guides or silence it.
+# https://github.com/qt/qtbase/blob/dev/src/tools/moc/generator.cpp
+# https://github.com/qt/qtbase/blob/dev/src/corelib/kernel/qtmochelpers.h
+if cpp.get_id() == 'clang'
+  add_project_arguments(
+    cpp.get_supported_arguments('-Wno-ctad-maybe-unsupported'),
+    language: 'cpp',
+  )
+endif
 
 # Policy suppressions. Keep the list here (not a free-form meson.options string):
 # it is project policy and must stay reviewable.

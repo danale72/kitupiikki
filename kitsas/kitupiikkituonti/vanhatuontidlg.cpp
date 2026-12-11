@@ -450,7 +450,7 @@ void VanhatuontiDlg::siirraAsetukset()
     if (osoiteRivit.count() > 1) {
         map.insert("Katuosoite", osoiteRivit.mid(0, osoiteRivit.count() - 1).join('\n'));
         QString vikarivi = osoiteRivit.last();
-        int vali = vikarivi.indexOf(" ");
+        auto vali = vikarivi.indexOf(" ");
         map.insert("Postinumero", vikarivi.left(vali));
         map.insert("Kaupunki", vikarivi.mid(vali + 1));
     }

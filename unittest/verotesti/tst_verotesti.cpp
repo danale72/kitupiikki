@@ -50,7 +50,7 @@ struct Palvelin {
             auto puskuri = QSharedPointer<QByteArray>::create();
             QObject::connect(socket, &QTcpSocket::readyRead, socket, [this, socket, puskuri] {
                 puskuri->append(socket->readAll());
-                const int paaLoppu = puskuri->indexOf("\r\n\r\n");
+                const auto paaLoppu = puskuri->indexOf("\r\n\r\n");
                 if (paaLoppu < 0)
                     return;
 
@@ -58,7 +58,7 @@ struct Palvelin {
                 const QList<QByteArray> ensimmainen = rivit.first().trimmed().split(' ');
                 QMap<QByteArray, QByteArray> kentat;
                 for (int i = 1; i < rivit.count(); i++) {
-                    const int kaksoispiste = rivit.at(i).indexOf(':');
+                    const auto kaksoispiste = rivit.at(i).indexOf(':');
                     if (kaksoispiste > 0)
                         kentat.insert(rivit.at(i).left(kaksoispiste).trimmed().toLower(),
                             rivit.at(i).mid(kaksoispiste + 1).trimmed());

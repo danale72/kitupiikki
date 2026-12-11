@@ -86,7 +86,7 @@ ViiteNumero::ViiteNumero(ViiteNumero::ViiteNumeroTyyppi tyyppi, const QString& k
 QString ViiteNumero::valeilla() const
 {
     QString palautettava;
-    const int pituus = viitenumero_.length();
+    const auto pituus = viitenumero_.length();
 
     for (int i = 0; i < pituus; i++) {
         palautettava.append(viitenumero_.at(i));
@@ -126,7 +126,7 @@ QString ViiteNumero::laskeTarkaste(const QString& pohja)
 {
     int summa = 0;
     int indeksi = 0;
-    for (int i = pohja.length() - 1; i > -1; i--) {
+    for (auto i = pohja.length() - 1; i > -1; i--) {
         QChar ch = pohja.at(i);
         int numero = ch.digitValue();
 

@@ -134,13 +134,13 @@ QString TilinpaatosTulostaja::kasitteleTaulukot(const QString& teksti)
 {
 
     QString out;
-    int position = 0;
-    int tablePosition = teksti.indexOf("<table");
+    auto position = QString().size();
+    auto tablePosition = teksti.indexOf("<table");
     while (tablePosition > 0) {
 
         out.append(teksti.mid(position, tablePosition - position));
 
-        int tableEnd = teksti.indexOf("</table>", tablePosition);
+        auto tableEnd = teksti.indexOf("</table>", tablePosition);
         QString table = teksti.mid(tablePosition, tableEnd - tablePosition + 8);
 
         out.append(TaulukonKasittelija::processTable(table));

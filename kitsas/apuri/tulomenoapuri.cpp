@@ -843,7 +843,7 @@ double TuloMenoApuri::alvProssa() const
     QString txt = ui->alvProssa->currentText();
     txt.replace(",", ".");
     QRegularExpression valiRe("[^\\d\\.]");
-    int vali = txt.indexOf(valiRe);
+    auto vali = txt.indexOf(valiRe);
     if (vali > 0)
         txt = txt.left(vali);
     return txt.toDouble();

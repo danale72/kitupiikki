@@ -75,7 +75,7 @@ public:
         /*-- Constructor --*/
 
     private:
-        Mode(int mode, int cc0, int cc1, int cc2);
+        Mode(int modeVal, int cc0, int cc1, int cc2);
 
         /*-- Methods --*/
 

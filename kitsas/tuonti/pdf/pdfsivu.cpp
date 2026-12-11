@@ -62,7 +62,7 @@ QString PdfSivu::teksti() const
 
 int PdfSivu::etsi(const QStringList& tekstit, int maxRivi)
 {
-    const int saakka = maxRivi && maxRivi < rivit_.count() ? maxRivi : rivit_.count();
+    const auto saakka = maxRivi && maxRivi < rivit_.count() ? maxRivi : rivit_.count();
 
     for (int i = 0; i < saakka; i++) {
         if (rivit_.at(i)->sisaltaako(tekstit))
@@ -121,7 +121,7 @@ PdfPala* PdfSivu::etsiPala(const QString& teksti, const QRect& alue)
     return nullptr;
 }
 
-int PdfSivu::riveja() const
+qsizetype PdfSivu::riveja() const
 {
     return rivit_.count();
 }

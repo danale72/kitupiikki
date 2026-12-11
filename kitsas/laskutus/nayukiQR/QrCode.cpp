@@ -112,7 +112,7 @@ QrCode QrCode::encodeSegments(const vector<QrSegment>& segs, Ecc ecl,
     return QrCode(version, ecl, bb.getBytes(), mask);
 }
 
-QrCode::QrCode(int ver, Ecc ecl, const vector<uint8_t>& dataCodewords, int mask)
+QrCode::QrCode(int ver, Ecc ecl, const vector<uint8_t>& dataCodewords, int maskId)
     : // Initialize fields
     version(ver)
     , size(MIN_VERSION <= ver && ver <= MAX_VERSION ? ver * 4 + 17 : -1)
@@ -124,14 +124,14 @@ QrCode::QrCode(int ver, Ecc ecl, const vector<uint8_t>& dataCodewords, int mask)
 {
 
     // Check arguments
-    if (ver < MIN_VERSION || ver > MAX_VERSION || mask < -1 || mask > 7)
+    if (ver < MIN_VERSION || ver > MAX_VERSION || maskId < -1 || maskId > 7)
         throw "Value out of range";
 
     // Draw function patterns, draw all codewords, do masking
     drawFunctionPatterns();
     const vector<uint8_t> allCodewords = appendErrorCorrection(dataCodewords);
     drawCodewords(allCodewords);
-    this->mask = handleConstructorMasking(mask);
+    this->mask = handleConstructorMasking(maskId);
 }
 
 int QrCode::getVersion() const

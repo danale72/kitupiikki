@@ -1003,7 +1003,7 @@ void DbParityTest::route_kumppanitHakuEiTulkitseLainausmerkkiaSqliksi()
         const QVariantMap ibanInjektio = db_.kysy(
                                                 QStringLiteral("/kumppanit?") + ibanKysely.query(QUrl::FullyEncoded))
                                              .toMap();
-        const int kaikki = db_.kysy(QStringLiteral("/kumppanit")).toList().count();
+        const auto kaikki = db_.kysy(QStringLiteral("/kumppanit")).toList().count();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("alvTyhja"), alvInjektio.isEmpty());
@@ -1537,7 +1537,7 @@ void DbParityTest::route_viennitPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
         const QVariantList injektio = db_.kysy(
                                              QStringLiteral("/viennit?") + q.query(QUrl::FullyEncoded))
                                           .toList();
-        const int kaikki = db_.kysy(
+        const auto kaikki = db_.kysy(
                                   QStringLiteral("/viennit?alkupvm=2019-01-01&loppupvm=2019-12-31"))
                                .toList()
                                .count();
@@ -1615,7 +1615,7 @@ void DbParityTest::route_tositteetSuodatusEiTulkitseLainausmerkkiaSqliksi()
         const QVariantList injektio = db_.kysy(
                                              QStringLiteral("/tositteet?") + q.query(QUrl::FullyEncoded))
                                           .toList();
-        const int kaikki = db_.kysy(QStringLiteral("/tositteet")).toList().count();
+        const auto kaikki = db_.kysy(QStringLiteral("/tositteet")).toList().count();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("injektio"), injektio.count());
@@ -1719,7 +1719,7 @@ void DbParityTest::route_tositePoistaaVanhatViennitJaLiittaaLiitteetInListalla()
         QVariantList jalkeenViennit = jalkeen.value(QStringLiteral("viennit")).toList();
         QVariantList jalkeenLiitteet = jalkeen.value(QStringLiteral("liitteet")).toList();
 
-        int merkkauksia = 0;
+        auto merkkauksia = 0;
         bool pankkiEra = false;
         for (const QVariant& v : jalkeenViennit) {
             const QVariantMap vm = v.toMap();
@@ -1784,7 +1784,7 @@ void DbParityTest::route_myyntilaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
         const QVariantList injektio = db_.kysy(
                                              QStringLiteral("/myyntilaskut?") + q.query(QUrl::FullyEncoded))
                                           .toList();
-        const int kaikki = db_.kysy(QStringLiteral("/myyntilaskut")).toList().count();
+        const auto kaikki = db_.kysy(QStringLiteral("/myyntilaskut")).toList().count();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("injektio"), injektio.count());
@@ -1837,7 +1837,7 @@ void DbParityTest::route_ostolaskutPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
         const QVariantList injektio = db_.kysy(
                                              QStringLiteral("/ostolaskut?") + q.query(QUrl::FullyEncoded))
                                           .toList();
-        const int kaikki = db_.kysy(QStringLiteral("/ostolaskut")).toList().count();
+        const auto kaikki = db_.kysy(QStringLiteral("/ostolaskut")).toList().count();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("injektio"), injektio.count());

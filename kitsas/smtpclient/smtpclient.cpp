@@ -26,17 +26,17 @@
 
 /* [1] Constructors and destructors */
 
-SmtpClient::SmtpClient(const QString& host, int port, ConnectionType connectionType)
+SmtpClient::SmtpClient(const QString& smtpHost, int smtpPort, ConnectionType ct)
     : state(UnconnectedState)
-    , host(host)
-    , port(port)
+    , host(smtpHost)
+    , port(smtpPort)
     , name("localhost")
     , isReadyConnected(false)
     , isAuthenticated(false)
     , isMailSent(false)
     , isReset(false)
 {
-    setConnectionType(connectionType);
+    setConnectionType(ct);
 
     connect(socket, SIGNAL(stateChanged(QAbstractSocket::SocketState)),
         this, SLOT(socketStateChanged(QAbstractSocket::SocketState)));

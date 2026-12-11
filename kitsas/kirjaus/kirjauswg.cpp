@@ -450,7 +450,7 @@ void KirjausWg::paivitaSelausLista(QList<int> lista)
 
 void KirjausWg::siirryEdelliseen(bool tallennuksesta)
 {
-    int omaIndeksi = selausLista_.indexOf(tosite()->id());
+    auto omaIndeksi = selausLista_.indexOf(tosite()->id());
     if (omaIndeksi > 0) {
         if (!tallennuksesta && !tarkastaHylkays())
             return;
@@ -461,7 +461,7 @@ void KirjausWg::siirryEdelliseen(bool tallennuksesta)
 
 void KirjausWg::siirrySeuraavaan(bool tallennuksesta)
 {
-    int omaIndeksi = selausLista_.indexOf(tosite()->id());
+    auto omaIndeksi = selausLista_.indexOf(tosite()->id());
     if (omaIndeksi > -1 && omaIndeksi < selausLista_.count() - 1) {
         if (!tallennuksesta && !tarkastaHylkays())
             return;
@@ -967,7 +967,7 @@ void KirjausWg::tunnisteVaihtui(int tunniste)
     ui->sarjaLabel->setVisible(kp()->asetukset()->onko(AsetusModel::EriSarjaan) || kp()->asetukset()->onko(AsetusModel::KateisSarjaan) || !sarja.isEmpty());
     ui->sarjaCombo->setVisible(kp()->asetukset()->onko(AsetusModel::EriSarjaan) || kp()->asetukset()->onko(AsetusModel::KateisSarjaan) || !sarja.isEmpty());
 
-    int omaIndeksi = selausLista_.indexOf(tosite()->id());
+    auto omaIndeksi = selausLista_.indexOf(tosite()->id());
 
     ui->edellinenButton->setVisible(omaIndeksi > -1);
     ui->seuraavaButton->setVisible(omaIndeksi > -1);

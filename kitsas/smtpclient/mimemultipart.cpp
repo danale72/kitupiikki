@@ -32,9 +32,9 @@ const QString MULTI_PART_NAMES[] = {
     "multipart/encrypted" //    Encrypted
 };
 
-MimeMultiPart::MimeMultiPart(MultiPartType type)
+MimeMultiPart::MimeMultiPart(MultiPartType partType)
 {
-    this->type = type;
+    this->type = partType;
     this->cType = MULTI_PART_NAMES[this->type];
     this->cEncoding = _8Bit;
 

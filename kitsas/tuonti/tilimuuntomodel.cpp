@@ -63,7 +63,7 @@ TiliMuuntoModel::TiliMuuntoModel(const QList<QPair<int, QString>>& tilit)
     const QStringList& aiempiMuuntoLista = kp()->asetukset()->lista("TiliMuunto");
 
     for (const auto& rivi : aiempiMuuntoLista) {
-        int vali = rivi.indexOf(' ');
+        auto vali = rivi.indexOf(' ');
         if (vali < 1)
             continue;
         int tili = rivi.left(vali).toInt();

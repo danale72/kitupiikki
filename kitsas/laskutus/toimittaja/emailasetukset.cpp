@@ -88,7 +88,7 @@ bool EmailAsetukset::lataaOmaEmail()
         const QString omaEmail = kp()->asetukset()->asetus(QString("OmaEmail/%1").arg(kp()->pilvi()->kayttaja().id()));
         if (!omaEmail.isEmpty()) {
             kayttajakohtainen_ = true;
-            const int vali = omaEmail.indexOf(' ');
+            const auto vali = omaEmail.indexOf(' ');
             lahettajaOsoite_ = omaEmail.left(vali);
             lahettajaNimi_ = omaEmail.mid(vali + 1);
             return true;

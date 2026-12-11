@@ -48,7 +48,7 @@ public:
 
     TiedostonTyyppi tyyppi() const { return tyyppi_; }
     TiedostonKausi kausi() const { return kausi_; }
-    int kausia() const { return paivat_.count(); }
+    auto kausia() const { return paivat_.count(); }
 
     bool validi();
     bool oikaistavaTase() const { return oikaistavaTase_; }

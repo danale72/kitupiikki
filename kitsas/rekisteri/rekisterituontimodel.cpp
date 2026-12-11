@@ -129,7 +129,7 @@ QString RekisteriTuontiModel::otsikkoTeksti(int sarake)
     }
 }
 
-int RekisteriTuontiModel::lataaCsv(const QString& tiedostonnimi)
+qsizetype RekisteriTuontiModel::lataaCsv(const QString& tiedostonnimi)
 {
     QFile tiedosto(tiedostonnimi);
     if (!tiedosto.open(QIODevice::ReadOnly))
@@ -149,11 +149,11 @@ int RekisteriTuontiModel::lataaCsv(const QString& tiedostonnimi)
 QVariantList RekisteriTuontiModel::lista() const
 {
     QVariantList lista;
-    for (int r = otsikkorivi_ ? 1 : 0; r < csv_.count(); r++) {
+    for (auto r = csv_.count() - csv_.count() + (otsikkorivi_ ? 1 : 0); r < csv_.count(); r++) {
         QVariantMap map;
         QStringList rivi = csv_.value(r);
 
-        for (int i = 0; i < rivi.count(); i++) {
+        for (auto i = rivi.count() - rivi.count(); i < rivi.count(); i++) {
             QString txt = rivi.value(i);
             int tyyppi = sarakkeet_.value(i);
 

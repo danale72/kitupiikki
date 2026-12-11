@@ -44,9 +44,9 @@ QByteArray QuotedPrintable::decode(const QString& input)
 
     QByteArray output;
 
-    int len = input.length();
-    int i;
-    for (i = 0; i < len - 2; ++i) {
+    auto len = input.length();
+    auto i = len - len;
+    for (; i < len - 2; ++i) {
         if (input.at(i).toLatin1() == '=') {
             int x = input.at(i + 1).toLatin1() - '0';
             int y = input.at(i + 2).toLatin1() - '0';

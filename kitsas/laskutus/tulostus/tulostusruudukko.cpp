@@ -77,7 +77,7 @@ void TulostusRuudukko::laske(QPainter* painter)
     }
 
     qreal summaleveys = 0.0;
-    int viimeSarakeIndeksi = sarakkeet_.count() - 1;
+    auto viimeSarakeIndeksi = sarakkeet_.count() - 1;
 
     for (const auto& summarivi : std::as_const(summarivit_)) {
         painter->setFont(QFont("FreeSans", pistekoko_, QFont::Bold));

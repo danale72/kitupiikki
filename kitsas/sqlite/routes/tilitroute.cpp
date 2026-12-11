@@ -30,7 +30,7 @@ QVariant TilitRoute::put(const QString& osoite, const QVariant& data)
     QString tyyppi = map.take("tyyppi").toString();
 
     if (osoite.contains('/')) {
-        int kautta = osoite.indexOf('/');
+        auto kautta = osoite.indexOf('/');
         int numero = osoite.left(kautta).toInt();
         int taso = osoite.mid(kautta + 1).toInt();
 

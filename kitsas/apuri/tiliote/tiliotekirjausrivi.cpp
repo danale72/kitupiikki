@@ -653,7 +653,7 @@ QString TilioteKirjausRivi::pseudoarkistotunnus() const
                          .arg(lisaysIndeksi(), 4, 10, QChar('0'))
                          .arg(QDateTime::currentMSecsSinceEpoch(), 12, 16, QChar('0'));
     for (int i = 0; i < 16; ++i) {
-        int index = QRandomGenerator::global()->bounded(merkit.length() - 1);
+        auto index = QRandomGenerator::global()->bounded(merkit.length() - 1);
         QChar nextChar = merkit.at(index);
         tunnus.append(nextChar);
     }

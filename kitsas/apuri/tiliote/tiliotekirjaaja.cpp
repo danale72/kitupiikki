@@ -551,7 +551,7 @@ double TilioteKirjaaja::alvProssa()
     QString txt = ui->alvProssaCombo->currentText();
     txt.replace(",", ".");
     QRegularExpression valiRe("[^\\d\\.]");
-    int vali = txt.indexOf(valiRe);
+    auto vali = txt.indexOf(valiRe);
     if (vali > 0)
         txt = txt.left(vali);
     return txt.toDouble();
@@ -582,7 +582,7 @@ void TilioteKirjaaja::lataa(const TilioteKirjausRivi& rivi)
         ui->seliteEdit->setText(rivi.otsikko());
 
     QString saajamaksaja = rivi.kumppani().value("nimi").toString();
-    int valinpaikka = saajamaksaja.indexOf(QRegularExpression("\\W", QRegularExpression::UseUnicodePropertiesOption));
+    auto valinpaikka = saajamaksaja.indexOf(QRegularExpression("\\W", QRegularExpression::UseUnicodePropertiesOption));
     if (valinpaikka > 2)
         saajamaksaja = saajamaksaja.left(valinpaikka);
 

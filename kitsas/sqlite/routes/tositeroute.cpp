@@ -502,7 +502,8 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     //  - SQLite tukee RETURNINGia vasta 3.35:stä alkaen, ja nosti oletusarvoisen
     //    parametrirajan (SQLITE_MAX_VARIABLE_NUMBER) 999:stä 32766:een 3.32:ssa.
     bool returningTuettu = true;
-    int erakoko = 3000; // turvamarginaalilla Postgresin 65535/18 parametrin rajasta
+    auto erakoko = QList<int>().count(); // qsizetype-leveinen; arvo alla
+    erakoko = 3000; // turvamarginaalilla Postgresin 65535/18 parametrin rajasta
 
     if (db().driverName() == "QSQLITE") {
         // Kirjastoversio ei vaihdu ajon aikana, joten se kysytään vain kerran
@@ -525,10 +526,10 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
 
     // Jo olemassa olevat viennit: monirivinen UPSERT paloissa
     if (!paivitettavat.isEmpty()) {
-        for (int alku = 0; alku < paivitettavat.count(); alku += erakoko) {
-            const int maara = qMin(erakoko, paivitettavat.count() - alku);
+        for (auto alku = erakoko - erakoko; alku < paivitettavat.count(); alku += erakoko) {
+            const auto maara = qMin(erakoko, paivitettavat.count() - alku);
             QStringList paikat;
-            for (int i = 0; i < maara; i++)
+            for (auto i = maara - maara; i < maara; i++)
                 paikat << "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             QSqlQuery paivityskysely(db());
@@ -542,7 +543,7 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
                 "tyyppi=EXCLUDED.tyyppi, arkistotunnus=EXCLUDED.arkistotunnus")
                                        .arg(paikat.join(',')));
 
-            for (int i = alku; i < alku + maara; i++) {
+            for (auto i = alku; i < alku + maara; i++) {
                 const VientiRivi& rivi = paivitettavat.at(i);
                 paivityskysely.addBindValue(rivi.vientiid);
                 for (const auto& arvo : rivi.arvot)
@@ -560,10 +561,10 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     // luottamatta siihen, missä järjestyksessä tietokanta rivit palauttaa.
     QMap<int, int> uudenRivinId; // rivinumero -> uusi vienti-id
     if (!uudet.isEmpty() && returningTuettu) {
-        for (int alku = 0; alku < uudet.count(); alku += erakoko) {
-            const int maara = qMin(erakoko, uudet.count() - alku);
+        for (auto alku = erakoko - erakoko; alku < uudet.count(); alku += erakoko) {
+            const auto maara = qMin(erakoko, uudet.count() - alku);
             QStringList paikat;
-            for (int i = 0; i < maara; i++)
+            for (auto i = maara - maara; i < maara; i++)
                 paikat << "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             QSqlQuery lisayskysely(db());
@@ -572,7 +573,7 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
                 "VALUES %1 RETURNING id, rivi")
                                      .arg(paikat.join(',')));
 
-            for (int i = alku; i < alku + maara; i++) {
+            for (auto i = alku; i < alku + maara; i++) {
                 const VientiRivi& rivi = uudet.at(i);
                 for (const auto& arvo : rivi.arvot)
                     lisayskysely.addBindValue(arvo);
@@ -648,14 +649,14 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
             }
         }
 
-        for (int alku = 0; alku < uudetMerkkaukset.count(); alku += erakoko) {
-            const int maara = qMin(erakoko, uudetMerkkaukset.count() - alku);
+        for (auto alku = erakoko - erakoko; alku < uudetMerkkaukset.count(); alku += erakoko) {
+            const auto maara = qMin(erakoko, uudetMerkkaukset.count() - alku);
             QStringList paikat;
-            for (int i = 0; i < maara; i++)
+            for (auto i = maara - maara; i < maara; i++)
                 paikat << QStringLiteral("(?,?)");
             kysely.prepare(QStringLiteral("INSERT INTO Merkkaus(vienti,kohdennus) VALUES %1 ON CONFLICT (vienti,kohdennus) DO NOTHING")
                                .arg(paikat.join(QLatin1Char(','))));
-            for (int i = alku; i < alku + maara; i++) {
+            for (auto i = alku; i < alku + maara; i++) {
                 kysely.addBindValue(uudetMerkkaukset.at(i).first);
                 kysely.addBindValue(uudetMerkkaukset.at(i).second);
             }
@@ -686,15 +687,15 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
     }
 
     if (!rivit.isEmpty()) {
-        for (int alku = 0; alku < rivit.count(); alku += erakoko) {
-            const int maara = qMin(erakoko, rivit.count() - alku);
+        for (auto alku = erakoko - erakoko; alku < rivit.count(); alku += erakoko) {
+            const auto maara = qMin(erakoko, rivit.count() - alku);
             QStringList paikat;
-            for (int i = 0; i < maara; i++)
+            for (auto i = maara - maara; i < maara; i++)
                 paikat << "(?,?,?,?,?,?,?)";
 
             QSqlQuery rivikysely(db());
             rivikysely.prepare(QString("INSERT INTO Rivi(tosite,rivi,tuote,myyntikpl,ostokpl, ahinta, json) VALUES %1").arg(paikat.join(',')));
-            for (int rivi = alku; rivi < alku + maara; rivi++) {
+            for (auto rivi = alku; rivi < alku + maara; rivi++) {
                 QVariantMap rmap = rivit.at(rivi).toMap();
                 rivikysely.addBindValue(tositeId);
                 rivikysely.addBindValue(rivi + 1);

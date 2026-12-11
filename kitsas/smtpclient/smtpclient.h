@@ -96,7 +96,7 @@ public:
 
     /* [1] Constructors and Destructors */
 
-    SmtpClient(const QString& host = "localhost", int port = 25, ConnectionType ct = TcpConnection);
+    SmtpClient(const QString& smtpHost = "localhost", int smtpPort = 25, ConnectionType ct = TcpConnection);
 
     ~SmtpClient() override;
 
@@ -141,10 +141,10 @@ protected:
         QString password;
         AuthMethod authMethod;
 
-        AuthInfo(const QString& username = "", const QString& password = "", AuthMethod authMethod = AuthPlain)
-            : username(username)
-            , password(password)
-            , authMethod(authMethod)
+        AuthInfo(const QString& user = "", const QString& pass = "", AuthMethod method = AuthPlain)
+            : username(user)
+            , password(pass)
+            , authMethod(method)
         {
         }
     };

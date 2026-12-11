@@ -66,7 +66,7 @@ protected:
     Tilikausi tilikausi_;
     QVector<RaportinKirjoittaja> kirjoittajat_;
     QVector<RaportinKirjoittaja> lisaKirjoittajat_;
-    int tilattuja_;
+    qsizetype tilattuja_;
     QString teksti_;
     QStringList raportit_;
     bool tallenna_;

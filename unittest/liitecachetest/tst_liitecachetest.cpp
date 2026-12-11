@@ -39,7 +39,7 @@ public:
     using LiiteCache::tositeSaapuu;
 
     void asetaRajaKoko(qsizetype raja) { rajaKoko_ = raja; }
-    qsizetype koko() const { return koko_; }
+    auto koko() const { return koko_; }
     CacheLiite* vanhin() const { return vanhin_; }
     CacheLiite* uusin() const { return uusin_; }
 };
@@ -186,7 +186,7 @@ void LiiteCacheTest::tyhjenna_nollaaKoon()
     QCOMPARE(cache.koko(), data.toByteArray().size());
 
     cache.tyhjenna();
-    QCOMPARE(cache.koko(), qsizetype(0));
+    QCOMPARE(cache.koko(), 0);
 }
 
 void LiiteCacheTest::kokoRaja_hylkaaVanhimmanJaPalauttaaSen()
@@ -241,7 +241,7 @@ void LiiteCacheTest::tyhjenna_lukittuEiJataSeuraajaa()
     QCOMPARE(a->edellinen(), nullptr);
     QCOMPARE(cache.vanhin(), nullptr);
     QCOMPARE(cache.uusin(), nullptr);
-    QCOMPARE(cache.koko(), qsizetype(0));
+    QCOMPARE(cache.koko(), 0);
     QCOMPARE(a->tila(), CacheLiite::KELVOTON);
     QCOMPARE(a->data(), aitoA);
 

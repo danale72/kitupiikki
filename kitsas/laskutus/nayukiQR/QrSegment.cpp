@@ -31,8 +31,8 @@ using std::vector;
 
 namespace qrcodegen {
 
-QrSegment::Mode::Mode(int mode, int cc0, int cc1, int cc2)
-    : modeBits(mode)
+QrSegment::Mode::Mode(int modeVal, int cc0, int cc1, int cc2)
+    : modeBits(modeVal)
 {
     numBitsCharCount[0] = cc0;
     numBitsCharCount[1] = cc1;

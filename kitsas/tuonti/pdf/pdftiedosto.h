@@ -23,7 +23,7 @@ public:
     QPdfDocument* pdfDoc() { return doc_; }
     PdfSivu* ekasivu();
 
-    int sivumaara() const;
+    qsizetype sivumaara() const;
     PdfSivu* sivu(int sivu);
 
     QString kokoTeksti() const;

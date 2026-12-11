@@ -555,8 +555,8 @@ void TilikaudetRoute::yksityistilit(const Tilikausi& kausi, QVariantMap& ulos)
 Euro TilikaudetRoute::laskeJaksotus(const QDate& kausipaattyy, const QDate& pvm, const QDate& jaksoalkaa, const QDate& jaksopaattyy, const Euro& euro)
 {
 
-    int ennen = jaksoalkaa.daysTo(kausipaattyy) + 1;
-    int jalkeen = kausipaattyy.daysTo(jaksopaattyy);
+    qint64 ennen = jaksoalkaa.daysTo(kausipaattyy) + 1;
+    qint64 jalkeen = kausipaattyy.daysTo(jaksopaattyy);
 
     if (pvm > kausipaattyy) {
         if (jaksoalkaa > kausipaattyy)

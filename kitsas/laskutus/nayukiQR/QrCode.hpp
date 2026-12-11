@@ -133,7 +133,7 @@ private:
      * To go one level up, see the encodeSegments() function.
      */
 public:
-    QrCode(int ver, Ecc ecl, const std::vector<std::uint8_t>& dataCodewords, int mask);
+    QrCode(int ver, Ecc ecl, const std::vector<std::uint8_t>& dataCodewords, int maskId);
 
     /*---- Public instance methods ----*/
 

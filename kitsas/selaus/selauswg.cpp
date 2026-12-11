@@ -653,7 +653,7 @@ void SelausWg::paivitaPoistoOhje()
 void SelausWg::teePoisto()
 {
     QModelIndexList valitutRivit = ui->selausView->selectionModel()->selectedRows();
-    const int poistettavia = valitutRivit.count();
+    const auto poistettavia = valitutRivit.count();
 
     if (QMessageBox::question(this, tr("Vahvista poistaminen"),
             poistettavia > 1 ? tr("Haluatko varmasti poistaa valitsemasi %1 tositetta?").arg(poistettavia) : tr("Haluatko varmasti poistaa valitsemasi tositteen?"),

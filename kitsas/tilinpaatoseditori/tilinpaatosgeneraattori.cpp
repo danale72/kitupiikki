@@ -120,12 +120,12 @@ void TilinpaatosGeneraattori::jatka()
 
 void TilinpaatosGeneraattori::tekstiRivi(const QString& rivi)
 {
-    int position = 0;
-    int fieldPosition = rivi.indexOf("{{");
+    auto position = QString().size();
+    auto fieldPosition = rivi.indexOf("{{");
 
     while (fieldPosition > 0) {
         html_.append(rivi.mid(position, fieldPosition - position));
-        int fieldEnd = rivi.indexOf("}}", fieldPosition);
+        auto fieldEnd = rivi.indexOf("}}", fieldPosition);
         QString field = rivi.mid(fieldPosition + 2, fieldEnd - fieldPosition - 2);
 
         if (field == "tulos") {
@@ -219,7 +219,7 @@ void TilinpaatosGeneraattori::atRivi(const QString& rivi)
     if (rivi.startsWith("@henkilosto@")) {
         html_.append(henkilostoTaulukko(rivi.mid(12)));
     } else if (rivi.startsWith("@:") && rivi.contains(' ')) {
-        const int space = rivi.indexOf(' ');
+        const auto space = rivi.indexOf(' ');
         const QString& muuttuja = rivi.mid(2, space - 2);
         const QString& kaava = rivi.mid(space + 1);
         muuttujat_.insert(muuttuja, laskenta(kaava));
@@ -267,8 +267,8 @@ Euro TilinpaatosGeneraattori::laskenta(const QString& kaava)
             if (end.isEmpty())
                 end = start;
 
-            const int startLenght = start.length();
-            const int endLength = end.length();
+            const auto startLenght = start.length();
+            const auto endLength = end.length();
 
             QMapIterator<QString, TilinSaldot> iter(saldot_);
             while (iter.hasNext()) {

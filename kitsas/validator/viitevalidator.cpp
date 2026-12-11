@@ -60,7 +60,7 @@ QValidator::State ViiteValidator::kelpo(const QString& input)
     int indeksi = 0;
     int summa = 0;
 
-    for (int i = str.length() - 2; i > -1; i--) {
+    for (auto i = str.length() - 2; i > -1; i--) {
         QChar ch = str.at(i);
         int numero = ch.digitValue();
 

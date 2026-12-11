@@ -116,7 +116,7 @@ QString VakioViiteModel::seuraava() const
 
     int summa = 0;
     int indeksi = 0;
-    for (int i = numero.length() - 1; i > -1; i--) {
+    for (auto i = numero.length() - 1; i > -1; i--) {
         QChar ch = numero.at(i);
         int numero = ch.digitValue();
 

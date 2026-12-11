@@ -119,7 +119,7 @@ protected:
     QVariantMap kirjaukset();
     QVariantMap tiliote();
 
-    int tuoListaan(const QByteArray& data);
+    qsizetype tuoListaan(const QByteArray& data);
 
     QList<QStringList> csv_;
     QVector<Sarakemuoto> muodot_;
