@@ -266,7 +266,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
             socket->connectToHost(host, port);
             break;
         case SslConnection:
-            ((QSslSocket*)socket)->connectToHostEncrypted(host, port);
+            static_cast<QSslSocket*>(socket)->connectToHostEncrypted(host, port);
             break;
         }
         break;
@@ -312,7 +312,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
         break;
 
     case _TLS_1_ENCRYPT:
-        ((QSslSocket*)socket)->startClientEncryption();
+        static_cast<QSslSocket*>(socket)->startClientEncryption();
         break;
 
     case _TLS_2_EHLO:
@@ -327,7 +327,7 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
     /* --- AUTH --- */
     case _AUTH_PLAIN_0:
         // Sending command: AUTH PLAIN base64('\0' + username + '\0' + password)
-        sendMessage("AUTH PLAIN " + QByteArray().append((char)0).append(authInfo.username.toUtf8()).append((char)0).append(authInfo.password.toUtf8()).toBase64());
+        sendMessage("AUTH PLAIN " + QByteArray().append('\0').append(authInfo.username.toUtf8()).append('\0').append(authInfo.password.toUtf8()).toBase64());
         break;
 
     case _AUTH_LOGIN_0:
@@ -407,7 +407,10 @@ void SmtpClient::changeState(SmtpClient::ClientState state)
         emit mailSent();
         break;
 
-    default:;
+    case UnconnectedState:
+    case ConnectedState:
+    case ReadyState:
+        break;
     }
 }
 
@@ -529,7 +532,20 @@ void SmtpClient::processResponse()
         changeState(_READY_MailSent);
         break;
 
-    default:;
+    case UnconnectedState:
+    case ConnectingState:
+    case ReadyState:
+    case AuthenticatingState:
+    case MailSendingState:
+    case DisconnectingState:
+    case _TLS_State:
+    case _READY_Connected:
+    case _READY_Authenticated:
+    case _READY_MailSent:
+    case _READY_Encrypted:
+    case _TLS_1_ENCRYPT:
+    case _MAIL_1_RCPT_INIT:
+        break;
     }
 }
 
@@ -584,16 +600,19 @@ void SmtpClient::socketStateChanged(QAbstractSocket::SocketState state)
     case QAbstractSocket::UnconnectedState:
         changeState(UnconnectedState);
         break;
-    default:;
+    case QAbstractSocket::HostLookupState:
+    case QAbstractSocket::ConnectingState:
+    case QAbstractSocket::BoundState:
+    case QAbstractSocket::ListeningState:
+    case QAbstractSocket::ClosingState:
+        break;
     }
 }
 
-void SmtpClient::socketError(QAbstractSocket::SocketError socketError)
+void SmtpClient::socketError([[maybe_unused]] QAbstractSocket::SocketError socketError)
 {
 #ifndef QT_NO_DEBUG
     qDebug() << "[Socket] ERROR:" << socketError;
-#else
-    Q_UNUSED(socketError);
 #endif
     emit error(SocketError);
 }

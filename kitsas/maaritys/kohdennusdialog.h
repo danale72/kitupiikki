@@ -37,7 +37,7 @@ class KohdennusDialog : public QDialog {
 public:
     KohdennusDialog(int index = -1,
         QWidget* parent = nullptr);
-    ~KohdennusDialog();
+    ~KohdennusDialog() override;
 
 protected slots:
     /**
@@ -46,7 +46,7 @@ protected slots:
     void tarkennaLoppuMinimi();
     void tyyppiMuuttuu();
 
-    void accept();
+    void accept() override;
 
 protected:
     void lataa();

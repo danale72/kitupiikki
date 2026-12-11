@@ -9,7 +9,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeByteArrayAttachment(const QString& name, const QByteArray& content);
-    ~MimeByteArrayAttachment();
+    ~MimeByteArrayAttachment() override;
 
     /* [1] --- */
 };

@@ -278,7 +278,7 @@ bool Kirjanpito::onkoPilvessa() const
 
 QString Kirjanpito::tositeTunnus(int tunniste, const QDate& pvm, bool vertailu)
 {
-    Q_ASSERT("Vanha tositetunnus");
+    Q_ASSERT_X(false, "Kirjanpito::tositeTunnus", "Vanha tositetunnus");
     QString vuositunnus = tilikaudetModel_->tilikausiPaivalle(pvm).kausitunnus();
 
     // Tässä voidaan siivota pois laji jos ollaan yhdessä sarjassa
@@ -422,7 +422,8 @@ QString Kirjanpito::satujono(int pituus)
 void Kirjanpito::paivita(int versioon)
 {
     QFile sqltiedosto(QString(":/sql/update%1.sql").arg(versioon));
-    sqltiedosto.open(QIODevice::ReadOnly);
+    if (!sqltiedosto.open(QIODevice::ReadOnly))
+        return;
     QTextStream in(&sqltiedosto);
     QString sqluonti = in.readAll();
     sqluonti.replace("\n", " ");

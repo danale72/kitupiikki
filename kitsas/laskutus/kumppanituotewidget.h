@@ -34,7 +34,7 @@ class KumppaniTuoteWidget : public QWidget {
 
 public:
     explicit KumppaniTuoteWidget(QWidget* parent = nullptr);
-    ~KumppaniTuoteWidget();
+    ~KumppaniTuoteWidget() override;
 
     enum { REKISTERI,
         ASIAKKAAT,

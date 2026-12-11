@@ -27,7 +27,8 @@
 Kielet::Kielet(const QString& tiedostonnimi)
 {
     QFile file(tiedostonnimi);
-    file.open(QIODevice::ReadOnly);
+    if (!file.open(QIODevice::ReadOnly))
+        return;
     QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
     QVariant var = doc.toVariant();
     QVariantMap map = var.toMap();
@@ -94,8 +95,10 @@ void Kielet::valitseKieli(const QString& kieli)
 void Kielet::valitseUiKieli(const QString& kieli)
 {
     uiKieli_ = kieli;
-    appTranslator_.load("kitsas_" + kieli + ".qm", ":/tr/");
-    qtBaseTranslator_.load("qtbase_" + kieli + ".qm", ":/tr/");
+    if (!appTranslator_.load("kitsas_" + kieli + ".qm", ":/tr/"))
+        qWarning("Kielet: kitsas_%s.qm lataus epäonnistui", qPrintable(kieli));
+    if (!qtBaseTranslator_.load("qtbase_" + kieli + ".qm", ":/tr/"))
+        qWarning("Kielet: qtbase_%s.qm lataus epäonnistui", qPrintable(kieli));
 
     QSettings settings;
     settings.setValue("uiKieli", kieli);

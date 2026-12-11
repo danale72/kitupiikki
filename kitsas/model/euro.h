@@ -86,6 +86,7 @@ Euro operator*(const double a, const Euro& b);
 
 Euro operator/(const Euro& a, const int b);
 Euro operator/(const Euro& a, const float b);
+Euro operator/(const Euro& a, const double b);
 
 QDataStream& operator<<(QDataStream& out, const Euro& euro);
 QDataStream& operator>>(QDataStream& in, Euro& euro);

@@ -59,7 +59,7 @@ QVariantList TuoteTuontiModel::lista() const
         QStringList rivi = csv_.value(r);
 
         double alvprosentti = alvvelvollisuus ? 25.5 : 0;
-        double alvkoodi = alvvelvollisuus ? AlvKoodi::MYYNNIT_NETTO : AlvKoodi::EIALV;
+        int alvkoodi = alvvelvollisuus ? AlvKoodi::MYYNNIT_NETTO : AlvKoodi::EIALV;
         int tili = 3000;
         double nettohinta = 0;
         double bruttohinta = 0;
@@ -136,7 +136,7 @@ void TuoteTuontiModel::arvaaSarakkeet()
         } else if (txt.contains("netto", Qt::CaseInsensitive)) {
             sarakkeet_[i] = NETTOHINTA;
             otsikkoja = true;
-        } else if (txt.contains("brutto", Qt::CaseInsensitive) || txt.contains("hinta"), Qt::CaseInsensitive) {
+        } else if (txt.contains("brutto", Qt::CaseInsensitive) || txt.contains("hinta", Qt::CaseInsensitive)) {
             sarakkeet_[i] = BRUTTOHINTA;
             otsikkoja = true;
         } else if (txt.contains("tili", Qt::CaseInsensitive)) {

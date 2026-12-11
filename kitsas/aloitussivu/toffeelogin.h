@@ -15,7 +15,7 @@ class ToffeeLogin : public QDialog {
 
 public:
     explicit ToffeeLogin(QWidget* parent = nullptr);
-    ~ToffeeLogin();
+    ~ToffeeLogin() override;
 
     int exec() override;
     void reject() override;

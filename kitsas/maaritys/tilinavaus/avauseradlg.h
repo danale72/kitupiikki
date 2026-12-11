@@ -36,7 +36,7 @@ public:
         explicit AvausEraDlg(int tili, bool kohdennukset = false,
                              QList<AvausEra> erat = QList<AvausEra>(), QWidget *parent = nullptr);
     */
-    ~AvausEraDlg();
+    ~AvausEraDlg() override;
 
     QList<AvausEra> erat() const;
 

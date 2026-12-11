@@ -45,13 +45,13 @@ class TpAloitus : public QDialog {
 
 public:
     explicit TpAloitus(Tilikausi kausi, QWidget* parent = nullptr);
-    ~TpAloitus();
+    ~TpAloitus() override;
 
     bool kaytetaankoTiedostoa() const { return kaytaTiedostoa_; }
 
 private slots:
     void valintaMuuttui(QStandardItem* item);
-    void accept();
+    void accept() override;
     void lataaTiedosto();
     void tiedostoLadattu();
     void ohje();

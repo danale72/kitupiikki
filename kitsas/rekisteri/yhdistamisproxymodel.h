@@ -27,7 +27,7 @@ public:
     void suodataNimella(const QString& nimi = QString());
 
 protected:
-    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const;
+    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override;
 
     int id_ = 0;
     QStringList nimiPalat_;

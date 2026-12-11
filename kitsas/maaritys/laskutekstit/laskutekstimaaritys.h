@@ -13,7 +13,7 @@ class LaskuTekstiMaaritys : public MaaritysWidget {
     Q_OBJECT
 public:
     LaskuTekstiMaaritys();
-    ~LaskuTekstiMaaritys();
+    ~LaskuTekstiMaaritys() override;
 
     bool nollaa() override;
     bool tallenna() override;

@@ -45,9 +45,10 @@ void MaksuViestiValidator::fixup(QString& input) const
     input = out;
 }
 
-QValidator::State MaksuViestiValidator::validate(QString& input, int& pos) const
+QValidator::State MaksuViestiValidator::validate(
+    QString& input,
+    [[maybe_unused]] int& pos) const
 {
-    Q_UNUSED(pos);
     if (input.isEmpty())
         return Intermediate;
     if (input.length() > maxPituus())

@@ -28,7 +28,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeAttachment(QFile* file);
-    ~MimeAttachment();
+    ~MimeAttachment() override;
 
     /* [1] --- */
 

@@ -14,7 +14,7 @@ class BannerDialog : public QDialog {
 
 public:
     BannerDialog(QWidget* parent, BannerModel* model);
-    ~BannerDialog();
+    ~BannerDialog() override;
 
     void muokkaa(const QModelIndex& indeksi);
     void uusi();

@@ -23,7 +23,7 @@ class TilioteView : public QTableView {
     Q_OBJECT
 public:
     TilioteView(QWidget* parent);
-    ~TilioteView();
+    ~TilioteView() override;
 
     void setModel(QAbstractItemModel* model) override;
 

@@ -54,9 +54,8 @@ QColor KitsasLokiModel::levelColor(QtMsgType type)
         return Qt::red;
     case QtFatalMsg:
         return Qt::darkRed;
-    default:
-        return Qt::gray;
     }
+    return Qt::gray;
 }
 
 void KitsasLokiModel::alusta()
@@ -76,7 +75,8 @@ void KitsasLokiModel::messageHandler(QtMsgType type, const QMessageLogContext& c
         QString text = fname.isEmpty() ? QString("%1 %2").arg(levelText(type)).arg(message) : QString("%1 [%2:%3] %4").arg(levelText(type)).arg(nameonly).arg(context.line).arg(message);
 
         QFile file(instanssi__->filename_);
-        file.open(QIODevice::WriteOnly | QIODevice::Append);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Append))
+            return;
         QTextStream stream(&file);
         stream << text << "\n";
     }
@@ -90,7 +90,8 @@ void KitsasLokiModel::setLoggingToFile(const QString& filename)
         QString viivat;
         viivat.fill('-', 80);
         QFile file(instanssi__->filename_);
-        file.open(QIODevice::WriteOnly | QIODevice::Append);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Append))
+            return;
         QTextStream stream(&file);
         stream << "\n"
                << QDateTime::currentDateTime().toString("dd.MM.yyyy hh.mm") << " " << viivat << "\n";
@@ -216,9 +217,8 @@ QString KitsasLokiModel::levelText(QtMsgType type)
         return "critical";
     case QtFatalMsg:
         return "fatal";
-    default:
-        return QString();
     }
+    return QString();
 }
 
 KitsasLokiModel* KitsasLokiModel::instanssi__ = nullptr;

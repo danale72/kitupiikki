@@ -8,7 +8,7 @@ class LaatijanPaakirja : public LaatijanRaportti {
 public:
     LaatijanPaakirja(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
 
-    virtual void laadi();
+    virtual void laadi() override;
 
 private slots:
     void saldotSaapuu(QVariant* data);

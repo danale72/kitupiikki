@@ -32,7 +32,7 @@ class HuoneistoDialog : public QDialog {
 
 public:
     explicit HuoneistoDialog(QWidget* parent = nullptr);
-    ~HuoneistoDialog();
+    ~HuoneistoDialog() override;
 
     void lataa(int id);
     void accept() override;

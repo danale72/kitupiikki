@@ -28,7 +28,7 @@ class SiirryDlg : public QDialog {
     Q_OBJECT
 protected:
     SiirryDlg();
-    ~SiirryDlg() = default;
+    ~SiirryDlg() override = default;
 
 protected slots:
     void tarkista();

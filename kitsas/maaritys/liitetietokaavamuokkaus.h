@@ -31,7 +31,7 @@ class LiitetietokaavaMuokkaus : public MaaritysWidget {
     Q_OBJECT
 public:
     LiitetietokaavaMuokkaus();
-    ~LiitetietokaavaMuokkaus();
+    ~LiitetietokaavaMuokkaus() override;
 
     bool nollaa() override;
     bool tallenna() override;

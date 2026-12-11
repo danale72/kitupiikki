@@ -48,7 +48,7 @@ enum Tyyppi {
 }
 
 struct TositeTyyppiTietue {
-    TositeTyyppiTietue() { ; }
+    TositeTyyppiTietue() { }
     TositeTyyppiTietue(TositeTyyppi::Tyyppi uKoodi, const QString& uNimi, const QString& uKuvake = QString(), bool uLisattavissa = false);
 
     TositeTyyppi::Tyyppi koodi;

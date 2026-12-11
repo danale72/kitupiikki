@@ -105,7 +105,8 @@ MaaModel::Maa MaaModel::maaKoodilla(const QString& koodi) const
 void MaaModel::lataa()
 {
     QFile maat(":/rekisteri/maat.csv");
-    maat.open(QFile::ReadOnly);
+    if (!maat.open(QFile::ReadOnly))
+        return;
     QTextStream in(&maat);
     while (!in.atEnd()) {
         QStringList list = in.readLine().split(";");

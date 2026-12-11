@@ -296,9 +296,9 @@ bool TilinavausModel::tallenna(int tila)
                     // Ostosaamiset ja velat -kirjataan niin,
                     // että ne voidaan kirjata maksetuiksi Maksettu lasku -valinnalla
                     if (tilio.onko(TiliLaji::MYYNTISAATAVA))
-                        vienti.setTyyppi(TositeTyyppi::TULO + TositeVienti::VASTAKIRJAUS);
+                        vienti.setTyyppi(static_cast<int>(TositeTyyppi::TULO) + TositeVienti::VASTAKIRJAUS);
                     else if (tilio.onko(TiliLaji::OSTOVELKA))
-                        vienti.setTyyppi(TositeTyyppi::MENO + TositeVienti::VASTAKIRJAUS);
+                        vienti.setTyyppi(static_cast<int>(TositeTyyppi::MENO) + TositeVienti::VASTAKIRJAUS);
                 }
 
                 vienti.setSelite(era.eranimi());

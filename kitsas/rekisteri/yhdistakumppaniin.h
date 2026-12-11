@@ -31,7 +31,7 @@ class YhdistaKumppaniin : public QDialog {
 
 public:
     YhdistaKumppaniin(AsiakkaatModel* model, int id, const QString& nimi, QWidget* parent = nullptr);
-    ~YhdistaKumppaniin();
+    ~YhdistaKumppaniin() override;
 
     void accept() override;
 

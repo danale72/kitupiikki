@@ -34,7 +34,7 @@ public:
     ViiteNumero(ViiteNumeroTyyppi tyyppi, qlonglong kanta);
     ViiteNumero(ViiteNumeroTyyppi tyyppi, const QString& kanta);
 
-    ViiteNumeroTyyppi tyyppi() const { return tyyppi_; };
+    ViiteNumeroTyyppi tyyppi() const { return tyyppi_; }
     QString viite() const { return viitenumero_; }
 
     QString valeilla() const;

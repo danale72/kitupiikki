@@ -11,9 +11,6 @@ public:
     int valitseEra(int nykyinen);
 
     // EranValintaDialog interface
-
-private:
-    int nykyinen_;
 };
 
 #endif // ERANSELVITYSERANVALINTADIALOG_H

@@ -210,7 +210,7 @@ void AsiakasToimittajaValinta::nimiMuuttui()
         setId(0);
         if (!syotetty.isEmpty()) {
             map_.insert("nimi", syotetty);
-        };
+        }
         emit muuttui(map_);
     }
 }

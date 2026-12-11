@@ -97,7 +97,10 @@ QJsonValue poistaNulit(const QJsonValue& arvo, bool* muutettu)
             puhdas.append(poistaNulit(alkio, muutettu));
         return puhdas;
     }
-    default:
+    case QJsonValue::Null:
+    case QJsonValue::Bool:
+    case QJsonValue::Double:
+    case QJsonValue::Undefined:
         return arvo;
     }
 }

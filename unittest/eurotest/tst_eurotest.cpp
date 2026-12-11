@@ -23,7 +23,7 @@ class EuroTest : public QObject {
 
 public:
     EuroTest();
-    ~EuroTest();
+    ~EuroTest() override = default;
 
 private slots:
     void initTestCase();
@@ -43,10 +43,6 @@ private slots:
 };
 
 EuroTest::EuroTest()
-{
-}
-
-EuroTest::~EuroTest()
 {
 }
 

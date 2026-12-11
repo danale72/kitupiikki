@@ -48,14 +48,14 @@ private:
         void nollaa();
         void tallenna();
 
-        QString tunnus() const { return tunnus_; };
+        QString tunnus() const { return tunnus_; }
         QString nimi() const { return nimi_; }
-        QString kuvaus() const { return kuvaus_; };
-        int liput() const { return liput_; };
+        QString kuvaus() const { return kuvaus_; }
+        int liput() const { return liput_; }
         QString otsikko(const QString& kieli) const { return otsikko_muokattu_.kaannos(kieli); }
-        QString sisalto(const QString& kieli) const { return sisalto_muokattu_.kaannos(kieli); };
-        void asetaOtsikko(const QString& kieli, const QString& otsikko) { otsikko_muokattu_.aseta(otsikko, kieli); };
-        void asetaSisalto(const QString& kieli, const QString& sisalto) { sisalto_muokattu_.aseta(sisalto, kieli); };
+        QString sisalto(const QString& kieli) const { return sisalto_muokattu_.kaannos(kieli); }
+        void asetaOtsikko(const QString& kieli, const QString& otsikko) { otsikko_muokattu_.aseta(otsikko, kieli); }
+        void asetaSisalto(const QString& kieli, const QString& sisalto) { sisalto_muokattu_.aseta(sisalto, kieli); }
         bool muokattu() const { return otsikko_ladattu_.toString() != otsikko_muokattu_.toString()
             || sisalto_ladattu_.toString() != sisalto_muokattu_.toString(); }
 

@@ -41,7 +41,7 @@ public:
     /* [1] Constructors and Destructors */
     MimeMultiPart(const MultiPartType type = Related);
 
-    ~MimeMultiPart();
+    ~MimeMultiPart() override;
 
     /* [1] --- */
 
@@ -58,7 +58,7 @@ public:
 
     void addPart(MimePart* part);
 
-    void writeContent(QIODevice& device) const;
+    void writeContent(QIODevice& device) const override;
 
     /* [3] --- */
 

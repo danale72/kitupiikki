@@ -33,7 +33,7 @@ class DevTool : public QDialog {
 
 public:
     explicit DevTool(QWidget* parent = nullptr);
-    ~DevTool();
+    ~DevTool() override;
 
 protected slots:
     void haeAsetus(const QString& asetus);

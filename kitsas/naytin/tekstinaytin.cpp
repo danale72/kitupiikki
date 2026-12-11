@@ -43,7 +43,6 @@ QString Naytin::TekstiNaytin::html() const
 
 void Naytin::TekstiNaytin::paivita() const
 {
-    ;
 }
 
 void Naytin::TekstiNaytin::tulosta(QPrinter* printer) const

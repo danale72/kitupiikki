@@ -31,7 +31,7 @@ class RyhmanTuontiDlg : public QDialog {
 
 public:
     RyhmanTuontiDlg(const QString& tiedostonnimi, QWidget* parent = nullptr);
-    ~RyhmanTuontiDlg();
+    ~RyhmanTuontiDlg() override;
     RyhmanTuontiModel* data() { return model; }
 
 public slots:

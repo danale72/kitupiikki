@@ -12,7 +12,7 @@ class RaporttiKoostajaWidget : public QDialog {
 
 public:
     explicit RaporttiKoostajaWidget(QWidget* parent = nullptr);
-    ~RaporttiKoostajaWidget();
+    ~RaporttiKoostajaWidget() override;
 
 private:
     void lataaValinnat();

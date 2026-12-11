@@ -113,7 +113,6 @@ QVariant LaskuTauluModel::data(const QModelIndex& index, int role) const
                 return Euro::fromVariant(map.value("summa")).display(false);
             } else {
                 return Euro::fromVariant(map.value("summa")).cents();
-                ;
             }
         case MAKSAMATTA:
             if (role == Qt::DisplayRole) {

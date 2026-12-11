@@ -51,8 +51,8 @@ public:
 
     VerotyyppiModel(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex& parent) const;
-    QVariant data(const QModelIndex& index, int role) const;
+    int rowCount(const QModelIndex& parent) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
 
     QString seliteKoodilla(int koodi, const QString& kieli = QString()) const;
     QString yhdistelmaSeliteKoodilla(int koodi, const QString& kieli = QString()) const;

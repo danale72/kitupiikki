@@ -29,7 +29,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeFile(QFile* f);
-    ~MimeFile();
+    ~MimeFile() override;
 
     /* [1] --- */
 
@@ -46,7 +46,7 @@ protected:
 
     /* [4] Protected methods */
 
-    void writeContent(QIODevice& device) const;
+    void writeContent(QIODevice& device) const override;
 
     /* [4] --- */
 };

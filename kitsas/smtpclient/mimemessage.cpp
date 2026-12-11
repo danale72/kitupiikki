@@ -98,8 +98,8 @@ void MimeMessage::setSubject(const QString& subject)
 void MimeMessage::addPart(MimePart* part)
 {
     if (typeid(*content) == typeid(MimeMultiPart)) {
-        ((MimeMultiPart*)content)->addPart(part);
-    };
+        static_cast<MimeMultiPart*>(content)->addPart(part);
+    }
 }
 
 void MimeMessage::setHeaderEncoding(MimePart::Encoding hEnc)
@@ -115,7 +115,6 @@ EmailAddress MimeMessage::getSender() const
 const QList<EmailAddress>& MimeMessage::getRecipients(RecipientType type) const
 {
     switch (type) {
-    default:
     case To:
         return recipientsTo;
     case Cc:
@@ -123,6 +122,7 @@ const QList<EmailAddress>& MimeMessage::getRecipients(RecipientType type) const
     case Bcc:
         return recipientsBcc;
     }
+    return recipientsTo;
 }
 
 QString MimeMessage::getSubject() const
@@ -133,7 +133,7 @@ QString MimeMessage::getSubject() const
 const QList<MimePart*>& MimeMessage::getParts() const
 {
     if (typeid(*content) == typeid(MimeMultiPart)) {
-        return ((MimeMultiPart*)content)->getParts();
+        return static_cast<MimeMultiPart*>(content)->getParts();
     } else {
         QList<MimePart*>* res = new QList<MimePart*>();
         res->append(content);
@@ -172,8 +172,10 @@ QByteArray MimeMessage::format(const QString& text, MimePart::Encoding encoding)
         case MimePart::QuotedPrintable:
             result.append(" =?utf-8?Q?" + QuotedPrintable::encode(text.toUtf8()).toLocal8Bit().replace(' ', "_").replace(':', "=3A") + "?=");
             break;
-        default:
+        case MimePart::_7Bit:
+        case MimePart::_8Bit:
             result.append(" ").append(text.toLocal8Bit());
+            break;
         }
     }
     return result;

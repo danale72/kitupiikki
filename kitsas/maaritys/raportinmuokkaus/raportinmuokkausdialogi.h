@@ -29,7 +29,7 @@ class RaportinmuokkausDialogi : public QDialog {
 
 public:
     explicit RaportinmuokkausDialogi(QWidget* parent = nullptr);
-    ~RaportinmuokkausDialogi();
+    ~RaportinmuokkausDialogi() override;
 
     static QVariantMap muokkaa(const QVariantMap& data);
     static QVariantMap uusi();

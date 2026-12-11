@@ -25,7 +25,7 @@ class ViiteTest : public QObject {
 
 public:
     ViiteTest();
-    ~ViiteTest();
+    ~ViiteTest() override = default;
 
 private slots:
     void lyhyt_vakioviite();
@@ -35,10 +35,6 @@ private slots:
 };
 
 ViiteTest::ViiteTest()
-{
-}
-
-ViiteTest::~ViiteTest()
 {
 }
 

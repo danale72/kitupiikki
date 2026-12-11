@@ -48,9 +48,8 @@ int QrCode::getFormatBits(Ecc ecl)
         return 3;
     case Ecc::HIGH:
         return 2;
-    default:
-        throw "Assertion error";
     }
+    throw "Assertion error";
 }
 
 QrCode QrCode::encodeText(const char* text, Ecc ecl)
@@ -100,7 +99,7 @@ QrCode QrCode::encodeSegments(const vector<QrSegment>& segs, Ecc ecl,
     }
 
     // Add terminator and pad up to a byte if applicable
-    bb.appendBits(0, (int)std::min<size_t>(4, dataCapacityBits - bb.size()));
+    bb.appendBits(0, static_cast<int>(std::min<size_t>(4, dataCapacityBits - bb.size())));
     bb.appendBits(0, (8 - bb.size() % 8) % 8);
 
     // Pad with alternate bytes until data capacity is reached
@@ -259,7 +258,7 @@ void QrCode::drawVersion()
     int rem = version; // version is uint6, in the range [7, 40]
     for (int i = 0; i < 12; i++)
         rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
-    long data = (long)version << 12 | rem; // uint18
+    long data = static_cast<long>(version) << 12 | rem; // uint18
     if (data >> 18 != 0)
         throw "Assertion error";
 

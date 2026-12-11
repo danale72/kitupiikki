@@ -8,7 +8,7 @@ class LaatijanTositeLuettelo : public LaatijanRaportti {
 public:
     LaatijanTositeLuettelo(RaportinLaatija* laatija, const RaporttiValinnat& valinnat);
 
-    virtual void laadi();
+    virtual void laadi() override;
 
 private:
     void dataSaapuu(QVariant* data);

@@ -27,7 +27,7 @@ public:
     Liite(LiitteetModel* model, const QVariantMap& map, bool haeHeti = true);
     Liite(LiitteetModel* model, const QByteArray& ba, const QString& polku = QString(), const QString& rooli = QString());
 
-    ~Liite();
+    ~Liite() override;
 
     bool kaytettavissa() const;
     /** Käynnistää sisällön haun, ellei sitä ole jo pyydetty */

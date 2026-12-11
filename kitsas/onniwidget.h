@@ -20,7 +20,7 @@ public slots:
     void aikakului();
 
 protected:
-    void mousePressEvent(QMouseEvent* event);
+    void mousePressEvent(QMouseEvent* event) override;
 
 private:
     Ui::onniWidget* ui;

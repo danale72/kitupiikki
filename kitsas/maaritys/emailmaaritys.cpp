@@ -202,7 +202,7 @@ void EmailMaaritys::kokeileSmtp()
     attachment.setContentType("image/jpeg");
     message.addPart(&attachment);
 
-    SmtpClient smtp(ui->palvelinEdit->text(), ui->porttiSpin->value(), (SmtpClient::ConnectionType)ui->tyyppiCombo->currentIndex());
+    SmtpClient smtp(ui->palvelinEdit->text(), ui->porttiSpin->value(), static_cast<SmtpClient::ConnectionType>(ui->tyyppiCombo->currentIndex()));
     smtp.connectToHost();
 
     if (!smtp.waitForReadyConnected()) {
@@ -239,7 +239,8 @@ void EmailMaaritys::kokeileKitsas()
     connect(pk, &PilviKysely::vastaus, this, &EmailMaaritys::liiteLahetetty);
 
     QFile kuvaTiedosto(":/pic/kitsas350.png");
-    kuvaTiedosto.open(QFile::ReadOnly);
+    if (!kuvaTiedosto.open(QFile::ReadOnly))
+        return;
     pk->lahetaTiedosto(kuvaTiedosto.readAll());
 }
 

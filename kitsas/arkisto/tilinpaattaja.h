@@ -40,7 +40,7 @@ class TilinPaattaja : public QDialog {
 
 public:
     explicit TilinPaattaja(Tilikausi kausi, ArkistoSivu* arkisto, QWidget* parent = nullptr);
-    ~TilinPaattaja();
+    ~TilinPaattaja() override;
 
 public slots:
     void paivitaDialogi();

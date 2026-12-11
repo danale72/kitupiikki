@@ -26,7 +26,8 @@ QToolBar* MyTextEditor::toolbar()
 void MyTextEditor::initStyleSheets()
 {
     QFile styleFile(":/tilinpaatos/tilinpaatos.css");
-    styleFile.open(QFile::ReadOnly);
+    if (!styleFile.open(QFile::ReadOnly))
+        return;
     QString style(styleFile.readAll());
     document()->setDefaultStyleSheet(style);
     setStyleSheet("color: black; background-color: white;");
@@ -108,7 +109,7 @@ void MyTextEditor::createActions()
 void MyTextEditor::createAlignAction(const QString& text, const QString& icon, Qt::Alignment align)
 {
     QAction* action = new QAction(QIcon(":/pic/format-justify-" + icon + ".png"), text, this);
-    action->setData((int)align);
+    action->setData(static_cast<int>(align));
     action->setCheckable(true);
     connect(action, &QAction::triggered, this, [this, align] { this->setAlignment(align); });
     alignActions_->addAction(action);
@@ -172,9 +173,9 @@ void MyTextEditor::updateParagraphFormat()
     tableAction_->setEnabled(!isList && !isTable);
     addRowAction_->setEnabled(isTable);
 
-    const Qt::Alignment aligment = textCursor().blockFormat().alignment();
+    const int aligment = static_cast<int>(textCursor().blockFormat().alignment());
     foreach (QAction* action, alignActions_->actions())
-        action->setChecked(action->data().toInt() == (int)aligment);
+        action->setChecked(action->data().toInt() == aligment);
 }
 
 void MyTextEditor::updatePasteEnabled()

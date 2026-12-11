@@ -26,7 +26,7 @@ class MonikielinenTest : public QObject {
 
 public:
     MonikielinenTest();
-    ~MonikielinenTest();
+    ~MonikielinenTest() override = default;
 
 private slots:
     void test_mapista();
@@ -38,10 +38,6 @@ private slots:
 MonikielinenTest::MonikielinenTest()
 {
     Kielet::alustaKielet(":/testidata/tulkki.json");
-}
-
-MonikielinenTest::~MonikielinenTest()
-{
 }
 
 void MonikielinenTest::test_mapista()

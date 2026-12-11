@@ -95,7 +95,8 @@ void TilinpaatosTulostaja::tulosta(QPagedPaintDevice* writer) const
 
     QTextDocument doc;
     QFile styleFile(":/tilinpaatos/tulostus.css");
-    styleFile.open(QFile::ReadOnly);
+    if (!styleFile.open(QFile::ReadOnly))
+        return;
     QString style(styleFile.readAll());
     doc.setDefaultStyleSheet(style);
     // Sivutetaan niin, että ylätunniste mahtuu

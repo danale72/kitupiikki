@@ -23,7 +23,7 @@ class TositeRiviTesti : public QObject {
 
 public:
     TositeRiviTesti();
-    ~TositeRiviTesti();
+    ~TositeRiviTesti() override = default;
 
 private slots:
     void nettosumma1();
@@ -38,10 +38,6 @@ private slots:
 };
 
 TositeRiviTesti::TositeRiviTesti()
-{
-}
-
-TositeRiviTesti::~TositeRiviTesti()
 {
 }
 

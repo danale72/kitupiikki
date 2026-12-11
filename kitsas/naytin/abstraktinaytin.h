@@ -31,7 +31,7 @@ class AbstraktiNaytin : public QObject {
     Q_OBJECT
 public:
     explicit AbstraktiNaytin(QObject* parent = nullptr);
-    virtual ~AbstraktiNaytin();
+    virtual ~AbstraktiNaytin() override;
 
     virtual QWidget* widget() = 0;
 
@@ -57,7 +57,7 @@ public:
     virtual void asetaSuunta(QPageLayout::Orientation suunta);
 
     virtual bool voikoVirkistaa() const { return false; }
-    virtual void virkista() { ; }
+    virtual void virkista() { }
 
 signals:
     void otsikkoVaihtui(const QString& otsikko);

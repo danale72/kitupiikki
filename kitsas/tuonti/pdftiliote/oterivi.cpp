@@ -67,7 +67,7 @@ void OteRivi::kasittele(const QString& teksti, TilioteOtsake::Tyyppi tyyppi, int
     case TilioteOtsake::TUNTEMATON:
         kasitteleTuntematon(teksti, rivi, loppupvm);
         break;
-    default:
+    case TilioteOtsake::OHITA:
         break;
     }
 }
@@ -243,7 +243,6 @@ void OteRivi::lisaaYleinen(const QString& teksti, int rivi)
     } else if (iso.startsWith("VIITE") && ViiteValidator::kelpaako(iso.mid(6))) {
         setViite(iso.mid(6));
     } else if (tila == OHITALOPPUUN) {
-        ;
     } else if (tila == VIESTI) {
         if (!viesti_.isEmpty())
             viesti_.append(" ");

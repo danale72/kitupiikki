@@ -13,7 +13,7 @@ class UusiLiiteWidget : public QWidget {
     Q_OBJECT
 public:
     explicit UusiLiiteWidget(QWidget* parent = nullptr);
-    ~UusiLiiteWidget();
+    ~UusiLiiteWidget() override;
 
     void setModel(LiitteetModel* model);
     void naytaPohja(bool naytetaanko);

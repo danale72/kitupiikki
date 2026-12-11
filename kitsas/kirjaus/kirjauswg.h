@@ -48,7 +48,7 @@ class KirjausWg : public QWidget {
     Q_OBJECT
 public:
     KirjausWg(KirjausSivu* parent = nullptr, QList<int> selauslista = QList<int>());
-    ~KirjausWg();
+    ~KirjausWg() override;
 
     enum Valilehdet { VIENNIT,
         MUISTIINPANOT,
@@ -163,7 +163,7 @@ protected:
      * @param event
      * @return
      */
-    bool eventFilter(QObject* watched, QEvent* event);
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void paivitaLiiteNapit();
 
     void tarkastaTuplatJaTallenna(int tila);

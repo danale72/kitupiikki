@@ -14,7 +14,7 @@ class EuMyyntiYhteenvetoDialogi : public QDialog {
     Q_OBJECT
 public:
     EuMyyntiYhteenvetoDialogi(QWidget* parent = nullptr);
-    ~EuMyyntiYhteenvetoDialogi();
+    ~EuMyyntiYhteenvetoDialogi() override;
 
     void naytaIlmoitus(const QVariantMap& data);
 

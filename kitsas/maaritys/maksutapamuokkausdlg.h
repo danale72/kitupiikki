@@ -33,7 +33,7 @@ class MaksutapaMuokkausDlg : public QDialog {
 
 public:
     explicit MaksutapaMuokkausDlg(QWidget* parent = nullptr);
-    ~MaksutapaMuokkausDlg();
+    ~MaksutapaMuokkausDlg() override;
 
 public:
     Maksutapa muokkaaMaksutapa(const Maksutapa& muokattava = Maksutapa());

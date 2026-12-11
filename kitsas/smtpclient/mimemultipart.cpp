@@ -69,7 +69,7 @@ void MimeMultiPart::writeContent(QIODevice& device) const
         device.write(cBoundary.toLatin1());
         device.write("\r\n");
         (*it)->writeToDevice(device);
-    };
+    }
 
     device.write("--");
     device.write(cBoundary.toLatin1());

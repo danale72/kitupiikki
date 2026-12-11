@@ -95,20 +95,22 @@ void TervetuloDialogi::linuxKaynnistysValikkoon()
 
     // Lisätään mimetyyppi
     QFile mime(QDir::home().absoluteFilePath(".local/share/mime/application/kitsas.xml"));
-    mime.open(QIODevice::WriteOnly | QIODevice::Truncate);
-    QTextStream mout(&mime);
-    mout << "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
-    mout << "<mime-type xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\" type=\"application/kitsas\">\n";
-    mout << "<comment xml:lang=\"en\">Kitsas accounting database</comment>\n";
-    mout << "<comment xml:lang=\"en\">Kitsaan kirjanpito</comment>\n";
-    mout << "  <glob pattern=\"*.kitsas\"/>\n";
-    mout << "</mime-type>";
-    mout.flush();
-    mime.close();
+    if (mime.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        QTextStream mout(&mime);
+        mout << "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n";
+        mout << "<mime-type xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\" type=\"application/kitsas\">\n";
+        mout << "<comment xml:lang=\"en\">Kitsas accounting database</comment>\n";
+        mout << "<comment xml:lang=\"en\">Kitsaan kirjanpito</comment>\n";
+        mout << "  <glob pattern=\"*.kitsas\"/>\n";
+        mout << "</mime-type>";
+        mout.flush();
+        mime.close();
+    }
 
     // Lisätään työpöytätiedosto
     QFile desktop(desktopPolku);
-    desktop.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    if (!desktop.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return;
     QTextStream out(&desktop);
 
     out << "[Desktop Entry]\nVersion=1.0\nType=Application\nName=" << nimi << " " << qApp->applicationVersion() << "\n";

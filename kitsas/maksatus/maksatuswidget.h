@@ -15,7 +15,7 @@ class MaksatusWidget : public QWidget {
     Q_OBJECT
 public:
     MaksatusWidget(Tosite* tosite, QWidget* parent = nullptr);
-    ~MaksatusWidget();
+    ~MaksatusWidget() override;
 
     void reload();
 

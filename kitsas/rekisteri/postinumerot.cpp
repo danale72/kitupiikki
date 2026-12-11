@@ -37,7 +37,8 @@ QString Postinumerot::toimipaikka(const QString& postinumero)
 void Postinumerot::alusta()
 {
     QFile in(":/lasku/postcode.json");
-    in.open(QFile::ReadOnly | QFile::Text);
+    if (!in.open(QFile::ReadOnly | QFile::Text))
+        return;
 
     QJsonDocument doc = QJsonDocument::fromJson(in.readAll());
     QJsonObject obj = doc.object(); // Thanks asmolero (#1242)

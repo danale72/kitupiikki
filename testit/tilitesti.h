@@ -25,7 +25,7 @@ class TiliTesti : public QObject
     Q_OBJECT
 public:
     TiliTesti();
-    ~TiliTesti();
+    ~TiliTesti() override;
 
 private slots:
     void initTestCase();

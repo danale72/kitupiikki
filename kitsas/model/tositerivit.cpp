@@ -396,7 +396,7 @@ void TositeRivit::lisaaTuote(const Tuote& tuote, const QString& lkm, const QStri
         const double prossa = tuote.alvprosentti() == 24.00 ? yleinenAlv(alvPvm) / 100.0 : tuote.alvprosentti() == 14.00 ? keskimainenAlv(alvPvm) / 100.0
                                                                                                                          : tuote.alvprosentti();
         rivi.setAlvProsentti(prossa);
-    };
+    }
 
     rivi.setTuoteKoodi(tuote.koodi());
 

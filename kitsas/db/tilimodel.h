@@ -58,13 +58,13 @@ public:
     };
 
     TiliModel(QObject* parent = nullptr);
-    ~TiliModel();
+    ~TiliModel() override;
 
-    int rowCount(const QModelIndex& parent = QModelIndex()) const;
-    int columnCount(const QModelIndex& parent) const;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    int columnCount(const QModelIndex& parent) const override;
 
-    QVariant headerData(int section, Qt::Orientation orientation, int role) const;
-    QVariant data(const QModelIndex& index, int role) const;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
 
     Tili* lisaaTili(int numero, int otsikkotaso);
     void tallenna(Tili* tili);

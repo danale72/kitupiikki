@@ -121,7 +121,11 @@ void NaytaLiiteWidget::avaa()
     QString tiedostonnimi = kp()->tilapainen(QString("liite-XXXX").append(paate));
 
     QFile tiedosto(tiedostonnimi);
-    tiedosto.open(QIODevice::WriteOnly);
+    if (!tiedosto.open(QIODevice::WriteOnly)) {
+        QMessageBox::critical(this, tr("Tiedoston tallentaminen"),
+            tr("Tiedostoon %1 kirjoittaminen epäonnistui.").arg(tiedostonnimi));
+        return;
+    }
     tiedosto.write(data);
     tiedosto.close();
 

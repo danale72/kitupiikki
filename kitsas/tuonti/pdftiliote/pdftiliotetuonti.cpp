@@ -231,7 +231,6 @@ void PdfTilioteTuonti::nykyinenValmis()
             if (!loppupvm_.isValid() || pvm > loppupvm_)
                 loppupvm_ = pvm;
         } else {
-            ;
         }
     } else {
         //        qWarning() <<  "!EI VALMIS!" << kirjausPvm_.toString("dd.MM.yyyy") << "  " << nykyinen_.euro().display(true) << "  "

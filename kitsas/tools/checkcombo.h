@@ -68,7 +68,7 @@ public:
     public:
         CheckComboStyledItemDelegate(QObject* parent = nullptr);
 
-        void paint(QPainter* painter_, const QStyleOptionViewItem& option_, const QModelIndex& index_) const;
+        void paint(QPainter* painter_, const QStyleOptionViewItem& option_, const QModelIndex& index_) const override;
     };
 };
 

@@ -31,7 +31,7 @@ class EranValintaDialog : public QDialog {
 
 public:
     explicit EranValintaDialog(QWidget* parent = nullptr);
-    virtual ~EranValintaDialog();
+    virtual ~EranValintaDialog() override;
 
     virtual QVariantMap valittu() const;
 

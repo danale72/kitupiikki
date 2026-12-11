@@ -20,7 +20,7 @@ class EranSelvitys : public QMainWindow {
     Q_OBJECT
 public:
     explicit EranSelvitys(QDate startDate, QDate endDate, QWidget* parent = nullptr);
-    ~EranSelvitys();
+    ~EranSelvitys() override;
 
 signals:
 

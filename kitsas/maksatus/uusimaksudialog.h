@@ -15,7 +15,7 @@ class UusiMaksuDialog : public QDialog {
 
 public:
     explicit UusiMaksuDialog(QWidget* parent = nullptr);
-    ~UusiMaksuDialog();
+    ~UusiMaksuDialog() override;
 
     void init(const QString& saaja, const QString& iban = QString(), const QString& viite = QString(), const Euro& summa = Euro::Zero, const QDate& pvm = QDate(), const QString& laskuNumero = QString());
     QVariant data() const;

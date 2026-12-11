@@ -51,13 +51,13 @@ QString SahkopostiToimittaja::viestinOtsikko()
     QString otsikko = lasku.tulkkaaMuuttujat(lasku.saateOtsikko());
     if (otsikko.isEmpty()) {
         otsikko = QString("%3 %1 %2").arg(lasku.numero(), lasku.toiminimiTieto(ToiminimiModel::Nimi), tosite()->tyyppi() == TositeTyyppi::HYVITYSLASKU ? tulkkaa("hlasku", kieli) : (tosite()->tyyppi() == TositeTyyppi::MAKSUMUISTUTUS ? tulkkaa("maksumuistutus", kieli) : tulkkaa("laskuotsikko", kieli)));
-    };
+    }
     return otsikko;
 }
 
 void SahkopostiToimittaja::lahetaSmtp()
 {
-    SmtpClient smtp(ema_.palvelin(), ema_.portti(), (SmtpClient::ConnectionType)ema_.suojaus());
+    SmtpClient smtp(ema_.palvelin(), ema_.portti(), static_cast<SmtpClient::ConnectionType>(ema_.suojaus()));
     smtp.connectToHost();
 
     // Tehdään tässä välissä viesti valmiiksi

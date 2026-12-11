@@ -74,7 +74,7 @@ public:
     enum { TyyppiRooli = Qt::UserRole + 1 };
 
     CsvTuonti();
-    ~CsvTuonti();
+    ~CsvTuonti() override;
 
     static QVariantMap tuo(const QByteArray& data);
 

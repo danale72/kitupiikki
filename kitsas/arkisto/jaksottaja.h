@@ -30,7 +30,7 @@ class Jaksottaja : public QDialog {
     Q_OBJECT
 public:
     Jaksottaja(QWidget* parent = nullptr);
-    ~Jaksottaja();
+    ~Jaksottaja() override;
 
     bool teeJaksotukset(const Tilikausi& kausi, const QVariantList& jaksotukset, double verovelka);
 

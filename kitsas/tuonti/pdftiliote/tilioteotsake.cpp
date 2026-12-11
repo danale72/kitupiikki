@@ -85,7 +85,6 @@ bool TilioteOtsake::tarkastaRivi(PdfRivi* rivi)
         return true;
     }
     return false;
-    ;
 }
 
 int TilioteOtsake::sarakkeita() const

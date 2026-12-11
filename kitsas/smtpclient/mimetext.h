@@ -27,7 +27,7 @@ public:
     /* [1] Constructors and Destructors */
 
     MimeText(const QString& text = "");
-    ~MimeText();
+    ~MimeText() override;
 
     /* [1] --- */
 
@@ -47,7 +47,7 @@ protected:
 
     /* [4] Protected methods */
 
-    void writeContent(QIODevice& device) const;
+    void writeContent(QIODevice& device) const override;
 
     /* [4] --- */
 };
