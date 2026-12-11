@@ -932,4 +932,6 @@ void VeroTesti::client_verkkovirheEiOleHttpVastaus()
 
 QTEST_GUILESS_MAIN(VeroTesti)
 
+#include "clang_moc_diag_push.h"
 #include "tst_verotesti.moc"
+#include "clang_moc_diag_pop.h"

@@ -404,4 +404,6 @@ int main(int argc, char* argv[])
     return QTest::qExec(&testi, argc, argv);
 }
 
+#include "clang_moc_diag_push.h"
 #include "tst_liitecachetest.moc"
+#include "clang_moc_diag_pop.h"

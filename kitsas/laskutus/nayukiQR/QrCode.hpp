@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -263,10 +264,10 @@ private:
     static const int PENALTY_N4;
 
 private:
-    static const std::int8_t ECC_CODEWORDS_PER_BLOCK[4][41];
+    static const std::array<std::array<std::int8_t, 41>, 4> ECC_CODEWORDS_PER_BLOCK;
 
 private:
-    static const std::int8_t NUM_ERROR_CORRECTION_BLOCKS[4][41];
+    static const std::array<std::array<std::int8_t, 41>, 4> NUM_ERROR_CORRECTION_BLOCKS;
 
     /*---- Private helper class ----*/
 

@@ -120,4 +120,6 @@ void TositeRiviTesti::ahinta1()
 
 QTEST_APPLESS_MAIN(TositeRiviTesti)
 
+#include "clang_moc_diag_push.h"
 #include "tst_tositerivitesti.moc"
+#include "clang_moc_diag_pop.h"

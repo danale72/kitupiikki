@@ -6,7 +6,7 @@ project(
   meson_version: '>=1.3.0',
   # warning_level=3 → -Wall -Wextra -Wpedantic (plus -Winvalid-pch from Meson).
   default_options: [
-    'cpp_std=c++17',
+    'cpp_std=c++20',
     'warning_level=3',
   ],
 )
@@ -34,7 +34,6 @@ add_project_arguments(
   cpp.get_supported_arguments(
     '-Werror',
     '-Wno-error=shorten-64-to-32', # 127 (mostly QAbstractItemModel/Qt APIs that take int)
-    '-Wno-error=unsafe-buffer-usage', # 577
     '-Wno-error=implicit-int-float-conversion', # 122
     '-Wno-error=switch-default', # 122
     '-Wno-error=float-conversion', # 104
@@ -43,19 +42,27 @@ add_project_arguments(
     '-Wno-error=float-equal', # 4
     '-Wno-error=implicit-int-conversion', # 3
     '-Wno-error=date-time', # 2  (__DATE__ build stamp)
-    '-Wno-error=range-loop-bind-reference', # 1
   ),
   language: 'cpp',
 )
 
-# moc emits CTAD on QtMocHelpers::UintData / StringRefStorage with no deduction
-# guides (Clang -Wctad-maybe-unsupported). Every hit is in generated moc_*.cpp /
-# *.moc — not fixable here; needs Qt moc/helpers to add guides or silence it.
+# Fully generated TUs (moc_*.cpp, qrc_*.cpp, #include "*.moc"): diagnostics are
+# not actionable. Compile those objects with -w /W0. Qt and other third-party
+# headers use dependency(..., include_type: 'system') → -isystem. Hand-written
+# sources keep -Werror. #include "*.moc" also wraps clang_moc_diag_*.h pragmas.
 # https://github.com/qt/qtbase/blob/dev/src/tools/moc/generator.cpp
-# https://github.com/qt/qtbase/blob/dev/src/corelib/kernel/qtmochelpers.h
-if cpp.get_id() == 'clang'
+generated_tu_silence = []
+if cpp.get_argument_syntax() == 'gcc'
+  generated_tu_silence = ['-w']
+elif cpp.get_id() == 'msvc'
+  generated_tu_silence = ['/W0']
+endif
+
+# Apple Clang + -Weverything: Homebrew/Qt -I/-isystem paths under /usr/local
+# trip -Wpoison-system-directories as errors. Not actionable for this app build.
+if host_machine.system() == 'darwin' and cpp.get_id() == 'clang'
   add_project_arguments(
-    cpp.get_supported_arguments('-Wno-ctad-maybe-unsupported'),
+    cpp.get_supported_arguments('-Wno-poison-system-directories'),
     language: 'cpp',
   )
 endif
@@ -72,7 +79,7 @@ if get_option('relax_qt_warnings') and cpp.get_argument_syntax() == 'gcc'
   )
   if cpp.get_id() == 'clang'
     add_project_arguments(
-      # C++17 project: c++98/c++20 compat noise from -Weverything is useless.
+      # C++20 project: c++98/c++20 compat noise from -Weverything is useless.
       '-Wno-c++98-compat',
       '-Wno-c++98-compat-pedantic',
       '-Wno-c++20-compat',

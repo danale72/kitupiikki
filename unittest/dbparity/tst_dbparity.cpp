@@ -1538,9 +1538,9 @@ void DbParityTest::route_viennitPaivamaaraEiTulkitseLainausmerkkiaSqliksi()
                                              QStringLiteral("/viennit?") + q.query(QUrl::FullyEncoded))
                                           .toList();
         const auto kaikki = db_.kysy(
-                                  QStringLiteral("/viennit?alkupvm=2019-01-01&loppupvm=2019-12-31"))
-                               .toList()
-                               .count();
+                                   QStringLiteral("/viennit?alkupvm=2019-01-01&loppupvm=2019-12-31"))
+                                .toList()
+                                .count();
 
         QVariantMap tulos;
         tulos.insert(QStringLiteral("injektio"), injektio.count());
@@ -3877,4 +3877,6 @@ void DbParityTest::postgresTuoSqlitesta_siivoaaEpaonnistuneenTuonninJaljet()
 }
 
 QTEST_APPLESS_MAIN(DbParityTest)
+#include "clang_moc_diag_push.h"
 #include "tst_dbparity.moc"
+#include "clang_moc_diag_pop.h"

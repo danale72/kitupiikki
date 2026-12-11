@@ -308,8 +308,8 @@ vector<uint8_t> QrCode::appendErrorCorrection(const vector<uint8_t>& data) const
         throw "Invalid argument";
 
     // Calculate parameter numbers
-    int numBlocks = NUM_ERROR_CORRECTION_BLOCKS[static_cast<int>(errorCorrectionLevel)][version];
-    int blockEccLen = ECC_CODEWORDS_PER_BLOCK[static_cast<int>(errorCorrectionLevel)][version];
+    int numBlocks = NUM_ERROR_CORRECTION_BLOCKS.at(static_cast<size_t>(errorCorrectionLevel)).at(static_cast<size_t>(version));
+    int blockEccLen = ECC_CODEWORDS_PER_BLOCK.at(static_cast<size_t>(errorCorrectionLevel)).at(static_cast<size_t>(version));
     int rawCodewords = getNumRawDataModules(version) / 8;
     int numShortBlocks = numBlocks - rawCodewords % numBlocks;
     int shortBlockLen = rawCodewords / numBlocks;
@@ -551,8 +551,8 @@ int QrCode::getNumDataCodewords(int ver, Ecc ecl)
     if (ver < MIN_VERSION || ver > MAX_VERSION)
         throw "Version number out of range";
     return getNumRawDataModules(ver) / 8
-        - ECC_CODEWORDS_PER_BLOCK[static_cast<int>(ecl)][ver]
-        * NUM_ERROR_CORRECTION_BLOCKS[static_cast<int>(ecl)][ver];
+        - ECC_CODEWORDS_PER_BLOCK.at(static_cast<size_t>(ecl)).at(static_cast<size_t>(ver))
+        * NUM_ERROR_CORRECTION_BLOCKS.at(static_cast<size_t>(ecl)).at(static_cast<size_t>(ver));
 }
 
 /*---- Tables of constants ----*/
@@ -562,23 +562,23 @@ const int QrCode::PENALTY_N2 = 3;
 const int QrCode::PENALTY_N3 = 40;
 const int QrCode::PENALTY_N4 = 10;
 
-const int8_t QrCode::ECC_CODEWORDS_PER_BLOCK[4][41] = {
+const std::array<std::array<int8_t, 41>, 4> QrCode::ECC_CODEWORDS_PER_BLOCK = { {
     // Version: (note that index 0 is for padding, and is set to an illegal value)
     // 0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
     { -1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30 }, // Low
     { -1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28 }, // Medium
     { -1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30 }, // Quartile
     { -1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30 }, // High
-};
+} };
 
-const int8_t QrCode::NUM_ERROR_CORRECTION_BLOCKS[4][41] = {
+const std::array<std::array<int8_t, 41>, 4> QrCode::NUM_ERROR_CORRECTION_BLOCKS = { {
     // Version: (note that index 0 is for padding, and is set to an illegal value)
     // 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40    Error correction level
     { -1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25 }, // Low
     { -1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49 }, // Medium
     { -1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68 }, // Quartile
     { -1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81 }, // High
-};
+} };
 
 QrCode::ReedSolomonGenerator::ReedSolomonGenerator(int degree)
     : coefficients()

@@ -137,4 +137,6 @@ void EranSelvitysEraModelTest::vaaraRooliTaiIndeksi()
 
 QTEST_APPLESS_MAIN(EranSelvitysEraModelTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_eranselvityseramodel.moc"
+#include "clang_moc_diag_pop.h"

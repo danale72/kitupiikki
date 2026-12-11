@@ -93,7 +93,7 @@ QJsonValue poistaNulit(const QJsonValue& arvo, bool* muutettu)
     case QJsonValue::Array: {
         const QJsonArray alkuperainen = arvo.toArray();
         QJsonArray puhdas;
-        for (const QJsonValue& alkio : alkuperainen)
+        for (const QJsonValue alkio : alkuperainen)
             puhdas.append(poistaNulit(alkio, muutettu));
         return puhdas;
     }
@@ -103,6 +103,7 @@ QJsonValue poistaNulit(const QJsonValue& arvo, bool* muutettu)
     case QJsonValue::Undefined:
         return arvo;
     }
+    return arvo;
 }
 
 // Tositeloki.data on ainoa aidosti jsonb-tyyppinen sarake. SQLiten "jsonb"-tyyppimääre

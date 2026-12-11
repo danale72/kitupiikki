@@ -1,6 +1,8 @@
 test_env = environment()
 test_env.set('QT_QPA_PLATFORM', 'offscreen')
 
+unittest_inc = include_directories('.')
+
 qt_core_test = dependency('qt6', modules: ['Core', 'Test'], method: qt_method, include_type: 'system')
 qt_gui_test = dependency('qt6', modules: ['Core', 'Gui', 'Test'], method: qt_method, include_type: 'system')
 qt_widgets_test = dependency('qt6', modules: ['Core', 'Gui', 'Widgets', 'Test'], method: qt_method, include_type: 'system')
@@ -16,6 +18,10 @@ testidata = qt6.compile_resources(
 app_moc_deps = [qt_dep, declare_dependency(sources: ui_stamp)] + qt_extra_deps
 app_moc_args = ['-I' + kitsas_build_dir]
 
+# compile_moc(sources:) yields .moc for #include — generate-only dependency.
+# compile_moc(headers:) yields moc_*.cpp — compile in a -w static lib
+# (generated_tu_silence). #include "*.moc" sites use clang_moc_diag_*.h.
+
 euro_moc = qt6.compile_moc(
   sources: files('eurotest/tst_eurotest.cpp'),
   include_directories: kitsas_inc,
@@ -28,9 +34,8 @@ eurotest = executable(
     'eurotest/tst_eurotest.cpp',
     '../kitsas/model/euro.cpp',
   ),
-  euro_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_core_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_core_test, declare_dependency(sources: euro_moc)],
   build_rpath: qt_build_rpath,
 )
 test('eurotest', eurotest, suite: 'unit', env: test_env)
@@ -48,22 +53,33 @@ viitetesti = executable(
     '../kitsas/laskutus/viitenumero.cpp',
     '../kitsas/laskutus/iban.cpp',
   ),
-  viite_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_gui_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_gui_test, declare_dependency(sources: viite_moc)],
   build_rpath: qt_build_rpath,
 )
 test('viitetesti', viitetesti, suite: 'unit', env: test_env)
 
-validator_moc = qt6.compile_moc(
+validator_hdr_moc = qt6.compile_moc(
   headers: files(
     '../kitsas/validator/ibanvalidator.h',
     '../kitsas/validator/maksuviestivalidator.h',
   ),
+  include_directories: kitsas_inc,
+  dependencies: qt_gui_test,
+  method: qt_method,
+)
+validator_src_moc = qt6.compile_moc(
   sources: files('ValidatorTest/tst_validatortest.cpp'),
   include_directories: kitsas_inc,
   dependencies: qt_gui_test,
   method: qt_method,
+)
+validator_moc_lib = static_library(
+  'ValidatorTest_moc',
+  validator_hdr_moc,
+  include_directories: kitsas_inc,
+  dependencies: qt_gui_test,
+  cpp_args: generated_tu_silence,
 )
 validator_test = executable(
   'ValidatorTest',
@@ -73,19 +89,31 @@ validator_test = executable(
     '../kitsas/validator/maksuviestivalidator.cpp',
     '../kitsas/laskutus/iban.cpp',
   ),
-  validator_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_gui_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_gui_test, declare_dependency(sources: validator_src_moc)],
+  link_whole: validator_moc_lib,
   build_rpath: qt_build_rpath,
 )
 test('ValidatorTest', validator_test, suite: 'unit', env: test_env)
 
-kieli_moc = qt6.compile_moc(
+kieli_hdr_moc = qt6.compile_moc(
   headers: files('../kitsas/kieli/kielet.h'),
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  method: qt_method,
+)
+kieli_src_moc = qt6.compile_moc(
   sources: files('KieliTesti/tst_monikielinen.cpp'),
   include_directories: kitsas_inc,
   dependencies: qt_widgets_test,
   method: qt_method,
+)
+kieli_moc_lib = static_library(
+  'KieliTesti_moc',
+  kieli_hdr_moc,
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  cpp_args: generated_tu_silence,
 )
 kieli_testi = executable(
   'KieliTesti',
@@ -95,20 +123,32 @@ kieli_testi = executable(
     '../kitsas/kieli/kieli.cpp',
     '../kitsas/kieli/kielet.cpp',
   ),
-  kieli_moc,
   testidata,
-  include_directories: kitsas_inc,
-  dependencies: qt_widgets_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_widgets_test, declare_dependency(sources: kieli_src_moc)],
+  link_whole: kieli_moc_lib,
   build_rpath: qt_build_rpath,
 )
 test('KieliTesti', kieli_testi, suite: 'unit', env: test_env)
 
-tositerivi_moc = qt6.compile_moc(
+tositerivi_hdr_moc = qt6.compile_moc(
   headers: files('../kitsas/model/tositerivi.h'),
+  include_directories: kitsas_inc,
+  dependencies: qt_core_test,
+  method: qt_method,
+)
+tositerivi_src_moc = qt6.compile_moc(
   sources: files('tositerivitesti/tst_tositerivitesti.cpp'),
   include_directories: kitsas_inc,
   dependencies: qt_core_test,
   method: qt_method,
+)
+tositerivi_moc_lib = static_library(
+  'tositerivitesti_moc',
+  tositerivi_hdr_moc,
+  include_directories: kitsas_inc,
+  dependencies: qt_core_test,
+  cpp_args: generated_tu_silence,
 )
 tositerivitesti = executable(
   'tositerivitesti',
@@ -118,23 +158,35 @@ tositerivitesti = executable(
     '../kitsas/model/euro.cpp',
     '../kitsas/db/kantavariantti.cpp',
   ),
-  tositerivi_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_core_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_core_test, declare_dependency(sources: tositerivi_src_moc)],
+  link_whole: tositerivi_moc_lib,
   build_rpath: qt_build_rpath,
 )
 test('tositerivitesti', tositerivitesti, suite: 'unit', env: test_env)
 
-liite_moc = qt6.compile_moc(
+liite_hdr_moc = qt6.compile_moc(
   headers: files(
     '../kitsas/liite/liitecache.h',
     '../kitsas/liite/cacheliite.h',
     '../kitsas/db/kpkysely.h',
   ),
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  method: qt_method,
+)
+liite_src_moc = qt6.compile_moc(
   sources: files('liitecachetest/tst_liitecachetest.cpp'),
   include_directories: kitsas_inc,
   dependencies: qt_widgets_test,
   method: qt_method,
+)
+liite_moc_lib = static_library(
+  'liitecachetest_moc',
+  liite_hdr_moc,
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  cpp_args: generated_tu_silence,
 )
 liitecachetest = executable(
   'liitecachetest',
@@ -143,9 +195,9 @@ liitecachetest = executable(
     '../kitsas/liite/liitecache.cpp',
     '../kitsas/liite/cacheliite.cpp',
   ),
-  liite_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_widgets_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_widgets_test, declare_dependency(sources: liite_src_moc)],
+  link_whole: liite_moc_lib,
   build_rpath: qt_build_rpath,
 )
 test('liitecachetest', liitecachetest, suite: 'unit', env: test_env)
@@ -162,9 +214,8 @@ saldocachetest = executable(
     'saldocachetest/tst_saldocachetest.cpp',
     '../kitsas/sql/saldocache.cpp',
   ),
-  saldocache_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_core_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_core_test, declare_dependency(sources: saldocache_moc)],
   build_rpath: qt_build_rpath,
 )
 test('saldocachetest', saldocachetest, suite: 'unit', env: test_env)
@@ -179,21 +230,32 @@ eranselvitys_moc = qt6.compile_moc(
 eranselvitystest = executable(
   'eranselvitystest',
   files('eranselvitystest/tst_eranselvityseramodel.cpp'),
-  eranselvitys_moc,
-  include_directories: kitsas_inc,
-  dependencies: [kitsas_dep, qt_test_dep],
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: eranselvitys_moc)],
   build_rpath: qt_build_rpath,
 )
 test('eranselvitystest', eranselvitystest, suite: 'unit', env: test_env)
 
 qt_net_test = dependency('qt6', modules: ['Core', 'Network', 'Test'], method: qt_method, include_type: 'system')
 
-vero_moc = qt6.compile_moc(
+vero_hdr_moc = qt6.compile_moc(
   headers: files('../kitsas/vero/veroclient.h'),
+  include_directories: kitsas_inc,
+  dependencies: qt_net_test,
+  method: qt_method,
+)
+vero_src_moc = qt6.compile_moc(
   sources: files('verotesti/tst_verotesti.cpp'),
   include_directories: kitsas_inc,
   dependencies: qt_net_test,
   method: qt_method,
+)
+vero_moc_lib = static_library(
+  'verotesti_moc',
+  vero_hdr_moc,
+  include_directories: kitsas_inc,
+  dependencies: qt_net_test,
+  cpp_args: generated_tu_silence,
 )
 verotesti = executable(
   'verotesti',
@@ -203,9 +265,9 @@ verotesti = executable(
     '../kitsas/vero/veroasetukset.cpp',
     '../kitsas/vero/veroclient.cpp',
   ),
-  vero_moc,
-  include_directories: kitsas_inc,
-  dependencies: qt_net_test,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_net_test, declare_dependency(sources: vero_src_moc)],
+  link_whole: vero_moc_lib,
   build_rpath: qt_build_rpath,
 )
 test('verotesti', verotesti, suite: 'unit', env: test_env)
@@ -225,9 +287,8 @@ dbparity = executable(
     'dbparity/tst_dbparity.cpp',
     'dbparity/testdb.cpp',
   ),
-  dbparity_moc,
-  include_directories: kitsas_inc,
-  dependencies: [kitsas_dep, qt_test_dep],
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: dbparity_moc)],
   cpp_args: '-DKITSAS_SRC_DIR="' + kitsas_src + '"',
   build_rpath: qt_build_rpath,
 )
@@ -243,10 +304,9 @@ vakaustesti_moc = qt6.compile_moc(
 vakaustesti = executable(
   'vakaustesti',
   files('vakaustesti/tst_vakaustesti.cpp'),
-  vakaustesti_moc,
   testidata,
-  include_directories: kitsas_inc,
-  dependencies: [kitsas_dep, qt_test_dep],
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: vakaustesti_moc)],
   build_rpath: qt_build_rpath,
 )
 test('vakaustesti', vakaustesti, suite: 'vakaus', env: test_env, timeout: 180)
@@ -261,10 +321,9 @@ alv_moc = qt6.compile_moc(
 alv_laskelma_testi = executable(
   'AlvLaskelmaTesti',
   files('AlvLaskelmaTesti/tst_alvlaskelma.cpp'),
-  alv_moc,
   testidata,
-  include_directories: kitsas_inc,
-  dependencies: [kitsas_dep, qt_test_dep],
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: alv_moc)],
   build_rpath: qt_build_rpath,
 )
 test('AlvLaskelmaTesti', alv_laskelma_testi, suite: 'alv', env: test_env, timeout: 180)

@@ -72,4 +72,6 @@ void ViiteTest::tunnista_asiakas()
 
 QTEST_APPLESS_MAIN(ViiteTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_viitetest.moc"
+#include "clang_moc_diag_pop.h"

@@ -62,7 +62,7 @@ int main(int argc, char* argv[])
 
     KitsasLokiModel::alusta();
 
-#if defined(Q_OS_WIN) || defined(Q_OS_MACX)
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     a.setStyle(QStyleFactory::create("Fusion"));
 #else
     // #120 GNOME-ongelmien takia ei käytetä Linuxissa natiiveja dialogeja
@@ -112,7 +112,7 @@ int main(int argc, char* argv[])
     parser.addVersionOption();
     parser.process(a);
 
-#ifndef Q_OS_MACX
+#ifndef Q_OS_MACOS
     a.setWindowIcon(parser.isSet("pro") || PRO_VERSIO ? QIcon(":/pic/propossu-64.png") : QIcon(":/pic/Possu64.png"));
 #endif
 
