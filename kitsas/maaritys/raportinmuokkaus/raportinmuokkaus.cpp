@@ -86,18 +86,18 @@ void RaportinMuokkaus::lataa(const QString& raportti)
 
 void RaportinMuokkaus::muokkaaNimikkeet()
 {
-    Ui::RaporttiNimikeDialogi ui;
+    Ui::RaporttiNimikeDialogi dlgUi;
     QDialog dlg(this);
-    ui.setupUi(&dlg);
+    dlgUi.setupUi(&dlg);
 
-    ui.nimiView->lataa(nimi_);
-    ui.muotoView->lataa(muoto_);
+    dlgUi.nimiView->lataa(nimi_);
+    dlgUi.muotoView->lataa(muoto_);
 
-    connect(ui.buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/raportit/"); });
+    connect(dlgUi.buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/raportit/"); });
 
     if (dlg.exec() == QDialog::Accepted) {
-        nimi_ = ui.nimiView->tekstit();
-        muoto_ = ui.muotoView->tekstit();
+        nimi_ = dlgUi.nimiView->tekstit();
+        muoto_ = dlgUi.muotoView->tekstit();
         emit tallennaKaytossa(onkoMuokattu());
     }
 }

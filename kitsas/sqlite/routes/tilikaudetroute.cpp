@@ -277,10 +277,10 @@ QVariant TilikaudetRoute::post(const QString& polku, const QVariant& data)
     const int erakoko = 500;
     db().transaction();
     QSqlQuery update(db());
-    for (int alku = 0; alku < uudet.count(); alku += erakoko) {
+    for (int eraAlku = 0; eraAlku < uudet.count(); eraAlku += erakoko) {
         QStringList tapaukset;
         QStringList idt;
-        for (int i = alku; i < qMin(alku + erakoko, uudet.count()); i++) {
+        for (int i = eraAlku; i < qMin(eraAlku + erakoko, uudet.count()); i++) {
             tapaukset << QStringLiteral("WHEN %1 THEN %2")
                              .arg(uudet.at(i).first)
                              .arg(uudet.at(i).second);
@@ -555,8 +555,8 @@ void TilikaudetRoute::yksityistilit(const Tilikausi& kausi, QVariantMap& ulos)
 Euro TilikaudetRoute::laskeJaksotus(const QDate& kausipaattyy, const QDate& pvm, const QDate& jaksoalkaa, const QDate& jaksopaattyy, const Euro& euro)
 {
 
-    int ennen = jaksoalkaa.daysTo(kausipaattyy) + 1;
-    int jalkeen = kausipaattyy.daysTo(jaksopaattyy);
+    qint64 ennen = jaksoalkaa.daysTo(kausipaattyy) + 1;
+    qint64 jalkeen = kausipaattyy.daysTo(jaksopaattyy);
 
     if (pvm > kausipaattyy) {
         if (jaksoalkaa > kausipaattyy)

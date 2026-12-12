@@ -329,4 +329,6 @@ void AlvLaskelmaTest::cleanup()
 
 QTEST_APPLESS_MAIN(AlvLaskelmaTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_alvlaskelma.moc"
+#include "clang_moc_diag_pop.h"

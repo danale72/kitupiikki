@@ -42,10 +42,10 @@ qlonglong TuontiApu::sentteina(QString merkkijono)
     qlonglong sentit = 0;
     merkkijono.remove(poistaja);
 
-    int pilkkuindeksi = merkkijono.lastIndexOf(',');
-    int pisteindeksi = merkkijono.lastIndexOf('.');
+    auto pilkkuindeksi = merkkijono.lastIndexOf(',');
+    auto pisteindeksi = merkkijono.lastIndexOf('.');
 
-    int desindeksi = pilkkuindeksi > pisteindeksi ? pilkkuindeksi : pisteindeksi;
+    auto desindeksi = pilkkuindeksi > pisteindeksi ? pilkkuindeksi : pisteindeksi;
 
     if (desindeksi > -1 && (desindeksi == merkkijono.length() - 3 || desindeksi == merkkijono.length() - 2)) {
         if (desindeksi == merkkijono.length() - 3)

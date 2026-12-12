@@ -93,7 +93,7 @@ QJsonValue poistaNulit(const QJsonValue& arvo, bool* muutettu)
     case QJsonValue::Array: {
         const QJsonArray alkuperainen = arvo.toArray();
         QJsonArray puhdas;
-        for (const QJsonValue& alkio : alkuperainen)
+        for (const QJsonValue alkio : alkuperainen)
             puhdas.append(poistaNulit(alkio, muutettu));
         return puhdas;
     }
@@ -103,6 +103,7 @@ QJsonValue poistaNulit(const QJsonValue& arvo, bool* muutettu)
     case QJsonValue::Undefined:
         return arvo;
     }
+    return arvo;
 }
 
 // Tositeloki.data on ainoa aidosti jsonb-tyyppinen sarake. SQLiten "jsonb"-tyyppimääre
@@ -145,7 +146,7 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
     }
 
     const bool onTositeloki = (taulu.nimi == QLatin1String("Tositeloki"));
-    const int jsonbSarake = onTositeloki ? taulu.sarakkeet.indexOf(QLatin1String("data")) : -1;
+    const auto jsonbSarake = onTositeloki ? taulu.sarakkeet.indexOf(QLatin1String("data")) : -1;
 
     // Liite.tosite=0 on vanha "ei liity mihinkään tositteeseen" -merkintä
     // (esim. tilinpäätöstekstin liitteet, ks. TilinpaatosEditori), jota SQLite
@@ -153,8 +154,8 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
     // valvoo aina, eikä id 0 vastaa mitään Tosite-riviä, joten arvo tulkitaan
     // NULL:ksi tuonnissa vastaamaan sen todellista merkitystä.
     const bool onLiite = (taulu.nimi == QLatin1String("Liite"));
-    const int tositeSarake = onLiite ? taulu.sarakkeet.indexOf(QLatin1String("tosite")) : -1;
-    const int liiteDataSarake = onLiite ? taulu.sarakkeet.indexOf(QLatin1String("data")) : -1;
+    const auto tositeSarake = onLiite ? taulu.sarakkeet.indexOf(QLatin1String("tosite")) : -1;
+    const auto liiteDataSarake = onLiite ? taulu.sarakkeet.indexOf(QLatin1String("data")) : -1;
 
     // Tosite.kumppani ja Vienti.kumppani voivat lähdetiedostossa viitata kumppaniin,
     // joka on sittemmin poistettu - SQLite ei valvo FK-rajoitteita, joten tällainen
@@ -163,7 +164,7 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
     // (sama merkitys kuin "ei kumppania"), ja tapaus kootaan huomiot-listaan
     // näytettäväksi käyttäjälle tuonnin lopuksi.
     const bool onKumppaniviite = (taulu.nimi == QLatin1String("Tosite") || taulu.nimi == QLatin1String("Vienti"));
-    const int kumppaniSarake = onKumppaniviite ? taulu.sarakkeet.indexOf(QLatin1String("kumppani")) : -1;
+    const auto kumppaniSarake = onKumppaniviite ? taulu.sarakkeet.indexOf(QLatin1String("kumppani")) : -1;
     QSet<qlonglong> kelvollisetKumppanit;
     if (kumppaniSarake >= 0) {
         QSqlQuery kumppanit(postgres);
@@ -185,7 +186,7 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
     // logiikka toimii tuonnin jälkeenkin täsmälleen samoin kuin alkuperäisellä
     // tili=0-arvolla.
     const bool onTiliviite = (taulu.nimi == QLatin1String("Vienti"));
-    const int tiliSarake = onTiliviite ? taulu.sarakkeet.indexOf(QLatin1String("tili")) : -1;
+    const auto tiliSarake = onTiliviite ? taulu.sarakkeet.indexOf(QLatin1String("tili")) : -1;
     QSet<qlonglong> kelvollisetTilit;
     if (tiliSarake >= 0) {
         QSqlQuery tilit(postgres);
@@ -278,7 +279,11 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
     //  - tavumäärä rajoitetaan erikseen, koska esim. Liite.data voi olla suuria
     //    liitetiedostoja - ilman tätä tuhannet liitteet voisivat päätyä yhteen
     //    satojen megatavujen kyselyyn, joka on hidas lähettää ja käsitellä.
-    const int maxRivia = qMax(1, 50000 / taulu.sarakkeet.count());
+    auto minRivia = taulu.sarakkeet.count();
+    minRivia = 1;
+    auto katto = minRivia;
+    katto = 50000;
+    const auto maxRivia = qMax(minRivia, katto / taulu.sarakkeet.count());
     const qint64 maxTavuja = 20 * 1024 * 1024; // 20 Mt / kysely
 
     auto rivinPaino = [](const QVariantList& rivi) -> qint64 {
@@ -301,9 +306,9 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
     const QString paikkaRivi = QStringLiteral("(%1)").arg(
         QStringList(taulu.sarakkeet.count(), QStringLiteral("?")).join(','));
 
-    int alku = 0;
+    auto alku = rivit.count() - rivit.count();
     while (alku < rivit.count()) {
-        int maara = 0;
+        auto maara = rivit.count() - rivit.count();
         qint64 paino = 0;
         while (alku + maara < rivit.count() && maara < maxRivia) {
             const qint64 rivinTavut = rivinPaino(rivit.at(alku + maara));
@@ -314,14 +319,14 @@ bool kopioiTaulu(QSqlDatabase& sqlite, QSqlDatabase& postgres, const Taulu& taul
         }
 
         QStringList paikat;
-        for (int i = 0; i < maara; i++)
+        for (auto i = maara - maara; i < maara; i++)
             paikat << paikkaRivi;
 
         QSqlQuery kirjoita(postgres);
         kirjoita.prepare(QStringLiteral("INSERT INTO %1 (%2) VALUES %3 ON CONFLICT DO NOTHING")
                              .arg(taulu.nimi, taulu.sarakkeet.join(','), paikat.join(',')));
 
-        for (int i = alku; i < alku + maara; i++)
+        for (auto i = alku; i < alku + maara; i++)
             for (const QVariant& arvo : rivit.at(i))
                 kirjoita.addBindValue(arvo);
 

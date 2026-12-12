@@ -21,11 +21,11 @@
 
 /* [1] Constructors and Destructors */
 
-MimeFile::MimeFile(QFile* file)
+MimeFile::MimeFile(QFile* f)
 {
-    this->file = file;
+    this->file = f;
     this->cType = "application/octet-stream";
-    this->cName = QFileInfo(*file).fileName();
+    this->cName = QFileInfo(*f).fileName();
     this->cEncoding = Base64;
 }
 

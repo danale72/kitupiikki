@@ -92,4 +92,6 @@ void ValidatorTest::test_maksuViesti_unicodeLetter()
 
 QTEST_APPLESS_MAIN(ValidatorTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_validatortest.moc"
+#include "clang_moc_diag_pop.h"

@@ -101,7 +101,7 @@ private:
 
     int arkistoitavaTosite_ = 0;
     bool logo_ = false;
-    int raporttilaskuri_ = 0;
+    qsizetype raporttilaskuri_ = 0;
     int liitelaskuri_ = 0;
     bool keskeytetty_ = false;
     bool tositeluetteloSaapunut_ = false;

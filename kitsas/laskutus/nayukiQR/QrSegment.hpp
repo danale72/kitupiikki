@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <vector>
 #include "BitBuffer.hpp"
@@ -70,12 +71,12 @@ public:
         int modeBits;
 
     private:
-        int numBitsCharCount[3];
+        std::array<int, 3> numBitsCharCount {};
 
         /*-- Constructor --*/
 
     private:
-        Mode(int mode, int cc0, int cc1, int cc2);
+        Mode(int modeVal, int cc0, int cc1, int cc2);
 
         /*-- Methods --*/
 

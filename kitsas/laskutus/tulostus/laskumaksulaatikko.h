@@ -32,7 +32,7 @@ public:
     qreal laske(QPainter* painter, qreal leveys);
     void piirra(QPainter* painter, qreal x, qreal y);
     QSizeF koko() const { return koko_; }
-    int sarakkeita() const { return sarakkeet_.count(); }
+    auto sarakkeita() const { return sarakkeet_.count(); }
     void asetaKehysVari(const QColor& vari);
 
 private:

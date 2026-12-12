@@ -42,9 +42,9 @@ MimePart::~MimePart()
 
 /* [2] Getters and Setters */
 
-void MimePart::setContent(const QByteArray& content)
+void MimePart::setContent(const QByteArray& contentValue)
 {
-    this->content = content;
+    this->content = contentValue;
 }
 
 void MimePart::setHeader(const QString& header)
@@ -67,9 +67,9 @@ QByteArray MimePart::getContent() const
     return content;
 }
 
-void MimePart::setContentId(const QString& cId)
+void MimePart::setContentId(const QString& contentId)
 {
-    this->cId = cId;
+    this->cId = contentId;
 }
 
 QString MimePart::getContentId() const
@@ -77,9 +77,9 @@ QString MimePart::getContentId() const
     return this->cId;
 }
 
-void MimePart::setContentName(const QString& cName)
+void MimePart::setContentName(const QString& contentName)
 {
-    this->cName = cName;
+    this->cName = contentName;
 }
 
 QString MimePart::getContentName() const
@@ -87,9 +87,9 @@ QString MimePart::getContentName() const
     return this->cName;
 }
 
-void MimePart::setContentType(const QString& cType)
+void MimePart::setContentType(const QString& contentType)
 {
-    this->cType = cType;
+    this->cType = contentType;
 }
 
 QString MimePart::getContentType() const
@@ -206,18 +206,18 @@ void MimePart::writeContent(QIODevice& device) const
     this->writeContent(device, content);
 }
 
-void MimePart::writeContent(QIODevice& device, const QByteArray& content) const
+void MimePart::writeContent(QIODevice& device, const QByteArray& contentValue) const
 {
     switch (cEncoding) {
     case _7Bit:
     case _8Bit:
-        device.write(content);
+        device.write(contentValue);
         break;
     case Base64:
-        MimeBase64Formatter(&device).write(MimeBase64Encoder().encode(content));
+        MimeBase64Formatter(&device).write(MimeBase64Encoder().encode(contentValue));
         break;
     case QuotedPrintable:
-        MimeQPFormatter(&device).write(MimeQpEncoder().encode(content));
+        MimeQPFormatter(&device).write(MimeQpEncoder().encode(contentValue));
         break;
     }
     device.write("\r\n");

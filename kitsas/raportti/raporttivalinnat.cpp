@@ -16,7 +16,7 @@ RaporttiValinnat::RaporttiValinnat(const QString& tyyppi)
     aseta(Kohdennuksella, -1);
     aseta(Kieli, Kielet::instanssi()->nykyinen());
     if (tyyppi.contains("/")) {
-        const int kautta = tyyppi.indexOf('/');
+        const auto kautta = tyyppi.indexOf('/');
         aseta(Tyyppi, tyyppi.left(kautta));
         aseta(RaportinMuoto, tyyppi);
     } else {

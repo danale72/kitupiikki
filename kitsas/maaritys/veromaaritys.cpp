@@ -167,8 +167,8 @@ void VeroMaaritys::maksuAlv()
     }
 
     QDialog dlg;
-    Ui::Maksuperusteinen ui;
-    ui.setupUi(&dlg);
+    Ui::Maksuperusteinen dlgUi;
+    dlgUi.setupUi(&dlg);
 
     QDate alkaa = kp()->asetukset()->pvm("MaksuAlvAlkaa");
     QDate loppuu = kp()->asetukset()->pvm("MaksuAlvLoppuu");
@@ -183,26 +183,26 @@ void VeroMaaritys::maksuAlv()
         loppuu.setDate(kp()->tilikaudet()->kirjanpitoLoppuu().year() + 1, 1, 1);
     }
 
-    ui.alkaaDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
-    ui.paattyyDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
+    dlgUi.alkaaDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
+    dlgUi.paattyyDate->setMinimumDate(kp()->tilikaudet()->kirjanpitoAlkaa());
 
-    ui.alkaaCheck->setChecked(kp()->asetukset()->onko("MaksuAlvAlkaa"));
-    ui.alkaaDate->setEnabled(kp()->asetukset()->onko("MaksuAlvAlkaa"));
-    ui.alkaaDate->setDate(alkaa);
-    ui.paattyyCheck->setChecked(kp()->asetukset()->onko("MaksuAlvLoppuu"));
-    ui.paattyyDate->setEnabled(kp()->asetukset()->onko("MaksuAlvLoppuu"));
-    ui.paattyyDate->setDate(loppuu);
+    dlgUi.alkaaCheck->setChecked(kp()->asetukset()->onko("MaksuAlvAlkaa"));
+    dlgUi.alkaaDate->setEnabled(kp()->asetukset()->onko("MaksuAlvAlkaa"));
+    dlgUi.alkaaDate->setDate(alkaa);
+    dlgUi.paattyyCheck->setChecked(kp()->asetukset()->onko("MaksuAlvLoppuu"));
+    dlgUi.paattyyDate->setEnabled(kp()->asetukset()->onko("MaksuAlvLoppuu"));
+    dlgUi.paattyyDate->setDate(loppuu);
 
-    connect(ui.ohjeNappi, &QPushButton::clicked, [] { kp()->ohje("alv/maksuperusteinen"); });
+    connect(dlgUi.ohjeNappi, &QPushButton::clicked, [] { kp()->ohje("alv/maksuperusteinen"); });
 
     if (dlg.exec() == QDialog::Accepted) {
-        if (ui.alkaaCheck->isChecked())
-            kp()->asetukset()->aseta("MaksuAlvAlkaa", ui.alkaaDate->date());
+        if (dlgUi.alkaaCheck->isChecked())
+            kp()->asetukset()->aseta("MaksuAlvAlkaa", dlgUi.alkaaDate->date());
         else
             kp()->asetukset()->poista("MaksuAlvAlkaa");
 
-        if (ui.paattyyCheck->isChecked())
-            kp()->asetukset()->aseta("MaksuAlvLoppuu", ui.paattyyDate->date());
+        if (dlgUi.paattyyCheck->isChecked())
+            kp()->asetukset()->aseta("MaksuAlvLoppuu", dlgUi.paattyyDate->date());
         else
             kp()->asetukset()->poista("MaksuAlvLoppuu");
         paivitaMaksuAlvTieto();

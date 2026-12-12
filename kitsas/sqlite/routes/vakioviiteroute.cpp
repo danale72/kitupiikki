@@ -107,16 +107,16 @@ QString VakioviiteRoute::seuraavaViite()
 
     int summa = 0;
     int indeksi = 0;
-    for (int i = numero.length() - 1; i > -1; i--) {
+    for (auto i = numero.length() - 1; i > -1; i--) {
         QChar ch = numero.at(i);
-        int numero = ch.digitValue();
+        int numeroLuku = ch.digitValue();
 
         if (indeksi % 3 == 0)
-            summa += 7 * numero;
+            summa += 7 * numeroLuku;
         else if (indeksi % 3 == 1)
-            summa += 3 * numero;
+            summa += 3 * numeroLuku;
         else
-            summa += numero;
+            summa += numeroLuku;
 
         indeksi++;
     }

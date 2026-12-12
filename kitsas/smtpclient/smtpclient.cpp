@@ -26,17 +26,17 @@
 
 /* [1] Constructors and destructors */
 
-SmtpClient::SmtpClient(const QString& host, int port, ConnectionType connectionType)
+SmtpClient::SmtpClient(const QString& smtpHost, int smtpPort, ConnectionType ct)
     : state(UnconnectedState)
-    , host(host)
-    , port(port)
+    , host(smtpHost)
+    , port(smtpPort)
     , name("localhost")
     , isReadyConnected(false)
     , isAuthenticated(false)
     , isMailSent(false)
     , isReset(false)
 {
-    setConnectionType(connectionType);
+    setConnectionType(ct);
 
     connect(socket, SIGNAL(stateChanged(QAbstractSocket::SocketState)),
         this, SLOT(socketStateChanged(QAbstractSocket::SocketState)));
@@ -86,9 +86,9 @@ QString SmtpClient::getName() const
 /**
  * @brief Sets the client's name. This name is sent by the EHLO command.
  */
-void SmtpClient::setName(const QString& name)
+void SmtpClient::setName(const QString& clientName)
 {
-    this->name = name;
+    this->name = clientName;
 }
 
 /**
@@ -143,14 +143,14 @@ void SmtpClient::login(const QString& user, const QString& password, AuthMethod 
     login();
 }
 
-void SmtpClient::sendMail(const MimeMessage& email)
+void SmtpClient::sendMail(const MimeMessage& message)
 {
     if (!isReadyConnected)
         return;
 
     isMailSent = false;
 
-    this->email = &email;
+    this->email = &message;
     this->rcptType = 0;
     changeState(MailSendingState);
 }
@@ -243,22 +243,22 @@ void SmtpClient::setConnectionType(ConnectionType ct)
     }
 }
 
-void SmtpClient::changeState(SmtpClient::ClientState state)
+void SmtpClient::changeState(SmtpClient::ClientState newState)
 {
-    this->state = state;
+    this->state = newState;
 
 #ifdef QT_NO_DEBUG
     // Emit stateChanged signal only for non-internal states
-    if (state <= DisconnectingState) {
-        emit stateChanged(state);
+    if (newState <= DisconnectingState) {
+        emit stateChanged(newState);
     }
 #else
     // emit all in debug mode
-    qDebug() << "[SmtpClient] State:" << staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("ClientState")).valueToKey(state);
-    emit stateChanged(state);
+    qDebug() << "[SmtpClient] State:" << staticMetaObject.enumerator(staticMetaObject.indexOfEnumerator("ClientState")).valueToKey(newState);
+    emit stateChanged(newState);
 #endif
 
-    switch (state) {
+    switch (newState) {
     case ConnectingState:
         switch (connectionType) {
         case TlsConnection:
@@ -585,14 +585,14 @@ void SmtpClient::waitForEvent(int msec, const char* successSignal)
 
 /* [5] Slots for the socket's signals */
 
-void SmtpClient::socketStateChanged(QAbstractSocket::SocketState state)
+void SmtpClient::socketStateChanged(QAbstractSocket::SocketState socketState)
 {
 
 #ifndef QT_NO_DEBUG
-    qDebug() << "[Socket] State:" << state;
+    qDebug() << "[Socket] State:" << socketState;
 #endif
 
-    switch (state) {
+    switch (socketState) {
     case QAbstractSocket::ConnectedState:
         changeState(ConnectedState);
 

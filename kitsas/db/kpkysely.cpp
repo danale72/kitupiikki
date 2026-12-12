@@ -30,7 +30,7 @@ KpKysely::KpKysely(YhteysModel* parent, KpKysely::Metodi metodi, QString polku)
 
 void KpKysely::asetaUrl(const QString& kysely)
 {
-    int kyssari = kysely.indexOf("?");
+    auto kyssari = kysely.indexOf("?");
     if (kyssari < 0) {
         polku_ = kysely;
     } else {

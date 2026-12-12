@@ -6,7 +6,7 @@ project(
   meson_version: '>=1.3.0',
   # warning_level=3 → -Wall -Wextra -Wpedantic (plus -Winvalid-pch from Meson).
   default_options: [
-    'cpp_std=c++17',
+    'cpp_std=c++20',
     'warning_level=3',
   ],
 )
@@ -27,55 +27,45 @@ if cpp.get_id() == 'clang' and get_option('weverything')
   add_project_arguments('-Weverything', language: 'cpp')
 endif
 
-# Promote selected diagnostics to errors. -Werror=foo also enables -Wfoo.
-# Commented entries are a Clang -Weverything inventory from a clean kiswaspg
-# rebuild (counts = warning instances); uncomment to harden further.
+# All diagnostics are errors; demote only categories that still fire on a clean
+# Clang -Weverything rebuild (counts = warning instances across all TUs).
+# Drop a -Wno-error=… line once that category is cleaned up.
 add_project_arguments(
   cpp.get_supported_arguments(
-    '-Werror=switch-enum', # 0
-    '-Werror=covered-switch-default', # 0
-    '-Werror=suggest-override', # 6743
-    # '-Werror=ctad-maybe-unsupported', # 1320
-    '-Werror=non-virtual-dtor', # 736
-    '-Werror=suggest-destructor-override', # 654
-    # '-Werror=shorten-64-to-32', # 568
-    # '-Werror=unsafe-buffer-usage', # 557
-    '-Werror=extra-semi', # 473
-    '-Werror=inconsistent-missing-destructor-override', # 437
-    '-Werror=extra-semi-stmt', # 152
-    # '-Werror=switch-default', # 121
-    # '-Werror=implicit-int-float-conversion', # 102
-    # '-Werror=float-conversion', # 96
-    # '-Werror=shadow', # 48
-    # '-Werror=sign-conversion', # 35
-    # '-Werror=shadow-field-in-constructor', # 24
-    # '-Werror=unused-result', # 24
-    '-Werror=old-style-cast', # 19
-    # '-Werror=deprecated-declarations', # 17
-    # '-Werror=shadow-uncaptured-local', # 10
-    # '-Werror=shadow-field', # 8
-    '-Werror=enum-enum-conversion', # 7
-    # '-Werror=delete-non-abstract-non-virtual-dtor', # 6
-    '-Werror=zero-as-null-pointer-constant', # 5
-    # '-Werror=float-equal', # 5
-    '-Werror=deprecated-copy-with-user-provided-dtor', # 4
-    # '-Werror=implicit-int-conversion', # 3
-    '-Werror=missing-prototypes', # 3
-    # '-Werror=date-time', # 2  (__DATE__ build stamp; leave until compile-time define)
-    '-Werror=comma', # 2
-    '-Werror=implicit-fallthrough', # 2
-    '-Werror=unreachable-code-break', # 1
-    # '-Werror=cast-loop-bind-reference', # 1
-    '-Werror=enum-float-conversion', # 1
-    # '-Werror=unused-value', # 1
-    '-Werror=deprecated-copy-with-user-provided-copy', # 1
-    '-Werror=unused-private-field', # 1
-    '-Werror=string-conversion', # 1
-    '-Werror=newline-eof', # 1
-    '-Werror=deprecated-copy-with-dtor',
+    '-Werror',
+    '-Wno-error=shorten-64-to-32', # 127 (mostly QAbstractItemModel/Qt APIs that take int)
+    '-Wno-error=implicit-int-float-conversion', # 122
+    '-Wno-error=switch-default', # 122
+    '-Wno-error=float-conversion', # 104
+    '-Wno-error=sign-conversion', # 35
+    '-Wno-error=deprecated-declarations', # 17
+    '-Wno-error=float-equal', # 4
+    '-Wno-error=implicit-int-conversion', # 3
+    '-Wno-error=date-time', # 2  (__DATE__ build stamp)
   ),
   language: 'cpp',
 )
+
+# Fully generated TUs (moc_*.cpp, qrc_*.cpp, #include "*.moc"): diagnostics are
+# not actionable. Compile those objects with -w /W0. Qt and other third-party
+# headers use dependency(..., include_type: 'system') → -isystem. Hand-written
+# sources keep -Werror. #include "*.moc" also wraps clang_moc_diag_*.h pragmas.
+# https://github.com/qt/qtbase/blob/dev/src/tools/moc/generator.cpp
+generated_tu_silence = []
+if cpp.get_argument_syntax() == 'gcc'
+  generated_tu_silence = ['-w']
+elif cpp.get_id() == 'msvc'
+  generated_tu_silence = ['/W0']
+endif
+
+# Apple Clang + -Weverything: Homebrew/Qt -I/-isystem paths under /usr/local
+# trip -Wpoison-system-directories as errors. Not actionable for this app build.
+if host_machine.system() == 'darwin' and cpp.get_id() == 'clang'
+  add_project_arguments(
+    cpp.get_supported_arguments('-Wno-poison-system-directories'),
+    language: 'cpp',
+  )
+endif
 
 # Policy suppressions. Keep the list here (not a free-form meson.options string):
 # it is project policy and must stay reviewable.
@@ -89,7 +79,7 @@ if get_option('relax_qt_warnings') and cpp.get_argument_syntax() == 'gcc'
   )
   if cpp.get_id() == 'clang'
     add_project_arguments(
-      # C++17 project: c++98/c++20 compat noise from -Weverything is useless.
+      # C++20 project: c++98/c++20 compat noise from -Weverything is useless.
       '-Wno-c++98-compat',
       '-Wno-c++98-compat-pedantic',
       '-Wno-c++20-compat',

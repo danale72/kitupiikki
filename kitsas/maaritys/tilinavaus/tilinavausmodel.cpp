@@ -107,8 +107,8 @@ QVariant TilinavausModel::data(const QModelIndex& index, int role) const
                 QMapIterator<int, QList<AvausEra>> iter(erat_);
                 while (iter.hasNext()) {
                     iter.next();
-                    Tili tili = Kirjanpito::db()->tilit()->tiliNumerolla(iter.key());
-                    if (tili.onko(TiliLaji::TULOS))
+                    Tili tulosTili = Kirjanpito::db()->tilit()->tiliNumerolla(iter.key());
+                    if (tulosTili.onko(TiliLaji::TULOS))
                         tulos += erasumma(iter.value());
                 }
                 return tulos.display(false);

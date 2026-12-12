@@ -264,8 +264,8 @@ void LaatijanTaseTulos::kirjoitaRaportti()
             if (loppu.isEmpty())
                 loppu = alku;
 
-            int alkumerkit = alku.length();
-            int loppumerkit = loppu.length();
+            auto alkumerkit = alku.length();
+            auto loppumerkit = loppu.length();
 
             // Sitten etsitään tilit listalle
             for (const QString& tili : std::as_const(tilit_)) {

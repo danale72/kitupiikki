@@ -20,9 +20,9 @@
 
 /* [1] Constructors and Destructors */
 
-EmailAddress::EmailAddress(const QString& address, const QString& name)
-    : address(address)
-    , name(name)
+EmailAddress::EmailAddress(const QString& addr, const QString& displayName)
+    : address(addr)
+    , name(displayName)
 {
 }
 

@@ -49,9 +49,9 @@ void TaulukonKasittelija::checkEmptyColumns()
 void TaulukonKasittelija::makeTable(const QString& table)
 {
     tag_ = table.left(table.indexOf('>') + 1);
-    int position = table.indexOf("<tr>");
+    auto position = table.indexOf("<tr>");
     while (position >= 0) {
-        const int endPosition = table.indexOf("</tr>", position);
+        const auto endPosition = table.indexOf("</tr>", position);
         const QString row = table.mid(position + 4, endPosition - position - 4);
         rows_.append(Row(row));
         position = table.indexOf("<tr>", endPosition);
@@ -88,8 +88,8 @@ TaulukonKasittelija::Cell::Cell()
 
 TaulukonKasittelija::Cell::Cell(const QString& cell)
 {
-    int position = cell.indexOf(">");
-    int closePosition = cell.lastIndexOf("<");
+    auto position = cell.indexOf(">");
+    auto closePosition = cell.lastIndexOf("<");
 
     tag_ = cell.left(position + 1);
     content_ = cell.mid(position + 1, closePosition - position - 1);
@@ -151,9 +151,9 @@ TaulukonKasittelija::Row::Row()
 
 TaulukonKasittelija::Row::Row(const QString& content)
 {
-    int position = content.indexOf("<td");
+    auto position = content.indexOf("<td");
     while (position >= 0) {
-        const int endPosition = content.indexOf("</td>", position);
+        const auto endPosition = content.indexOf("</td>", position);
         const QString cellData = content.mid(position, endPosition - position + 5);
         cells_.append(Cell(cellData));
         position = content.indexOf("<td", endPosition);

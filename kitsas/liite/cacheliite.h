@@ -17,7 +17,7 @@ public:
     CacheLiite(LiiteTila tila);
 
     QByteArray data() const { return data_; }
-    qsizetype size() const { return data_.size(); }
+    auto size() const { return data_.size(); }
 
     LiiteTila tila() const { return tila_; }
     void setTila(LiiteTila tila) { tila_ = tila; }

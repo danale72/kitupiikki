@@ -173,9 +173,9 @@ qreal LaskunTietoLaatikko::laskeLaatikko(QPainter* painter, qreal leveys)
 
     QRect otsikkoLaskuRect(0, 0, leveys, painter->window().height());
     for (const auto& rivi : std::as_const(rivit_)) {
-        int leveys = painter->boundingRect(otsikkoLaskuRect, rivi.otsikko()).width();
-        if (leveys > otsikkoleveys_)
-            otsikkoleveys_ = leveys;
+        int otsikonLeveys = painter->boundingRect(otsikkoLaskuRect, rivi.otsikko()).width();
+        if (otsikonLeveys > otsikkoleveys_)
+            otsikkoleveys_ = otsikonLeveys;
     }
     otsikkoleveys_ += metrics.horizontalAdvance("iM");
 

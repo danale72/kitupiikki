@@ -223,14 +223,14 @@ void VeroSivu::paivitaTila(int rivi)
             const QVariantMap& vero = tieto.vero;
             const int tositeId = tieto.lahetettyId ? tieto.lahetettyId : tieto.saapunutId;
             // Taulu on voitu ladata uudelleen, joten rivi etsitään kauden mukaan
-            for (int rivi = 0; rivi < taulu_->rowCount(); rivi++) {
-                QTableWidgetItem* alkaa = taulu_->item(rivi, ALKAA);
+            for (int tauluRivi = 0; tauluRivi < taulu_->rowCount(); tauluRivi++) {
+                QTableWidgetItem* alkaa = taulu_->item(tauluRivi, ALKAA);
                 if (!alkaa || alkaa->data(PaattyyRooli).toDate() != loppuu)
                     continue;
 
                 QString teksti;
                 if (tieto.virhe) {
-                    taulu_->item(rivi, TILA)->setText(tr("Tilaa ei voitu lukea kirjanpidosta"));
+                    taulu_->item(tauluRivi, TILA)->setText(tr("Tilaa ei voitu lukea kirjanpidosta"));
                     alkaa->setData(VeroTositeRooli, 0);
                     continue;
                 }
@@ -255,7 +255,7 @@ void VeroSivu::paivitaTila(int rivi)
                 }
                 if (tila == Vero::LahetysTila::EILAHETETTY && vero.value(QStringLiteral("tila")).toString() == QLatin1String("hylatty"))
                     teksti = tr("Hylätty, ei vastaanotettu");
-                taulu_->item(rivi, TILA)->setText(teksti);
+                taulu_->item(tauluRivi, TILA)->setText(teksti);
                 alkaa->setData(VeroTositeRooli, tositeId);
             }
             taulu_->resizeColumnsToContents();
@@ -318,8 +318,8 @@ void VeroSivu::laheta()
             return;
         bool loytyi = false;
         bool muokattu = false;
-        for (const QVariant& rivi : data->toList()) {
-            const QVariantMap map = rivi.toMap();
+        for (const QVariant& alvRivi : data->toList()) {
+            const QVariantMap map = alvRivi.toMap();
             if (map.value(QStringLiteral("id")).toInt() != alvTositeId)
                 continue;
             loytyi = true;

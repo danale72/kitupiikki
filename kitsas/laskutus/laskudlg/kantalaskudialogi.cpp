@@ -406,7 +406,7 @@ void KantaLaskuDialogi::tositteelle()
         QStringList erittely;
         QString editorista = ui->erittelyTextEdit->toPlainText() + "\n";
         while (!editorista.isEmpty()) {
-            int indeksi = editorista.indexOf('\n');
+            auto indeksi = editorista.indexOf('\n');
             if (indeksi > 80) {
                 erittely.append(editorista.left(80));
                 editorista = editorista.mid(80);

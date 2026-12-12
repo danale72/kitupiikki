@@ -956,7 +956,12 @@ kitsas_build_dir = meson.current_build_dir().replace('\\', '/')
 zip_dep = dependency('libzip', required: get_option('use_zip'), include_type: 'system')
 core_deps = [qt_dep] + qt_extra_deps
 core_cpp_args = []
+# moc itself still needs a plain -I to find ui_*.h while parsing headers.
 moc_args = ['-I' + kitsas_build_dir]
+# Compile with -isystem for the kitsas build dir so generated ui_*.h are treated
+# as system headers (Meson also passes -I for that dir; -isystem wins for GCC/Clang).
+# Qt headers already use dependency(..., include_type: 'system').
+kitsas_gen_sys_args = ['-isystem', kitsas_build_dir]
 if zip_dep.found()
   core_deps += zip_dep
   core_cpp_args += '-DUSE_ZIPLIB'
@@ -1030,24 +1035,44 @@ tr_qm_cpp = custom_target(
   build_by_default: true,
 )
 
-kitsas_core = static_library(
-  'kitsas_core',
-  core_sources,
+# Isolated generated TUs (moc / rcc): compile with generated_tu_silence (-w).
+# Hand-written sources in kitsas_core keep -Werror.
+kitsas_moc = static_library(
+  'kitsas_moc',
   moc_files,
   ui_headers,
+  include_directories: kitsas_inc,
+  dependencies: core_deps,
+  cpp_args: core_cpp_args + kitsas_gen_sys_args + generated_tu_silence,
+)
+
+kitsas_qrc = static_library(
+  'kitsas_qrc',
   qrc_cpp,
   tr_qm_cpp,
   include_directories: kitsas_inc,
   dependencies: core_deps,
-  cpp_args: core_cpp_args,
+  cpp_args: core_cpp_args + kitsas_gen_sys_args + generated_tu_silence,
+)
+
+kitsas_core = static_library(
+  'kitsas_core',
+  core_sources,
+  ui_headers,
+  include_directories: kitsas_inc,
+  dependencies: core_deps,
+  cpp_args: core_cpp_args + kitsas_gen_sys_args,
+  link_whole: [kitsas_moc, kitsas_qrc],
 )
 
 # link_whole keeps Qt resource initializers, which a static library would
-# otherwise drop. ui_headers gives dependents the generated ui_*.h path.
+# otherwise drop. ui_headers gives dependents the generated ui_*.h path;
+# compile_args -isystem marks that path as system for consumers.
 kitsas_dep = declare_dependency(
   link_whole: kitsas_core,
   include_directories: kitsas_inc,
   dependencies: core_deps,
+  compile_args: kitsas_gen_sys_args,
   sources: ui_headers,
 )
 

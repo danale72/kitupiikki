@@ -96,7 +96,7 @@ public:
 
     /* [1] Constructors and Destructors */
 
-    SmtpClient(const QString& host = "localhost", int port = 25, ConnectionType ct = TcpConnection);
+    SmtpClient(const QString& smtpHost = "localhost", int smtpPort = 25, ConnectionType ct = TcpConnection);
 
     ~SmtpClient() override;
 
@@ -109,7 +109,7 @@ public:
     ConnectionType getConnectionType() const;
 
     QString getName() const;
-    void setName(const QString& name);
+    void setName(const QString& clientName);
 
     QString getResponseText() const;
     int getResponseCode() const;
@@ -122,7 +122,7 @@ public:
 
     void connectToHost();
     void login(const QString& user, const QString& password, AuthMethod method = AuthLogin);
-    void sendMail(const MimeMessage& email);
+    void sendMail(const MimeMessage& message);
     void quit();
     void reset();
 
@@ -141,10 +141,10 @@ protected:
         QString password;
         AuthMethod authMethod;
 
-        AuthInfo(const QString& username = "", const QString& password = "", AuthMethod authMethod = AuthPlain)
-            : username(username)
-            , password(password)
-            , authMethod(authMethod)
+        AuthInfo(const QString& user = "", const QString& pass = "", AuthMethod method = AuthPlain)
+            : username(user)
+            , password(pass)
+            , authMethod(method)
         {
         }
     };
@@ -184,7 +184,7 @@ protected:
     /* [5] Protected methods */
     void login();
     void setConnectionType(ConnectionType ct);
-    void changeState(ClientState state);
+    void changeState(ClientState newState);
     void processResponse();
     void sendMessage(const QString& text);
     void emitError(SmtpClient::SmtpError e);
@@ -196,7 +196,7 @@ protected slots:
 
     /* [6] Protected slots */
 
-    void socketStateChanged(QAbstractSocket::SocketState state);
+    void socketStateChanged(QAbstractSocket::SocketState socketState);
     void socketError(QAbstractSocket::SocketError error);
     void socketReadyRead();
     void socketEncrypted();

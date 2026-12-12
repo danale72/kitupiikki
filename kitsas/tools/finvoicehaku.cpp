@@ -115,7 +115,7 @@ void FinvoiceHaku::jsonSaapuu(QVariant* data)
     else {
         KpKysely* kysely = kpk("/kumppanit");
         kysely->lisaaAttribuutti("alv", alvtunnus);
-        connect(kysely, &KpKysely::vastaus, [this, json](QVariant* data) { this->kumppaniSaapuu(data, json); });
+        connect(kysely, &KpKysely::vastaus, [this, json](QVariant* vastaus) { this->kumppaniSaapuu(vastaus, json); });
         kysely->kysy();
     }
 }

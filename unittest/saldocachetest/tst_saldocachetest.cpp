@@ -76,4 +76,6 @@ void SaldoCacheTest::kokoRajoitettu()
 
 QTEST_APPLESS_MAIN(SaldoCacheTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_saldocachetest.moc"
+#include "clang_moc_diag_pop.h"

@@ -511,15 +511,15 @@ void VeroPalvelu::kasitteleKausi(const QString& ytunnus, const Vero::Verokausi& 
             // lähetettyä ilmoitusta ei haeta Verohallinnolta uudelleen
             if (puute) {
                 QStringList nimet = lahetetty.liitteet;
-                const QString kausi = lahetetty.vero.value(QStringLiteral("kausipaattyy")).toString();
+                const QString kausiAvain = lahetetty.vero.value(QStringLiteral("kausipaattyy")).toString();
                 const auto lisaa = [&](const QString& avain, const QString& nimi) {
                     if (!lahetetty.vero.contains(avain) || nimet.contains(nimi))
                         return;
                     tiedot.liitteet.append({nimi, kauniisti(lahetetty.vero.value(avain).toMap())});
                     nimet << nimi;
                 };
-                lisaa(QStringLiteral("sanoma"), QStringLiteral("FileVATReturn-%1.json").arg(kausi));
-                lisaa(QStringLiteral("vastaus"), QStringLiteral("FileVATReturn-vastaus-%1.json").arg(kausi));
+                lisaa(QStringLiteral("sanoma"), QStringLiteral("FileVATReturn-%1.json").arg(kausiAvain));
+                lisaa(QStringLiteral("vastaus"), QStringLiteral("FileVATReturn-vastaus-%1.json").arg(kausiAvain));
                 // nimet sisältää tallella olevat ja nyt lisättävät. Aiemmin kadonneita
                 // nimiä ei jätetä odotuslistaan, jos niitä ei voi enää tuottaa.
                 tiedot.vero.insert(QStringLiteral("odotetutLiitteet"), nimet);
@@ -928,12 +928,12 @@ void VeroPalvelu::lahetaAlv(int alvTositeId, const QDate& loppuu, bool korvaava,
                                     pohja.id = varausId;
                                     pohja.vero = varaus.vero;
 
-                                    haeToken([this, vapauta, loppuu, korvaava, korvauksenSyy, sanoma, alvTositeId, alv, pohja, aiempi, seuraava, viite, tunnus](const QString& token, const QString& virhe) {
+                                    haeToken([this, vapauta, loppuu, korvaava, korvauksenSyy, sanoma, alvTositeId, alv, pohja, aiempi, seuraava, viite, tunnus](const QString& token, const QString& tokenVirhe) {
                                         if (token.isEmpty()) {
                                             // POST ei lähtenyt. Kirjoitetaan vain, jos varaus on yhä meillä.
-                                            vahvistaVaraus(viite, tunnus, [this, vapauta, seuraava, virhe, aiempi, pohja, sanoma, korvaava, korvauksenSyy](bool oma) {
-                                                if (!oma) {
-                                                    virheella(virhe);
+                                            vahvistaVaraus(viite, tunnus, [this, vapauta, seuraava, tokenVirhe, aiempi, pohja, sanoma, korvaava, korvauksenSyy](bool varausOma) {
+                                                if (!varausOma) {
+                                                    virheella(tokenVirhe);
                                                     seuraava();
                                                     return;
                                                 }
@@ -950,7 +950,7 @@ void VeroPalvelu::lahetaAlv(int alvTositeId, const QDate& loppuu, bool korvaava,
                                                 Vero::TositeTiedot peru;
                                                 peru.vero = Vero::epaonnistuneenLahetyksenVero(
                                                     aiempi.id ? aiempi.vero : QVariantMap(), pohja.vero, tapahtuma);
-                                                virheella(virhe);
+                                                virheella(tokenVirhe);
                                                 tallennaTosite(pohja.id, peru, [vapauta, seuraava](bool) {
                                                     vapauta();
                                                     seuraava();
@@ -962,8 +962,8 @@ void VeroPalvelu::lahetaAlv(int alvTositeId, const QDate& loppuu, bool korvaava,
 
                                         // Vuokra uusitaan juuri ennen POST-kutsua. Token-haku voi kestää
                                         // yli 180 sekuntia, vaikka siirtymän aikakatkaisu on 60 sekuntia joutilaisuutta.
-                                        uudistaVaraus(viite, tunnus, [this, vapauta, loppuu, korvaava, korvauksenSyy, sanoma, alvTositeId, alv, pohja, aiempi, seuraava, viite, tunnus](bool oma) {
-                                            if (!oma) {
+                                        uudistaVaraus(viite, tunnus, [this, vapauta, loppuu, korvaava, korvauksenSyy, sanoma, alvTositeId, alv, pohja, aiempi, seuraava, viite, tunnus](bool varausOma) {
+                                            if (!varausOma) {
                                                 vapauta();
                                                 virheella(tr("Lähetysvaraus ehti siirtyä toiselle yhteydelle, ilmoitusta ei lähetetty"));
                                                 seuraava();

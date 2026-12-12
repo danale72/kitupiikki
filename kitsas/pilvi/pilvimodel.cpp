@@ -163,8 +163,8 @@ void PilviModel::paivitaIlmoitukset(QVariant* data)
 
     QMap<int, QStringList> badgeMap;
     for (const auto& item : pilvet) {
-        const QVariantMap map = item.toMap();
-        badgeMap.insert(map.value("id").toInt(), map.value("badges").toStringList());
+        const QVariantMap pilviMap = item.toMap();
+        badgeMap.insert(pilviMap.value("id").toInt(), pilviMap.value("badges").toStringList());
     }
 
     for (int i = 0; i < pilvet_.count(); i++) {
@@ -349,7 +349,7 @@ void PilviModel::kirjautuminen(const QVariantMap& data, int avaaPilvi)
         avaaPilvi_ = 0;
     } else if (nykyPilvi_) {
         KpKysely* uusinta = kysely(QString("%1/auth/%2").arg(pilviLoginOsoite()).arg(nykyPilvi_.id()), KpKysely::GET);
-        connect(uusinta, &KpKysely::vastaus, this, [this](QVariant* data) { this->nykyPilvi_ = *data; });
+        connect(uusinta, &KpKysely::vastaus, this, [this](QVariant* vastaus) { this->nykyPilvi_ = *vastaus; });
         uusinta->kysy();
     }
 }
@@ -401,19 +401,19 @@ void PilviModel::alustaPilvi(QVariant* data, bool siirrossa)
         } else {
             nykyPilvi_ = pilvi;
             UusiVelho velho(qApp->activeWindow());
-            QVariantMap data = velho.alustusVelho(pilvi.ytunnus(), pilvi.nimi(), pilvi.kokeilu());
-            if (data.isEmpty()) {
+            QVariantMap alustusData = velho.alustusVelho(pilvi.ytunnus(), pilvi.nimi(), pilvi.kokeilu());
+            if (alustusData.isEmpty()) {
                 sulje();
                 return;
             }
 
-            nykyPilvi_.asetaNimi(data.value("name").toString());
-            nykyPilvi_.asetaYTunnus(data.value("businessid").toString());
+            nykyPilvi_.asetaNimi(alustusData.value("name").toString());
+            nykyPilvi_.asetaYTunnus(alustusData.value("businessid").toString());
 
             KpKysely* kyssari = kysely("/init", KpKysely::PUT);
             connect(kyssari, &KpKysely::vastaus, this, &PilviModel::uusiPilviAlustettu);
             connect(kyssari, &KpKysely::virhe, this, &PilviModel::virheUudenPilvenAlustamisessa);
-            kyssari->kysy(data.value("init"));
+            kyssari->kysy(alustusData.value("init"));
         }
     } else {
         nykyPilvi_ = pilvi;
