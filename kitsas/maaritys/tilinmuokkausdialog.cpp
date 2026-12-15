@@ -221,7 +221,7 @@ void TilinMuokkausDialog::veroEnablePaivita()
         ui->veroSpin->setVisible(true);
         ui->veroprosenttiLabel->setVisible(true);
         // Lisäksi laitetaan oletusvero jo nolla
-        if (ui->veroSpin->value() == 0)
+        if (qRound(ui->veroSpin->value()) == 0)
             ui->veroSpin->setValue(VerotyyppiModel::oletusAlvProsentti());
     }
 }

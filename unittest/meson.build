@@ -33,6 +33,7 @@ eurotest = executable(
   files(
     'eurotest/tst_eurotest.cpp',
     '../kitsas/model/euro.cpp',
+    '../kitsas/db/alvpaiva.cpp',
   ),
   include_directories: [kitsas_inc, unittest_inc],
   dependencies: [qt_core_test, declare_dependency(sources: euro_moc)],

@@ -308,9 +308,7 @@ void MuuMuokkausDlg::tiliMuuttui()
     if (!ladataan_) {
         if (!kp()->onkoAlvVelvollinen(ui->pvmEdit->date())) {
             setAlvKoodi(tili.alvlaji());
-            const double tilinProssa = tili.alvprosentti() == 24 ? yleinenAlv(ui->pvmEdit->date()) / 100.0 : tili.alvprosentti() == 14.00 ? keskimainenAlv(ui->pvmEdit->date()) / 100.0
-                                                                                                                                          : tili.alvprosentti();
-            setAlvProssa(tilinProssa);
+            setAlvProssa(alvProsenttiPaivalle(tili.alvprosentti(), ui->pvmEdit->date()));
         } else {
             setAlvKoodi(AlvKoodi::EIALV);
         }

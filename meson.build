@@ -39,7 +39,6 @@ add_project_arguments(
     '-Wno-error=float-conversion', # 104
     '-Wno-error=sign-conversion', # 35
     '-Wno-error=deprecated-declarations', # 17
-    '-Wno-error=float-equal', # 4
     '-Wno-error=implicit-int-conversion', # 3
     '-Wno-error=date-time', # 2  (__DATE__ build stamp)
   ),

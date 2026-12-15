@@ -17,6 +17,7 @@
 #include <QtTest>
 
 #include "model/euro.h"
+#include "db/alvpaiva.h"
 
 class EuroTest : public QObject {
     Q_OBJECT
@@ -40,6 +41,9 @@ private slots:
     void str2();
     void neg_to_str();
     void euro_eq_euro();
+    void alvProsenttiPaivalle_yleinen();
+    void alvProsenttiPaivalle_keskimainen();
+    void alvProsenttiPaivalle_muu();
 };
 
 EuroTest::EuroTest()
@@ -187,6 +191,25 @@ void EuroTest::euro_eq_euro()
     QVERIFY(a == b);
     QVERIFY(a != c);
     QVERIFY(c != d);
+}
+
+void EuroTest::alvProsenttiPaivalle_yleinen()
+{
+    QCOMPARE(alvProsenttiPaivalle(24.0, QDate(2024, 8, 31)), 24.0);
+    QCOMPARE(alvProsenttiPaivalle(24.0, QDate(2024, 9, 1)), 25.5);
+}
+
+void EuroTest::alvProsenttiPaivalle_keskimainen()
+{
+    QCOMPARE(alvProsenttiPaivalle(14.0, QDate(2025, 12, 31)), 14.0);
+    QCOMPARE(alvProsenttiPaivalle(14.0, QDate(2026, 1, 1)), 13.5);
+}
+
+void EuroTest::alvProsenttiPaivalle_muu()
+{
+    QCOMPARE(alvProsenttiPaivalle(10.0, QDate(2026, 1, 1)), 10.0);
+    QCOMPARE(alvProsenttiPaivalle(0.0, QDate(2026, 1, 1)), 0.0);
+    QCOMPARE(alvProsenttiPaivalle(25.5, QDate(2024, 8, 31)), 25.5);
 }
 
 QTEST_APPLESS_MAIN(EuroTest)

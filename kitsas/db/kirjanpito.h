@@ -35,6 +35,7 @@ class QTimer;
 
 #include "tilikausi.h"
 
+#include "alvpaiva.h"
 #include "asetusmodel.h"
 #include "tilikausimodel.h"
 #include "kohdennusmodel.h"
@@ -534,7 +535,5 @@ QIcon lippu(const QString& kielikoodi);
  * @return Käännetty teksti
  */
 QString tulkkaa(const QString& teksti, const QString& kieli = QString());
-int yleinenAlv(const QDate& pvm);
-int keskimainenAlv(const QDate& pvm);
 
 #endif // KIRJANPITO_H

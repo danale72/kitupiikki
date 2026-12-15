@@ -246,12 +246,7 @@ bool TositeRivit::setData(const QModelIndex& index, const QVariant& value, int r
                     int alvlaji = uusitili.alvlaji();
                     if (kp()->onkoAlvVelvollinen(paivamaara_.isValid() ? paivamaara_ : kp()->paivamaara()) && (alvlaji == AlvKoodi::EIALV || alvlaji == AlvKoodi::MYYNNIT_NETTO)) {
                         rivit_[r].setAlvKoodi(uusitili.alvlaji());
-                        const double prossa = uusitili.alvprosentti() == 24.00
-                            ? yleinenAlv(kp()->paivamaara()) / 100.0
-                            : uusitili.alvprosentti() == 14.00
-                            ? keskimainenAlv(kp()->paivamaara()) / 100.0
-                            : uusitili.alvprosentti();
-                        rivit_[r].setAlvProsentti(prossa);
+                        rivit_[r].setAlvProsentti(alvProsenttiPaivalle(uusitili.alvprosentti(), kp()->paivamaara()));
                     }
                 }
             } break;
@@ -348,9 +343,7 @@ void TositeRivit::lisaaRivi(const QDate& pvm)
         rivi.setAlvKoodi(alvlaji == AlvKoodi::EIALV || alvlaji == AlvKoodi::ALV0 || alvlaji == AlvKoodi::RAKENNUSPALVELU_MYYNTI || alvlaji == AlvKoodi::YHTEISOMYYNTI_PALVELUT || alvlaji == AlvKoodi::YHTEISOMYYNTI_TAVARAT
                 ? alvlaji
                 : AlvKoodi::MYYNNIT_NETTO);
-        const double prosentit = tili->alvprosentti() == 24 ? yleinenAlv(kp()->paivamaara()) / 100.0 : tili->alvprosentti() == 14.00 ? keskimainenAlv(kp()->paivamaara()) / 100.0
-                                                                                                                                     : tili->alvprosentti();
-        rivi.setAlvProsentti(prosentit);
+        rivi.setAlvProsentti(alvProsenttiPaivalle(tili->alvprosentti(), kp()->paivamaara()));
     }
 
     rivi.setMyyntiKpl(1.0);
@@ -393,9 +386,7 @@ void TositeRivit::lisaaTuote(const Tuote& tuote, const QString& lkm, const QStri
     const QDate alvPvm = pvm.isValid() ? pvm : kp()->paivamaara();
     if (kp()->onkoAlvVelvollinen(alvPvm)) {
         rivi.setAlvKoodi(tuote.alvkoodi());
-        const double prossa = tuote.alvprosentti() == 24.00 ? yleinenAlv(alvPvm) / 100.0 : tuote.alvprosentti() == 14.00 ? keskimainenAlv(alvPvm) / 100.0
-                                                                                                                         : tuote.alvprosentti();
-        rivi.setAlvProsentti(prossa);
+        rivi.setAlvProsentti(alvProsenttiPaivalle(tuote.alvprosentti(), alvPvm));
     }
 
     rivi.setTuoteKoodi(tuote.koodi());

@@ -421,9 +421,7 @@ void TuloMenoApuri::tiliMuuttui()
             ui->alvCombo->setCurrentIndex(ui->alvCombo->findData(verotyyppi, VerotyyppiModel::KoodiRooli));
             double pohjaAlv = tili.alvprosentti();
             // Automaattinen alv-muutos
-            double alv = pohjaAlv == 24.0 ? yleinenAlv(tosite()->pvm()) / 100.0 : pohjaAlv == 14.00 ? keskimainenAlv(tosite()->pvm()) / 100.0
-                                                                                                    : pohjaAlv;
-            setAlvProssa(alv);
+            setAlvProssa(alvProsenttiPaivalle(pohjaAlv, tosite()->pvm()));
         } else {
             ui->alvCombo->setCurrentIndex(ui->alvCombo->findData(AlvKoodi::EIALV, VerotyyppiModel::KoodiRooli));
         }

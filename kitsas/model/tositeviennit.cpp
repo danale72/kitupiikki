@@ -277,9 +277,7 @@ bool TositeViennit::setData(const QModelIndex& index, const QVariant& value, int
                     int alvkoodi = uusitili.arvo("alvlaji").toInt();
                     rivi.setAlvKoodi(alvkoodi);
                     const double alvProsentti = uusitili.alvprosentti();
-                    rivi.setAlvProsentti(
-                        alvProsentti == 24 ? yleinenAlv(rivi.pvm()) / 100.0 : alvProsentti == 14.00 ? keskimainenAlv(rivi.pvm()) / 100.0
-                                                                                                    : alvProsentti);
+                    rivi.setAlvProsentti(alvProsenttiPaivalle(alvProsentti, rivi.pvm()));
                     // Käännetyn verovelvollisuuden ostolle kirjataan vero ja vähennys
                     // aina, ellei käyttäjä ole erikseen poistanut niitä (AALV_EI)
                     if (onkoKaannettyOsto(alvkoodi) && rivi.data(TositeVienti::AALV).toString().isEmpty())
