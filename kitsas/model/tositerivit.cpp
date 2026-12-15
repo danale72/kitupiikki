@@ -244,9 +244,10 @@ bool TositeRivit::setData(const QModelIndex& index, const QVariant& value, int r
                 if (uusitili.onkoValidi()) {
                     rivit_[r].setTili(uusitili.numero());
                     int alvlaji = uusitili.alvlaji();
-                    if (kp()->onkoAlvVelvollinen(paivamaara_.isValid() ? paivamaara_ : kp()->paivamaara()) && (alvlaji == AlvKoodi::EIALV || alvlaji == AlvKoodi::MYYNNIT_NETTO)) {
+                    const QDate alvPvm = paivamaara_.isValid() ? paivamaara_ : kp()->paivamaara();
+                    if (kp()->onkoAlvVelvollinen(alvPvm) && (alvlaji == AlvKoodi::EIALV || alvlaji == AlvKoodi::MYYNNIT_NETTO)) {
                         rivit_[r].setAlvKoodi(uusitili.alvlaji());
-                        rivit_[r].setAlvProsentti(alvProsenttiPaivalle(uusitili.alvprosentti(), kp()->paivamaara()));
+                        rivit_[r].setAlvProsentti(alvProsenttiPaivalle(uusitili.alvprosentti(), alvPvm));
                     }
                 }
             } break;
@@ -343,7 +344,7 @@ void TositeRivit::lisaaRivi(const QDate& pvm)
         rivi.setAlvKoodi(alvlaji == AlvKoodi::EIALV || alvlaji == AlvKoodi::ALV0 || alvlaji == AlvKoodi::RAKENNUSPALVELU_MYYNTI || alvlaji == AlvKoodi::YHTEISOMYYNTI_PALVELUT || alvlaji == AlvKoodi::YHTEISOMYYNTI_TAVARAT
                 ? alvlaji
                 : AlvKoodi::MYYNNIT_NETTO);
-        rivi.setAlvProsentti(alvProsenttiPaivalle(tili->alvprosentti(), kp()->paivamaara()));
+        rivi.setAlvProsentti(alvProsenttiPaivalle(tili->alvprosentti(), pvm));
     }
 
     rivi.setMyyntiKpl(1.0);

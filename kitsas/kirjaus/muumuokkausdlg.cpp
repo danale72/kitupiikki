@@ -306,7 +306,7 @@ void MuuMuokkausDlg::tiliMuuttui()
     ui->reskontraGroup->setVisible(tili.onko(TiliLaji::TASE));
 
     if (!ladataan_) {
-        if (!kp()->onkoAlvVelvollinen(ui->pvmEdit->date())) {
+        if (kp()->onkoAlvVelvollinen(ui->pvmEdit->date())) {
             setAlvKoodi(tili.alvlaji());
             setAlvProssa(alvProsenttiPaivalle(tili.alvprosentti(), ui->pvmEdit->date()));
         } else {
