@@ -50,7 +50,7 @@ private:
 
     QVariantList lista_;
     int nykyinen_ = -1;
-    int tositteita_ = 0;
+    qsizetype tositteita_ = 0;
 };
 
 #endif // UUSIMAKSUMUISTUTUSDIALOGI_H

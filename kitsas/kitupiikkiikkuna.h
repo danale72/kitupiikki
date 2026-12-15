@@ -22,6 +22,7 @@
 #include <QMap>
 #include <QVector>
 #include <QStack>
+#include <array>
 
 class QStackedWidget;
 class QAction;
@@ -137,8 +138,8 @@ protected:
     QToolBar* toolbar;
     QActionGroup* aktioryhma;
 
-    QAction* sivuaktiot[SIVUT_LOPPU];
-    KitupiikkiSivu* sivut[SIVUT_LOPPU];
+    std::array<QAction*, SIVUT_LOPPU> sivuaktiot {};
+    std::array<KitupiikkiSivu*, SIVUT_LOPPU> sivut {};
 
     QDockWidget* harjoitusDock;
     QDockWidget* inboxDock;

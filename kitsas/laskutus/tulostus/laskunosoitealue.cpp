@@ -58,8 +58,8 @@ void LaskunOsoiteAlue::lataa(const Tosite& tosite, bool tulostaFinland)
                                    : QString();
 
     if (kumppani.value("osoite").toString().isEmpty()) {
-        const Lasku& lasku = tosite.constLasku();
-        vastaanottaja_ = lasku.osoite().isEmpty() ? kumppani.value("nimi").toString() : lasku.osoite();
+        const Lasku& osoiteLasku = tosite.constLasku();
+        vastaanottaja_ = osoiteLasku.osoite().isEmpty() ? kumppani.value("nimi").toString() : osoiteLasku.osoite();
     } else {
         vastaanottaja_ = MaaModel::instanssi()->muotoiltuOsoite(kumppani);
     }

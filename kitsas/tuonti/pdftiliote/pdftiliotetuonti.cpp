@@ -196,11 +196,11 @@ void PdfTilioteTuonti::kasitteleTaulukkoRivi(PdfRivi* rivi)
 
             if (alkuTyyppi != loppuTyyppi && alkuTyyppi != TilioteOtsake::OHITA) {
                 if (alkuTyyppi == TilioteOtsake::EURO) {
-                    int indeksi = teksti.indexOf(aakkosRe__);
+                    auto indeksi = teksti.indexOf(aakkosRe__);
                     nykyinen_.kasittele(teksti.left(indeksi), alkuTyyppi, rivilla_, loppupvm_);
                     nykyinen_.kasittele(teksti.mid(indeksi), loppuTyyppi, rivilla_, loppupvm_);
                 } else {
-                    int indeksi = teksti.indexOf(" ");
+                    auto indeksi = teksti.indexOf(" ");
                     nykyinen_.kasittele(teksti.left(indeksi), alkuTyyppi, rivilla_, loppupvm_);
                     nykyinen_.kasittele(teksti.mid(indeksi + 1), loppuTyyppi, rivilla_, loppupvm_);
                 }

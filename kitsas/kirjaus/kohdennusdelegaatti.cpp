@@ -54,10 +54,10 @@ void KohdennusDelegaatti::setEditorData(QWidget* editor, const QModelIndex& inde
     cbox->valitseKohdennus(index.data(Qt::EditRole).toInt());
 }
 
-void KohdennusDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
+void KohdennusDelegaatti::setModelData(QWidget* editor, QAbstractItemModel* itemModel, const QModelIndex& index) const
 {
     KohdennusCombo* cbox = qobject_cast<KohdennusCombo*>(editor);
-    model->setData(index, cbox->kohdennus(), Qt::EditRole);
+    itemModel->setData(index, cbox->kohdennus(), Qt::EditRole);
 }
 
 void KohdennusDelegaatti::asetaKohdennusPaiva(const QDate& paiva)

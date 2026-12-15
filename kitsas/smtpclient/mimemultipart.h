@@ -39,7 +39,7 @@ public:
     /* [0] --- */
 
     /* [1] Constructors and Destructors */
-    MimeMultiPart(const MultiPartType type = Related);
+    MimeMultiPart(const MultiPartType partType = Related);
 
     ~MimeMultiPart() override;
 
@@ -47,7 +47,7 @@ public:
 
     /* [2] Getters and Setters */
 
-    void setMimeType(const MultiPartType type);
+    void setMimeType(const MultiPartType partType);
     MultiPartType getMimeType() const;
 
     const QList<MimePart*>& getParts() const;

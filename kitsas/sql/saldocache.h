@@ -29,7 +29,7 @@ public:
     bool hae(const QString& avain, QVariant* tulos) const;
     void tallenna(const QString& avain, const QVariant& tulos);
     void tyhjenna();
-    int koko() const { return valimuisti_.size(); }
+    auto koko() const { return valimuisti_.size(); }
 
     static QString avain(const QString& polku, const QString& kysely);
 

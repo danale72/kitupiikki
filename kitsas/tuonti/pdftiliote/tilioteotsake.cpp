@@ -87,7 +87,7 @@ bool TilioteOtsake::tarkastaRivi(PdfRivi* rivi)
     return false;
 }
 
-int TilioteOtsake::sarakkeita() const
+qsizetype TilioteOtsake::sarakkeita() const
 {
     return sarakkeet_.count();
 }
@@ -97,9 +97,9 @@ TilioteOtsake::Sarake TilioteOtsake::sarake(int indeksi) const
     return sarakkeet_.value(indeksi);
 }
 
-int TilioteOtsake::indeksiSijainnilla(int sijainti)
+qsizetype TilioteOtsake::indeksiSijainnilla(int sijainti)
 {
-    for (int i = sarakkeet_.count() - 1; i >= 0; i--) {
+    for (auto i = sarakkeet_.count() - 1; i >= 0; i--) {
         const Sarake& sarake = sarakkeet_.at(i);
         if (sijainti + 2 >= sarake.alku()) {
 
@@ -115,7 +115,7 @@ int TilioteOtsake::indeksiSijainnilla(int sijainti)
 
 TilioteOtsake::Tyyppi TilioteOtsake::tyyppi(int paikka)
 {
-    for (int i = sarakkeet_.count() - 1; i >= 0; i--) {
+    for (auto i = sarakkeet_.count() - 1; i >= 0; i--) {
         const Sarake& sarake = sarakkeet_.at(i);
         if (paikka > sarake.alku()) {
             return sarake.tyyppi();

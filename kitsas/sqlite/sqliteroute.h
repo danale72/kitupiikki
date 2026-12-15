@@ -55,7 +55,7 @@ protected:
     static QString mapToJson(const QVariantMap& map);
 
     /** "?,?,?" n kappaleelle; tyhjä jos maara < 1 */
-    static QString kysymysmerkkiLista(int maara);
+    static QString kysymysmerkkiLista(qsizetype maara);
     static void sidoArvot(QSqlQuery& kysely, const QList<int>& arvot);
     static void sidoArvot(QSqlQuery& kysely, const QSet<int>& arvot);
     static QList<int> idLista(const QSet<int>& arvot);

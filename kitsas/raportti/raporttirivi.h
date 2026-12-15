@@ -115,7 +115,7 @@ public:
      * @brief Sarakkeiden lukumäärä
      * @return
      */
-    int sarakkeita() const { return sarakkeet_.count(); }
+    auto sarakkeita() const { return sarakkeet_.count(); }
 
     /**
      * @brief Tulostettava teksti
@@ -143,7 +143,7 @@ public:
      * @param sarake
      * @return
      */
-    int leveysSaraketta(int sarake) { return sarakkeet_[sarake].leveysSaraketta; }
+    auto leveysSaraketta(int sarake) { return sarakkeet_[sarake].leveysSaraketta; }
 
     /**
      * @brief Onko sarake tasattu oikealle

@@ -119,6 +119,7 @@ QString MaksutModel::tilaTeksti(const MaksatusItem::MaksatusTila tila)
     case MaksatusItem::MaksatusTila::UNKNOWN:
         return QString();
     }
+    return QString();
 }
 
 QIcon MaksutModel::tilaIcon(const MaksatusItem::MaksatusTila tila)
@@ -141,6 +142,7 @@ QIcon MaksutModel::tilaIcon(const MaksatusItem::MaksatusTila tila)
     case MaksatusItem::MaksatusTila::UNKNOWN:
         return QIcon(":/pic/tyhja.png");
     }
+    return QIcon(":/pic/tyhja.png");
 }
 
 QIcon MaksutModel::evaluationIcon(const MaksatusItem::IbanEvaluation evaluation)
@@ -153,6 +155,7 @@ QIcon MaksutModel::evaluationIcon(const MaksatusItem::IbanEvaluation evaluation)
     case MaksatusItem::IbanEvaluation::ADDED:
         return QIcon(":/pic/lisaa.png");
     }
+    return QIcon();
 }
 
 void MaksutModel::loadReady(const QVariant* reply)

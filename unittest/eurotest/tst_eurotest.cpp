@@ -191,4 +191,6 @@ void EuroTest::euro_eq_euro()
 
 QTEST_APPLESS_MAIN(EuroTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_eurotest.moc"
+#include "clang_moc_diag_pop.h"

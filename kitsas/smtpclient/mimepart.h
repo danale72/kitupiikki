@@ -46,7 +46,7 @@ public:
 
     /* [2] Getters and Setters */
 
-    void setContent(const QByteArray& content);
+    void setContent(const QByteArray& contentValue);
     QByteArray getContent() const;
 
     void setHeader(const QString& headerLines);
@@ -54,13 +54,13 @@ public:
 
     void addHeaderLine(const QString& line);
 
-    void setContentId(const QString& cId);
+    void setContentId(const QString& contentId);
     QString getContentId() const;
 
-    void setContentName(const QString& cName);
+    void setContentName(const QString& contentName);
     QString getContentName() const;
 
-    void setContentType(const QString& cType);
+    void setContentType(const QString& contentType);
     QString getContentType() const;
 
     void setCharset(const QString& charset);
@@ -102,7 +102,7 @@ protected:
     /* [4] --- */
 
     virtual void writeContent(QIODevice& device) const;
-    void writeContent(QIODevice& device, const QByteArray& content) const;
+    void writeContent(QIODevice& device, const QByteArray& contentValue) const;
 };
 
 #endif // MIMEPART_H

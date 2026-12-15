@@ -115,7 +115,7 @@ void RaportinKirjoittaja::lisaaSivunvaihto()
 bool RaportinKirjoittaja::mahtuukoSivulle(QPainter* painter, int sivunLeveys) const
 {
 
-    int leveys = painter->fontMetrics().horizontalAdvance("X") * sarakkeet_.count();
+    auto leveys = painter->fontMetrics().horizontalAdvance("X") * sarakkeet_.count();
 
     for (int i = 0; i < sarakkeet_.count(); i++) {
 
@@ -233,7 +233,7 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
 
             // ysind (Yhdistettyjen Sarakkeiden Indeksi) kelaa ne sarakkeet läpi,
             // jotka tällä riville yhdistetty toisiinsa
-            for (int ysind = 0; ysind < rivi.leveysSaraketta(i); ysind++) {
+            for (auto ysind = 0; ysind < rivi.leveysSaraketta(i); ysind++) {
                 sarakeleveys += leveydet.value(sarake);
                 sarake++;
                 if (ysind)
@@ -303,7 +303,7 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
                     }
                     int sarakeleveys = 0;
 
-                    for (int ysind = 0; ysind < otsikkorivi.leveysSaraketta(i); ysind++) {
+                    for (auto ysind = 0; ysind < otsikkorivi.leveysSaraketta(i); ysind++) {
                         sarakeleveys += leveydet[sarake];
                         sarake++;
                         if (ysind)
@@ -396,7 +396,7 @@ QString RaportinKirjoittaja::html(bool linkit) const
             continue;
 
         txt.append("<tr>");
-        int sarakkeessa = 0;
+        auto sarakkeessa = 0;
         for (int i = 0; i < otsikkorivi.sarakkeita(); i++) {
             if (sarakkeet_.value(sarakkeessa).sarakkeenKaytto & RaporttiRivi::HTML) {
                 txt.append(QString("<th colspan=%1>").arg(otsikkorivi.leveysSaraketta(i)));
@@ -428,14 +428,14 @@ QString RaportinKirjoittaja::html(bool linkit) const
         if (!rivi.sarakkeita())
             txt.append("<td>&nbsp;</td>"); // Tyhjätkin rivit näkyviin!
 
-        int sarakkeessa = 0;
+        auto sarakkeessa = 0;
         for (int i = 0; i < rivi.sarakkeita(); i++) {
             if (sarakkeet_.value(sarakkeessa).sarakkeenKaytto & RaporttiRivi::HTML) {
 
                 // Vähentää colspanista näkymättömät sarakkeet
-                int leveysSaraketta = rivi.leveysSaraketta(i);
+                auto leveysSaraketta = rivi.leveysSaraketta(i);
 
-                for (int li = sarakkeessa; li < sarakkeessa + rivi.leveysSaraketta(i); li++) {
+                for (auto li = sarakkeessa; li < sarakkeessa + rivi.leveysSaraketta(i); li++) {
                     if (!(sarakkeet_.value(li).sarakkeenKaytto & RaporttiRivi::HTML)) {
                         leveysSaraketta--;
                     }

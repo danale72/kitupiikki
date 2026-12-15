@@ -25,7 +25,7 @@ public:
 
     PdfPala* etsiPala(const QString& teksti, const QRect& alue);
 
-    int riveja() const;
+    qsizetype riveja() const;
     PdfRivi* rivi(int rivi);
 
 private:

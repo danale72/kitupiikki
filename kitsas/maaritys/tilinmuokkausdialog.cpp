@@ -67,7 +67,7 @@ TilinMuokkausDialog::TilinMuokkausDialog(QWidget* parent, int indeksi, Tila tila
     connect(ui->ibanLine, SIGNAL(textEdited(QString)), this, SLOT(ibanCheck()));
     connect(ui->numeroEdit, &QLineEdit::textEdited, this, &TilinMuokkausDialog::numeroCheck);
     connect(ui->vastaCombo, &TiliCombo::tiliValittu, this, [this](int tili) { ui->vastaCheck->setChecked(tili); });
-    connect(ui->vastaCheck, &QCheckBox::clicked, this, [this](bool tila) { if(!tila) ui->vastaCombo->setCurrentIndex(-1); });
+    connect(ui->vastaCheck, &QCheckBox::clicked, this, [this](bool checked) { if (!checked) ui->vastaCombo->setCurrentIndex(-1); });
 
     connect(ui->buttonBox, &QDialogButtonBox::helpRequested, [] { kp()->ohje("asetukset/tililuettelo"); });
 

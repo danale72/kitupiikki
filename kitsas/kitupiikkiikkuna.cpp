@@ -200,7 +200,7 @@ void KitupiikkiIkkuna::valitseSivu(int mikasivu, bool paluu, bool siirry)
     if (nykysivu && !nykysivu->poistuSivulta(mikasivu)) {
         // Sivulta ei saa poistua!
         // Palautetaan valinta nykyiselle sivulle
-        sivuaktiot[edellisetIndeksit.isEmpty() ? pino->currentIndex() : edellisetIndeksit.top()]->setChecked(true);
+        sivuaktiot.at(edellisetIndeksit.isEmpty() ? pino->currentIndex() : edellisetIndeksit.top())->setChecked(true);
         return;
     }
 
@@ -209,8 +209,8 @@ void KitupiikkiIkkuna::valitseSivu(int mikasivu, bool paluu, bool siirry)
     else if (!edellisetIndeksit.isEmpty())
         edellisetIndeksit.pop();
 
-    nykysivu = sivut[mikasivu]; // TODO! TILAPÄINEN TESTI
-    sivuaktiot[mikasivu]->setChecked(true);
+    nykysivu = sivut.at(mikasivu); // TODO! TILAPÄINEN TESTI
+    sivuaktiot.at(mikasivu)->setChecked(true);
 
     // Sivu esille
     pino->setCurrentWidget(nykysivu);
@@ -233,36 +233,36 @@ void KitupiikkiIkkuna::paivitaAktiivisuudet()
         harjoitusDock->setVisible(Kirjanpito::db()->onkoHarjoitus());
 
         for (int i = KIRJAUSSIVU; i < SIVUT_LOPPU; i++)
-            sivuaktiot[i]->setEnabled(true);
+            sivuaktiot.at(i)->setEnabled(true);
 
-        sivuaktiot[KIRJAUSSIVU]->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_LUONNOS | YhteysModel::TOSITE_MUOKKAUS | YhteysModel::KIERTO_LISAAMINEN));
-        sivuaktiot[SELAUSSIVU]->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS));
-        sivuaktiot[LASKUTUSSIVU]->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_SELAUS));
-        sivuaktiot[TULOSTESIVU]->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::RAPORTIT));
-        sivuaktiot[ARKISTOSIVU]->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TILINPAATOS | YhteysModel::BUDJETTI));
-        sivuaktiot[ALVSIVU]->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::ALV_ILMOITUS));
-        sivuaktiot[KIERTOSIVU]->setVisible(kp()->yhteysModel()->onkoOikeutta(YhteysModel::KIERTO_LISAAMINEN | YhteysModel::KIERTO_SELAAMINEN | YhteysModel::KIERTO_HYVAKSYMINEN | YhteysModel::KIERTO_TARKASTAMINEN));
-        sivuaktiot[LISAOSASIVU]->setVisible(kp()->yhteysModel()->onkoOikeutta(YhteysModel::LISAOSA_KAYTTO));
-        sivuaktiot[ALVSIVU]->setVisible(kp()->asetukset()->onko("AlvVelvollinen"));
+        sivuaktiot.at(KIRJAUSSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_LUONNOS | YhteysModel::TOSITE_MUOKKAUS | YhteysModel::KIERTO_LISAAMINEN));
+        sivuaktiot.at(SELAUSSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS));
+        sivuaktiot.at(LASKUTUSSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::LASKU_SELAUS));
+        sivuaktiot.at(TULOSTESIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::RAPORTIT));
+        sivuaktiot.at(ARKISTOSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TILINPAATOS | YhteysModel::BUDJETTI));
+        sivuaktiot.at(ALVSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::ALV_ILMOITUS));
+        sivuaktiot.at(KIERTOSIVU)->setVisible(kp()->yhteysModel()->onkoOikeutta(YhteysModel::KIERTO_LISAAMINEN | YhteysModel::KIERTO_SELAAMINEN | YhteysModel::KIERTO_HYVAKSYMINEN | YhteysModel::KIERTO_TARKASTAMINEN));
+        sivuaktiot.at(LISAOSASIVU)->setVisible(kp()->yhteysModel()->onkoOikeutta(YhteysModel::LISAOSA_KAYTTO));
+        sivuaktiot.at(ALVSIVU)->setVisible(kp()->asetukset()->onko("AlvVelvollinen"));
         // Vero-asiointi tallentaa sanomat tositteina, joten se on käytössä vain paikallisissa kirjanpidoissa
         const bool paikallinen = qobject_cast<SqlModel*>(kp()->yhteysModel()) != nullptr;
-        sivuaktiot[VEROSIVU]->setVisible(paikallinen);
-        sivuaktiot[VEROSIVU]->setEnabled(paikallinen && kp()->yhteysModel()->onkoOikeutta(YhteysModel::ALV_ILMOITUS | YhteysModel::TOSITE_MUOKKAUS));
+        sivuaktiot.at(VEROSIVU)->setVisible(paikallinen);
+        sivuaktiot.at(VEROSIVU)->setEnabled(paikallinen && kp()->yhteysModel()->onkoOikeutta(YhteysModel::ALV_ILMOITUS | YhteysModel::TOSITE_MUOKKAUS));
 
     } else {
         for (int i = KIRJAUSSIVU; i < MAARITYSSIVU; i++)
-            sivuaktiot[i]->setEnabled(false);
+            sivuaktiot.at(i)->setEnabled(false);
         setWindowTitle(tr("Kitsas %1").arg(qApp->applicationVersion()));
-        sivuaktiot[LISAOSASIVU]->setVisible(false);
-        sivuaktiot[VEROSIVU]->setVisible(false);
+        sivuaktiot.at(LISAOSASIVU)->setVisible(false);
+        sivuaktiot.at(VEROSIVU)->setVisible(false);
     }
 
     if (kp()->pilvi()->kayttajaPilvessa()) {
-        sivuaktiot[HUBTOIMISTOSIVU]->setVisible(!kp()->pilvi()->service("admin").isEmpty());
-        sivuaktiot[MAJAVASIVU]->setVisible(!kp()->pilvi()->service("majava").isEmpty());
+        sivuaktiot.at(HUBTOIMISTOSIVU)->setVisible(!kp()->pilvi()->service("admin").isEmpty());
+        sivuaktiot.at(MAJAVASIVU)->setVisible(!kp()->pilvi()->service("majava").isEmpty());
     } else {
         for (int i = LISAOSASIVU; i <= MAJAVASIVU; i++)
-            sivuaktiot[i]->setVisible(false);
+            sivuaktiot.at(i)->setVisible(false);
     }
 
     edellisetIndeksit.clear(); // Tyhjennetään "selaushistoria"
@@ -397,9 +397,9 @@ void KitupiikkiIkkuna::paivitaPossu()
 {
     // Possulla on tonttulakki tuomaanpäivästä loppiaiseen ;)
     if ((QDate::currentDate().month() == 12 && QDate::currentDate().day() >= 21) || (QDate::currentDate().month() == 1 && QDate::currentDate().day() <= 6)) {
-        sivuaktiot[ALOITUSSIVU]->setIcon(QIcon(kp()->pilvi()->kayttaja().moodi() == PilviKayttaja::PRO ? ":/pic/joulupro64.png" : ":/pic/Joulupossu.png"));
+        sivuaktiot.at(ALOITUSSIVU)->setIcon(QIcon(kp()->pilvi()->kayttaja().moodi() == PilviKayttaja::PRO ? ":/pic/joulupro64.png" : ":/pic/Joulupossu.png"));
     } else {
-        sivuaktiot[ALOITUSSIVU]->setIcon(QIcon(kp()->pilvi()->kayttaja().moodi() == PilviKayttaja::PRO ? ":/pic/propossu-64.png" : ":/pic/Possu64.png"));
+        sivuaktiot.at(ALOITUSSIVU)->setIcon(QIcon(kp()->pilvi()->kayttaja().moodi() == PilviKayttaja::PRO ? ":/pic/propossu-64.png" : ":/pic/Possu64.png"));
     }
 }
 
@@ -420,13 +420,13 @@ bool KitupiikkiIkkuna::eventFilter(QObject* watched, QEvent* event)
     if (watched == toolbar && event->type() == QEvent::MouseButtonPress) {
         QMouseEvent* mouse = static_cast<QMouseEvent*>(event);
         if (mouse->button() == Qt::RightButton
-            && (toolbar->actionAt(mouse->pos()) == sivuaktiot[KIRJAUSSIVU] || toolbar->actionAt(mouse->pos()) == sivuaktiot[SELAUSSIVU] || toolbar->actionAt(mouse->pos()) == sivuaktiot[LASKUTUSSIVU])) {
+            && (toolbar->actionAt(mouse->pos()) == sivuaktiot.at(KIRJAUSSIVU) || toolbar->actionAt(mouse->pos()) == sivuaktiot.at(SELAUSSIVU) || toolbar->actionAt(mouse->pos()) == sivuaktiot.at(LASKUTUSSIVU))) {
             QMenu valikko;
-            if (toolbar->actionAt(mouse->pos()) == sivuaktiot[KIRJAUSSIVU])
+            if (toolbar->actionAt(mouse->pos()) == sivuaktiot.at(KIRJAUSSIVU))
                 valikko.addAction(uusiKirjausAktio);
-            else if (toolbar->actionAt(mouse->pos()) == sivuaktiot[SELAUSSIVU])
+            else if (toolbar->actionAt(mouse->pos()) == sivuaktiot.at(SELAUSSIVU))
                 valikko.addAction(uusiSelausAktio);
-            else if (toolbar->actionAt(mouse->pos()) == sivuaktiot[LASKUTUSSIVU])
+            else if (toolbar->actionAt(mouse->pos()) == sivuaktiot.at(LASKUTUSSIVU))
                 valikko.addAction(uusiLaskuAktio);
 
             valikko.exec(QCursor::pos());
@@ -471,8 +471,8 @@ QAction* KitupiikkiIkkuna::lisaaSivu(const QString& nimi, const QString& kuva, c
     uusi->setData(sivutunnus);
     toolbar->addAction(uusi);
 
-    sivuaktiot[sivutunnus] = uusi;
-    sivut[sivutunnus] = sivu;
+    sivuaktiot.at(sivutunnus) = uusi;
+    sivut.at(sivutunnus) = sivu;
 
     pino->addWidget(sivu);
 

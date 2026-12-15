@@ -345,4 +345,6 @@ void VakausTesti::kirjaus_apurinVaihtoEiKaadu()
 
 QTEST_APPLESS_MAIN(VakausTesti)
 
+#include "clang_moc_diag_push.h"
 #include "tst_vakaustesti.moc"
+#include "clang_moc_diag_pop.h"

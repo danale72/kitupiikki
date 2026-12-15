@@ -46,7 +46,7 @@ public:
      */
     void tositeTallennettu(const QVariantMap& tosite);
     void tyhjennaTositteet();
-    int tositteitaValimuistissa() const { return tositteet_.count(); }
+    auto tositteitaValimuistissa() const { return tositteet_.count(); }
 
     void tyhjenna();
     void lisaaTallennettu(int liiteId, CacheLiite* liite);

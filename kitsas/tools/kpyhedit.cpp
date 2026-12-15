@@ -29,13 +29,13 @@ double KpYhEdit::value() const
 
 void KpYhEdit::setText(const QString& nt)
 {
-    int pilkunpaikka = nt.indexOf(',');
+    auto pilkunpaikka = nt.indexOf(',');
     if (pilkunpaikka == -1)
         pilkunpaikka = nt.indexOf('.');
     if (pilkunpaikka == -1)
         pilkunpaikka = nt.lastIndexOf(QRegularExpression("\\d")) + 1;
     int kursorinpaikka = cursorPosition();
-    int suhteellinen = pilkunpaikka - kursorinpaikka;
+    auto suhteellinen = pilkunpaikka - kursorinpaikka;
     int oikaistaanvalit = 0;
     for (int i = kursorinpaikka; i < pilkunpaikka; i++)
         if (nt.at(i).isSpace())
@@ -55,7 +55,7 @@ void KpYhEdit::setText(const QString& nt)
     else
         QLineEdit::setText(QString("%L1 €").arg(arvo, 0, 'f', desimaalit_));
 
-    int uusipilkunpaikka = text().indexOf(',');
+    auto uusipilkunpaikka = text().indexOf(',');
     if (uusipilkunpaikka == -1)
         uusipilkunpaikka = text().lastIndexOf(QRegularExpression("\\d")) + 1;
 
@@ -64,7 +64,7 @@ void KpYhEdit::setText(const QString& nt)
         setCursorPosition(pilkunpaikka - suhteellinen);
     else {
 
-        int uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
+        auto uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
         setCursorPosition(uusipaikka);
     }
 }

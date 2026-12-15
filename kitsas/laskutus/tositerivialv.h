@@ -67,7 +67,7 @@ protected:
 
     private:
         int verokoodi_;
-        int veroProsentinSadasosat_;
+        qint64 veroProsentinSadasosat_;
 
         Euro netto_;
         Euro vero_;

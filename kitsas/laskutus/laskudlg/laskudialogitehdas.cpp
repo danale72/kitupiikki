@@ -185,8 +185,8 @@ void LaskuDialogiTehdas::ladattuKopioitavaksi()
     tosite->loki()->lataa(QVariant()); // Tyhjennetään myös loki
 
     QDate jaksopaiva = tosite->lasku().jaksopvm();
-    int jaksonpituus = jaksopaiva.isValid() ? tosite->laskupvm().daysTo(jaksopaiva) : 0;
-    int maksuaika = tosite->lasku().laskunpaiva().daysTo(tosite->lasku().erapvm());
+    qint64 jaksonpituus = jaksopaiva.isValid() ? tosite->laskupvm().daysTo(jaksopaiva) : 0;
+    qint64 maksuaika = tosite->lasku().laskunpaiva().daysTo(tosite->lasku().erapvm());
 
     tosite->asetaLaskupvm(paivamaara());
     tosite->asetaErapvm(paivamaara().addDays(maksuaika));

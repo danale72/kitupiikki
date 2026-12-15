@@ -26,13 +26,13 @@
 
 #include "model/euro.h"
 
-QString SQLiteRoute::kysymysmerkkiLista(int maara)
+QString SQLiteRoute::kysymysmerkkiLista(qsizetype maara)
 {
     if (maara < 1)
         return QString();
     QStringList paikat;
     paikat.reserve(maara);
-    for (int i = 0; i < maara; ++i)
+    for (auto i = maara - maara; i < maara; ++i)
         paikat << QStringLiteral("?");
     return paikat.join(QLatin1Char(','));
 }
@@ -172,7 +172,7 @@ QVariantList SQLiteRoute::resultList(QSqlQuery& kysely)
         const QString kenttanimi = tietue.fieldName(i);
         Sarake& sarake = sarakkeet[i];
         // Jos kenttänimi esim. era_id, tulee era.id
-        const int viivanpaikka = kenttanimi.indexOf(QChar('_'));
+        const auto viivanpaikka = kenttanimi.indexOf(QChar('_'));
         if (viivanpaikka >= 0) {
             sarake.laji = Ryhma;
             sarake.nimi = kenttanimi.left(viivanpaikka);

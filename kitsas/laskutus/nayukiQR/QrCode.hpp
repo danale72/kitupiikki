@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -133,7 +134,7 @@ private:
      * To go one level up, see the encodeSegments() function.
      */
 public:
-    QrCode(int ver, Ecc ecl, const std::vector<std::uint8_t>& dataCodewords, int mask);
+    QrCode(int ver, Ecc ecl, const std::vector<std::uint8_t>& dataCodewords, int maskId);
 
     /*---- Public instance methods ----*/
 
@@ -173,7 +174,7 @@ private:
     // Draws two copies of the format bits (with its own error correction code)
     // based on the given mask and this object's error correction level field.
 private:
-    void drawFormatBits(int mask);
+    void drawFormatBits(int maskValue);
 
     // Draws two copies of the version bits (with its own error correction code),
     // based on this object's version field (which only has an effect for 7 <= version <= 40).
@@ -214,13 +215,13 @@ private:
     // This means it is possible to apply a mask, undo it, and try another mask. Note that a final
     // well-formed QR Code symbol needs exactly one mask applied (not zero, not two, etc.).
 private:
-    void applyMask(int mask);
+    void applyMask(int maskValue);
 
     // A messy helper function for the constructors. This QR Code must be in an unmasked state when this
     // method is called. The given argument is the requested mask, which is -1 for auto or 0 to 7 for fixed.
     // This method applies and returns the actual mask chosen, from 0 to 7.
 private:
-    int handleConstructorMasking(int mask);
+    int handleConstructorMasking(int maskValue);
 
     // Calculates and returns the penalty score based on state of this QR Code's current modules.
     // This is used by the automatic mask choice algorithm to find the mask pattern that yields the lowest score.
@@ -263,10 +264,10 @@ private:
     static const int PENALTY_N4;
 
 private:
-    static const std::int8_t ECC_CODEWORDS_PER_BLOCK[4][41];
+    static const std::array<std::array<std::int8_t, 41>, 4> ECC_CODEWORDS_PER_BLOCK;
 
 private:
-    static const std::int8_t NUM_ERROR_CORRECTION_BLOCKS[4][41];
+    static const std::array<std::array<std::int8_t, 41>, 4> NUM_ERROR_CORRECTION_BLOCKS;
 
     /*---- Private helper class ----*/
 

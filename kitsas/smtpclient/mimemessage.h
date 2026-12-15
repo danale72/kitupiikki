@@ -45,13 +45,13 @@ public:
 
     /* [2] Getters and Setters */
 
-    void setSender(const EmailAddress& sndr);
+    void setSender(const EmailAddress& newSender);
     void addRecipient(const EmailAddress& rcpt, RecipientType type = To);
     void addTo(const EmailAddress& rcpt);
     void addCc(const EmailAddress& rcpt);
     void addBcc(const EmailAddress& rcpt);
     void addCustomHeader(const QString& hdr);
-    void setSubject(const QString& subject);
+    void setSubject(const QString& subjectValue);
     void addPart(MimePart* part);
 
     void setHeaderEncoding(MimePart::Encoding);
@@ -63,7 +63,7 @@ public:
     const QList<MimePart*>& getParts() const;
 
     MimePart& getContent();
-    void setContent(MimePart* content);
+    void setContent(MimePart* contentPart);
     /* [2] --- */
 
     /* [3] Public methods */

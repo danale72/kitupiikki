@@ -22,7 +22,7 @@
  */
 
 #include <climits>
-#include <cstring>
+#include <string_view>
 #include <utility>
 #include "QrSegment.hpp"
 
@@ -31,12 +31,10 @@ using std::vector;
 
 namespace qrcodegen {
 
-QrSegment::Mode::Mode(int mode, int cc0, int cc1, int cc2)
-    : modeBits(mode)
+QrSegment::Mode::Mode(int modeVal, int cc0, int cc1, int cc2)
+    : modeBits(modeVal)
+    , numBitsCharCount { cc0, cc1, cc2 }
 {
-    numBitsCharCount[0] = cc0;
-    numBitsCharCount[1] = cc1;
-    numBitsCharCount[2] = cc2;
 }
 
 int QrSegment::Mode::getModeBits() const
@@ -47,11 +45,11 @@ int QrSegment::Mode::getModeBits() const
 int QrSegment::Mode::numCharCountBits(int ver) const
 {
     if (1 <= ver && ver <= 9)
-        return numBitsCharCount[0];
+        return numBitsCharCount.at(0);
     else if (10 <= ver && ver <= 26)
-        return numBitsCharCount[1];
+        return numBitsCharCount.at(1);
     else if (27 <= ver && ver <= 40)
-        return numBitsCharCount[2];
+        return numBitsCharCount.at(2);
     else
         throw "Version number out of range";
 }
@@ -74,12 +72,11 @@ QrSegment QrSegment::makeBytes(const vector<uint8_t>& data)
 
 QrSegment QrSegment::makeNumeric(const char* digits)
 {
+    const std::string_view sv(digits);
     BitBuffer bb;
     int accumData = 0;
     int accumCount = 0;
-    int charCount = 0;
-    for (; *digits != '\0'; digits++, charCount++) {
-        char c = *digits;
+    for (char c : sv) {
         if (c < '0' || c > '9')
             throw "String contains non-numeric characters";
         accumData = accumData * 10 + (c - '0');
@@ -92,20 +89,21 @@ QrSegment QrSegment::makeNumeric(const char* digits)
     }
     if (accumCount > 0) // 1 or 2 digits remaining
         bb.appendBits(accumData, accumCount * 3 + 1);
-    return QrSegment(Mode::NUMERIC, charCount, std::move(bb));
+    return QrSegment(Mode::NUMERIC, static_cast<int>(sv.size()), std::move(bb));
 }
 
 QrSegment QrSegment::makeAlphanumeric(const char* text)
 {
+    const std::string_view sv(text);
+    const std::string_view charset(ALPHANUMERIC_CHARSET);
     BitBuffer bb;
     int accumData = 0;
     int accumCount = 0;
-    int charCount = 0;
-    for (; *text != '\0'; text++, charCount++) {
-        const char* temp = std::strchr(ALPHANUMERIC_CHARSET, *text);
-        if (temp == nullptr)
+    for (char c : sv) {
+        const auto pos = charset.find(c);
+        if (pos == std::string_view::npos)
             throw "String contains unencodable characters in alphanumeric mode";
-        accumData = static_cast<int>(accumData * 45 + (temp - ALPHANUMERIC_CHARSET));
+        accumData = static_cast<int>(accumData * 45 + pos);
         accumCount++;
         if (accumCount == 2) {
             bb.appendBits(accumData, 11);
@@ -115,14 +113,15 @@ QrSegment QrSegment::makeAlphanumeric(const char* text)
     }
     if (accumCount > 0) // 1 character remaining
         bb.appendBits(accumData, 6);
-    return QrSegment(Mode::ALPHANUMERIC, charCount, std::move(bb));
+    return QrSegment(Mode::ALPHANUMERIC, static_cast<int>(sv.size()), std::move(bb));
 }
 
 vector<QrSegment> QrSegment::makeSegments(const char* text)
 {
     // Select the most efficient segment encoding automatically
     vector<QrSegment> result;
-    if (*text == '\0')
+    const std::string_view sv(text);
+    if (sv.empty())
         ; // Leave result empty
     else if (isNumeric(text))
         result.push_back(makeNumeric(text));
@@ -130,8 +129,9 @@ vector<QrSegment> QrSegment::makeSegments(const char* text)
         result.push_back(makeAlphanumeric(text));
     else {
         vector<uint8_t> bytes;
-        for (; *text != '\0'; text++)
-            bytes.push_back(static_cast<uint8_t>(*text));
+        bytes.reserve(sv.size());
+        for (char c : sv)
+            bytes.push_back(static_cast<uint8_t>(c));
         result.push_back(makeBytes(bytes));
     }
     return result;
@@ -177,8 +177,9 @@ int QrSegment::getTotalBits(const vector<QrSegment>& segs, int version)
 
 bool QrSegment::isAlphanumeric(const char* text)
 {
-    for (; *text != '\0'; text++) {
-        if (std::strchr(ALPHANUMERIC_CHARSET, *text) == nullptr)
+    const std::string_view charset(ALPHANUMERIC_CHARSET);
+    for (char c : std::string_view(text)) {
+        if (charset.find(c) == std::string_view::npos)
             return false;
     }
     return true;
@@ -186,8 +187,7 @@ bool QrSegment::isAlphanumeric(const char* text)
 
 bool QrSegment::isNumeric(const char* text)
 {
-    for (; *text != '\0'; text++) {
-        char c = *text;
+    for (char c : std::string_view(text)) {
         if (c < '0' || c > '9')
             return false;
     }

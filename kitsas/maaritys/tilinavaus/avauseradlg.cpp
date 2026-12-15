@@ -42,12 +42,12 @@ AvausEraDlg::AvausEraDlg(TilinavausModel::Erittely erittely, QList<AvausEra> era
     if (erittely == TilinavausModel::TASEERAT) {
         model_ = new AvausEraModel(this, tili.luku("tasaerapoisto"));
     } else if (erittely == TilinavausModel::KUUKAUDET) {
-        TilinavausModel::Erittely erittely = TilinavausModel::EI_ERITTELYA;
+        TilinavausModel::Erittely kuukausiErittely = TilinavausModel::EI_ERITTELYA;
         if (tili.eritellaankoTase())
-            erittely = TilinavausModel::TASEERAT;
+            kuukausiErittely = TilinavausModel::TASEERAT;
         else if (tili.onko(TiliLaji::TULOS) || tili.luku("kohdennukset"))
-            erittely = TilinavausModel::KOHDENNUKSET;
-        model_ = new AvausKuukausiModel(this, erittely);
+            kuukausiErittely = TilinavausModel::KOHDENNUKSET;
+        model_ = new AvausKuukausiModel(this, kuukausiErittely);
     } else {
         model_ = new AvausKohdennusModel(this);
     }

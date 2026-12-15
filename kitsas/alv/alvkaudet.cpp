@@ -143,4 +143,5 @@ QString AlvKausi::tilaInfo() const
     case EIKAUTTA:
         return QString();
     }
+    return QString();
 }

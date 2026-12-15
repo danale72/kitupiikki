@@ -64,7 +64,7 @@ PdfSivu* PdfTiedosto::ekasivu()
     return sivut_.value(0);
 }
 
-int PdfTiedosto::sivumaara() const
+qsizetype PdfTiedosto::sivumaara() const
 {
     return sivut_.count();
 }

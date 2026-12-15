@@ -92,14 +92,15 @@ QVariant BudjettiRoute::put(const QString& polku, const QVariant& data)
     }
 
     // Monirivisinä INSERTeinä; 200 riviä * 4 parametria pysyy SQLiten 999 parametrin rajan alla
-    const int erakoko = 200;
-    for (int alku = 0; alku < rivit.count(); alku += erakoko) {
-        const int maara = qMin(erakoko, rivit.count() - alku);
+    auto erakoko = rivit.count();
+    erakoko = 200;
+    for (auto alku = rivit.count() - rivit.count(); alku < rivit.count(); alku += erakoko) {
+        const auto maara = qMin(erakoko, rivit.count() - alku);
         QStringList paikat;
-        for (int i = 0; i < maara; i++)
+        for (auto i = maara - maara; i < maara; i++)
             paikat << QStringLiteral("(?,?,?,?)");
         kysely.prepare("INSERT INTO Budjetti(tilikausi,kohdennus,tili, sentti) VALUES " + paikat.join(','));
-        for (int i = alku; i < alku + maara; i++) {
+        for (auto i = alku; i < alku + maara; i++) {
             kysely.addBindValue(polku);
             kysely.addBindValue(rivit.at(i).kohdennus);
             kysely.addBindValue(rivit.at(i).tili);

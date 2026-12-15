@@ -21,8 +21,8 @@
 
 /* [1] Constructors and Destructors */
 
-MimeAttachment::MimeAttachment(QFile* file)
-    : MimeFile(file)
+MimeAttachment::MimeAttachment(QFile* attachmentFile)
+    : MimeFile(attachmentFile)
 {
     this->headerLines += "Content-disposition: attachment\r\n";
 }

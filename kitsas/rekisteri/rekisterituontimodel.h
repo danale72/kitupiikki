@@ -64,7 +64,7 @@ public:
 
     static QString otsikkoTeksti(int sarake);
 
-    int lataaCsv(const QString& tiedostonnimi);
+    qsizetype lataaCsv(const QString& tiedostonnimi);
 
     virtual QVariantList lista() const;
 

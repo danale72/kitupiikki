@@ -349,7 +349,7 @@ void AineistoDialog::tositeSaapuu(QVariant* data)
     int tyyppi = nykyTosite_.value("tyyppi").toInt();
     // Laskuissa muistiinpanot ovat tulostettuina joten niitä ei tarvitse toistaa aineistoissa
     QString muistiinpanot = tyyppi < TositeTyyppi::MYYNTILASKU || tyyppi > TositeTyyppi::MAKSUMUISTUTUS ? nykyTosite_.value("info").toString() : QString();
-    int vienteja = nykyTosite_.value("viennit").toList().count();
+    auto vienteja = nykyTosite_.value("viennit").toList().count();
     QRectF infoRectPuolikkaalla = painter->boundingRect(0, 0, painter->window().width() / 2, painter->window().height(), Qt::TextWordWrap, muistiinpanot);
 
     bool tulostaErillinen = ui->tiedotGrop->isChecked() && ((ui->kaikkiCheck->isChecked() && liiteJono_.isEmpty()) || (ui->tilioinnitCheck->isChecked() && vienteja > 6) || (ui->muistiinpanotCheck->isChecked() && (infoRectPuolikkaalla.height() > rivinkorkeus_ * 7 || liiteJono_.isEmpty()) && !muistiinpanot.isEmpty()));

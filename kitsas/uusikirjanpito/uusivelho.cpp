@@ -221,9 +221,9 @@ QVariantMap UusiVelho::asetukset(const QString& polku)
 
     // json asetuksille
     {
-        QFile asetukset(polku + "/asetukset.json");
-        if (asetukset.open(QIODevice::ReadOnly))
-            map.insert(QJsonDocument::fromJson(asetukset.readAll()).toVariant().toMap());
+        QFile asetusTiedosto(polku + "/asetukset.json");
+        if (asetusTiedosto.open(QIODevice::ReadOnly))
+            map.insert(QJsonDocument::fromJson(asetusTiedosto.readAll()).toVariant().toMap());
     }
     // json-tiedosto raporteille
     {

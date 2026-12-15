@@ -214,8 +214,8 @@ void TilausWizard::dataSaapuu()
         request.setRawHeader("Authorization", QString("bearer %1").arg(kp()->pilvi()->token()).toLatin1());
         request.setRawHeader("Content-type", "application/json");
         request.setRawHeader("User-Agent", QString(qApp->applicationName() + " " + qApp->applicationVersion()).toUtf8());
-        QNetworkReply* reply = kp()->networkManager()->post(request, QJsonDocument::fromVariant(tmap).toJson());
-        connect(reply, &QNetworkReply::finished, this, &TilausWizard::tilattu);
+        QNetworkReply* tilausReply = kp()->networkManager()->post(request, QJsonDocument::fromVariant(tmap).toJson());
+        connect(tilausReply, &QNetworkReply::finished, this, &TilausWizard::tilattu);
     }
 }
 

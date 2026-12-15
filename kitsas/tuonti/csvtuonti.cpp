@@ -633,7 +633,7 @@ void CsvTuonti::tarkistaTiliValittu()
     ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(ui->kirjausRadio->isChecked() || ui->tiliCombo->valittuTilinumero());
 }
 
-int CsvTuonti::tuoListaan(const QByteArray& data)
+qsizetype CsvTuonti::tuoListaan(const QByteArray& data)
 {
     csv_ = csvListana(data);
 

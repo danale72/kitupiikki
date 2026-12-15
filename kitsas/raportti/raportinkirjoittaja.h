@@ -165,8 +165,8 @@ public:
     void tulostaYlatunniste(QPainter* painter, int sivu, bool naytaPaivamaara = true) const;
 
     bool tyhja() const { return rivit_.isEmpty(); }
-    int riveja() const { return rivit_.count(); }
-    int sarakkeita() const { return sarakkeet_.count(); }
+    auto riveja() const { return rivit_.count(); }
+    auto sarakkeita() const { return sarakkeet_.count(); }
 
     void asetaKieli(const QString& kieli);
 

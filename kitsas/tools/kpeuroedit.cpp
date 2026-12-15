@@ -116,11 +116,11 @@ void KpEuroEdit::setMiinus(bool miinus)
 void KpEuroEdit::edited(const QString& newtext)
 {
     QString teksti = newtext;
-    int pilkunpaikka = teksti.indexOf(',');
+    auto pilkunpaikka = teksti.indexOf(',');
     if (pilkunpaikka == -1)
         pilkunpaikka = teksti.lastIndexOf(QRegularExpression("\\d")) + 1;
     int kursorinpaikka = cursorPosition();
-    int suhteellinen = pilkunpaikka - kursorinpaikka;
+    auto suhteellinen = pilkunpaikka - kursorinpaikka;
     int oikaistaanvalit = 0;
     for (int i = kursorinpaikka; i < pilkunpaikka; i++)
         if (teksti.at(i).isSpace())
@@ -146,7 +146,7 @@ void KpEuroEdit::edited(const QString& newtext)
     QString etumerkki = miinus_ ? "−" : "";
     setText(QString("%2 %L1 €").arg(cents_ / 100.0, 0, 'f', 2).arg(etumerkki));
 
-    int uusipilkunpaikka = text().indexOf(',');
+    auto uusipilkunpaikka = text().indexOf(',');
     if (uusipilkunpaikka == -1)
         uusipilkunpaikka = text().lastIndexOf(QRegularExpression("\\d")) + 1;
 
@@ -155,7 +155,7 @@ void KpEuroEdit::edited(const QString& newtext)
         setCursorPosition(pilkunpaikka - suhteellinen);
     else {
 
-        int uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
+        auto uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
         setCursorPosition(uusipaikka);
     }
 }

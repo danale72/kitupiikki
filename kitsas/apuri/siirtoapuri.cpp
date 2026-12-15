@@ -80,10 +80,10 @@ bool SiirtoApuri::teeTositteelle()
     if (!ui->asiakas->nimi().isEmpty()) {
         kumppani = ui->asiakas->map();
     } else {
-        QVariantMap kumppani = debetKumppani_.isEmpty() ? kreditKumppani_ : debetKumppani_;
+        QVariantMap oletusKumppani = debetKumppani_.isEmpty() ? kreditKumppani_ : debetKumppani_;
         if (!debetKumppani_.isEmpty() && !kreditKumppani_.isEmpty() && debetKumppani_.value("nimi").toString() != kreditKumppani_.value("nimi").toString())
-            kumppani.clear();
-        ui->asiakas->valitse(kumppani);
+            oletusKumppani.clear();
+        ui->asiakas->valitse(oletusKumppani);
     }
 
     QVariantList viennit;

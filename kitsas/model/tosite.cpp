@@ -262,7 +262,7 @@ void Tosite::asetaTilioterivi(int rivi)
 
 void Tosite::pohjaksi(const QDate& paiva, const QString& uusiotsikko, bool sailytaerat)
 {
-    int siirto = pvm().daysTo(paiva);
+    qint64 siirto = pvm().daysTo(paiva);
 
     viennit_->pohjaksi(paiva, otsikko(), uusiotsikko, sailytaerat);
     liitteet_->clear();
@@ -334,7 +334,7 @@ void Tosite::lataa(const QVariantMap& map)
     if (data(TILA).toInt() == MALLIPOHJA) {
         // Mallipohjasta avattaessa vaihdetaan päivämääräksi nykyinen
         if (erapvm().isValid()) {
-            int maksuaika = pvm().daysTo(erapvm());
+            qint64 maksuaika = pvm().daysTo(erapvm());
             asetaErapvm(kp()->paivamaara().addDays(maksuaika));
         }
         asetaPvm(kp()->paivamaara());

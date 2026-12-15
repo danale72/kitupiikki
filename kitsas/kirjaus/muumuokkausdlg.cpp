@@ -405,7 +405,7 @@ double MuuMuokkausDlg::alvProsentti() const
 
     QString txt = ui->kantaCombo->currentText();
     txt.replace(",", ".");
-    int vali = txt.indexOf(QRegularExpression("[^\\d\\.]"));
+    auto vali = txt.indexOf(QRegularExpression("[^\\d\\.]"));
     if (vali > 0)
         txt = txt.left(vali);
     return txt.toDouble();

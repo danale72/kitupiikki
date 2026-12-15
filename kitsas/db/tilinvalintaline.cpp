@@ -104,7 +104,7 @@ Tili KantaTilinvalintaLine::valittuTili() const
 {
     const QString& teksti = text();
     QRegularExpression eiTekstiRe("\\D");
-    int eiNumeroIndeksi = teksti.indexOf(eiTekstiRe);
+    auto eiNumeroIndeksi = teksti.indexOf(eiTekstiRe);
 
     QString sana = teksti.left(eiNumeroIndeksi);
     if (sana.isEmpty() || !sana.at(0).isDigit())

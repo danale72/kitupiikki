@@ -544,7 +544,7 @@ void TositeViennit::pohjaksi(const QDate& pvm, const QString& vanhaOtsikko, cons
         if (!sailytaErat && tvienti.eraId() == tvienti.id())
             tvienti.setEra(-1);
         tvienti.remove("id");
-        int siirto = tvienti.pvm().daysTo(pvm);
+        qint64 siirto = tvienti.pvm().daysTo(pvm);
         tvienti.setPvm(pvm);
         if (tvienti.jaksoalkaa().isValid())
             tvienti.setJaksoalkaa(tvienti.jaksoalkaa().addDays(siirto));

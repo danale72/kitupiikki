@@ -61,13 +61,13 @@ static QString normalisoiNumero(double arvo)
     return QString::number(arvo, 'f', 4);
 }
 
-static QString taulunRunko(const QString& sql, int createPos)
+static QString taulunRunko(const QString& sql, qsizetype createPos)
 {
-    const int alku = sql.indexOf(QLatin1Char('('), createPos);
+    const auto alku = sql.indexOf(QLatin1Char('('), createPos);
     if (alku < 0)
         return QString();
     int syvyys = 0;
-    for (int i = alku; i < sql.size(); ++i) {
+    for (auto i = alku; i < sql.size(); ++i) {
         if (sql.at(i) == QLatin1Char('('))
             ++syvyys;
         else if (sql.at(i) == QLatin1Char(')')) {

@@ -28,9 +28,6 @@ public:
 
 protected:
     void paivitaNykyinen() override;
-
-private:
-    int nykyinen_ = 0;
 };
 
 #endif // HUONEISTOERANVALINTADIALOG_H

@@ -21,21 +21,22 @@
 #include <QTime>
 #include <QCryptographicHash>
 #include <QRandomGenerator>
+#include <array>
 
-const QString MULTI_PART_NAMES[] = {
-    "multipart/mixed", //    Mixed
-    "multipart/digest", //    Digest
-    "multipart/alternative", //    Alternative
-    "multipart/related", //    Related
-    "multipart/report", //    Report
-    "multipart/signed", //    Signed
-    "multipart/encrypted" //    Encrypted
+const std::array<QString, 7> MULTI_PART_NAMES = {
+    QStringLiteral("multipart/mixed"), //    Mixed
+    QStringLiteral("multipart/digest"), //    Digest
+    QStringLiteral("multipart/alternative"), //    Alternative
+    QStringLiteral("multipart/related"), //    Related
+    QStringLiteral("multipart/report"), //    Report
+    QStringLiteral("multipart/signed"), //    Signed
+    QStringLiteral("multipart/encrypted") //    Encrypted
 };
 
-MimeMultiPart::MimeMultiPart(MultiPartType type)
+MimeMultiPart::MimeMultiPart(MultiPartType partType)
 {
-    this->type = type;
-    this->cType = MULTI_PART_NAMES[this->type];
+    this->type = partType;
+    this->cType = MULTI_PART_NAMES.at(static_cast<size_t>(this->type));
     this->cEncoding = _8Bit;
 
     QCryptographicHash md5(QCryptographicHash::Md5);
@@ -76,10 +77,10 @@ void MimeMultiPart::writeContent(QIODevice& device) const
     device.write("--\r\n");
 }
 
-void MimeMultiPart::setMimeType(const MultiPartType type)
+void MimeMultiPart::setMimeType(const MultiPartType partType)
 {
-    this->type = type;
-    this->cType = MULTI_PART_NAMES[type];
+    this->type = partType;
+    this->cType = MULTI_PART_NAMES.at(static_cast<size_t>(partType));
 }
 
 MimeMultiPart::MultiPartType MimeMultiPart::getMimeType() const

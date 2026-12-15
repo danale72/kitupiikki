@@ -76,7 +76,7 @@ QVariant TilioteModel::data(const QModelIndex& index, int role) const
         return QVariant();
 
     int rivi = index.row();
-    int kirjausriveja = kirjausRivit_.count();
+    auto kirjausriveja = kirjausRivit_.count();
 
     if (rivi < kirjausriveja)
         return kirjausRivit_.at(rivi).riviData(index.column(), role, alkuPvm_, loppuPvm_);

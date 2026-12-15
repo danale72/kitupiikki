@@ -78,4 +78,6 @@ void MonikielinenTest::test_kielet()
 
 QTEST_APPLESS_MAIN(MonikielinenTest)
 
+#include "clang_moc_diag_push.h"
 #include "tst_monikielinen.moc"
+#include "clang_moc_diag_pop.h"

@@ -36,9 +36,9 @@ MimeText::~MimeText() { }
 
 /* [2] Getters and Setters */
 
-void MimeText::setText(const QString& text)
+void MimeText::setText(const QString& textValue)
 {
-    this->text = text;
+    this->text = textValue;
 }
 
 const QString& MimeText::getText() const

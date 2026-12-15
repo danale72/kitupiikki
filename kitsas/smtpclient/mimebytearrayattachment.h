@@ -8,7 +8,7 @@ class SMTP_MIME_EXPORT MimeByteArrayAttachment : public MimePart {
 public:
     /* [1] Constructors and Destructors */
 
-    MimeByteArrayAttachment(const QString& name, const QByteArray& content);
+    MimeByteArrayAttachment(const QString& name, const QByteArray& attachmentContent);
     ~MimeByteArrayAttachment() override;
 
     /* [1] --- */

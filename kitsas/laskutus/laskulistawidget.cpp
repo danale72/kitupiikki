@@ -342,7 +342,7 @@ void LaskulistaWidget::muistuta()
 void LaskulistaWidget::poista()
 {
 
-    const int lkm = ui->view->selectionModel()->selectedRows().count();
+    const auto lkm = ui->view->selectionModel()->selectedRows().count();
 
     if (lkm == 1) {
         QModelIndex index = ui->view->selectionModel()->selectedRows().value(0);

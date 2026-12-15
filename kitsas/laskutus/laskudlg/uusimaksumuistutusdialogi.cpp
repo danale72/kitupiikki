@@ -81,8 +81,8 @@ void UusiMaksumuistutusDialogi::eraSaapuu(QVariant* data)
         kaynnista();
     } else {
         for (auto& item : lista) {
-            QVariantMap lmap = item.toMap();
-            int id = lmap.value("tosite").toMap().value("id").toInt();
+            QVariantMap vientiMap = item.toMap();
+            int id = vientiMap.value("tosite").toMap().value("id").toInt();
             KpKysely* kysely = kpk(QString("/tositteet/%1").arg(id));
 
             connect(kysely, &KpKysely::vastaus, this,
@@ -205,16 +205,16 @@ void UusiMaksumuistutusDialogi::tallennaMuistutus()
     for (auto& tosite : tositteet) {
         QVariantMap map = tosite.toMap();
         int tositetyyppi = map.value("tyyppi").toInt();
-        QVariantMap lasku = map.value("lasku").toMap();
+        QVariantMap laskuMap = map.value("lasku").toMap();
         QDate pvm;
         if (tositetyyppi == TositeTyyppi::MYYNTILASKU)
-            pvm = lasku.value("erapvm").toDate();
+            pvm = laskuMap.value("erapvm").toDate();
         else if (tositetyyppi == TositeTyyppi::MAKSUMUISTUTUS)
-            pvm = lasku.value("pvm").toDate();
+            pvm = laskuMap.value("pvm").toDate();
         if (korkopaiva.isNull() || pvm > korkopaiva)
             korkopaiva = pvm.addDays(1);
-        if (lasku.contains("viivkorko"))
-            korko = lasku.value("viivkorko").toDouble();
+        if (laskuMap.contains("viivkorko"))
+            korko = laskuMap.value("viivkorko").toDouble();
     }
 
     MaksumuistutusMuodostaja maksut(kp());

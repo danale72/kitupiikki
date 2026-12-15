@@ -55,7 +55,7 @@ QVariant AvausKuukausiModel::data(const QModelIndex& index, int role) const
         } else if (index.column() == SALDO) {
             return kuukausi.saldo().display();
         } else {
-            const int erat = kuukausi.erat().count();
+            const auto erat = kuukausi.erat().count();
             if (erat)
                 return kuukausi.erat().count();
             return QVariant();

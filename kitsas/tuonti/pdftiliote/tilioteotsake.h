@@ -59,11 +59,11 @@ public:
     void kasitteleRivi(PdfRivi* rivi);
     bool tarkastaRivi(PdfRivi* rivi);
 
-    int sarakkeita() const;
+    qsizetype sarakkeita() const;
     Sarake sarake(int indeksi) const;
     int rivia() const { return otsakeRivia_; }
 
-    int indeksiSijainnilla(int sijainti);
+    qsizetype indeksiSijainnilla(int sijainti);
     Tyyppi tyyppi(int paikka);
 
     QString debugInfo() const;

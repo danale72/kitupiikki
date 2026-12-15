@@ -33,7 +33,7 @@ public:
 
     /* [2] Getters and Setters*/
 
-    void setText(const QString& text);
+    void setText(const QString& textValue);
 
     const QString& getText() const;
 

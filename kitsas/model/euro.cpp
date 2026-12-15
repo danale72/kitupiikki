@@ -44,7 +44,7 @@ double Euro::toDouble() const
 QString Euro::toString() const
 {
     const qlonglong euros = qAbs(cents_ / 100);
-    const int extraCents = qAbs(cents_ % 100);
+    const qlonglong extraCents = qAbs(cents_ % 100);
     QString merkki = cents_ < 0 ? "-" : "";
 
     if (extraCents < 10) {
@@ -190,9 +190,9 @@ Euro& Euro::operator<<(const QVariant& variant)
 
 qlonglong Euro::stringToCents(const QString& euroString)
 {
-    const int decimalIndex = euroString.indexOf('.');
-    const int length = euroString.length();
-    const int decimals = length - decimalIndex - 1;
+    const auto decimalIndex = euroString.indexOf('.');
+    const auto length = euroString.length();
+    const auto decimals = length - decimalIndex - 1;
     const int prefix = euroString.contains('-') ? -1 : 1;
 
     if (decimalIndex == -1) {
