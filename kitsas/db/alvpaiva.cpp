@@ -36,10 +36,11 @@ int keskimainenAlv(const QDate& pvm)
 
 double alvProsenttiPaivalle(double tilinProssa, const QDate& pvm)
 {
-    const int p = qRound(tilinProssa);
-    if (p == 24)
+    // Vertaa sadasosiin (24.00 → 2400), jotta 13.5 ei tulkitu 14:ksi.
+    const int sadasosat = qRound(tilinProssa * 100);
+    if (sadasosat == 2400)
         return yleinenAlv(pvm) / 100.0;
-    if (p == 14)
+    if (sadasosat == 1400)
         return keskimainenAlv(pvm) / 100.0;
     return tilinProssa;
 }

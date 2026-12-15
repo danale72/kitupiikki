@@ -210,6 +210,9 @@ void EuroTest::alvProsenttiPaivalle_muu()
     QCOMPARE(alvProsenttiPaivalle(10.0, QDate(2026, 1, 1)), 10.0);
     QCOMPARE(alvProsenttiPaivalle(0.0, QDate(2026, 1, 1)), 0.0);
     QCOMPARE(alvProsenttiPaivalle(25.5, QDate(2024, 8, 31)), 25.5);
+    // 13.5 ei ole "14": ennen 2026 se säilyy 13.5:nä
+    QCOMPARE(alvProsenttiPaivalle(13.5, QDate(2025, 12, 31)), 13.5);
+    QCOMPARE(alvProsenttiPaivalle(13.5, QDate(2026, 1, 1)), 13.5);
 }
 
 QTEST_APPLESS_MAIN(EuroTest)
