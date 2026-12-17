@@ -341,6 +341,7 @@ core_sources = files(
   'kitupiikkiikkuna.cpp',
   'aloitussivu/aloitussivu.cpp',
   'db/kirjanpito.cpp',
+  'db/alvpaiva.cpp',
   'maaritys/perusvalinnat.cpp',
   'maaritys/maarityssivu.cpp',
   'kirjaus/kirjauswg.cpp',

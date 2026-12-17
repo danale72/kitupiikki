@@ -203,7 +203,10 @@ void ViennitView::keyPressEvent(QKeyEvent* event)
             int tilinumero = currentIndex().data(TositeViennit::TiliNumeroRooli).toInt();
             const double nykyinen = currentIndex().data(TositeViennit::AlvProsenttiRooli).toDouble();
             Tili* tili = kp()->tilit()->tili(tilinumero);
-            double prosentti = event->key() == Qt::Key_2 ? (nykyinen == 24.0 ? 25.5 : (nykyinen == 25.5 ? 24.0 : yleinenAlv(currentIndex().data(TositeViennit::PvmRooli).toDate()) / 100.0)) : (nykyinen == 14.0 || nykyinen == 13.5 ? 10 : keskimainenAlv(currentIndex().data(TositeViennit::PvmRooli).toDate()) / 100.0);
+            const int p = qRound(nykyinen);
+            double prosentti = event->key() == Qt::Key_2
+                ? (p == 24 ? 25.5 : (p == 26 ? 24.0 : yleinenAlv(currentIndex().data(TositeViennit::PvmRooli).toDate()) / 100.0))
+                : (p == 14 ? 10 : keskimainenAlv(currentIndex().data(TositeViennit::PvmRooli).toDate()) / 100.0);
             model()->setData(currentIndex(), prosentti, TositeViennit::AlvProsenttiRooli);
 
             if (tili && kp()->alvTyypit()->nollaTyyppi(currentIndex().data(TositeViennit::AlvKoodiRooli).toInt())) {

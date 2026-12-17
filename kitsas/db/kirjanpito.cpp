@@ -457,19 +457,3 @@ QString tulkkaa(const QString& teksti, const QString& kieli)
 {
     return kp()->kaanna(teksti, kieli);
 }
-
-int yleinenAlv(const QDate& pvm)
-{
-    if (pvm >= QDate(2024, 9, 1))
-        return 2550;
-    else
-        return 2400;
-}
-
-int keskimainenAlv(const QDate& pvm)
-{
-    if (pvm >= QDate(2026, 1, 1))
-        return 1350;
-    else
-        return 1400;
-}

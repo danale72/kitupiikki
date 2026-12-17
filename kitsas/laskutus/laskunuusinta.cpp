@@ -168,9 +168,10 @@ void LaskunUusinta::paivitaYleinenAlv(const QDate& pvm)
 {
     for (int i = 0; i < uusi_->rivit()->rowCount(); i++) {
         const double prossa = uusi_->rivit()->rivi(i).alvProsentti();
-        if (prossa == 24.0) {
+        const double paivanProssa = alvProsenttiPaivalle(prossa, pvm);
+        if (qRound(paivanProssa * 100) != qRound(prossa * 100)) {
             uusi_->rivit()->setData(uusi_->rivit()->index(i, TositeRivit::ALV),
-                yleinenAlv(pvm) / 100.0,
+                paivanProssa,
                 TositeRivit::AlvProsenttiRooli);
         }
         // Toistuvassa laskussa jos alv-velvollisuus on lakannut, niin riviä
