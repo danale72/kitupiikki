@@ -43,7 +43,7 @@ int RekisteriTuontiModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return csv_.value(0).count();
+    return static_cast<int>(csv_.value(0).count());
 }
 
 int RekisteriTuontiModel::columnCount(const QModelIndex& parent) const
@@ -143,7 +143,7 @@ qsizetype RekisteriTuontiModel::lataaCsv(const QString& tiedostonnimi)
     }
 
     endResetModel();
-    return csv_.count();
+    return static_cast<int>(csv_.count());
 }
 
 QVariantList RekisteriTuontiModel::lista() const

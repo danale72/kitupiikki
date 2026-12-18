@@ -294,7 +294,8 @@ bool ArkistoSivu::teeZip(const QString& polku)
         if (!paketti)
             return false;
 
-        QProgressDialog odota(tr("Kopioidaan arkistoa"), tr("Peruuta"), 0, tiedostot.count(), this);
+        const int tiedostoja = static_cast<int>(tiedostot.count());
+        QProgressDialog odota(tr("Kopioidaan arkistoa"), tr("Peruuta"), 0, tiedostoja, this);
         int kopioitu = 0;
 
         for (const QString& tiedosto : tiedostot) {
@@ -349,7 +350,8 @@ bool ArkistoSivu::vieHakemistoon(const QString& polku)
     minne.mkdir("tositteet");
     minne.mkdir("raportit");
 
-    QProgressDialog odota(tr("Kopioidaan arkistoa"), tr("Peruuta"), 0, tiedostot.count(), this);
+    const int tiedostoja = static_cast<int>(tiedostot.count());
+    QProgressDialog odota(tr("Kopioidaan arkistoa"), tr("Peruuta"), 0, tiedostoja, this);
     int kopioitu = 0;
     for (const QString& tiedosto : tiedostot) {
         if (odota.wasCanceled())

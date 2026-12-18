@@ -33,7 +33,7 @@ KohdennusModel::KohdennusModel(QObject* parent)
 
 int KohdennusModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return kohdennukset_.count();
+    return static_cast<int>(kohdennukset_.count());
 }
 
 int KohdennusModel::columnCount(const QModelIndex& /* parent */) const

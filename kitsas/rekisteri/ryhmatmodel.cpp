@@ -35,7 +35,7 @@ int RyhmatModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return ryhmat_.count() + 1;
+    return static_cast<int>(ryhmat_.count()) + 1;
 }
 
 QVariant RyhmatModel::data(const QModelIndex& index, int role) const

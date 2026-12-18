@@ -13,7 +13,7 @@ AsiakkaatModel::AsiakkaatModel(QObject* parent, KumppaniValinta valinta)
 
 int AsiakkaatModel::rowCount(const QModelIndex& /*parent*/) const
 {
-    return lista_.count();
+    return static_cast<int>(lista_.count());
 }
 
 int AsiakkaatModel::columnCount(const QModelIndex& /*parent*/) const

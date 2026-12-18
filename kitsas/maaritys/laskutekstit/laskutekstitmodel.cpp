@@ -19,7 +19,7 @@ int LaskuTekstitModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return tekstit_.count();
+    return static_cast<int>(tekstit_.count());
 }
 
 QVariant LaskuTekstitModel::data(const QModelIndex& index, int role) const

@@ -83,7 +83,7 @@ TiliMuuntoModel::TiliMuuntoModel(const QList<QPair<int, QString>>& tilit)
 
 int TiliMuuntoModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return data_.count();
+    return static_cast<int>(data_.count());
 }
 
 int TiliMuuntoModel::columnCount(const QModelIndex& /* parent */) const
@@ -265,7 +265,8 @@ void TiliMuuntoModel::lisaa(int numero, const QString& nimi, Euro saldo)
         }
     }
 
-    beginInsertRows(QModelIndex(), data_.count(), data_.count());
+    const int n = static_cast<int>(data_.count());
+    beginInsertRows(QModelIndex(), n, n);
     data_.append(TilinMuunnos(numero, nimi, tilinumero, saldo));
     endInsertRows();
 }

@@ -18,7 +18,7 @@ int BannerModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return bannerit_.count() + 1;
+    return static_cast<int>(bannerit_.count()) + 1;
 }
 
 QVariant BannerModel::data(const QModelIndex& index, int role) const

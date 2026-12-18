@@ -57,7 +57,7 @@ PilviModel::PilviModel(QObject* parent, const QString& token)
 
 int PilviModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return pilvet_.count();
+    return static_cast<int>(pilvet_.count());
 }
 
 QVariant PilviModel::data(const QModelIndex& index, int role) const
@@ -167,11 +167,12 @@ void PilviModel::paivitaIlmoitukset(QVariant* data)
         badgeMap.insert(pilviMap.value("id").toInt(), pilviMap.value("badges").toStringList());
     }
 
-    for (int i = 0; i < pilvet_.count(); i++) {
+    const int pilvia = static_cast<int>(pilvet_.count());
+    for (int i = 0; i < pilvia; i++) {
         const int id = pilvet_.at(i).id();
         pilvet_[i].asetaBadget(badgeMap.value(id));
     }
-    emit dataChanged(index(0), index(pilvet_.count() - 1), QList<int>() << Qt::DisplayRole);
+    emit dataChanged(index(0), index(pilvia - 1), QList<int>() << Qt::DisplayRole);
 
     if (ilmoitusTimer_) {
         ilmoitusTimer_->start(15 * 60 * 1000);

@@ -87,7 +87,7 @@ int TositeRivit::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return rivit_.count();
+    return static_cast<int>(rivit_.count());
 }
 
 int TositeRivit::columnCount(const QModelIndex& parent) const
@@ -355,9 +355,9 @@ void TositeRivit::lisaaRivi(const QDate& pvm)
 
 void TositeRivit::lisaaRivi(TositeRivi rivi)
 {
-    int indeksi = rivit_.count();
+    int indeksi = static_cast<int>(rivit_.count());
     if (indeksi > 0 && !rivit_.at(indeksi - 1).bruttoYhteensa())
-        indeksi = indeksi - 1;
+        --indeksi;
 
     beginInsertRows(QModelIndex(), indeksi, indeksi);
     rivit_.insert(indeksi, rivi);
@@ -392,9 +392,9 @@ void TositeRivit::lisaaTuote(const Tuote& tuote, const QString& lkm, const QStri
 
     rivi.setTuoteKoodi(tuote.koodi());
 
-    int indeksi = rivit_.count();
+    int indeksi = static_cast<int>(rivit_.count());
     if (indeksi > 0 && !rivit_.at(indeksi - 1).bruttoYhteensa())
-        indeksi = indeksi - 1;
+        --indeksi;
 
     beginInsertRows(QModelIndex(), indeksi, indeksi);
     rivit_.insert(indeksi, rivi);

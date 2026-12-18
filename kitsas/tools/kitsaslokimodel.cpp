@@ -118,7 +118,7 @@ int KitsasLokiModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return loki_.count();
+    return static_cast<int>(loki_.count());
 }
 
 int KitsasLokiModel::columnCount(const QModelIndex& parent) const

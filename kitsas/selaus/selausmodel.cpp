@@ -36,7 +36,7 @@ SelausModel::SelausModel(QObject* parent)
 
 int SelausModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return rivit_.count();
+    return static_cast<int>(rivit_.count());
 }
 
 int SelausModel::columnCount(const QModelIndex& /* parent */) const

@@ -48,7 +48,7 @@ int AlennusTyyppiModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return alennusTyypit_.count();
+    return static_cast<int>(alennusTyypit_.count());
 }
 
 QVariant AlennusTyyppiModel::data(const QModelIndex& index, int role) const

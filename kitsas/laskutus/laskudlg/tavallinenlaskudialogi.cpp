@@ -89,7 +89,7 @@ void TavallinenLaskuDialogi::toistoTositteelta()
     if (lasku.toistoPvm().isValid()) {
         ui->toistoJaksoSpin->setValue(lasku.toistoJaksoPituus());
 
-        const int paivaa = lasku.jaksopvm().daysTo(toistopaiva);
+        const int paivaa = static_cast<int>(lasku.jaksopvm().daysTo(toistopaiva));
         ui->toistoLaskuaikaSpin->setValue(qAbs(paivaa));
         ui->toistoEnnenRadio->setChecked(paivaa <= 0);
         ui->toistoJalkeenRadio->setChecked(paivaa >= 0);

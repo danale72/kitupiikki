@@ -61,7 +61,7 @@ TositeTyyppiModel::TositeTyyppiModel(QObject* parent)
 
 int TositeTyyppiModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return tyypit_.count();
+    return static_cast<int>(tyypit_.count());
 }
 
 QVariant TositeTyyppiModel::data(const QModelIndex& index, int role) const

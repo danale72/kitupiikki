@@ -40,7 +40,7 @@ int AvausKohdennusModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return kohdennukset_.count();
+    return static_cast<int>(kohdennukset_.count());
 }
 
 int AvausKohdennusModel::columnCount(const QModelIndex& parent) const

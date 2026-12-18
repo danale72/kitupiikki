@@ -44,7 +44,7 @@ int MaksutapaModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return maksutavat_.count() + 1;
+    return static_cast<int>(maksutavat_.count()) + 1;
 }
 
 int MaksutapaModel::columnCount(const QModelIndex& parent) const

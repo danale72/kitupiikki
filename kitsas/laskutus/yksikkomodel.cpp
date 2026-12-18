@@ -54,7 +54,7 @@ int YksikkoModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return yksikot_.count();
+    return static_cast<int>(yksikot_.count());
 }
 
 QVariant YksikkoModel::data(const QModelIndex& index, int role) const

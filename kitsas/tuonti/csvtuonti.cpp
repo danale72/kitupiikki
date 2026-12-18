@@ -64,7 +64,7 @@ QVariantMap CsvTuonti::tuonti(const QByteArray& data)
     if (csv_.count() < 2)
         return QVariantMap();
 
-    ui->tuontiTable->setRowCount(muodot_.count());
+    ui->tuontiTable->setRowCount(static_cast<int>(muodot_.count()));
     ui->tiliCombo->suodataTyypilla("ARP");
 
     TuontiSarakeDelegaatti* delegaatti = new TuontiSarakeDelegaatti();
@@ -701,7 +701,7 @@ qsizetype CsvTuonti::tuoListaan(const QByteArray& data)
         }
     }
 
-    return csv_.count();
+    return static_cast<int>(csv_.count());
 }
 
 }

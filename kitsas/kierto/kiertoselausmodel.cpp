@@ -53,7 +53,7 @@ int KiertoSelausModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return lista_.count();
+    return static_cast<int>(lista_.count());
 }
 
 int KiertoSelausModel::columnCount(const QModelIndex& parent) const

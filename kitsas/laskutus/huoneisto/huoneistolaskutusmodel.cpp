@@ -50,7 +50,7 @@ int HuoneistoLaskutusModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return laskutettavat_.count();
+    return static_cast<int>(laskutettavat_.count());
 }
 
 int HuoneistoLaskutusModel::columnCount(const QModelIndex& parent) const

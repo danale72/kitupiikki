@@ -20,7 +20,7 @@ int JarjestelmaTiedot::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return tiedot_.count();
+    return static_cast<int>(tiedot_.count());
 }
 
 int JarjestelmaTiedot::columnCount(const QModelIndex& parent) const
@@ -46,7 +46,8 @@ QVariant JarjestelmaTiedot::data(const QModelIndex& index, int role) const
 
 void JarjestelmaTiedot::lisaa(const QString& avain, const QString& arvo)
 {
-    beginInsertRows(QModelIndex(), tiedot_.count(), tiedot_.count());
+    const int n = static_cast<int>(tiedot_.count());
+    beginInsertRows(QModelIndex(), n, n);
     tiedot_.append(Tieto(avain, arvo));
     endInsertRows();
 }

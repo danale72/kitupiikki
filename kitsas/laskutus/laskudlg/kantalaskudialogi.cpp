@@ -671,7 +671,8 @@ void KantaLaskuDialogi::laskeMaksuaika()
         return;
     paivitysKaynnissa_ = true;
 
-    ui->maksuaikaSpin->setValue(ui->laskuPvm->date().daysTo(ui->eraDate->date()));
+    const int maksuaikaa = static_cast<int>(ui->laskuPvm->date().daysTo(ui->eraDate->date()));
+    ui->maksuaikaSpin->setValue(maksuaikaa);
 
     paivitysKaynnissa_ = false;
 }

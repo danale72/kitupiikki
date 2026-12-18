@@ -18,7 +18,7 @@ int ToiminimiModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return lista_.count() + 1;
+    return static_cast<int>(lista_.count()) + 1;
 }
 
 QVariant ToiminimiModel::data(const QModelIndex& index, int role) const
@@ -92,7 +92,8 @@ void ToiminimiModel::tallenna()
 
 int ToiminimiModel::lisaaToiminimi(const QString& toiminimi)
 {
-    beginInsertRows(QModelIndex(), lista_.size(), lista_.size());
+    const int n = static_cast<int>(lista_.size());
+    beginInsertRows(QModelIndex(), n, n);
     QVariantMap uusi;
     uusi.insert(avaimet__.at(Nimi), toiminimi);
     uusi.insert(avaimet__.at(Katuosoite), tieto(Katuosoite));
@@ -106,7 +107,7 @@ int ToiminimiModel::lisaaToiminimi(const QString& toiminimi)
     uusi.insert(avaimet__.at(VariKehys), tieto(VariKehys));
     uusi.insert(avaimet__.at(VariVarjo), tieto(VariVarjo));
     lista_.append(uusi);
-    const int uusiIndeksi = lista_.size();
+    const int uusiIndeksi = static_cast<int>(lista_.size());
     logo_.resize(uusiIndeksi);
     logoHaettu_.resize(uusiIndeksi);
     asetaLogo(uusiIndeksi, logo());

@@ -31,20 +31,21 @@ KaavanKorostin::KaavanKorostin(QTextDocument* parent)
 void KaavanKorostin::highlightBlock(const QString& text)
 {
     // Korostettavia ##otsikko #ehtomääre @raportti!teksti@ @määre@ <html>
+    const int pituus = static_cast<int>(text.length());
     if (text.startsWith("##")) {
-        setFormat(0, text.length(), lihava);
+        setFormat(0, pituus, lihava);
     } else if (text.startsWith("# ")) {
-        setFormat(0, text.length(), QColor(Qt::darkGray));
+        setFormat(0, pituus, QColor(Qt::darkGray));
     } else if (text.startsWith("#")) {
-        setFormat(0, text.length(), QColor(Qt::magenta));
+        setFormat(0, pituus, QColor(Qt::magenta));
     } else if (text.startsWith("?")) {
-        setFormat(0, text.length(), QColor(QPalette().base().color().lightness() > 128 ? Qt::darkCyan : Qt::cyan));
+        setFormat(0, pituus, QColor(QPalette().base().color().lightness() > 128 ? Qt::darkCyan : Qt::cyan));
     } else if (text.startsWith("@")) {
-        setFormat(0, text.length(), QColor(QPalette().base().color().lightness() > 128 ? Qt::darkGreen : Qt::green));
+        setFormat(0, pituus, QColor(QPalette().base().color().lightness() > 128 ? Qt::darkGreen : Qt::green));
     } else {
         int tagialkaa = -1;
         int aaltoalkaa = -1;
-        for (int i = 0; i < text.length(); i++) {
+        for (int i = 0; i < pituus; i++) {
             QChar merkki = text.at(i);
 
             if (merkki == '<')

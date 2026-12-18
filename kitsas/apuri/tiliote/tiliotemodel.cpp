@@ -60,7 +60,9 @@ int TilioteModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
-    return kirjausRivit_.count() + harmaatRivit_.count();
+    const int kirjauksia = static_cast<int>(kirjausRivit_.count());
+    const int harmaita = static_cast<int>(harmaatRivit_.count());
+    return kirjauksia + harmaita;
 }
 
 int TilioteModel::columnCount(const QModelIndex& parent) const
@@ -135,7 +137,7 @@ int TilioteModel::lisaaRivi(const QDate& pvm)
 
 int TilioteModel::lisaaRivi(TilioteKirjausRivi rivi)
 {
-    int indeksi = kirjausRivit_.count();
+    const int indeksi = static_cast<int>(kirjausRivit_.count());
     beginInsertRows(QModelIndex(), indeksi, indeksi);
     kirjausRivit_.append(rivi);
     endInsertRows();
@@ -269,8 +271,9 @@ void TilioteModel::tuo(const QVariantList tuotavat)
     if (tuotavat.isEmpty())
         return;
 
-    const int ekaUusi = kirjausRivit_.count();
-    beginInsertRows(QModelIndex(), ekaUusi, ekaUusi + tuotavat.count() - 1);
+    const int ekaUusi = static_cast<int>(kirjausRivit_.count());
+    const int lisattavia = static_cast<int>(tuotavat.count());
+    beginInsertRows(QModelIndex(), ekaUusi, ekaUusi + lisattavia - 1);
     for (const auto& tuotava : tuotavat) {
         kirjausRivit_.append(TilioteKirjausRivi(tuotava.toMap(), this));
     }

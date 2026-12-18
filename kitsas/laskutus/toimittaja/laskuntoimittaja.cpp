@@ -69,7 +69,8 @@ void LaskunToimittaja::toimitaLasku(const QList<int> laskuTositeIdt)
             toimitettavaIdt_.enqueue(id);
         }
     }
-    ui->progressBar->setMaximum(ui->progressBar->maximum() + laskuTositeIdt.count());
+    const int lisaa = static_cast<int>(laskuTositeIdt.count());
+    ui->progressBar->setMaximum(ui->progressBar->maximum() + lisaa);
 
     setStyleSheet("background-color: rgba(230, 230, 230, 125); color: black;");
 

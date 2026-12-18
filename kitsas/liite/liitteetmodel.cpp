@@ -63,7 +63,7 @@ int LiitteetModel::rowCount(const QModelIndex& parent) const
         return 0;
 
     // FIXME: Implement me!
-    return liitteet_.count();
+    return static_cast<int>(liitteet_.count());
 }
 
 QVariant LiitteetModel::data(const QModelIndex& index, int role) const
@@ -166,7 +166,7 @@ bool LiitteetModel::lisaa(QByteArray liite, const QString& tiedostonnimi, const 
     liitteet_.append(uusiLiite);
     endInsertRows();
 
-    nayta(liitteet_.count() - 1);
+    nayta(static_cast<int>(liitteet_.count()) - 1);
 
     return true;
 }
@@ -218,7 +218,7 @@ bool LiitteetModel::lisaaHeti(QByteArray liite, const QString& polku)
         }
     }
 
-    nayta(liitteet_.count() - 1);
+    nayta(static_cast<int>(liitteet_.count()) - 1);
     return true;
 }
 

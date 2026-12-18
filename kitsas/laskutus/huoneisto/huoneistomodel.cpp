@@ -50,7 +50,7 @@ int HuoneistoModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return huoneistot_.count();
+    return static_cast<int>(huoneistot_.count());
 }
 
 int HuoneistoModel::columnCount(const QModelIndex& parent) const

@@ -42,7 +42,7 @@ int TilioteViennit::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return viennit_.count();
+    return static_cast<int>(viennit_.count());
 }
 
 int TilioteViennit::columnCount(const QModelIndex& parent) const
@@ -83,7 +83,8 @@ void TilioteViennit::tyhjenna()
 
 void TilioteViennit::lisaaVienti(const TositeVienti& vienti)
 {
-    beginInsertRows(QModelIndex(), viennit_.count(), viennit_.count());
+    const int n = static_cast<int>(viennit_.count());
+    beginInsertRows(QModelIndex(), n, n);
     viennit_.append(vienti);
     endInsertRows();
 }

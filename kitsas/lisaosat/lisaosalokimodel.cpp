@@ -29,7 +29,7 @@ int LisaosaLokiModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return loki_.count();
+    return static_cast<int>(loki_.count());
 }
 
 int LisaosaLokiModel::columnCount(const QModelIndex& parent) const

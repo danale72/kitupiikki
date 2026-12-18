@@ -46,7 +46,7 @@ TiliModel::~TiliModel()
 
 int TiliModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return tiliLista_.count();
+    return static_cast<int>(tiliLista_.count());
 }
 
 int TiliModel::columnCount(const QModelIndex& /* parent */) const
@@ -214,7 +214,7 @@ Tili* TiliModel::lisaaTili(int numero, int otsikkotaso)
 
 void TiliModel::tallenna(Tili* tili)
 {
-    int indeksi = tiliLista_.indexOf(tili);
+    const int indeksi = static_cast<int>(tiliLista_.indexOf(tili));
 
     KpKysely* kysely = kpk(tili->otsikkotaso() ? QString("/tilit/%1/%2").arg(tili->numero()).arg(tili->otsikkotaso())
                                                : QString("/tilit/%1").arg(tili->numero()),

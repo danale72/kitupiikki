@@ -31,7 +31,7 @@ int AsiakasToimittajaListaModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return lista_.count();
+    return static_cast<int>(lista_.count());
 }
 
 QVariant AsiakasToimittajaListaModel::data(const QModelIndex& index, int role) const

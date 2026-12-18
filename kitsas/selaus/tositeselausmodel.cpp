@@ -46,7 +46,7 @@ TositeSelausModel::TositeSelausModel(QObject* parent)
 
 int TositeSelausModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return rivit_.count();
+    return static_cast<int>(rivit_.count());
 }
 
 int TositeSelausModel::columnCount(const QModelIndex& /* parent */) const

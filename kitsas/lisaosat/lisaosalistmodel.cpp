@@ -17,7 +17,7 @@ int LisaosaListModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return lisaosat_.count();
+    return static_cast<int>(lisaosat_.count());
 }
 
 QVariant LisaosaListModel::data(const QModelIndex& index, int role) const

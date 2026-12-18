@@ -35,7 +35,7 @@ int KayttooikeusModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return kayttajat_.count();
+    return static_cast<int>(kayttajat_.count());
 }
 
 QVariant KayttooikeusModel::data(const QModelIndex& index, int role) const
@@ -76,10 +76,11 @@ void KayttooikeusModel::paivita()
 
 QModelIndex KayttooikeusModel::lisaa(const QString& email, const QString nimi)
 {
-    beginInsertRows(QModelIndex(), kayttajat_.count(), kayttajat_.count());
+    const int n = static_cast<int>(kayttajat_.count());
+    beginInsertRows(QModelIndex(), n, n);
     kayttajat_.append(Kayttaja(email, nimi));
     endInsertRows();
-    return index(kayttajat_.count() - 1, 0);
+    return index(n, 0);
 }
 
 void KayttooikeusModel::listaSaapuu(QVariant* data)

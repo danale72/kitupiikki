@@ -29,7 +29,7 @@ int AvausKuukausiModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return kuukaudet_.count();
+    return static_cast<int>(kuukaudet_.count());
 }
 
 int AvausKuukausiModel::columnCount(const QModelIndex& parent) const
@@ -55,9 +55,9 @@ QVariant AvausKuukausiModel::data(const QModelIndex& index, int role) const
         } else if (index.column() == SALDO) {
             return kuukausi.saldo().display();
         } else {
-            const auto erat = kuukausi.erat().count();
-            if (erat)
-                return kuukausi.erat().count();
+            const int eria = static_cast<int>(kuukausi.erat().count());
+            if (eria)
+                return eria;
             return QVariant();
         }
     } else if (role == Qt::EditRole && index.column() == SALDO) {
@@ -95,7 +95,8 @@ void AvausKuukausiModel::lataa(QList<AvausEra> erat)
     beginResetModel();
     alustaKuukaudet();
     for (const AvausEra& era : erat) {
-        for (int i = 0; i < kuukaudet_.count(); i++) {
+        const int kuukausia = static_cast<int>(kuukaudet_.count());
+        for (int i = 0; i < kuukausia; i++) {
             if (kuukaudet_.at(i).pvm() == era.pvm()) {
                 kuukaudet_[i].lisaaEra(era);
                 break;

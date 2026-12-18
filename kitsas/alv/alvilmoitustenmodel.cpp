@@ -41,7 +41,7 @@ AlvIlmoitustenModel::AlvIlmoitustenModel(QObject* parent)
 
 int AlvIlmoitustenModel::rowCount(const QModelIndex& /*parent*/) const
 {
-    return ilmoitukset_.count();
+    return static_cast<int>(ilmoitukset_.count());
 }
 
 int AlvIlmoitustenModel::columnCount(const QModelIndex& /*parent*/) const

@@ -395,7 +395,7 @@ void VeroSivu::laheta()
                     const bool jonossaKorvaava = tila == Vero::LahetysTila::KASITTELYSSA
                         && tieto.vero.value(QStringLiteral("korvaava")).toBool();
                     if (tila == Vero::LahetysTila::KASITELTY || jonossaKorvaava) {
-                        int valittu = Vero::korvauksenSyyt.indexOf(tieto.vero.value(QStringLiteral("korvauksenSyy")).toString());
+                        int valittu = static_cast<int>(Vero::korvauksenSyyt.indexOf(tieto.vero.value(QStringLiteral("korvauksenSyy")).toString()));
                         if (valittu < 0)
                             valittu = 0;
                         bool ok = false;

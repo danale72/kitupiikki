@@ -46,7 +46,7 @@ int LaskutettavatModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return laskutettavat_.count();
+    return static_cast<int>(laskutettavat_.count());
 }
 
 int LaskutettavatModel::columnCount(const QModelIndex& parent) const
@@ -166,7 +166,8 @@ void LaskutettavatModel::vaihdaKaikkienTapa(int tapa)
     for (auto& item : laskutettavat_) {
         item.setLahetystapa(tapa);
     }
-    emit dataChanged(index(0, LAHETYSTAPA), index(laskutettavat_.count() - 1, LAHETYSTAPA));
+    const int viimeinen = static_cast<int>(laskutettavat_.count()) - 1;
+    emit dataChanged(index(0, LAHETYSTAPA), index(viimeinen, LAHETYSTAPA));
 }
 
 LaskutettavatModel::Laskutettava::Laskutettava()

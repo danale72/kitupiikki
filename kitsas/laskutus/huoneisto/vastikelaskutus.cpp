@@ -44,9 +44,10 @@ VastikeLaskutus::VastikeLaskutus(QWidget* parent)
 void VastikeLaskutus::laskuta(const QList<int>& huoneistot)
 {
     jono_ << huoneistot;
+    const int huoneistoja = static_cast<int>(huoneistot.count());
     progress_ = new QProgressDialog(tr("Luodaan laskuja"),
         tr("Peru"),
-        0, huoneistot.count() + 1);
+        0, huoneistoja + 1);
     laskutaSeuraava();
 }
 

@@ -18,7 +18,7 @@ void EmailKentanKorostin::highlightBlock(const QString& text)
         if (text.at(i) == '{' && text.at(i + 1) == '{') {
             for (const QString& korostettava : korostettavat_) {
                 if (text.mid(i, korostettava.length()).toLower() == korostettava) {
-                    setFormat(i, korostettava.length(), QColor(Qt::darkGreen));
+                    setFormat(i, static_cast<int>(korostettava.length()), QColor(Qt::darkGreen));
                 }
             }
         }

@@ -46,7 +46,7 @@ int VakioViiteModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return lista_.count();
+    return static_cast<int>(lista_.count());
 }
 
 int VakioViiteModel::columnCount(const QModelIndex& parent) const

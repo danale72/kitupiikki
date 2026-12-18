@@ -116,11 +116,11 @@ void KpEuroEdit::setMiinus(bool miinus)
 void KpEuroEdit::edited(const QString& newtext)
 {
     QString teksti = newtext;
-    auto pilkunpaikka = teksti.indexOf(',');
+    int pilkunpaikka = static_cast<int>(teksti.indexOf(','));
     if (pilkunpaikka == -1)
-        pilkunpaikka = teksti.lastIndexOf(QRegularExpression("\\d")) + 1;
+        pilkunpaikka = static_cast<int>(teksti.lastIndexOf(QRegularExpression("\\d"))) + 1;
     int kursorinpaikka = cursorPosition();
-    auto suhteellinen = pilkunpaikka - kursorinpaikka;
+    const int suhteellinen = pilkunpaikka - kursorinpaikka;
     int oikaistaanvalit = 0;
     for (int i = kursorinpaikka; i < pilkunpaikka; i++)
         if (teksti.at(i).isSpace())
@@ -146,16 +146,15 @@ void KpEuroEdit::edited(const QString& newtext)
     QString etumerkki = miinus_ ? "−" : "";
     setText(QString("%2 %L1 €").arg(cents_ / 100.0, 0, 'f', 2).arg(etumerkki));
 
-    auto uusipilkunpaikka = text().indexOf(',');
+    int uusipilkunpaikka = static_cast<int>(text().indexOf(','));
     if (uusipilkunpaikka == -1)
-        uusipilkunpaikka = text().lastIndexOf(QRegularExpression("\\d")) + 1;
+        uusipilkunpaikka = static_cast<int>(text().lastIndexOf(QRegularExpression("\\d"))) + 1;
 
-    int laskennallisetvalit = (suhteellinen - 1) / 3;
+    const int laskennallisetvalit = (suhteellinen - 1) / 3;
     if (suhteellinen < 0)
         setCursorPosition(pilkunpaikka - suhteellinen);
     else {
-
-        auto uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
+        const int uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
         setCursorPosition(uusipaikka);
     }
 }
@@ -164,7 +163,7 @@ void KpEuroEdit::keyPressEvent(QKeyEvent* event)
 {
     int kursorinpaikka = cursorPosition();
 
-    int pilkunpaikka = text().indexOf(',');
+    int pilkunpaikka = static_cast<int>(text().indexOf(','));
     if (kursorinpaikka == text().length())
         kursorinpaikka = pilkunpaikka;
 
@@ -219,7 +218,7 @@ void KpEuroEdit::keyPressEvent(QKeyEvent* event)
             }
         } else if (!cents_) {
             setText(event->text() + ",00 €");
-            setCursorPosition(text().indexOf(','));
+            setCursorPosition(static_cast<int>(text().indexOf(',')));
             emit textEdited(text());
             return;
         }

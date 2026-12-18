@@ -33,7 +33,7 @@ TuoteModel::TuoteModel(QObject* parent)
 
 int TuoteModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return tuotteet_.count();
+    return static_cast<int>(tuotteet_.count());
 }
 
 int TuoteModel::columnCount(const QModelIndex& /* parent */) const

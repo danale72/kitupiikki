@@ -283,7 +283,8 @@ void AineistoDialog::tulostaRaportit()
 void AineistoDialog::tositeListaSaapuu(QVariant* data)
 {
     tositteet_ = data->toList();
-    progress->setMaximum(tilattuja_ * 10 + tositteet_.count() + 1);
+    const int tositteita = static_cast<int>(tositteet_.count());
+    progress->setMaximum(tilattuja_ * 10 + tositteita + 1);
     tositepnt_ = 0;
 
     tulostaRaportit();

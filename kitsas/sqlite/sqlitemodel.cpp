@@ -41,7 +41,7 @@ int SQLiteModel::rowCount(const QModelIndex& parent) const
 {
     if (parent.isValid())
         return 0;
-    return viimeiset_.count();
+    return static_cast<int>(viimeiset_.count());
 }
 
 QVariant SQLiteModel::data(const QModelIndex& index, int role) const

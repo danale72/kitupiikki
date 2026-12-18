@@ -67,7 +67,7 @@ int TositeViennit::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return viennit_.count();
+    return static_cast<int>(viennit_.count());
 }
 
 int TositeViennit::columnCount(const QModelIndex& parent) const
@@ -499,15 +499,16 @@ void TositeViennit::asetaVienti(int indeksi, const TositeVienti& vienti)
 
 void TositeViennit::lisaa(const TositeVienti& vienti)
 {
-    if (viennit_.count() && !viennit_.last().kreditEuro() && !viennit_.last().debetEuro()) {
-        beginInsertRows(QModelIndex(), viennit_.count() - 1, viennit_.count() - 1);
-        viennit_.insert(viennit_.count() - 1, vienti);
+    const int n = static_cast<int>(viennit_.count());
+    if (n && !viennit_.last().kreditEuro() && !viennit_.last().debetEuro()) {
+        beginInsertRows(QModelIndex(), n - 1, n - 1);
+        viennit_.insert(n - 1, vienti);
     } else {
-        beginInsertRows(QModelIndex(), viennit_.count(), viennit_.count());
+        beginInsertRows(QModelIndex(), n, n);
         viennit_.append(vienti);
     }
     endInsertRows();
-    paivitaAalv(viennit_.count() - 1);
+    paivitaAalv(static_cast<int>(viennit_.count()) - 1);
 }
 
 void TositeViennit::asetaViennit(QVariantList viennit)

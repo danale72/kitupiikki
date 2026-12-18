@@ -47,7 +47,8 @@ int LiiteTulostaja::tulostaTiedot(QPagedPaintDevice* printer, QPainter* painter,
     if (viennit.isEmpty()) {
         QRect mpRect = painter->boundingRect(0, 0, leveys * 7 / 8, sivunKorkeus, Qt::TextWordWrap, muistiinpanot);
         int mpkorkeus = mpRect.height();
-        int vientikorkeus = viennit.isEmpty() ? 0 : (viennit.count() < 8 ? viennit.count() * rivinkorkeus : 6 * rivinkorkeus);
+        const int vientiriveja = static_cast<int>(viennit.count());
+        int vientikorkeus = viennit.isEmpty() ? 0 : (vientiriveja < 8 ? vientiriveja * rivinkorkeus : 6 * rivinkorkeus);
         int korkeus = (rivinkorkeus * 3 + mpkorkeus > 5 * rivinkorkeus ? mpkorkeus : 5 * rivinkorkeus) + vientikorkeus;
         if (sivunKorkeus - painter->transform().dy() < korkeus) {
             printer->newPage();
@@ -69,7 +70,8 @@ int LiiteTulostaja::tulostaTiedot(QPagedPaintDevice* printer, QPainter* painter,
         QRect mpRect = painter->boundingRect(0, 0, leveys, sivunKorkeus, Qt::TextWordWrap, muistiinpanot);
 
         int mpkorkeus = mpRect.height() + 5 * rivinkorkeus;
-        int vkorkeus = viennit.count() < 15 ? viennit.count() * rivinkorkeus : rivinkorkeus * 11;
+        const int vientiriveja = static_cast<int>(viennit.count());
+        int vkorkeus = vientiriveja < 15 ? vientiriveja * rivinkorkeus : rivinkorkeus * 11;
         int korkeus = vkorkeus > mpkorkeus ? vkorkeus : mpkorkeus;
 
         if (sivunKorkeus - painter->transform().dy() < korkeus) {
@@ -251,7 +253,8 @@ void LiiteTulostaja::tulostaViennit(QPainter* painter, const QVariantList& vienn
     int otsakekorkeus = painter->fontMetrics().height();
     int viivay = otsakekorkeus + (korkeus - otsakekorkeus) / 2;
     painter->drawLine(0, viivay, leveys, viivay);
-    int tviiva = korkeus * (1 + viennit.count());
+    const int vientiriveja = static_cast<int>(viennit.count());
+    int tviiva = korkeus * (1 + vientiriveja);
     painter->drawLine(leveys * 3 / 4, 0, leveys * 3 / 4, tviiva);
     painter->drawLine(leveys / 2, 0, leveys / 2, tviiva);
 

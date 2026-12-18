@@ -115,7 +115,7 @@ public:
      * @brief Sarakkeiden lukumäärä
      * @return
      */
-    auto sarakkeita() const { return sarakkeet_.count(); }
+    int sarakkeita() const { return static_cast<int>(sarakkeet_.count()); }
 
     /**
      * @brief Tulostettava teksti

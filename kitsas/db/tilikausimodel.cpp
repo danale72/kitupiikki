@@ -30,7 +30,7 @@ TilikausiModel::TilikausiModel(QObject* parent)
 
 int TilikausiModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return kaudet_.count();
+    return static_cast<int>(kaudet_.count());
 }
 
 int TilikausiModel::columnCount(const QModelIndex& /* parent */) const

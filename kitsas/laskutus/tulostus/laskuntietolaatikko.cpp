@@ -88,7 +88,7 @@ void LaskunTietoLaatikko::lataa(Tosite& tosite)
         lisaa("huomaika", QString("%1 %2").arg(lasku.huomautusAika()).arg(kitsas_->kaanna("paivaa", kieli_)));
     if (lasku.valvonta() == Lasku::HUONEISTO) {
         ViiteNumero viite(lasku.viite());
-        int huoneistoId = viite.numero();
+        const int huoneistoId = static_cast<int>(viite.numero());
         const QString& huoneistoTunnus = kitsas_->huoneistot()->tunnus(huoneistoId);
         lisaa("huoneisto", huoneistoTunnus);
     }

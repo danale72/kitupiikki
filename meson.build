@@ -33,7 +33,6 @@ endif
 add_project_arguments(
   cpp.get_supported_arguments(
     '-Werror',
-    '-Wno-error=shorten-64-to-32', # 127 (mostly QAbstractItemModel/Qt APIs that take int)
     '-Wno-error=implicit-int-float-conversion', # 122
     '-Wno-error=switch-default', # 122
     '-Wno-error=float-conversion', # 104

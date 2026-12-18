@@ -82,7 +82,7 @@ TilityyppiModel::TilityyppiModel(QObject* parent)
 
 int TilityyppiModel::rowCount(const QModelIndex& /* parent */) const
 {
-    return tyypit.count();
+    return static_cast<int>(tyypit.count());
 }
 
 QVariant TilityyppiModel::data(const QModelIndex& index, int role) const

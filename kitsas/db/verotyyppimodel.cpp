@@ -57,7 +57,7 @@ VerotyyppiModel::VerotyyppiModel(QObject* parent)
 
 int VerotyyppiModel::rowCount(const QModelIndex& /*parent */) const
 {
-    return tyypit.count();
+    return static_cast<int>(tyypit.count());
 }
 
 QVariant VerotyyppiModel::data(const QModelIndex& index, int role) const

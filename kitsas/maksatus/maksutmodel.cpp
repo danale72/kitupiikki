@@ -31,7 +31,7 @@ int MaksutModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return data_.count();
+    return static_cast<int>(data_.count());
 }
 
 int MaksutModel::columnCount(const QModelIndex& parent) const

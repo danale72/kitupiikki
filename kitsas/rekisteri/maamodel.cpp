@@ -35,7 +35,7 @@ int MaaModel::rowCount(const QModelIndex& parent) const
         return 0;
 
     // FIXME: Implement me!
-    return maat_.count();
+    return static_cast<int>(maat_.count());
 }
 
 QVariant MaaModel::data(const QModelIndex& index, int role) const

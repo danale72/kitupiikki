@@ -27,7 +27,6 @@
 
 class SMTP_MIME_EXPORT SmtpClient : public QObject {
     Q_OBJECT
-    Q_ENUMS(AuthMethod SmtpError ConnectionType ClientState)
 public:
     /* [0] Enumerations */
 
@@ -35,6 +34,7 @@ public:
         AuthPlain,
         AuthLogin
     };
+    Q_ENUM(AuthMethod)
 
     enum SmtpError {
         ConnectionTimeoutError = 0,
@@ -45,12 +45,14 @@ public:
         ClientError = 5, // 5xx smtp error
         SocketError = 6
     };
+    Q_ENUM(SmtpError)
 
     enum ConnectionType {
         TcpConnection = 0,
         SslConnection = 1,
         TlsConnection = 2 // STARTTLS
     };
+    Q_ENUM(ConnectionType)
 
     enum ClientState {
         UnconnectedState = 0,
@@ -91,6 +93,7 @@ public:
         _MAIL_3_DATA = 84,
         _MAIL_4_SEND_DATA = 85
     };
+    Q_ENUM(ClientState)
 
     /* [0] --- */
 

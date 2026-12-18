@@ -165,7 +165,8 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
     QVector<int> leveydet(sarakkeet_.count());
 
     int tekijayhteensa = 0; // Lasketaan jäävän tilan jako
-    int jaljella = sivunleveys - sarakkeet_.count() * mm;
+    const int sarakkeita = static_cast<int>(sarakkeet_.count());
+    int jaljella = sivunleveys - sarakkeita * mm;
 
     for (int i = 0; i < sarakkeet_.count(); i++) {
         int leveys = 0;

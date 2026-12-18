@@ -43,7 +43,7 @@ void MallipohjaModel::varmistaLadattu()
 
 int MallipohjaModel::rowCount(const QModelIndex& /*parent*/) const
 {
-    return lista_.count();
+    return static_cast<int>(lista_.count());
 }
 
 QVariant MallipohjaModel::data(const QModelIndex& index, int role) const

@@ -43,7 +43,7 @@ int EnnakkoHyvitysModel::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return lista_.count();
+    return static_cast<int>(lista_.count());
 }
 
 int EnnakkoHyvitysModel::columnCount(const QModelIndex& parent) const

@@ -159,7 +159,8 @@ void Arkistoija::arkistoiRaportit()
     Tilikausi edellinen = kp()->tilikaudet()->tilikausiPaivalle(tilikausi_.alkaa().addDays(-1));
 
     const QStringList raportit = kp()->asetukset()->asetus(AsetusModel::ArkistoRaportit).split(",");
-    progressDlg_->setMaximum(progressDlg_->maximum() + raportit.count());
+    const int raportteja = static_cast<int>(raportit.count());
+    progressDlg_->setMaximum(progressDlg_->maximum() + raportteja);
 
     for (const auto& raporttinimi : raportit) {
 
@@ -279,7 +280,8 @@ void Arkistoija::tositeLuetteloSaapuu(QVariant* data)
     // Lisätään tositteet luetteloon
     const QVariantList lista(data->toList());
 
-    progressDlg_->setMaximum(lista.count() + 50);
+    const int tositteita = static_cast<int>(lista.count());
+    progressDlg_->setMaximum(tositteita + 50);
 
     for (const auto& tosite : lista) {
         QVariantMap map = tosite.toMap();
@@ -350,7 +352,8 @@ void Arkistoija::arkistoiTosite(QVariant* data, int indeksi)
         liitelaskuri_++;
         liitenro++;
     }
-    progressDlg_->setMaximum(progressDlg_->maximum() + map.value("liitteet").toList().count());
+    const int liitteita = static_cast<int>(map.value("liitteet").toList().count());
+    progressDlg_->setMaximum(progressDlg_->maximum() + liitteita);
 
     QString nimi = "tositteet/" + tositeJono_.value(indeksi).tiedostonnimi();
 

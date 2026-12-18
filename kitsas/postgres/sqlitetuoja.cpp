@@ -387,7 +387,8 @@ bool SqliteTuoja::tuo(QSqlDatabase postgres, const QString& sqlitePolku, bool il
         return lopeta(false);
     }
 
-    QProgressDialog edistyminen(QObject::tr("Tuodaan tietoja SQLite-tiedostosta..."), QString(), 0, TAULUT.count() + 1);
+    const int tauluja = static_cast<int>(TAULUT.count());
+    QProgressDialog edistyminen(QObject::tr("Tuodaan tietoja SQLite-tiedostosta..."), QString(), 0, tauluja + 1);
     edistyminen.setWindowModality(Qt::WindowModal);
     edistyminen.setMinimumDuration(0);
 
@@ -452,7 +453,7 @@ bool SqliteTuoja::tuo(QSqlDatabase postgres, const QString& sqlitePolku, bool il
     if (!analysoi.exec(QStringLiteral("ANALYZE")))
         qWarning() << "SqliteTuoja: ANALYZE epäonnistui:" << analysoi.lastError().text();
 
-    edistyminen.setValue(TAULUT.count() + 1);
+    edistyminen.setValue(tauluja + 1);
 
     if (!huomiot.isEmpty()) {
         // Lokitetaan aina kuten virheetkin, ja näytetään käyttäjälle vain jos

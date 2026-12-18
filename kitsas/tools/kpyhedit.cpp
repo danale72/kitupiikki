@@ -29,13 +29,13 @@ double KpYhEdit::value() const
 
 void KpYhEdit::setText(const QString& nt)
 {
-    auto pilkunpaikka = nt.indexOf(',');
+    int pilkunpaikka = static_cast<int>(nt.indexOf(','));
     if (pilkunpaikka == -1)
-        pilkunpaikka = nt.indexOf('.');
+        pilkunpaikka = static_cast<int>(nt.indexOf('.'));
     if (pilkunpaikka == -1)
-        pilkunpaikka = nt.lastIndexOf(QRegularExpression("\\d")) + 1;
+        pilkunpaikka = static_cast<int>(nt.lastIndexOf(QRegularExpression("\\d"))) + 1;
     int kursorinpaikka = cursorPosition();
-    auto suhteellinen = pilkunpaikka - kursorinpaikka;
+    const int suhteellinen = pilkunpaikka - kursorinpaikka;
     int oikaistaanvalit = 0;
     for (int i = kursorinpaikka; i < pilkunpaikka; i++)
         if (nt.at(i).isSpace())
@@ -55,16 +55,15 @@ void KpYhEdit::setText(const QString& nt)
     else
         QLineEdit::setText(QString("%L1 €").arg(arvo, 0, 'f', desimaalit_));
 
-    auto uusipilkunpaikka = text().indexOf(',');
+    int uusipilkunpaikka = static_cast<int>(text().indexOf(','));
     if (uusipilkunpaikka == -1)
-        uusipilkunpaikka = text().lastIndexOf(QRegularExpression("\\d")) + 1;
+        uusipilkunpaikka = static_cast<int>(text().lastIndexOf(QRegularExpression("\\d"))) + 1;
 
-    int laskennallisetvalit = (suhteellinen - 1) / 3;
+    const int laskennallisetvalit = (suhteellinen - 1) / 3;
     if (suhteellinen < 0)
         setCursorPosition(pilkunpaikka - suhteellinen);
     else {
-
-        auto uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
+        const int uusipaikka = uusipilkunpaikka - suhteellinen + oikaistaanvalit - laskennallisetvalit;
         setCursorPosition(uusipaikka);
     }
 }
@@ -72,7 +71,7 @@ void KpYhEdit::setText(const QString& nt)
 void KpYhEdit::keyPressEvent(QKeyEvent* event)
 {
     int kursorinpaikka = cursorPosition();
-    const int pilkunpaikka = text().indexOf(',');
+    const int pilkunpaikka = static_cast<int>(text().indexOf(','));
 
     if (kursorinpaikka == text().length()) {
         kursorinpaikka = pilkunpaikka;

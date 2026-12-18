@@ -37,7 +37,7 @@ int EranSelvitysViennit::rowCount(const QModelIndex& parent) const
     if (parent.isValid())
         return 0;
 
-    return data_.count();
+    return static_cast<int>(data_.count());
 }
 
 int EranSelvitysViennit::columnCount(const QModelIndex& parent) const
