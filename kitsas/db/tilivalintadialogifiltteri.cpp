@@ -57,7 +57,7 @@ void TilivalintaDialogiFiltteri::naytaOtsikot(bool nayta)
 
 void TilivalintaDialogiFiltteri::doFiltering()
 {
-
+    beginFilterChange();
     int tasolle = 0;
     suodatusSet_.clear();
 
@@ -92,7 +92,7 @@ void TilivalintaDialogiFiltteri::doFiltering()
         }
     }
 
-    invalidateFilter();
+    endFilterChange();
 }
 
 bool TilivalintaDialogiFiltteri::filterAcceptsRow(int source_row, const QModelIndex& /*source_parent*/) const

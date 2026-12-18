@@ -28,36 +28,41 @@ TositeSelausProxyModel::TositeSelausProxyModel(TositeSelausModel* model, QObject
 void TositeSelausProxyModel::etsi(const QString& teksti)
 {
     if (teksti != etsiSuodatus_) {
+        beginFilterChange();
         etsiSuodatus_ = teksti;
-        invalidateFilter();
+        endFilterChange();
     }
 }
 
 void TositeSelausProxyModel::suodataTositetyyppi(int tyyppi)
 {
     if (tyyppi != tyyppiSuodatus_) {
+        beginFilterChange();
         tyyppiSuodatus_ = tyyppi;
         sarjaSuodatus_.clear();
-        invalidateFilter();
+        endFilterChange();
     } else if (tyyppi == -1 && !sarjaSuodatus_.isEmpty()) {
+        beginFilterChange();
         sarjaSuodatus_.clear();
-        invalidateFilter();
+        endFilterChange();
     }
 }
 
 void TositeSelausProxyModel::suodataTositesarja(const QString& sarja)
 {
     if (sarja != sarjaSuodatus_) {
+        beginFilterChange();
         sarjaSuodatus_ = sarja;
         tyyppiSuodatus_ = -1;
-        invalidateFilter();
+        endFilterChange();
     }
 }
 
 void TositeSelausProxyModel::suodataHuomio(bool onko)
 {
+    beginFilterChange();
     huomioSuodatus_ = onko;
-    invalidateFilter();
+    endFilterChange();
 }
 
 bool TositeSelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex& /*source_parent */) const

@@ -41,7 +41,7 @@ Alkuperäiset käyttöohjeet [kitsas.fi/docs](https://kitsas.fi/docs)
 Kirjanpito on mahdollista tallentaa omalle tietokoneelle SQLite-muodossa (`.kitsas`) tai paikalliselle / itse ylläpidetylle PostgreSQL-palvelimelle. Alkuperäisen Kitsas-ohjelman maksullinen pilvipalvelu on erillinen tuote; tämä fork ei ole sen osa.
 
 ## Vaatimukset
-Kiswas PG käyttää [Qt-kirjastoa](https://qt.io) versio vähintään 6.4 (Kaikki ominaisuudet 6.8). Käytössä on mm. QtWidgets, QtPdf ja QtWebEngine -moduulit.
+Kiswas PG käyttää [Qt-kirjastoa](https://qt.io) versio vähintään 6.12. Käytössä on mm. QtWidgets, QtPdf ja QtWebEngine -moduulit.
 
 Zip-tiedostojen käsittelyyn käytetään [libzip](https://libzip.org)-kirjastoa.
 

@@ -25,10 +25,11 @@ EraProxyModel::EraProxyModel(QObject* parent)
 
 void EraProxyModel::suodata(const QDate& min, const QDate& max, const QString& teksti)
 {
+    beginFilterChange();
     minDate_ = min;
     maxDate_ = max;
     teksti_ = teksti;
-    invalidateFilter();
+    endFilterChange();
 }
 
 bool EraProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const

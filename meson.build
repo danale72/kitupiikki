@@ -38,7 +38,6 @@ add_project_arguments(
     '-Wno-error=switch-default', # 122
     '-Wno-error=float-conversion', # 104
     '-Wno-error=sign-conversion', # 35
-    '-Wno-error=deprecated-declarations', # 17
     '-Wno-error=implicit-int-conversion', # 3
     '-Wno-error=date-time', # 2  (__DATE__ build stamp)
   ),
@@ -133,28 +132,23 @@ qt_modules = [
 # lookups would still warn/error inside Qt headers — see -iframework below.
 qt_dep = dependency(
   'qt6',
+  version: '>=6.12.0',
   modules: qt_modules,
   method: qt_method,
   include_type: 'system',
 )
 
-# Newer Qt (6.10+) publishes QmlMeta as a public dependency of Quick.
-# Qt 6.7 does not ship that library; skip it when it is absent.
-qt_extra_deps = []
-foreach mod : ['QmlMeta']
-  extra = dependency(
+# QmlMeta is a public dependency of Quick since Qt 6.10.
+qt_extra_deps = [
+  dependency(
     'qt6',
-    modules: [mod],
+    modules: ['QmlMeta'],
     method: qt_method,
-    required: false,
     include_type: 'system',
-  )
-  if extra.found()
-    qt_extra_deps += extra
-  endif
-endforeach
+  ),
+]
 
-# rcc lives in libexec on the Qt 6.7 Linux/macOS SDK and in bin on Windows.
+# rcc lives in libexec on the Linux/macOS SDK and in bin on Windows.
 # install-qt-action only puts bin on PATH, so tool lookups need both.
 qmake = find_program('qmake6', 'qmake-qt6', 'qmake')
 qt_host_bins = run_command(qmake, '-query', 'QT_HOST_BINS', check: true).stdout().strip()
@@ -206,7 +200,7 @@ if qt_translations_dir == ''
   ).stdout().strip()
 endif
 
-# Qt 6.7 ships Swedish base strings in qt_sv.qm. qtbase_sv.qm appears in later SDKs.
+# Prefer qtbase_sv.qm; fall back to qt_sv.qm on SDKs that only ship the latter.
 # Kielet loads :/tr/qtbase_sv.qm, so the qrc aliases whichever file exists.
 qtbase_fi_qm = qt_translations_dir / 'qtbase_fi.qm'
 qtbase_sv_qm = qt_translations_dir / 'qtbase_sv.qm'

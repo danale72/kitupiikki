@@ -8,7 +8,7 @@ Kitsas (formerly Kitupiikki) — a Finnish bookkeeping/accounting desktop app wr
 
 ## Build
 
-Qt 6.4+ required (6.7/6.8 for full feature set: QtWidgets, QtPdf, QtWebEngine, qt5compat). Meson 1.3+ and Ninja. Meson finds Qt with `qmake` (`method: 'config-tool'`), so Qt's `bin` directory has to be on `PATH` (`qmake6` or `qmake`). PDF handling is Qt Pdf, not Poppler.
+Qt 6.12+ required (QtWidgets, QtPdf, QtWebEngine, qt5compat). Meson 1.3+ and Ninja. Meson finds Qt with `qmake` (`method: 'config-tool'`), so Qt's `bin` directory has to be on `PATH` (`qmake6` or `qmake`). PDF handling is Qt Pdf, not Poppler.
 
 ```
 meson setup build
@@ -17,22 +17,21 @@ meson compile -C build
 
 The app binary is `build/kiswaspg` (`build/kiswaspg.exe` on Windows). On macOS, `meson compile` also writes `build/kiswaspg.app` for `macdeployqt`. Release builds pass `--buildtype=release`.
 
-Linux archive export uses libzip when pkg-config can see it (`-Duse_zip=auto`, the default). Install `libzip-dev` and `pkg-config`. `-Duse_zip=enabled` fails configure if the library is missing; `-Duse_zip=disabled` builds without `USE_ZIPLIB`. Qt's own `qtbase_fi.qm` is taken from `qmake -query QT_INSTALL_TRANSLATIONS` unless `-Dqt_translations_dir=` is set. Swedish uses `qtbase_sv.qm` when the SDK has it, and `qt_sv.qm` on Qt 6.7, where that catalog is the one that exists.
+Linux archive export uses libzip when pkg-config can see it (`-Duse_zip=auto`, the default). Install `libzip-dev` and `pkg-config`. `-Duse_zip=enabled` fails configure if the library is missing; `-Duse_zip=disabled` builds without `USE_ZIPLIB`. Qt's own `qtbase_fi.qm` is taken from `qmake -query QT_INSTALL_TRANSLATIONS` unless `-Dqt_translations_dir=` is set. Swedish uses `qtbase_sv.qm` when the SDK has it, otherwise `qt_sv.qm`.
 
 `paketoi-Linux-qt6.sh` configures with Meson and still packs the AppImage with linuxdeploy. The older `paketoi-*.sh` / `kaanna-*.sh` scripts (including the MXE cross build) still call qmake and are not part of this build. `testit/` is the old manual harness: its `.pro` files still include the removed qmake source lists, so they are not built. `mac/update_project.sh` no longer generates an Xcode project.
 
 ### Local macOS dev builds (Kitsas PG)
 
-The maintainer's local builds live in git-ignored dirs at the repo root, configured with Qt 6.7.3 at `~/Qt/6.7.3/macos`. Tools come from Homebrew: `brew install meson ninja pkgconf libzip`. Without `pkgconf` (and with no `cmake` installed for Meson's CMake fallback) Meson cannot find libzip, and with the default `-Duse_zip=auto` it silently builds without archive export — so require it explicitly:
+The maintainer's local builds live in git-ignored dirs at the repo root, configured with Qt 6.12 at `~/Qt/6.12.0/macos`. Tools come from Homebrew: `brew install meson ninja pkgconf libzip`. Without `pkgconf` (and with no `cmake` installed for Meson's CMake fallback) Meson cannot find libzip, and with the default `-Duse_zip=auto` it silently builds without archive export — so require it explicitly:
 
 ```
-export PATH="$HOME/Qt/6.7.3/macos/bin:$PATH"
-meson setup build-pg --buildtype=debug -Duse_zip=enabled \
-  -Dcpp_args=-Wno-error=implicit-function-declaration
+export PATH="$HOME/Qt/6.12.0/macos/bin:$PATH"
+meson setup build-pg --buildtype=debug -Duse_zip=enabled
 meson compile -C build-pg kiswaspg
 ```
 
-`-Wno-error=implicit-function-declaration` is needed on the current macOS SDK: Qt 6.7.3's `qyieldcpu.h` calls `__yield()` without declaring it and the build stops there otherwise. A `build-pg/` left over from the old qmake build is not a Meson build dir — `rm -rf` it before `meson setup`.
+A `build-pg/` left over from the old qmake build is not a Meson build dir — `rm -rf` it before `meson setup`.
 
 Only rebuild when asked (see Notes). `build-pg/kiswaspg` is the debug binary; `build-pg/kiswaspg.app` is the bundle wrapper for `macdeployqt`, built only by a plain `meson compile` (the `kiswaspg-bundle` target) — `meson compile -C build-pg kiswaspg` skips it, which is all a local install needs. dbparity is the same build: `meson test -C build-pg dbparity`.
 

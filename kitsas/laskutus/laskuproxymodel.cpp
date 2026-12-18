@@ -29,48 +29,55 @@ LaskuProxyModel::LaskuProxyModel(QObject* parent)
 
 void LaskuProxyModel::suodataNumerolla(const QString& numero)
 {
+    beginFilterChange();
     numero_ = numero;
-    invalidateFilter();
+    endFilterChange();
 }
 
 void LaskuProxyModel::suodataTekstilla(const QString& teksti)
 {
+    beginFilterChange();
     teksti_ = teksti;
     kumppani_ = 0;
-    invalidateFilter();
+    endFilterChange();
 }
 
 void LaskuProxyModel::suodataViittella(const QString& viite)
 {
+    beginFilterChange();
     viite_ = viite;
-    invalidateFilter();
+    endFilterChange();
 }
 
 void LaskuProxyModel::suodataLaskut(bool vainLaskut)
 {
+    beginFilterChange();
     vainLaskut_ = vainLaskut;
-    invalidateFilter();
+    endFilterChange();
 }
 
 void LaskuProxyModel::suodataKumppani(int kumppani)
 {
+    beginFilterChange();
     kumppani_ = kumppani;
-    invalidateFilter();
+    endFilterChange();
 }
 
 void LaskuProxyModel::suodataViiteTyypilla(int viitetyyppi)
 {
+    beginFilterChange();
     viitetyyppi_ = viitetyyppi;
-    invalidateFilter();
+    endFilterChange();
 }
 
 void LaskuProxyModel::nollaaSuodatus()
 {
+    beginFilterChange();
     numero_.clear();
     viite_.clear();
     kumppani_ = 0;
     viitetyyppi_ = 0;
-    invalidateFilter();
+    endFilterChange();
 }
 
 bool LaskuProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const

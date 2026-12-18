@@ -32,12 +32,13 @@ void YhdistamisProxyModel::asetaId(int id)
 void YhdistamisProxyModel::suodataNimella(const QString& nimi)
 {
     const QStringList raakalista = nimi.split(QRegularExpression("\\W+", QRegularExpression::UseUnicodePropertiesOption));
+    beginFilterChange();
     nimiPalat_.clear();
     for (const QString& ehdokas : raakalista) {
         if (ehdokas.length() > 3)
             nimiPalat_.append(ehdokas);
     }
-    invalidateFilter();
+    endFilterChange();
 }
 
 bool YhdistamisProxyModel::filterAcceptsRow(int source_row, const QModelIndex& source_parent) const

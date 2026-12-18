@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILDIR=build-linux-qt6
-QMAKE=~/Qt/6.7.3/gcc_64/bin/qmake
+QMAKE=~/Qt/6.12.0/gcc_64/bin/qmake
 
 DISTDIR="$ROOT/../dist"
 VERSION=6.0.1

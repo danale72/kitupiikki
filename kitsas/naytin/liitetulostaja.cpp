@@ -148,7 +148,7 @@ int LiiteTulostaja::tulostaKuvaLiite(QPagedPaintDevice* printer, QPainter* paint
             painter->translate(0, 2 * rivinKorkeus);
         }
         painter->translate(0, 2 * rivinKorkeus);
-    } catch (std::bad_alloc&) {
+    } catch (const std::bad_alloc&) {
         return -1;
     }
 

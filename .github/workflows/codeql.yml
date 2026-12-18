@@ -70,7 +70,7 @@ jobs:
         if: matrix.build-mode == 'manual'
         uses: jurplel/install-qt-action@a9c63c7c123f3069cff414e7e482d95dfa9d8125 # v4.4.1
         with:
-          version: "6.7.3"
+          version: "6.12.0"
           cache: true
           modules: >-
             qtwebengine

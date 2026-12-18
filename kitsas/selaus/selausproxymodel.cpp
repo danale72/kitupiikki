@@ -28,17 +28,19 @@ SelausProxyModel::SelausProxyModel(SelausModel* model, QObject* parent)
 void SelausProxyModel::suodataTililla(int tilinumero)
 {
     if (tilinumero != tiliSuodatus_) {
+        beginFilterChange();
         tiliSuodatus_ = tilinumero;
-        invalidateFilter();
+        endFilterChange();
     }
 }
 
 void SelausProxyModel::etsi(const QString& teksti)
 {
     if (teksti != etsiSuodatus_) {
+        beginFilterChange();
         etsiSuodatus_ = teksti;
         etsiSuodatusKaytossa_ = !teksti.isEmpty();
-        invalidateFilter();
+        endFilterChange();
     }
 }
 
