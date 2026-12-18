@@ -106,7 +106,7 @@ Euro ApuriRivi::brutto() const
     if (!brutto_) {
         if (kp()->alvTyypit()->nollaTyyppi(alvkoodi_))
             return netto_;
-        return Euro::fromCents(qRound64((100 + veroprosentti_) * netto_.cents() / 100.0));
+        return Euro::fromCents(qRound64((100.0 + veroprosentti_) * static_cast<double>(netto_.cents()) / 100.0));
     } else
         return brutto_;
 }
@@ -116,7 +116,7 @@ Euro ApuriRivi::netto() const
     if (!netto_) {
         if (kp()->alvTyypit()->nollaTyyppi(alvkoodi_))
             return brutto_;
-        Euro vero = Euro::fromCents(qRound64(brutto_.cents() * veroprosentti_ / (100 + veroprosentti_)));
+        Euro vero = Euro::fromCents(qRound64(static_cast<double>(brutto_.cents()) * veroprosentti_ / (100.0 + veroprosentti_)));
         return brutto_ - vero;
     } else
         return netto_;

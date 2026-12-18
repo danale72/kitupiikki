@@ -67,9 +67,9 @@ QVariant SaldotRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
             }
             kysely.exec();
             if (kysely.next()) {
-                double saldo = tili->onko(TiliLaji::VASTAAVAA)
-                    ? (kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0
-                    : (kysely.value(1).toLongLong() - kysely.value(0).toLongLong()) / 100.0;
+                const double saldo = tili->onko(TiliLaji::VASTAAVAA)
+                    ? static_cast<double>(kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0
+                    : static_cast<double>(kysely.value(1).toLongLong() - kysely.value(0).toLongLong()) / 100.0;
                 saldot.insert(urlquery.queryItemValue("tili"), saldo);
             }
         }
@@ -130,7 +130,7 @@ QVariant SaldotRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
             const int edNumero = kp()->tilit()->tiliTyypilla(TiliLaji::EDELLISTENTULOS).numero();
             if (edNumero) {
                 const QString edtili = QString::number(edNumero);
-                double saldo = (qRound64(saldot.value(edtili).toDouble() * 100) + edellisetSnt) / 100.0;
+                const double saldo = static_cast<double>(qRound64(saldot.value(edtili).toDouble() * 100) + edellisetSnt) / 100.0;
                 saldot[edtili] = saldo;
             }
         }
@@ -139,7 +139,7 @@ QVariant SaldotRoute::get(const QString& /*polku*/, const QUrlQuery& urlquery)
             // Nykyisen tulos
             const int tulosNumero = kp()->tilit()->tiliTyypilla(TiliLaji::KAUDENTULOS).numero();
             if (tulosNumero)
-                saldot.insert(QString::number(tulosNumero), nykyinenSnt / 100.0);
+                saldot.insert(QString::number(tulosNumero), static_cast<double>(nykyinenSnt) / 100.0);
         }
     }
 
@@ -230,7 +230,7 @@ QVariant SaldotRoute::kustannuspaikat(const QDate& mista, const QDate& mihin, bo
         QString tilistr = kysely.value("tili").toString();
 
         QVariantMap kmap = kohdennukset.value(kohdennus).toMap();
-        kmap.insert(tilistr, (qRound64(kmap.value(tilistr).toDouble() * 100.0) + qRound64(kysely.value("ks").toDouble()) - qRound64(kysely.value("ds").toDouble())) / 100.0);
+        kmap.insert(tilistr, static_cast<double>(qRound64(kmap.value(tilistr).toDouble() * 100.0) + qRound64(kysely.value("ks").toDouble()) - qRound64(kysely.value("ds").toDouble())) / 100.0);
 
         kohdennukset.insert(kohdennus, kmap);
     }

@@ -54,7 +54,7 @@ void KpEuroEdit::clear()
     cents_ = 0;
     miinus_ = false;
 
-    setText(QString(" %L1 €").arg(cents_ / 100.0, 0, 'f', 2));
+    setText(QString(" %L1 €").arg(static_cast<double>(cents_) / 100.0, 0, 'f', 2));
     setClearButtonEnabled(false);
 
     emit sntMuuttui(0);
@@ -82,7 +82,7 @@ void KpEuroEdit::setCents(qlonglong cents)
     miinus_ = cents < 0;
 
     QString etumerkki = miinus_ ? "−" : "";
-    setText(QString("%2 %L1 €").arg(cents_ / 100.0, 0, 'f', 2).arg(etumerkki));
+    setText(QString("%2 %L1 €").arg(static_cast<double>(cents_) / 100.0, 0, 'f', 2).arg(etumerkki));
 
     setClearButtonEnabled(cents);
 
@@ -105,7 +105,7 @@ void KpEuroEdit::setMiinus(bool miinus)
     miinus_ = miinus;
 
     QString etumerkki = miinus_ ? "−" : "";
-    setText(QString("%2 %L1 €").arg(cents_ / 100.0, 0, 'f', 2).arg(etumerkki));
+    setText(QString("%2 %L1 €").arg(static_cast<double>(cents_) / 100.0, 0, 'f', 2).arg(etumerkki));
 
     if (cents_) {
         emit sntMuuttui(miinus_ ? 0 - cents_ : cents_);
@@ -144,7 +144,7 @@ void KpEuroEdit::edited(const QString& newtext)
     setClearButtonEnabled(cents_);
 
     QString etumerkki = miinus_ ? "−" : "";
-    setText(QString("%2 %L1 €").arg(cents_ / 100.0, 0, 'f', 2).arg(etumerkki));
+    setText(QString("%2 %L1 €").arg(static_cast<double>(cents_) / 100.0, 0, 'f', 2).arg(etumerkki));
 
     int uusipilkunpaikka = static_cast<int>(text().indexOf(','));
     if (uusipilkunpaikka == -1)
@@ -180,7 +180,7 @@ void KpEuroEdit::keyPressEvent(QKeyEvent* event)
 
         miinus_ = !miinus_;
         QString etumerkki = miinus_ ? "−" : "";
-        setText(QString("%2 %L1 €").arg(cents_ / 100.0, 0, 'f', 2).arg(etumerkki));
+        setText(QString("%2 %L1 €").arg(static_cast<double>(cents_) / 100.0, 0, 'f', 2).arg(etumerkki));
 
         if (text().startsWith("−") && !miinus_ && kursorinpaikka > 0) {
             setCursorPosition(kursorinpaikka - 1);
@@ -191,7 +191,7 @@ void KpEuroEdit::keyPressEvent(QKeyEvent* event)
         return;
     } else if ((event->key() == Qt::Key_Plus || (event->key() == Qt::Key_Backspace && kursorinpaikka < 3) || (event->key() == Qt::Key_Delete && kursorinpaikka < 1)) && miinus()) {
         miinus_ = false;
-        setText(QString(" %L1 €").arg(cents_ / 100.0, 0, 'f', 2));
+        setText(QString(" %L1 €").arg(static_cast<double>(cents_) / 100.0, 0, 'f', 2));
         if (kursorinpaikka > 1)
             setCursorPosition(kursorinpaikka - 1);
         else

@@ -33,7 +33,6 @@ endif
 add_project_arguments(
   cpp.get_supported_arguments(
     '-Werror',
-    '-Wno-error=implicit-int-float-conversion', # 122
     '-Wno-error=switch-default', # 122
     '-Wno-error=float-conversion', # 104
     '-Wno-error=sign-conversion', # 35

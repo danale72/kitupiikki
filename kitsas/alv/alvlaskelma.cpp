@@ -378,7 +378,7 @@ void AlvLaskelma::kirjoitaErittely()
         QMapIterator<int, KantaTaulu> kantaIter(taulu.kannat);
         while (kantaIter.hasNext()) {
             kantaIter.next();
-            double verokanta = kantaIter.key() / 100.0;
+            const double verokanta = static_cast<double>(kantaIter.key()) / 100.0;
 
             RaporttiRivi kantaOtsikko;
             kantaOtsikko.lisaa(kp()->alvTyypit()->yhdistelmaSeliteKoodilla(koodi, kielikoodi_), 4);
@@ -599,8 +599,8 @@ void AlvLaskelma::laskeMarginaaliVerotus(int kanta)
             Euro tilinmyynti = kirjausIter.value().summa();
 
             QString selite = kaanna("Voittomarginaalivero (Verokanta %1 %, osuus %2 %)")
-                                 .arg(laskukanta / 100.0, 0, 'f', 2)
-                                 .arg(tilinmyynti.cents() * 100.0 / myynti.cents(), 0, 'f', 2);
+                                 .arg(static_cast<double>(laskukanta) / 100.0, 0, 'f', 2)
+                                 .arg(static_cast<double>(tilinmyynti.cents()) * 100.0 / static_cast<double>(myynti.cents()), 0, 'f', 2);
             TositeVienti tililta;
             tililta.setTili(tili);
             Euro eurot = Euro::fromDouble(tilinmyynti.toDouble() / myynti.toDouble() * vero.toDouble());
@@ -609,7 +609,7 @@ void AlvLaskelma::laskeMarginaaliVerotus(int kanta)
             else
                 tililta.setKredit(Euro::Zero - eurot);
 
-            tililta.setAlvProsentti(laskukanta / 100.0);
+            tililta.setAlvProsentti(static_cast<double>(laskukanta) / 100.0);
             tililta.setSelite(selite);
             tililta.setAlvKoodi(AlvKoodi::MYYNNIT_MARGINAALI + AlvKoodi::TILITYS);
             tililta.setTyyppi(TositeVienti::BRUTTOOIKAISU);
@@ -621,7 +621,7 @@ void AlvLaskelma::laskeMarginaaliVerotus(int kanta)
                 tilille.setKredit(eurot);
             else
                 tilille.setDebet(Euro::Zero - eurot);
-            tilille.setAlvProsentti(laskukanta / 100.0);
+            tilille.setAlvProsentti(static_cast<double>(laskukanta) / 100.0);
             tilille.setSelite(selite);
             tilille.setAlvKoodi(AlvKoodi::MYYNNIT_MARGINAALI + AlvKoodi::ALVKIRJAUS);
             lisaaKirjausVienti(tilille);
@@ -638,7 +638,7 @@ void AlvLaskelma::marginaaliRivi(const QString selite, int kanta, Euro summa)
     RaporttiRivi rr;
     rr.lisaa("", 2);
     rr.lisaa(selite);
-    rr.lisaa(QString("%L1").arg(kanta / 100.0, 0, 'f', 2));
+    rr.lisaa(QString("%L1").arg(static_cast<double>(kanta) / 100.0, 0, 'f', 2));
     rr.lisaa(summa);
     marginaaliRivit_.append(rr);
 }
@@ -1035,7 +1035,7 @@ void AlvLaskelma::oikaiseBruttoKirjaukset()
             else
                 pois.setKredit(Euro::Zero - vero);
             pois.setAlvKoodi(AlvKoodi::MYYNNIT_BRUTTO);
-            pois.setAlvProsentti(sadasosaprosentti / 100.0);
+            pois.setAlvProsentti(static_cast<double>(sadasosaprosentti) / 100.0);
             pois.setTyyppi(TositeVienti::BRUTTOOIKAISU);
             pois.setSelite(selite);
             lisaaKirjausVienti(pois);
@@ -1048,7 +1048,7 @@ void AlvLaskelma::oikaiseBruttoKirjaukset()
                 veroon.setDebet(Euro::Zero - vero);
             veroon.setAlvKoodi(AlvKoodi::ALVKIRJAUS + AlvKoodi::MYYNNIT_BRUTTO);
             veroon.setTyyppi(TositeVienti::BRUTTOOIKAISU);
-            veroon.setAlvProsentti(sadasosaprosentti / 100.0);
+            veroon.setAlvProsentti(static_cast<double>(sadasosaprosentti) / 100.0);
             veroon.setSelite(selite);
             lisaaKirjausVienti(veroon);
         }
@@ -1078,7 +1078,7 @@ void AlvLaskelma::oikaiseBruttoKirjaukset()
                 pois.setDebet(Euro::Zero - vero);
 
             pois.setAlvKoodi(AlvKoodi::OSTOT_BRUTTO);
-            pois.setAlvProsentti(sadasosaprosentti / 100.0);
+            pois.setAlvProsentti(static_cast<double>(sadasosaprosentti) / 100.0);
             pois.setSelite(selite);
             pois.setTyyppi(TositeVienti::BRUTTOOIKAISU);
             lisaaKirjausVienti(pois);
@@ -1090,7 +1090,7 @@ void AlvLaskelma::oikaiseBruttoKirjaukset()
             else
                 veroon.setKredit(Euro::Zero - vero);
             veroon.setAlvKoodi(AlvKoodi::ALVVAHENNYS + AlvKoodi::OSTOT_BRUTTO);
-            veroon.setAlvProsentti(sadasosaprosentti / 100.0);
+            veroon.setAlvProsentti(static_cast<double>(sadasosaprosentti) / 100.0);
             veroon.setSelite(selite);
             veroon.setTyyppi(TositeVienti::BRUTTOOIKAISU);
             lisaaKirjausVienti(veroon);

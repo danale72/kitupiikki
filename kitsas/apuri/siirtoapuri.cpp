@@ -120,10 +120,11 @@ bool SiirtoApuri::teeTositteelle()
 
     viennit.append(kredit);
 
+    const double euroa = static_cast<double>(senttia) / 100.0;
     if (!kreditAlkuperaiset_.isEmpty())
-        erikoisviennit(kreditAlkuperaiset_, senttia / 100.0, viennit);
+        erikoisviennit(kreditAlkuperaiset_, euroa, viennit);
     if (!debetAlkuperaiset_.isEmpty())
-        erikoisviennit(debetAlkuperaiset_, senttia / 100.0, viennit);
+        erikoisviennit(debetAlkuperaiset_, euroa, viennit);
 
     tosite()->viennit()->asetaViennit(viennit);
     tosite()->asetaKumppani(kumppani);

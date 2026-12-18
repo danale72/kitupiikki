@@ -96,10 +96,11 @@ QString RaporttiRivi::teksti(int sarake)
     QVariant arvo = sarakkeet_.at(sarake).arvo;
 
     if (arvo.typeId() == QMetaType::LongLong) {
+        const double euroa = static_cast<double>(arvo.toLongLong()) / 100.0;
         if (sarakkeet_.at(sarake).tulostaPlus && arvo.toLongLong() > 0)
-            return QString("+%L1").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
+            return QString("+%L1").arg(euroa, 0, 'f', 2);
 
-        return QString("%L1").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
+        return QString("%L1").arg(euroa, 0, 'f', 2);
     } else if (arvo.typeId() == QMetaType::QDate) {
         return arvo.toDate().toString("dd.MM.yyyy");
     } else if (arvo.typeId() == QMetaType::QString) {
@@ -113,11 +114,12 @@ QString RaporttiRivi::csv(int sarake)
     QVariant arvo = sarakkeet_.at(sarake).arvo;
 
     if (arvo.typeId() == QMetaType::LongLong) {
+        const double euroa = static_cast<double>(arvo.toLongLong()) / 100.0;
         QChar despilkku = kp()->settings()->value("CsvDesimaali", QChar(',')).toChar();
         if (despilkku == ',')
-            return QString("\"%1\"").arg(arvo.toLongLong() / 100.0, 0, 'f', 2).replace('.', ',');
+            return QString("\"%1\"").arg(euroa, 0, 'f', 2).replace('.', ',');
         else
-            return QString("\"%1\"").arg(arvo.toLongLong() / 100.0, 0, 'f', 2);
+            return QString("\"%1\"").arg(euroa, 0, 'f', 2);
     } else if (arvo.typeId() == QMetaType::QDate) {
         QString pvmmuoto = kp()->settings()->value("CsvPaivays", "dd.MM.yyyy").toString();
         return arvo.toDate().toString(pvmmuoto);

@@ -479,7 +479,7 @@ void PilveenSiirto::infoSaapuu(QVariant* data)
         ui->buttonBox->button(QDialogButtonBox::Cancel)->hide();
         ui->valmisInfo->setText(tr("Tositteita kopioitu %1 kpl, kirjanpidon koko pilvessä %L2 Mt")
                                     .arg(tositteita)
-                                    .arg(koko / 1000000.0, 0, 'f', 1));
+                                    .arg(static_cast<double>(koko) / 1000000.0, 0, 'f', 1));
         ui->stackedWidget->setCurrentIndex(VALMIS);
 
         kp()->pilvi()->paivitaLista(pilviId_);

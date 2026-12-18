@@ -235,7 +235,8 @@ void LiiteTulostaja::tulostaAlatunniste(QPainter* painter, const QVariantMap& to
 
     // Sitten vielä tulostetaan tiliöintiä, jos mahtuvat
     const QVariantList viennit = tosite.value("viennit").toList();
-    if (viennit.count() > 0 && (viennit.count() + 1) * korkeus < painter->window().height() - painter->transform().dy()) {
+    const int vientiriveja = static_cast<int>(viennit.count());
+    if (vientiriveja > 0 && static_cast<qreal>((vientiriveja + 1) * korkeus) < painter->window().height() - painter->transform().dy()) {
         tulostaViennit(painter, viennit, kieli);
     }
 }

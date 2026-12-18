@@ -38,7 +38,7 @@ qlonglong Euro::cents() const
 
 double Euro::toDouble() const
 {
-    return cents_ / 100.0;
+    return static_cast<double>(cents_) / 100.0;
 }
 
 QString Euro::toString() const
@@ -56,7 +56,7 @@ QString Euro::toString() const
 
 QString Euro::local() const
 {
-    return QString("%L1").arg(cents_ / 100.0, 0, 'f', 2);
+    return QString("%L1").arg(toDouble(), 0, 'f', 2);
 }
 
 QString Euro::display(bool naytaNolla) const
@@ -64,7 +64,7 @@ QString Euro::display(bool naytaNolla) const
     if (!cents_ && !naytaNolla)
         return QString();
 
-    return QString("%L1 €").arg(cents_ / 100.0, 0, 'f', 2);
+    return QString("%L1 €").arg(toDouble(), 0, 'f', 2);
 }
 
 QVariant Euro::toVariant() const
@@ -122,8 +122,8 @@ Euro Euro::operator*(const Euro& other) const
 
 Euro Euro::operator/(const Euro& other) const
 {
-    qlonglong cents = qRound64(1.0 * cents_ / other.cents());
-    return Euro(cents);
+    const double osam = static_cast<double>(cents_) / static_cast<double>(other.cents());
+    return Euro(qRound64(osam));
 }
 
 Euro Euro::fromVariant(const QVariant& variant)
@@ -256,22 +256,22 @@ Euro operator*(const int a, const Euro& b)
 
 Euro operator*(const Euro& a, const double b)
 {
-    return Euro(qRound64(a.cents() * b));
+    return Euro(qRound64(static_cast<double>(a.cents()) * b));
 }
 
 Euro operator*(const double a, const Euro& b)
 {
-    return Euro(qRound64(a * b.cents()));
+    return Euro(qRound64(a * static_cast<double>(b.cents())));
 }
 
 Euro operator/(const Euro& a, const int b)
 {
-    return Euro(qRound64(a.cents() * 1.0 / b));
+    return Euro(qRound64(static_cast<double>(a.cents()) / static_cast<double>(b)));
 }
 
 Euro operator/(const Euro& a, const double b)
 {
-    return Euro(qRound64(a.cents() / b));
+    return Euro(qRound64(static_cast<double>(a.cents()) / b));
 }
 
 const Euro Euro::Zero = Euro(0);

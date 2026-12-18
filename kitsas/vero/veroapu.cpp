@@ -181,7 +181,7 @@ QVariantMap fileVatReturn(const QString& ytunnus, const QDate& kausiLoppu, const
     ryhmat.insert("SalesPurchasesImports", QVariantMap());
 
     for (const KoodiKentta& kentta : koodiKentat()) {
-        const double euroa = koodit.value(QString::number(kentta.koodi)).toLongLong() / 100.0;
+        const double euroa = static_cast<double>(koodit.value(QString::number(kentta.koodi)).toLongLong()) / 100.0;
         if (QString::fromLatin1(kentta.ryhma).isEmpty()) {
             tiedot.insert(QString::fromLatin1(kentta.kentta), euroa);
         } else {

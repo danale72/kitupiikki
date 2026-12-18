@@ -68,8 +68,8 @@ QVariant EraRoute::get(const QString& polku, const QUrlQuery& urlquery)
     kysely.exec();
     while (kysely.next()) {
         QString tili = kysely.value("tili").toString();
-        double debet = kysely.value(1).toLongLong() / 100.0;
-        double kredit = kysely.value(2).toLongLong() / 100.0;
+        const double debet = static_cast<double>(kysely.value(1).toLongLong()) / 100.0;
+        const double kredit = static_cast<double>(kysely.value(2).toLongLong()) / 100.0;
         double avoin = tili.startsWith('1') ? debet - kredit : kredit - debet;
 
         QVariantMap map;
@@ -179,7 +179,7 @@ QVariant EraRoute::erittely(const QDate& mista, const QDate& pvm)
     if (kysely.next())
         edelliset += kysely.value(1).toLongLong() - kysely.value(0).toLongLong();
 
-    ulos.insert(QString("%1S").arg(betili), edelliset / 100.0);
+    ulos.insert(QString("%1S").arg(betili), static_cast<double>(edelliset) / 100.0);
 
     int ttili = kp()->tilit()->tiliTyypilla(TiliLaji::KAUDENTULOS).numero();
     kysely.prepare(QStringLiteral("SELECT SUM(kreditsnt), SUM(debetsnt) FROM Vienti JOIN Tosite ON Vienti.tosite=Tosite.id "
@@ -188,7 +188,7 @@ QVariant EraRoute::erittely(const QDate& mista, const QDate& pvm)
     kysely.addBindValue(pvm);
     kysely.exec();
     if (kysely.next())
-        ulos.insert(QString("%1S").arg(ttili), (kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0);
+        ulos.insert(QString("%1S").arg(ttili), static_cast<double>(kysely.value(0).toLongLong() - kysely.value(1).toLongLong()) / 100.0);
 
     return ulos;
 }

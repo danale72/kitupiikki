@@ -188,6 +188,7 @@ void IlmoitinTuottaja::lisaa(int koodi, const QString& arvo)
 
 void IlmoitinTuottaja::lisaa(int koodi, qlonglong sentit)
 {
-    QString luku = QString::number(sentit / 100.0, 'f', 2);
+    const double euroa = static_cast<double>(sentit) / 100.0;
+    QString luku = QString::number(euroa, 'f', 2);
     lisaa(koodi, luku.replace(QChar('.'), QChar(',')));
 }

@@ -64,7 +64,7 @@ QList<TositeVienti> TaydennysViennit::viennit(const QVariantList& omatViennit) c
             const qlonglong asentit = avienti.debetSnt() - avienti.kreditSnt();
             if (!asentit)
                 return out;
-            osuusErasta = omaSentit / asentit;
+            osuusErasta = static_cast<double>(omaSentit) / static_cast<double>(asentit);
             break;
         }
     }

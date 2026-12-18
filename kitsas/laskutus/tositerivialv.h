@@ -52,7 +52,7 @@ protected:
         AlvTieto(int verokoodi, double veroprosentti);
 
         int verokoodi() const { return verokoodi_; }
-        double veroProsentti() const { return veroProsentinSadasosat_ / 100.0; }
+        double veroProsentti() const { return static_cast<double>(veroProsentinSadasosat_) / 100.0; }
 
         Euro netto() const { return netto_; }
         Euro vero() const { return vero_; }

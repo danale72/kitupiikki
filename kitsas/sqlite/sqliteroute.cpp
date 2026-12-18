@@ -347,7 +347,7 @@ void SQLiteRoute::taydennaEratJaMerkkaukset(QVariantList& vientilista)
                     // vähintään yksi kirjanpidossa oleva vienti) - muuten esim. vasta avatun
                     // luonnoserän puuttuva saldo näkyisi virheellisesti nollasaldona (maksettuna).
                     if (eraDebetit.contains(eraid))
-                        eramap.insert("saldo", (eraDebetit.value(eraid, 0) - eraKreditit.value(eraid, 0)) / 100.0);
+                        eramap.insert("saldo", static_cast<double>(eraDebetit.value(eraid, 0) - eraKreditit.value(eraid, 0)) / 100.0);
                     map.insert("era", eramap);
                 }
             }

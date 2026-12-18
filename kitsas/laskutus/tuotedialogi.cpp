@@ -67,7 +67,7 @@ void TuoteDialogi::muokkaa(const Tuote& tuote)
     double netto = tuote.ahinta();
     double brutto = netto * (100.0 + ui->alvCombo->veroProsentti()) / 100.0;
 
-    if (qAbs(qRound64(netto * 1000) - qRound64(netto * 100) * 10) > 0.005) {
+    if (qAbs(static_cast<double>(qRound64(netto * 1000.0) - qRound64(netto * 100.0) * 10)) > 0.005) {
         ui->bruttoEdit->setValue(brutto);
         laskeNetto();
     } else {

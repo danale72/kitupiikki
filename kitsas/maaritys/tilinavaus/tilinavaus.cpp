@@ -100,14 +100,17 @@ void Tilinavaus::info(qlonglong vastaavaa, qlonglong vastattavaa, qlonglong tulo
 {
     emit tallennaKaytossa(onkoMuokattu());
 
+    const double vastaavaaEuro = static_cast<double>(vastaavaa) / 100.0;
+    const double vastattavaaEuro = static_cast<double>(vastattavaa) / 100.0;
+    const double tulosEuro = static_cast<double>(tulos) / 100.0;
     ui->infoLabel->setText(QString("Vastaavaa \t%L1 € \t\tTulos\t %L2 € \nVastattavaa \t%L3 €")
-                               .arg((vastaavaa / 100.0), 10, 'f', 2)
-                               .arg((tulos / 100.0), 10, 'f', 2)
-                               .arg((vastattavaa / 100.0), 10, 'f', 2));
+                               .arg(vastaavaaEuro, 10, 'f', 2)
+                               .arg(tulosEuro, 10, 'f', 2)
+                               .arg(vastattavaaEuro, 10, 'f', 2));
 
     ui->poikkeusLabel->clear();
     if (vastaavaa != vastattavaa)
-        ui->poikkeusLabel->setText(QString("%L1 €").arg((qAbs(vastaavaa - vastattavaa) / 100.0), 10, 'f', 2));
+        ui->poikkeusLabel->setText(QString("%L1 €").arg(qAbs(vastaavaaEuro - vastattavaaEuro), 10, 'f', 2));
 }
 
 void Tilinavaus::siirry(const QString& minne)

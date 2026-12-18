@@ -98,7 +98,7 @@ QVariantMap TitoTuonti::tuo(const QByteArray& data)
             qlonglong sentit = rivi.mid(88, 18).toLongLong();
             if (rivi.at(87) == QChar('-'))
                 sentit = 0 - sentit;
-            rmap.insert("euro", sentit / 100.0);
+            rmap.insert("euro", static_cast<double>(sentit) / 100.0);
             rmap.insert("saajamaksaja", rivi.mid(108, 35).simplified());
             rmap.insert("viite", rivi.mid(159, 20).simplified());
             rmap.insert("arkistotunnus", rivi.mid(12, 18).simplified());

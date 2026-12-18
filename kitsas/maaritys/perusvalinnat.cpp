@@ -162,7 +162,7 @@ void Perusvalinnat::vaihdaArkistoHakemisto()
 void Perusvalinnat::kokoSaapuu(QVariant* data)
 {
     QVariantMap map = data->toMap();
-    long koko = map.value("koko").toInt();
-    double megaa = koko / 1e6;
+    const long koko = map.value("koko").toInt();
+    const double megaa = static_cast<double>(koko) / 1e6;
     ui->kokoEdit->setText(tr("%L1 Mt").arg(megaa, 0, 'f', 1));
 }

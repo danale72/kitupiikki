@@ -39,11 +39,11 @@ QVariant AsiakkaatRoute::get(const QString& /*polku*/, const QUrlQuery& /*urlque
 
     for (int i = 0; i < lista.count(); i++) {
         QVariantMap map = lista.at(i).toMap();
-        double avd = map.take("avd").toLongLong() / 100.0;
-        double avk = map.take("avk").toLongLong() / 100.0;
+        const double avd = static_cast<double>(map.take("avd").toLongLong()) / 100.0;
+        const double avk = static_cast<double>(map.take("avk").toLongLong()) / 100.0;
         map.insert("avoin", avd - avk);
-        double evd = map.take("vad").toLongLong() / 100.0;
-        double evk = map.take("vak").toLongLong() / 100.0;
+        const double evd = static_cast<double>(map.take("vad").toLongLong()) / 100.0;
+        const double evk = static_cast<double>(map.take("vak").toLongLong()) / 100.0;
         map.insert("eraantynyt", evd - evk);
         lista[i] = map;
     }

@@ -637,15 +637,15 @@ QString TositeViennit::alvTarkastus() const
     }
     QString palaute;
     if (qAbs(alvPerusteella - alvKirjattuna) > alvMaara)
-        palaute.append(tr("\nMyynneistä pitäisi tilittää arvonlisäveroa %L1 €").arg(alvPerusteella / 100.0, 0, 'f', 2));
+        palaute.append(tr("\nMyynneistä pitäisi tilittää arvonlisäveroa %L1 €").arg(static_cast<double>(alvPerusteella) / 100.0, 0, 'f', 2));
     if (qAbs(vahennysKirjattuna - vahennysPerusteella) > vahennysMaara)
-        palaute.append(tr("\nOstoista pitäisi vähentää arvonlisäveroa %L1 €").arg(vahennysPerusteella / 100.0, 0, 'f', 2));
+        palaute.append(tr("\nOstoista pitäisi vähentää arvonlisäveroa %L1 €").arg(static_cast<double>(vahennysPerusteella) / 100.0, 0, 'f', 2));
     if (qAbs(eupalveluPerusteella - eupalveluVero) > eupalveluMaara)
-        palaute.append(tr("\nPalveluiden yhteisöhankinnoista pitäisi tilittää arvonlisäveroa %L1 €").arg(eupalveluPerusteella / 100.0, 0, 'f', 2));
+        palaute.append(tr("\nPalveluiden yhteisöhankinnoista pitäisi tilittää arvonlisäveroa %L1 €").arg(static_cast<double>(eupalveluPerusteella) / 100.0, 0, 'f', 2));
     if (qAbs(eutavaraPerusteella - eutavaraVero) > eutavaraMaara)
-        palaute.append(tr("\nTavaroiden yhteisöhankinnoista pitäisi tilittää arvonlisäveroa %L1 €").arg(eutavaraPerusteella / 100.0, 0, 'f', 2));
+        palaute.append(tr("\nTavaroiden yhteisöhankinnoista pitäisi tilittää arvonlisäveroa %L1 €").arg(static_cast<double>(eutavaraPerusteella) / 100.0, 0, 'f', 2));
     if (qAbs(rakennusPerusteella - rakennusVero) > rakennusMaara)
-        palaute.append(tr("\nRakennuspalveluiden ostoista pitäisi tilittää arvonlisäveroa %L1 €").arg(rakennusPerusteella / 100.0, 0, 'f', 2));
+        palaute.append(tr("\nRakennuspalveluiden ostoista pitäisi tilittää arvonlisäveroa %L1 €").arg(static_cast<double>(rakennusPerusteella) / 100.0, 0, 'f', 2));
 
     return palaute;
 }

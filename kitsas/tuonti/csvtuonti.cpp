@@ -230,7 +230,7 @@ QVariantMap CsvTuonti::kirjaukset()
             } else if (tuonti == KOHDENNUS)
                 vienti.setKohdennus(tieto.toInt());
             else if ((tuonti == BRUTTOALVP || tuonti == ALVPROSENTTI) && sentit) {
-                vienti.setAlvProsentti(sentit / 100.0);
+                vienti.setAlvProsentti(static_cast<double>(sentit) / 100.0);
             } else if (tuonti == ALVKOODI && sentit) {
                 vienti.setAlvKoodi(static_cast<int>(sentit / 100));
             } else if (tuonti == RAHASENTIT && tieto.toLongLong() < 100) {

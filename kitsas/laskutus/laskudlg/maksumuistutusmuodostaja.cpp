@@ -59,7 +59,7 @@ void MaksumuistutusMuodostaja::muodostaMuistutukset(Tosite* tosite, const QDate&
 Euro MaksumuistutusMuodostaja::laskeKorko(Euro korkoSaldo, const QDate& korkoAlkaa, const QDate& korkoLoppuu, double korko)
 {
     double paivakorko = paivaKorko(korkoAlkaa, korkoLoppuu, korko, korkoSaldo);
-    qlonglong paivat = korkoAlkaa.daysTo(korkoLoppuu);
+    const double paivat = static_cast<double>(korkoAlkaa.daysTo(korkoLoppuu));
     return Euro::fromDouble(paivat * paivakorko);
 }
 
@@ -103,7 +103,7 @@ void MaksumuistutusMuodostaja::muistutusMaksu(Tosite* tosite, Euro maksu, const 
 void MaksumuistutusMuodostaja::kirjaaKorko(Tosite* tosite, Euro korkosaldo, const QDate& alkupvm, const QDate& loppupvm, double korko, const QDate& pvm)
 {
     double paivakorko = paivaKorko(alkupvm, loppupvm, korko, korkosaldo);
-    qlonglong paivat = alkupvm.daysTo(loppupvm);
+    const double paivat = static_cast<double>(alkupvm.daysTo(loppupvm));
     Euro yhteensa = Euro::fromDouble(paivakorko * paivat);
     const QString& kieli = tosite->lasku().kieli().toLower();
 

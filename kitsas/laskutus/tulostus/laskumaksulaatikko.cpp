@@ -45,7 +45,8 @@ qreal LaskuMaksuLaatikko::laske(QPainter* painter, qreal leveys)
             korkein = skoko.height();
         valjyys -= skoko.width();
     }
-    vali_ = sarakkeet_.count() > 1 ? valjyys / (sarakkeet_.count() - 1) : 0;
+    const qsizetype sarakkeita = sarakkeet_.count();
+    vali_ = sarakkeita > 1 ? valjyys / static_cast<qreal>(sarakkeita - 1) : 0;
     koko_ = QSizeF(leveys, korkein + 2 * ileveys);
 
     return koko_.height();

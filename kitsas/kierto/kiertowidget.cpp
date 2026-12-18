@@ -121,7 +121,7 @@ QByteArray KiertoWidget::kululaskuQr() const
     data.append(bic + "\n");
     data.append(tosite_->kumppaninimi() + "\n");
     data.append(iban_.valeitta() + "\n");
-    data.append(QString("EUR%1\n\n").arg(sntsumma / 100.0, 0, 'f', 2));
+    data.append(QString("EUR%1\n\n").arg(static_cast<double>(sntsumma) / 100.0, 0, 'f', 2));
     data.append(viite + "\n\n");
     if (tosite_->erapvm().isValid())
         data.append(QString("ReqdExctnDt/%1").arg(tosite_->erapvm().toString(Qt::ISODate)));

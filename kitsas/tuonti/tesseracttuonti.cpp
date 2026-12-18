@@ -156,7 +156,7 @@ QVariantMap Tuonti::TesserActTuonti::analysoi(const QString& teksti)
         tulos.insert("iban", ibanit);
 
     if (senttia)
-        tulos.insert("summa", senttia / 100.0);
+        tulos.insert("summa", static_cast<double>(senttia) / 100.0);
 
     if (teksti.contains("käteinen", Qt::CaseInsensitive))
         tulos.insert("maksutapa", "kateinen");

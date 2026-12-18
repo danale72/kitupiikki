@@ -39,12 +39,12 @@ QVariant ToimittajatRoute::get(const QString& /*polku*/, const QUrlQuery& /*urlq
 
     for (int i = 0; i < lista.count(); i++) {
         QVariantMap map = lista.at(i).toMap();
-        double avd = map.take("avd").toLongLong();
-        double avk = map.take("avk").toLongLong();
-        map.insert("avoin", (avk - avd) / 100.0);
-        double evd = map.take("vad").toLongLong();
-        double evk = map.take("vak").toLongLong();
-        map.insert("eraantynyt", (evk - evd) / 100.0);
+        const qlonglong avd = map.take("avd").toLongLong();
+        const qlonglong avk = map.take("avk").toLongLong();
+        map.insert("avoin", static_cast<double>(avk - avd) / 100.0);
+        const qlonglong evd = map.take("vad").toLongLong();
+        const qlonglong evk = map.take("vak").toLongLong();
+        map.insert("eraantynyt", static_cast<double>(evk - evd) / 100.0);
         lista[i] = map;
     }
     return lista;

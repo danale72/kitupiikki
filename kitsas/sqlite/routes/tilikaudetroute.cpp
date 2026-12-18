@@ -156,9 +156,9 @@ QVariant TilikaudetRoute::get(const QString& polku, const QUrlQuery& /*urlquery*
         if (debetKertyma != kreditKertyma)
             map.insert("virhe", true);
 
-        map.insert("tase", QString::number(qAbs(taseKreditKertyma - taseDebetKertyma) / 100.0, 'f', 2));
-        map.insert("tulos", QString::number((l.tulosKredit - l.tulosDebet) / 100.0, 'f', 2));
-        map.insert("liikevaihto", QString::number((l.lvKredit - l.lvDebet) / 100.0, 'f', 2));
+        map.insert("tase", QString::number(static_cast<double>(qAbs(taseKreditKertyma - taseDebetKertyma)) / 100.0, 'f', 2));
+        map.insert("tulos", QString::number(static_cast<double>(l.tulosKredit - l.tulosDebet) / 100.0, 'f', 2));
+        map.insert("liikevaihto", QString::number(static_cast<double>(l.lvKredit - l.lvDebet) / 100.0, 'f', 2));
 
         // Kauden viimeinen tosite
         map.insert("viimeinen", l.viimeinen);
@@ -564,9 +564,9 @@ Euro TilikaudetRoute::laskeJaksotus(const QDate& kausipaattyy, const QDate& pvm,
         if (!jaksopaattyy.isValid() || jaksopaattyy <= kausipaattyy)
             return euro;
 
-        double osa = (1.0 * ennen) / (ennen + jalkeen);
+        const double osa = static_cast<double>(ennen) / static_cast<double>(ennen + jalkeen);
 
-        return Euro::fromCents(qRound64(euro.cents() * osa));
+        return Euro::fromCents(qRound64(static_cast<double>(euro.cents()) * osa));
     } else {
         if (jaksopaattyy.isValid() && jaksopaattyy <= kausipaattyy)
             return Euro::Zero;
@@ -575,8 +575,8 @@ Euro TilikaudetRoute::laskeJaksotus(const QDate& kausipaattyy, const QDate& pvm,
         if (!jaksopaattyy.isValid() || jaksoalkaa > kausipaattyy)
             return Euro::Zero - euro;
 
-        double osa = (1.0 * jalkeen) / (ennen + jalkeen);
+        const double osa = static_cast<double>(jalkeen) / static_cast<double>(ennen + jalkeen);
 
-        return Euro::Zero - Euro::fromCents(qRound64((euro.cents()) * osa));
+        return Euro::Zero - Euro::fromCents(qRound64(static_cast<double>(euro.cents()) * osa));
     }
 }

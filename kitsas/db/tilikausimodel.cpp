@@ -79,14 +79,14 @@ QVariant TilikausiModel::data(const QModelIndex& index, int role) const
                                 .arg(kausi.alkaa().toString("dd.MM.yyyy"),
                                     kausi.paattyy().toString("dd.MM.yyyy")));
         else if (index.column() == TULOS)
-            return QString("%L1 €").arg(kausi.tulos() / 100.0, 0, 'f', 2);
+            return QString("%L1 €").arg(static_cast<double>(kausi.tulos()) / 100.0, 0, 'f', 2);
         else if (index.column() == LIIKEVAIHTO)
-            return QString("%L1 €").arg(kausi.liikevaihto() / 100.0, 0, 'f', 2);
+            return QString("%L1 €").arg(static_cast<double>(kausi.liikevaihto()) / 100.0, 0, 'f', 2);
         else if (index.column() == TASE) {
             if (kausi.virhe())
                 return tr("Tase ei täsmää!");
             else
-                return QString("%L1 €").arg(kausi.tase() / 100.0, 0, 'f', 2);
+                return QString("%L1 €").arg(static_cast<double>(kausi.tase()) / 100.0, 0, 'f', 2);
         } else if (index.column() == LIITEKOKO) {
             const qlonglong megat = kausi.koko() / (1024L * 1024L);
             if (megat < 1)

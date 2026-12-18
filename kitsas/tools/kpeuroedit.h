@@ -35,7 +35,7 @@ public:
     KpEuroEdit(QWidget* parent = nullptr);
 
     qlonglong asCents() const { return miinus_ ? 0 - cents_ : cents_; }
-    double value() const { return asCents() / 100.0; }
+    double value() const { return static_cast<double>(asCents()) / 100.0; }
     Euro euro() const { return Euro(asCents()); }
 
     bool miinus() { return miinus_; }

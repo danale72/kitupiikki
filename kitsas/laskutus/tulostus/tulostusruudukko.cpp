@@ -90,7 +90,7 @@ void TulostusRuudukko::laske(QPainter* painter)
         }
     }
 
-    qreal loppusarakeleveys = (sarakkeet_.count() - 1) * sarakevali_ + 2 * ivali_;
+    qreal loppusarakeleveys = static_cast<qreal>(sarakkeet_.count() - 1) * sarakevali_ + 2 * ivali_;
     for (int c = 0; c < sarakkeet_.count(); c++) {
         if (c != venyvaSarake_)
             loppusarakeleveys += sarakkeet_.at(c).leveys();
@@ -121,7 +121,7 @@ void TulostusRuudukko::laske(QPainter* painter)
     painter->setFont(QFont("FreeSans", pistekoko_, QFont::Normal));
 
     qreal summarivienleveys = summaleveys + sarakkeet_.value(viimeSarakeIndeksi).leveys() + sarakevali_ + 2 * ivali_;
-    qreal summarivienkorkeus = (painter->fontMetrics().height() + ivali_ * 2) * summarivit_.count();
+    qreal summarivienkorkeus = (painter->fontMetrics().height() + ivali_ * 2) * static_cast<qreal>(summarivit_.count());
 
     kokonaiskorkeus += summarivienkorkeus;
 
