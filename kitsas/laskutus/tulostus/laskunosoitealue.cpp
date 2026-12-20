@@ -79,7 +79,7 @@ qreal LaskunOsoiteAlue::laske(QPainter* painter, QPagedPaintDevice* device)
 
     const QRectF ikkuna = kuorenIkkuna(device);
 
-    QRectF lahettajaAlue = ikkuna.isNull() ? QRectF(0, 0, sivunLeveys / 2 - 10 * mm, 35 * mm) : (isoIkkuna() ? QRect(ikkuna.x(), ikkuna.y(), ikkuna.width(), 25 * mm) : QRect(0, 0, sivunLeveys / 2, ikkuna.y() - 10 * mm));
+    QRectF lahettajaAlue = ikkuna.isNull() ? QRectF(0, 0, sivunLeveys / 2 - 10 * mm, 35 * mm) : (isoIkkuna() ? QRectF(ikkuna.x(), ikkuna.y(), ikkuna.width(), 25 * mm) : QRectF(0, 0, sivunLeveys / 2, ikkuna.y() - 10 * mm));
 
     nimiFonttiKoko_ = isoIkkuna() ? fonttikoko_ + 1 : (logo_.isNull() ? fonttikoko_ + 4 : fonttikoko_ + 2);
 
@@ -97,8 +97,8 @@ qreal LaskunOsoiteAlue::laske(QPainter* painter, QPagedPaintDevice* device)
         lahettajanOsoiteRect_.moveTo(lahettajaAlue.x(), lahettajaAlue.y() + nimiRect_.height());
     } else if (logoSijainti_ == VAINLOGO) {
         qreal lkorkeus = lahettajaAlue.height() - lahettajanOsoiteRect_.height();
-        QSize size = logo_.scaled(lahettajaAlue.width(),
-                              qMin(logoMaxKorkeus, lkorkeus),
+        QSize size = logo_.scaled(qRound(lahettajaAlue.width()),
+                              qRound(qMin(logoMaxKorkeus, lkorkeus)),
                               Qt::KeepAspectRatio)
                          .size();
         logoRect_ = QRectF(lahettajaAlue.x(), lahettajaAlue.y(),
@@ -106,8 +106,8 @@ qreal LaskunOsoiteAlue::laske(QPainter* painter, QPagedPaintDevice* device)
         lahettajanOsoiteRect_.moveTo(lahettajaAlue.x(), lahettajaAlue.y() + logoRect_.height());
     } else if (logoSijainti_ == YLLA) {
         qreal lkorkeus = lahettajaAlue.height() - nimiRect_.height() - lahettajanOsoiteRect_.height();
-        QSize size = logo_.scaled(lahettajaAlue.width(),
-                              qMin(logoMaxKorkeus, lkorkeus),
+        QSize size = logo_.scaled(qRound(lahettajaAlue.width()),
+                              qRound(qMin(logoMaxKorkeus, lkorkeus)),
                               Qt::KeepAspectRatio)
                          .size();
         logoRect_ = QRectF(lahettajaAlue.x(), lahettajaAlue.y(),
@@ -121,8 +121,8 @@ qreal LaskunOsoiteAlue::laske(QPainter* painter, QPagedPaintDevice* device)
         qreal jaljella = lahettajaAlue.width() - leveampi;
         qreal tekstienKorkeus = nimiRect_.height() + lahettajanOsoiteRect_.height();
 
-        QSize size = logo_.scaled(jaljella,
-                              qMax(tekstienKorkeus, logoMaxKorkeus),
+        QSize size = logo_.scaled(qRound(jaljella),
+                              qRound(qMax(tekstienKorkeus, logoMaxKorkeus)),
                               Qt::KeepAspectRatio)
                          .size();
         logoRect_ = QRectF(lahettajaAlue.x(), lahettajaAlue.y(),
@@ -144,7 +144,7 @@ qreal LaskunOsoiteAlue::laske(QPainter* painter, QPagedPaintDevice* device)
         vastaanottajaRect_ = painter->boundingRect(alue, vastaanottaja_);
         korkeus_ = vastaanottajaRect_.bottom() + 5 * mm;
     } else {
-        vastaanottajaRect_ = isoIkkuna() ? QRect(ikkuna.x(), ikkuna.y() + 28 * mm,
+        vastaanottajaRect_ = isoIkkuna() ? QRectF(ikkuna.x(), ikkuna.y() + 28 * mm,
                                                ikkuna.width(), ikkuna.height() - 28 * mm)
                                          : ikkuna;
 
@@ -173,14 +173,14 @@ void LaskunOsoiteAlue::piirra(QPainter* painter)
     painter->restore();
 }
 
-QRect LaskunOsoiteAlue::kuorenIkkuna(QPagedPaintDevice* device) const
+QRectF LaskunOsoiteAlue::kuorenIkkuna(QPagedPaintDevice* device) const
 {
     const AsetusModel* asetukset = kitsas_->asetukset();
     if (!tulostettava_ || !asetukset->onko("LaskuIkkuna"))
-        return QRect();
+        return {};
 
     const double mm = device->width() * 1.00 / device->widthMM();
-    return QRect((asetukset->luku("LaskuIkkunaX", 0) - device->pageLayout().margins(QPageLayout::Millimeter).left()) * mm,
+    return QRectF((asetukset->luku("LaskuIkkunaX", 0) - device->pageLayout().margins(QPageLayout::Millimeter).left()) * mm,
         (asetukset->luku("LaskuIkkunaY", 0) - device->pageLayout().margins(QPageLayout::Millimeter).top()) * mm,
         asetukset->luku("LaskuIkkunaLeveys", 90) * mm,
         asetukset->luku("LaskuIkkunaKorkeus", 30) * mm);

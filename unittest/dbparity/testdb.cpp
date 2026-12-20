@@ -56,7 +56,7 @@ static QString envTai(const char* avain, const QString& oletus)
 
 static QString normalisoiNumero(double arvo)
 {
-    if (qAbs(arvo - qRound64(arvo)) < 1e-9)
+    if (qAbs(arvo - static_cast<double>(qRound64(arvo))) < 1e-9)
         return QString::number(qRound64(arvo));
     return QString::number(arvo, 'f', 4);
 }

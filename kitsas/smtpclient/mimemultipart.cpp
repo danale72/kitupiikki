@@ -40,7 +40,7 @@ MimeMultiPart::MimeMultiPart(MultiPartType partType)
     this->cEncoding = _8Bit;
 
     QCryptographicHash md5(QCryptographicHash::Md5);
-    md5.addData(QByteArray().append(QRandomGenerator::global()->generate64()));
+    md5.addData(QByteArray::number(QRandomGenerator::global()->generate64()));
     cBoundary = md5.result().toHex();
 }
 

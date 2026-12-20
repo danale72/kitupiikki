@@ -672,7 +672,7 @@ void TilioteKirjaaja::naytaRivi()
         ui->jaksoLoppuuEdit->setNull();
 
     paivitaVeroFiltteri(ar.alvkoodi());
-    ui->alvProssaCombo->setCurrentText(ar.alvprosentti() ? QString("%L1 %").arg(ar.alvprosentti(), 0, 'f', 2) : QString());
+    ui->alvProssaCombo->setCurrentText(ar.alvprosentti() != 0.0 ? QString("%L1 %").arg(ar.alvprosentti(), 0, 'f', 2) : QString());
 
     // Asetetaan tapahtumasilmukan kautta, jotta yllä olevien combojen signaalit
     // eivät ehdi nollata valintoja. processEvents-kutsua ei saa käyttää, koska

@@ -79,7 +79,7 @@ void PdfRenderView::asettele()
             size = pointSize.toSize().scaled(viewport()->width() - 20, viewport()->height() - 20, Qt::KeepAspectRatio);
         } else if (zoomMode_ == QPdfView::ZoomMode::FitToWidth) {
             const int areaWidth = viewport()->width() - 20;
-            size = QSize(areaWidth, pointSize.height() / pointSize.width() * areaWidth);
+            size = QSize(areaWidth, qRound(pointSize.height() / pointSize.width() * areaWidth));
         } else {
             size = pointSize.toSize() * zoomFactor_;
         }

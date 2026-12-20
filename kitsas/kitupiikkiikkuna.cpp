@@ -200,7 +200,7 @@ void KitupiikkiIkkuna::valitseSivu(int mikasivu, bool paluu, bool siirry)
     if (nykysivu && !nykysivu->poistuSivulta(mikasivu)) {
         // Sivulta ei saa poistua!
         // Palautetaan valinta nykyiselle sivulle
-        sivuaktiot.at(edellisetIndeksit.isEmpty() ? pino->currentIndex() : edellisetIndeksit.top())->setChecked(true);
+        sivuaktiot.at(static_cast<std::size_t>(edellisetIndeksit.isEmpty() ? pino->currentIndex() : edellisetIndeksit.top()))->setChecked(true);
         return;
     }
 
@@ -209,8 +209,8 @@ void KitupiikkiIkkuna::valitseSivu(int mikasivu, bool paluu, bool siirry)
     else if (!edellisetIndeksit.isEmpty())
         edellisetIndeksit.pop();
 
-    nykysivu = sivut.at(mikasivu); // TODO! TILAPÄINEN TESTI
-    sivuaktiot.at(mikasivu)->setChecked(true);
+    nykysivu = sivut.at(static_cast<std::size_t>(mikasivu)); // TODO! TILAPÄINEN TESTI
+    sivuaktiot.at(static_cast<std::size_t>(mikasivu))->setChecked(true);
 
     // Sivu esille
     pino->setCurrentWidget(nykysivu);
@@ -233,7 +233,7 @@ void KitupiikkiIkkuna::paivitaAktiivisuudet()
         harjoitusDock->setVisible(Kirjanpito::db()->onkoHarjoitus());
 
         for (int i = KIRJAUSSIVU; i < SIVUT_LOPPU; i++)
-            sivuaktiot.at(i)->setEnabled(true);
+            sivuaktiot.at(static_cast<std::size_t>(i))->setEnabled(true);
 
         sivuaktiot.at(KIRJAUSSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_LUONNOS | YhteysModel::TOSITE_MUOKKAUS | YhteysModel::KIERTO_LISAAMINEN));
         sivuaktiot.at(SELAUSSIVU)->setEnabled(kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_SELAUS));
@@ -251,7 +251,7 @@ void KitupiikkiIkkuna::paivitaAktiivisuudet()
 
     } else {
         for (int i = KIRJAUSSIVU; i < MAARITYSSIVU; i++)
-            sivuaktiot.at(i)->setEnabled(false);
+            sivuaktiot.at(static_cast<std::size_t>(i))->setEnabled(false);
         setWindowTitle(tr("Kitsas %1").arg(qApp->applicationVersion()));
         sivuaktiot.at(LISAOSASIVU)->setVisible(false);
         sivuaktiot.at(VEROSIVU)->setVisible(false);
@@ -262,7 +262,7 @@ void KitupiikkiIkkuna::paivitaAktiivisuudet()
         sivuaktiot.at(MAJAVASIVU)->setVisible(!kp()->pilvi()->service("majava").isEmpty());
     } else {
         for (int i = LISAOSASIVU; i <= MAJAVASIVU; i++)
-            sivuaktiot.at(i)->setVisible(false);
+            sivuaktiot.at(static_cast<std::size_t>(i))->setVisible(false);
     }
 
     edellisetIndeksit.clear(); // Tyhjennetään "selaushistoria"

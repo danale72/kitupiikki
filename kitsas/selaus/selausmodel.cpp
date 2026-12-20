@@ -401,7 +401,7 @@ QVariant SelausRivi::data(int sarake, int role, bool alternateColor) const
         }
 
         case SelausModel::ALV: {
-            if (alvProsentti)
+            if (alvProsentti != 0.0)
                 return QString("%1 %").arg(alvProsentti, 0, 'f', 1);
             else
                 return QString();

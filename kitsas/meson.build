@@ -393,9 +393,6 @@ core_sources = files(
   'tuonti/tilimuuntomodel.cpp',
   'tools/devtool.cpp',
   'lisaikkuna.cpp',
-  'laskutus/nayukiQR/BitBuffer.cpp',
-  'laskutus/nayukiQR/QrCode.cpp',
-  'laskutus/nayukiQR/QrSegment.cpp',
   'tuonti/titotuonti.cpp',
   'kirjaus/siirrydlg.cpp',
   'tools/kpdateedit.cpp',
@@ -1056,6 +1053,18 @@ kitsas_qrc = static_library(
   cpp_args: core_cpp_args + kitsas_gen_sys_args + generated_tu_silence,
 )
 
+# Vendored Nayuki QR: leave their int/size_t signedness as upstream wrote it.
+nayuki_qr = static_library(
+  'nayuki_qr',
+  [
+    'laskutus/nayukiQR/BitBuffer.cpp',
+    'laskutus/nayukiQR/QrCode.cpp',
+    'laskutus/nayukiQR/QrSegment.cpp',
+  ],
+  include_directories: kitsas_inc,
+  cpp_args: cpp.get_supported_arguments('-Wno-sign-conversion'),
+)
+
 kitsas_core = static_library(
   'kitsas_core',
   core_sources,
@@ -1063,7 +1072,7 @@ kitsas_core = static_library(
   include_directories: kitsas_inc,
   dependencies: core_deps,
   cpp_args: core_cpp_args + kitsas_gen_sys_args,
-  link_whole: [kitsas_moc, kitsas_qrc],
+  link_whole: [kitsas_moc, kitsas_qrc, nayuki_qr],
 )
 
 # link_whole keeps Qt resource initializers, which a static library would

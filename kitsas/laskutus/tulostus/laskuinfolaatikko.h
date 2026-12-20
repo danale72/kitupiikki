@@ -36,7 +36,7 @@ private:
     QList<QPair<QString, QString>> tekstit_;
     QSizeF koko_;
 
-    const qreal pistekoko_ = 8;
+    const int pistekoko_ = 8;
 };
 
 #endif // LASKUINFOLAATIKKO_H

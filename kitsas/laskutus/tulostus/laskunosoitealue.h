@@ -20,6 +20,7 @@
 #include "model/tosite.h"
 
 #include <QRect>
+#include <QRectF>
 #include <QImage>
 
 class KitsasInterface;
@@ -40,7 +41,7 @@ public:
     QString vastaanottaja() const { return vastaanottaja_; }
 
 protected:
-    QRect kuorenIkkuna(QPagedPaintDevice* device) const;
+    QRectF kuorenIkkuna(QPagedPaintDevice* device) const;
 
     bool isoIkkuna() const;
 
@@ -65,7 +66,7 @@ private:
 
     qreal korkeus_;
     qreal leveys_;
-    qreal nimiFonttiKoko_;
+    int nimiFonttiKoko_;
 
     LogoSijainti logoSijainti_ = VIERESSA;
     QImage logo_;

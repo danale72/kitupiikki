@@ -434,8 +434,8 @@ void PilveenSiirto::tallennaSeuraavaTuote()
     if (tuotteet_.isEmpty()) {
         // Varmistetaan vielä laskunumeroinnin oikea alkaminen
         QVariantMap map;
-        qlonglong seuraavaId = kp()->asetukset()->isoluku("LaskuSeuraavaId");
-        qlonglong numerointialkaa = kp()->asetukset()->isoluku("LaskuNumerointialkaa");
+        const qlonglong seuraavaId = static_cast<qlonglong>(kp()->asetukset()->isoluku("LaskuSeuraavaId"));
+        const qlonglong numerointialkaa = static_cast<qlonglong>(kp()->asetukset()->isoluku("LaskuNumerointialkaa"));
         map.insert("LaskuNumerointialkaa", seuraavaId > numerointialkaa ? seuraavaId : numerointialkaa);
         KpKysely* lst = new PilviKysely(pilviModel_, KpKysely::PATCH, "/asetukset");
         connect(lst, &KpKysely::vastaus, this, &PilveenSiirto::valmis);

@@ -1724,7 +1724,7 @@ void DbParityTest::route_tositePoistaaVanhatViennitJaLiittaaLiitteetInListalla()
         for (const QVariant& v : jalkeenViennit) {
             const QVariantMap vm = v.toMap();
             if (vm.value(QStringLiteral("id")).toInt() == myyntiId)
-                merkkauksia = vm.value(QStringLiteral("merkkaukset")).toList().count();
+                merkkauksia = static_cast<int>(vm.value(QStringLiteral("merkkaukset")).toList().count());
             if (vm.value(QStringLiteral("id")).toInt() == pankkiId)
                 pankkiEra = vm.value(QStringLiteral("era")).toMap().value(QStringLiteral("id")).toInt() == pankkiId;
         }
@@ -2724,9 +2724,9 @@ void DbParityTest::route_alvIlmoituksenMuokkausTunnistetaan()
                 { QStringLiteral("pvm"), pvm },
                 { QStringLiteral("tili"), tili },
             };
-            if (debet)
+            if (debet != 0.0)
                 map.insert(QStringLiteral("debet"), debet);
-            if (kredit)
+            if (kredit != 0.0)
                 map.insert(QStringLiteral("kredit"), kredit);
             if (alvkoodi) {
                 map.insert(QStringLiteral("alvkoodi"), alvkoodi);

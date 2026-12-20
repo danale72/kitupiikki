@@ -81,7 +81,7 @@ void PdfNaytin::tulosta(QPrinter* printer) const
     for (int i = 0; i < pageCount; i++) {
         QSizeF pdfSize = doc_->pagePointSize(i);
         qreal suhde = pdfSize.height() / pdfSize.width();
-        QSize uusiKoko(painter.window().width(), suhde * painter.window().width());
+        QSize uusiKoko(painter.window().width(), qRound(suhde * painter.window().width()));
         QImage kuva = doc_->render(i, uusiKoko);
         painter.drawImage(painter.window(), kuva);
 

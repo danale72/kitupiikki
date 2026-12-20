@@ -101,7 +101,7 @@ void LaskuMaksuLaatikko::LaatikkoSarake::piirra(QPainter* painter, qreal x, qrea
     painter->save();
 
     painter->setFont(QFont("FreeSans", LaskuMaksuLaatikko::OTSIKKO_KOKO));
-    QRectF oRect = painter->boundingRect(QRect(x, y, koko_.width(), koko_.height()),
+    QRectF oRect = painter->boundingRect(QRectF(x, y, koko_.width(), koko_.height()),
         otsikko_);
     painter->drawText(oRect, otsikko_);
 
@@ -118,11 +118,11 @@ QSizeF LaskuMaksuLaatikko::LaatikkoSarake::laske(QPainter* painter)
     painter->save();
 
     painter->setFont(QFont("FreeSans", LaskuMaksuLaatikko::OTSIKKO_KOKO));
-    QRectF oRect = painter->boundingRect(QRect(0, 0, painter->window().width(), painter->window().height()),
+    QRectF oRect = painter->boundingRect(QRectF(0, 0, painter->window().width(), painter->window().height()),
         Qt::TextSingleLine, otsikko_);
     painter->setFont(QFont("FreeSans", LaskuMaksuLaatikko::TEKSTI_KOKO,
         lihava_ ? QFont::Bold : QFont::Normal));
-    QRectF tRect = painter->boundingRect(QRect(0, 0, painter->window().width(), painter->window().height()),
+    QRectF tRect = painter->boundingRect(QRectF(0, 0, painter->window().width(), painter->window().height()),
         teksti_);
 
     koko_ = QSizeF(oRect.width() > tRect.width() ? oRect.width() : tRect.width(),

@@ -118,8 +118,8 @@ void LaskunTietoLaatikko::ylatunnisteNimialue(QPainter* painter)
     const QString logonSijainti = kitsas_->asetukset()->asetus(AsetusModel::Logonsijainti);
     const qreal sivunleveys = painter->window().width();
 
-    const QImage skaalattu = logo.scaled(logonSijainti == "VAINLOGO" ? sivunleveys / 2 : sivunleveys / 4,
-        rivinKorkeus_ * 2,
+    const QImage skaalattu = logo.scaled(qRound(logonSijainti == "VAINLOGO" ? sivunleveys / 2 : sivunleveys / 4),
+        qRound(rivinKorkeus_ * 2),
         Qt::KeepAspectRatio);
 
     painter->drawImage(QRect(0, 0, skaalattu.size().width(), skaalattu.size().height()), skaalattu);
@@ -171,16 +171,16 @@ qreal LaskunTietoLaatikko::laskeLaatikko(QPainter* painter, qreal leveys)
     rivinKorkeus_ = metrics.height();
     const int rivilisa = metrics.xHeight() / 5;
 
-    QRect otsikkoLaskuRect(0, 0, leveys, painter->window().height());
+    QRectF otsikkoLaskuRect(0, 0, leveys, painter->window().height());
     for (const auto& rivi : std::as_const(rivit_)) {
-        int otsikonLeveys = painter->boundingRect(otsikkoLaskuRect, rivi.otsikko()).width();
+        const int otsikonLeveys = qRound(painter->boundingRect(otsikkoLaskuRect, rivi.otsikko()).width());
         if (otsikonLeveys > otsikkoleveys_)
             otsikkoleveys_ = otsikonLeveys;
     }
     otsikkoleveys_ += metrics.horizontalAdvance("iM");
 
-    int tekstileveys = leveys - otsikkoleveys_ - metrics.horizontalAdvance("Mi");
-    QRect tietoLaskuRect(0, 0, tekstileveys, painter->window().height());
+    const int tekstileveys = qRound(leveys) - otsikkoleveys_ - metrics.horizontalAdvance("Mi");
+    QRectF tietoLaskuRect(0, 0, tekstileveys, painter->window().height());
 
     qreal laatikonKorkeus = metrics.horizontalAdvance("ii");
     painter->setFont(QFont("FreeSans", fonttikoko_, QFont::Normal));
@@ -228,7 +228,7 @@ void LaskunTietoLaatikko::piirraLaatikko(QPainter* painter)
 
     painter->setPen(Qt::NoPen);
     painter->setBrush(QBrush(variVarjo_));
-    painter->drawRect(QRect(laatikko_.x(), laatikko_.y(), otsikkoleveys_, laatikko_.height()));
+    painter->drawRect(QRectF(laatikko_.x(), laatikko_.y(), otsikkoleveys_, laatikko_.height()));
 
     painter->setBrush(Qt::NoBrush);
 
@@ -248,8 +248,8 @@ void LaskunTietoLaatikko::piirraTekstit(QPainter* painter)
 
     painter->setFont(QFont("FreeSans", fonttikoko_, QFont::Normal));
     const QFontMetrics& metrics = painter->fontMetrics();
-    const int tietoleveys = laatikko_.width() - otsikkoleveys_ - metrics.horizontalAdvance("Mi");
-    const int tietoAlku = laatikko_.x() + otsikkoleveys_ + metrics.horizontalAdvance("M");
+    const int tietoleveys = qRound(laatikko_.width()) - otsikkoleveys_ - metrics.horizontalAdvance("Mi");
+    const int tietoAlku = qRound(laatikko_.x()) + otsikkoleveys_ + metrics.horizontalAdvance("M");
     const int marginaali = metrics.horizontalAdvance("i");
     const int rivilisa = metrics.xHeight() / 5;
 
@@ -272,7 +272,7 @@ void LaskunTietoLaatikko::piirraTekstit(QPainter* painter)
 void LaskunTietoLaatikko::piirraHarjoitus(QPainter* painter)
 {
     painter->save();
-    QRect harjoitusRect(0, 0, laatikko_.width(), laatikko_.y());
+    QRectF harjoitusRect(0, 0, laatikko_.width(), laatikko_.y());
     painter->setPen(QPen(Qt::green));
     painter->setFont(QFont("FreeSans", fonttikoko_ + 6, QFont::Black));
     painter->drawText(harjoitusRect, Qt::AlignHCenter | Qt::AlignTop,
@@ -283,7 +283,7 @@ void LaskunTietoLaatikko::piirraHarjoitus(QPainter* painter)
 void LaskunTietoLaatikko::piirraTulostusPaiva(QPainter* painter)
 {
     painter->save();
-    QRect harjoitusRect(0, 0, laatikko_.width(), laatikko_.y());
+    QRectF harjoitusRect(0, 0, laatikko_.width(), laatikko_.y());
     painter->setFont(QFont("FreeSans", fonttikoko_));
     painter->drawText(harjoitusRect, Qt::AlignRight | Qt::AlignTop,
         kitsas_->paivamaara().toString("dd.MM.yyyy"));

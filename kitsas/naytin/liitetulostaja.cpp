@@ -92,7 +92,7 @@ int LiiteTulostaja::tulostaTiedot(QPagedPaintDevice* printer, QPainter* painter,
 
         // Nyt sitten tarvittaessa pätkitään moneen osaan tätä
         while (!viennit.isEmpty()) {
-            int siirto = painter->transform().dy() + rivinkorkeus * 2;
+            int siirto = qRound(painter->transform().dy()) + rivinkorkeus * 2;
             QVariantList mahtuu;
 
             while (siirto < sivunKorkeus && !viennit.isEmpty()) {
@@ -164,7 +164,7 @@ void LiiteTulostaja::tulostaYlatunniste(QPainter* painter, const QVariantMap& to
     int leveys = painter->window().width();
     int korkeus = painter->fontMetrics().height() * 2;
 
-    if (!painter->transform().dy()) {
+    if (painter->transform().dy() == 0.0) {
         painter->save();
         int skorkeus = painter->window().height();
 
@@ -211,7 +211,7 @@ void LiiteTulostaja::tulostaYlatunniste(QPainter* painter, const QVariantMap& to
     painter->setFont(QFont("FreeSans", 9, QFont::Bold));
     QRectF otsikkoRect = painter->boundingRect(leveys * 3 / 12, 0, leveys / 2, korkeus, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, otsikko);
     painter->drawText(otsikkoRect, otsikko, QTextOption(Qt::AlignHCenter | Qt::AlignTop));
-    int otsikkokorkeus = otsikkoRect.height();
+    const int otsikkokorkeus = qRound(otsikkoRect.height());
 
     painter->setFont(QFont("FreeSans", 9));
     QRectF kumppaniRect(leveys * 3 / 12, otsikkokorkeus > korkeus / 2 ? otsikkokorkeus : korkeus / 2, leveys / 2, korkeus * 3 / 2);
@@ -319,7 +319,7 @@ void LiiteTulostaja::tulostaKasittelijat(QPainter* painter, const QVariantList& 
 
     int leveys = painter->window().width();
     qreal ad = painter->fontMetrics().height() / 8;
-    QRectF nimiRect = painter->boundingRect(0, ad * 2, leveys / 8 - ad * 16, painter->window().height(), Qt::TextWordWrap, nimet);
+    QRectF nimiRect = painter->boundingRect(QRectF(0, ad * 2, leveys / 8.0 - ad * 16, painter->window().height()), Qt::TextWordWrap, nimet);
 
     nimiRect.moveRight(leveys);
 

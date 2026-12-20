@@ -560,7 +560,7 @@ QVariantList TositeViennit::tallennettavat() const
 {
     QVariantList ulos;
     for (const auto& vienti : viennit_) {
-        if (vienti.debet() || vienti.kredit() || (vienti.eraId() && vienti.tyyppi())) {
+        if (vienti.debet() != 0.0 || vienti.kredit() != 0.0 || (vienti.eraId() && vienti.tyyppi())) {
             TositeVienti kopio(vienti);
             kopio.siivoa();
             ulos.append(kopio);

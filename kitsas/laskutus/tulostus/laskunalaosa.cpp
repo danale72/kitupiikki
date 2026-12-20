@@ -117,7 +117,7 @@ void LaskunAlaosa::piirra(QPainter* painter, const Lasku& lasku)
             interface_->asetukset()->onko(AsetusModel::LaskuRF));
 
         const QString vvk = kaanna("virtviiv") + " " + koodi;
-        QRectF vvkr = painter->boundingRect(QRect(0, 0, leveys, mm * 10), vvk);
+        QRectF vvkr = painter->boundingRect(QRectF(0, 0, leveys, mm * 10), vvk);
         if (!koodi.isEmpty()) {
             painter->drawText(vvkr, vvk);
         }

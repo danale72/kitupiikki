@@ -62,8 +62,8 @@ private:
     QColor variKehys_;
 
 public:
-    constexpr static const qreal OTSIKKO_KOKO = 9;
-    constexpr static const qreal TEKSTI_KOKO = 10;
+    constexpr static const int OTSIKKO_KOKO = 9;
+    constexpr static const int TEKSTI_KOKO = 10;
 };
 
 #endif // LASKUMAKSULAATIKKO_H

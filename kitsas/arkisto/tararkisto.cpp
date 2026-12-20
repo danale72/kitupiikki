@@ -77,7 +77,7 @@ bool TarArkisto::lisaaTiedosto(const QString& polku)
     quint32 tarkastussumma = 32 * 8;
     // Tarkastussumman laskenta
     for (int i = 0; i < otsake.size(); i++)
-        tarkastussumma += otsake.at(i);
+        tarkastussumma += static_cast<quint8>(static_cast<unsigned char>(otsake.at(i)));
 
     QByteArray tarkaste = QString("%1 ").arg(tarkastussumma, 6, 8, QChar('0')).toLocal8Bit();
     otsake.replace(148, tarkaste.length(), tarkaste);

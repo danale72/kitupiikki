@@ -126,9 +126,9 @@ QVariant TositeRivit::data(const QModelIndex& index, int role) const
             return QString("%L1 €").arg(ahinta, 0, 'f', kp()->asetukset()->luku("LaskuYksikkoDesimaalit", 2));
         }
         case ALE:
-            if (rivi.aleProsentti())
+            if (rivi.aleProsentti() != 0.0)
                 return QString("%1 %").arg(rivi.aleProsentti());
-            else if (rivi.euroAlennus())
+            else if (rivi.euroAlennus() != 0.0)
                 return Euro::fromDouble(rivityyppi_ == Lasku::BRUTTORIVIT ? rivi.bruttoEuroAlennus() : rivi.euroAlennus()).display();
             else
                 return QString();

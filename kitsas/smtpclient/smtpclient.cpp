@@ -263,10 +263,10 @@ void SmtpClient::changeState(SmtpClient::ClientState newState)
         switch (connectionType) {
         case TlsConnection:
         case TcpConnection:
-            socket->connectToHost(host, port);
+            socket->connectToHost(host, static_cast<quint16>(port));
             break;
         case SslConnection:
-            static_cast<QSslSocket*>(socket)->connectToHostEncrypted(host, port);
+            static_cast<QSslSocket*>(socket)->connectToHostEncrypted(host, static_cast<quint16>(port));
             break;
         }
         break;

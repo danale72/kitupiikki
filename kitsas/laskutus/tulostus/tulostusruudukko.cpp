@@ -170,7 +170,7 @@ void TulostusRuudukko::piirraOtsikko(QPainter* painter)
     const double mm = painter->device()->width() * 1.00 / painter->device()->widthMM();
     painter->setPen(QPen(QBrush(variVarjo_), 0.15 * mm));
     painter->setBrush(QBrush(variVarjo_));
-    painter->drawRect(QRect(0, 0, koko_.width(), rivinkorkeus + 2 * ivali_));
+    painter->drawRect(QRectF(0, 0, koko_.width(), rivinkorkeus + 2 * ivali_));
     painter->setBrush(Qt::NoBrush);
     painter->setPen(QPen(Qt::black));
 
@@ -190,7 +190,7 @@ void TulostusRuudukko::piirraRivi(const Rivi& rivi, QPainter* painter)
     painter->setFont(QFont("FreeSans", pistekoko_, rivi.lihava() ? QFont::Bold : QFont::Normal));
     qreal x = ivali_;
     for (int c = 0; c < sarakkeet_.count(); c++) {
-        QRect alue(x, ivali_, sarakkeet_.at(c).leveys(), rivi.korkeus());
+        QRectF alue(x, ivali_, sarakkeet_.at(c).leveys(), rivi.korkeus());
         painter->drawText(alue, (c ? 0 : Qt::TextWordWrap) | sarakkeet_.at(c).tasaus(), rivi.teksti(c));
         x += sarakkeet_.at(c).leveys() + sarakevali_;
     }
@@ -198,9 +198,9 @@ void TulostusRuudukko::piirraRivi(const Rivi& rivi, QPainter* painter)
     const double mm = painter->device()->width() * 1.00 / painter->device()->widthMM();
     painter->setPen(QPen(QBrush(variVarjo_), 0.15 * mm));
     const qreal viivay = rivi.korkeus();
-    painter->drawLine(0, viivay, koko_.width(), viivay);
-    painter->drawLine(0, 0 - ivali_ * 2, 0, viivay);
-    painter->drawLine(koko_.width(), 0 - ivali_ * 2, koko_.width(), viivay);
+    painter->drawLine(QLineF(0, viivay, koko_.width(), viivay));
+    painter->drawLine(QLineF(0, 0 - ivali_ * 2, 0, viivay));
+    painter->drawLine(QLineF(koko_.width(), 0 - ivali_ * 2, koko_.width(), viivay));
 
     painter->restore();
     painter->translate(0, rivi.korkeus());

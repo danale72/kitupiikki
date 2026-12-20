@@ -349,7 +349,7 @@ int TositeRoute::lisaaTaiPaivita(const QVariant pyynto, const int paivitettavanT
         laskumap.insert("numero", laskunumero);
 
         if (viitenro.isEmpty()) {
-            ViiteNumero viite(ViiteNumero::LASKU, laskunumero);
+            ViiteNumero viite(ViiteNumero::LASKU, static_cast<qlonglong>(laskunumero));
             laskumap.insert("viite", viite.viite());
             viitenro = viite.viite();
         }

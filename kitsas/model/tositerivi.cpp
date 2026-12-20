@@ -88,9 +88,9 @@ void TositeRivi::setBruttoEuroAlennus(const double euro)
 
 double TositeRivi::laskennallinenEuroAlennus() const
 {
-    if (euroAlennus())
+    if (euroAlennus() != 0.0)
         return euroAlennus();
-    else if (aleProsentti())
+    else if (aleProsentti() != 0.0)
         return aNetto() * myyntiKpl() * aleProsentti() / 100.0;
     else
         return 0;
@@ -98,9 +98,9 @@ double TositeRivi::laskennallinenEuroAlennus() const
 
 double TositeRivi::laskennallinenBruttoEuroAlennus() const
 {
-    if (bruttoEuroAlennus())
+    if (bruttoEuroAlennus() != 0.0)
         return bruttoEuroAlennus();
-    else if (aleProsentti())
+    else if (aleProsentti() != 0.0)
         return aBrutto() * myyntiKpl() * aleProsentti() / 100.0;
     else
         return 0;
@@ -125,7 +125,7 @@ void TositeRivi::setBruttoYhteensa(const Euro& euro)
 
 void TositeRivi::setNettoYhteensa(const double netto)
 {
-    const double alentamaton = aleProsentti() ? 100 * netto / (100 - aleProsentti()) : netto + euroAlennus();
+    const double alentamaton = aleProsentti() != 0.0 ? 100 * netto / (100 - aleProsentti()) : netto + euroAlennus();
 
     const double ahinta = alentamaton / myyntiKpl();
 
@@ -149,7 +149,7 @@ double TositeRivi::nettoYhteensa() const
 {
     const double netto = aNetto() * myyntiKpl();
 
-    const double alennettu = aleProsentti() ? (100.0 - aleProsentti()) * netto / 100.0 : netto - euroAlennus();
+    const double alennettu = aleProsentti() != 0.0 ? (100.0 - aleProsentti()) * netto / 100.0 : netto - euroAlennus();
 
     return alennettu;
 }

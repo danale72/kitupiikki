@@ -287,7 +287,7 @@ qreal LaskunTulostaja::tulostaBanner(QPainter* painter, const QString& bannerId)
     if (kuva.isNull())
         return 0;
 
-    QImage scaled = kuva.scaledToWidth(sivunleveys, Qt::SmoothTransformation);
+    QImage scaled = kuva.scaledToWidth(qRound(sivunleveys), Qt::SmoothTransformation);
     painter->drawImage(QPoint(0, 0), scaled);
     return scaled.height() + painter->fontMetrics().height() * 0.5;
 }

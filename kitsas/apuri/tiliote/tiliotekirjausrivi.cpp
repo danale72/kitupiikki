@@ -188,7 +188,7 @@ QVariant TilioteKirjausRivi::riviData(int sarake, int role, const QDate& alkuPvm
                         vero += (rivi.brutto() - rivi.netto());
                     }
                     return QString("%2   %L1 %").arg(QString::number(prossa, 'f', 1), vero.display(false));
-                } else if (prossa) {
+                } else if (prossa != 0.0) {
                     return QString("%L1 %").arg(prossa, 0, 'f', 1);
                 } else {
                     return QString();

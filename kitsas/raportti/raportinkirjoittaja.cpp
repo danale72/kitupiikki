@@ -141,6 +141,7 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
     painter->save();
 
     const double mm = printer->width() * 1.00 / printer->widthMM();
+    const int mmPx = qRound(mm);
     const int sivunleveys = painter->window().width();
 
     int pienennys = 0;
@@ -166,7 +167,7 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
 
     int tekijayhteensa = 0; // Lasketaan jäävän tilan jako
     const int sarakkeita = static_cast<int>(sarakkeet_.count());
-    int jaljella = sivunleveys - sarakkeita * mm;
+    int jaljella = sivunleveys - sarakkeita * mmPx;
 
     for (int i = 0; i < sarakkeet_.count(); i++) {
         int leveys = 0;
@@ -238,7 +239,7 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
                 sarakeleveys += leveydet.value(sarake);
                 sarake++;
                 if (ysind)
-                    sarakeleveys += mm;
+                    sarakeleveys += mmPx;
             }
 
             // Nyt saatu tämän sarakkeen leveys
@@ -259,7 +260,7 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
                                              lippu, teksti)
                                        : QRect();
 
-            x += sarakeleveys + mm;
+            x += sarakeleveys + mmPx;
             if (laatikot[i].height() > korkeinrivi)
                 korkeinrivi = laatikot[i].height();
         }
@@ -308,14 +309,14 @@ int RaportinKirjoittaja::tulosta(QPagedPaintDevice* printer, QPainter* painter, 
                         sarakeleveys += leveydet[sarake];
                         sarake++;
                         if (ysind)
-                            sarakeleveys += mm;
+                            sarakeleveys += mmPx;
                     }
 
                     if (sarakeleveys)
                         painter->drawText(QRect(x, 0, sarakeleveys, rivinkorkeus),
                             lippu, teksti);
 
-                    x += sarakeleveys + mm;
+                    x += sarakeleveys + mmPx;
                 }
                 painter->translate(0, rivinkorkeus);
             } // Otsikkorivi
@@ -581,16 +582,16 @@ void RaportinKirjoittaja::tulostaYlatunniste(QPainter* painter, int sivu, bool n
     if (!kp()->logo().isNull()) {
         double skaala = (static_cast<double>(kp()->logo().width())) / kp()->logo().height();
         double skaalattu = skaala < 5.0 ? skaala : 5.0;
-        logoRect = QRect(0, 0, rivinkorkeus * 2 * skaalattu, rivinkorkeus * 2);
+        logoRect = QRect(0, 0, qRound(rivinkorkeus * 2 * skaalattu), rivinkorkeus * 2);
         painter->drawPixmap(logoRect, QPixmap::fromImage(kp()->logo()));
-        vasenreunus = rivinkorkeus * 2 * skaalattu + painter->fontMetrics().horizontalAdvance("A");
+        vasenreunus = qRound(rivinkorkeus * 2 * skaalattu) + painter->fontMetrics().horizontalAdvance("A");
     }
 
     QRectF nimiRect = painter->boundingRect(vasenreunus, 0, sivunleveys / 3 - vasenreunus, painter->viewport().height(),
         Qt::TextWordWrap, nimi);
 
     QString ytunnus = kp()->asetukset()->ytunnus();
-    QRectF ytunnusRect = painter->boundingRect(vasenreunus, nimiRect.height(), sivunleveys / 3, rivinkorkeus, Qt::AlignLeft, ytunnus);
+    QRectF ytunnusRect = painter->boundingRect(QRectF(vasenreunus, nimiRect.height(), sivunleveys / 3.0, rivinkorkeus), Qt::AlignLeft, ytunnus);
 
     QRectF otsikkoRect = painter->boundingRect(sivunleveys / 3, 0, sivunleveys / 3, painter->viewport().height(),
         Qt::AlignHCenter | Qt::TextWordWrap, otsikko());
