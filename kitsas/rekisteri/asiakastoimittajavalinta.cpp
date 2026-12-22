@@ -72,6 +72,15 @@ AsiakasToimittajaValinta::AsiakasToimittajaValinta(QWidget* parent)
     clear();
 }
 
+AsiakasToimittajaValinta::~AsiakasToimittajaValinta()
+{
+    // combo_ on focusProxy, joten ~QWidget() poistaa siltä kohdistuksen, ja
+    // QLineEdit lähettää silloin editingFinished-signaalin. Tämä olio on siinä
+    // vaiheessa jo purettu, joten yhteydet on katkaistava ennen sitä.
+    combo_->lineEdit()->disconnect(this);
+    combo_->disconnect(this);
+}
+
 int AsiakasToimittajaValinta::id() const
 {
     return map_.value("id").toInt();

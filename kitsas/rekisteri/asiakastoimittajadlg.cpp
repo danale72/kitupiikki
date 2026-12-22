@@ -72,6 +72,11 @@ AsiakasToimittajaDlg::AsiakasToimittajaDlg(QWidget* parent)
 
 AsiakasToimittajaDlg::~AsiakasToimittajaDlg()
 {
+    // Jos dialogi tuhotaan avoinna, ~QDialog() piilottaa sen ja kohdistettu
+    // kenttä lähettää vielä signaaleja, vaikka ui on jo poistettu.
+    const QList<QWidget*> kentat = findChildren<QWidget*>();
+    for (const QWidget* kentta : kentat)
+        kentta->disconnect(this);
     delete ui;
 }
 
