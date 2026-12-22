@@ -237,6 +237,22 @@ eranselvitystest = executable(
 )
 test('eranselvitystest', eranselvitystest, suite: 'unit', env: test_env)
 
+asiakastoimittajavalinta_moc = qt6.compile_moc(
+  sources: files('asiakastoimittajavalintatest/tst_asiakastoimittajavalinta.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+asiakastoimittajavalintatest = executable(
+  'asiakastoimittajavalintatest',
+  files('asiakastoimittajavalintatest/tst_asiakastoimittajavalinta.cpp'),
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: asiakastoimittajavalinta_moc)],
+  build_rpath: qt_build_rpath,
+)
+test('asiakastoimittajavalintatest', asiakastoimittajavalintatest, suite: 'unit', env: test_env)
+
 qt_net_test = dependency('qt6', modules: ['Core', 'Network', 'Test'], method: qt_method, include_type: 'system')
 
 vero_hdr_moc = qt6.compile_moc(
