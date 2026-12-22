@@ -32,6 +32,7 @@ class AsiakasToimittajaValinta : public QWidget {
     Q_OBJECT
 public:
     AsiakasToimittajaValinta(QWidget* parent = nullptr);
+    ~AsiakasToimittajaValinta() override;
 
     int id() const;
     QString nimi() const;

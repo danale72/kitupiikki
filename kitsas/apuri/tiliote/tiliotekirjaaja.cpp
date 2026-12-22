@@ -70,6 +70,11 @@ TilioteKirjaaja::TilioteKirjaaja(SiirtoApuri* apuri)
 TilioteKirjaaja::~TilioteKirjaaja()
 {
     kp()->settings()->setValue("TilioteKirjaaja", saveGeometry());
+    // Jos dialogi tuhotaan avoinna, ~QDialog() piilottaa sen ja kohdistettu
+    // kenttä lähettää vielä signaaleja, vaikka tämä olio on jo purettu.
+    const QList<QWidget*> kentat = findChildren<QWidget*>();
+    for (const QWidget* kentta : kentat)
+        kentta->disconnect(this);
     // delete ui; //Ei tarvita enää kun ui on shared_ptr
 }
 
