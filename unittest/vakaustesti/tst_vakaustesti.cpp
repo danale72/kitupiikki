@@ -77,6 +77,7 @@ private slots:
     void kirjaus_tallennuksenJalkeenOnTuonti_data();
     void kirjaus_tallennuksenJalkeenOnTuonti();
     void kirjaus_tuontiVaihtaaTyypinOletuksesta();
+    void kirjaus_tyypitonTuonti();
 
 private:
     static QByteArray teePdf();
@@ -93,6 +94,10 @@ void VakausTesti::initTestCase()
     auto* app = new QApplication(argc, argv);
     app->setOrganizationName(QStringLiteral("Kiswas vakaustesti"));
     app->setApplicationName(QStringLiteral("vakaustesti"));
+    // Offscreen-alustan tyhjä leikepöytä palauttaa nullptr:n, jota liitesivu ei odota
+    if (!QApplication::clipboard()->mimeData())
+        QApplication::clipboard()->setText(QStringLiteral("testi"));
+
     Kielet::alustaKielet(QStringLiteral(":/tr/tulkki.json"));
     kp()->asetaInstanssi(new Kirjanpito());
 }
@@ -380,10 +385,6 @@ void VakausTesti::kirjaus_viennitonTositeEiVieKohdistusta()
 // Summattomankin tositteen muutoksista on kysyttävä ennen toiseen tositteeseen siirtymistä
 void VakausTesti::kirjaus_selaaminenKysyyMuutoksista()
 {
-    // Offscreen-alustan tyhjä leikepöytä palauttaa nullptr:n, jota liitesivu ei odota
-    if (!QApplication::clipboard()->mimeData())
-        QApplication::clipboard()->setText(QStringLiteral("testi"));
-
     KirjausSivu sivu(nullptr);
     sivu.show();
     KirjausWg& kirjaus = *sivu.kirjausWg();
@@ -497,6 +498,29 @@ void VakausTesti::kirjaus_tuontiVaihtaaTyypinOletuksesta()
         { QStringLiteral("viite"), QStringLiteral("1232") } });
     QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
     QVERIFY(kirjaus.apuri());
+}
+
+// Pilvipalvelun vastauksesta voi puuttua tyyppi: laskutiedot eivät saa kadota,
+// mutta pelkkä liitteen lisääminen ei saa vaihtaa uuden tositteen tyyppiä
+void VakausTesti::kirjaus_tyypitonTuonti()
+{
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    sivu.siirrySivulle();
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap());
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("id"), 12 },
+        { QStringLiteral("viite"), QString() } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("summa"), QStringLiteral("12.40") },
+        { QStringLiteral("viite"), QStringLiteral("1232") } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
+    QVERIFY(kirjaus.apuri());
+    QTRY_COMPARE(kirjaus.tosite()->viite(), QStringLiteral("1232"));
+    QTRY_COMPARE(kirjaus.tosite()->viennit()->summa(), Euro(1240));
 }
 
 QTEST_APPLESS_MAIN(VakausTesti)
