@@ -360,6 +360,8 @@ kirjaussivutesti = executable(
   testidata,
   include_directories: [kitsas_inc, unittest_inc],
   dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: kirjaussivutesti_moc)],
+  # macOS: framework-Qt:llä Meson ei määrittele näitä, ja QtTestin hiiri- ja näppäinfunktiot puuttuisivat
+  cpp_args: ['-DQT_GUI_LIB', '-DQT_WIDGETS_LIB'],
   build_rpath: qt_build_rpath,
 )
 test('kirjaussivutesti', kirjaussivutesti, suite: 'vakaus', env: test_env, timeout: 180)
