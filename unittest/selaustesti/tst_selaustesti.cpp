@@ -212,7 +212,9 @@ void SelausTesti::ylapalkki_mahtuuKapeaanIkkunaan()
             pienin = sivu_->minimumSizeHint().width();
         QCOMPARE(sivu_->minimumSizeHint().width(), pienin);
     }
-    QVERIFY2(pienin <= 900, qPrintable(QString::number(pienin)));
+    // Yhdellä rivillä pelkät välilehdet, päivämäärät ja summat veisivät enemmän (leveys riippuu fontista)
+    const int yhdellaRivilla = tabit()->sizeHint().width() + 2 * osa<QWidget>("alkuEdit")->minimumWidth() + osa<QWidget>("summaLabel")->minimumWidth();
+    QVERIFY2(pienin < yhdellaRivilla, qPrintable(QStringLiteral("%1 / %2").arg(pienin).arg(yhdellaRivilla)));
 
     sivu_->resize(sivu_->minimumSizeHint().width(), 600);
     valitse(SelausWg::VIENNIT);
