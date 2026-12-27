@@ -65,8 +65,9 @@ QVariant TiliSuodatusModel::data(const QModelIndex& index, int role) const
         return tili ? QVariant() : QIcon(":/pic/oranssi.png");
     case TiliRooli:
         return tili;
+    default:
+        return {};
     }
-    return {};
 }
 
 bool TiliSuodatusModel::setData(const QModelIndex& index, const QVariant& value, int role)
