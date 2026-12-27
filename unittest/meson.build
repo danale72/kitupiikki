@@ -283,6 +283,8 @@ asiakastoimittajavalintatest = executable(
   files('asiakastoimittajavalintatest/tst_asiakastoimittajavalinta.cpp'),
   include_directories: [kitsas_inc, unittest_inc],
   dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: asiakastoimittajavalinta_moc)],
+  # macOS: framework-Qt:llä Meson ei määrittele näitä, ja QtTestin näppäinfunktiot puuttuisivat
+  cpp_args: ['-DQT_GUI_LIB', '-DQT_WIDGETS_LIB'],
   build_rpath: qt_build_rpath,
 )
 test('asiakastoimittajavalintatest', asiakastoimittajavalintatest, suite: 'unit', env: test_env)
