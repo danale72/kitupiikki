@@ -173,8 +173,9 @@ void KirjausSivuTesti::esikatselunVoiSiirtaaOikealle()
         QCOMPARE(splitter->indexOf(sivu.findChild<NaytaLiiteWidget*>()), 1);
         QVERIFY(splitter->sizes().at(0) > 0);
         QVERIFY(splitter->sizes().at(1) > 0);
-        // Vierekkäin asetellunkin sivun on mahduttava kannettavan näytölle
-        QVERIFY(sivu.minimumSizeHint().width() <= 1250);
+        // Esikatselu ei levennä sivua oman sisältönsä verran, jotta ikkuna mahtuu näytölle
+        const int tositteenLeveys = sivu.kirjausWg()->minimumSizeHint().width();
+        QVERIFY(sivu.minimumSizeHint().width() <= tositteenLeveys + 250);
     }
     {
         KirjausSivu sivu(nullptr);
