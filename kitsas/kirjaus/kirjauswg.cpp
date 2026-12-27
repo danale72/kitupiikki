@@ -778,8 +778,11 @@ void KirjausWg::tabVaihtuu(int index)
 
 bool KirjausWg::tarkastaHylkays()
 {
-    if (((ui->tallennaButton->isVisible() && ui->tallennaButton->isEnabled()) || (ui->valmisNappi->isVisible() && ui->valmisNappi->isEnabled()))
-        && tosite()->viennit()->summa() && tosite()->muutettu()) {
+    // Tallennetun tositteen kaikista muutoksista kysytään, vaikka tositteella ei
+    // olisi summaa tai sitä ei voisi virheen takia juuri nyt tallentaa
+    const bool tallennettavissa = (ui->tallennaButton->isVisible() && ui->tallennaButton->isEnabled()) || (ui->valmisNappi->isVisible() && ui->valmisNappi->isEnabled());
+    const bool kysytaan = tosite()->id() ? ui->otsikkoEdit->isEnabled() : tallennettavissa && tosite()->viennit()->summa();
+    if (kysytaan && tosite()->muutettu()) {
         if (QMessageBox::question(this, tr("Keskeytä kirjaus"),
                 tosite()->tila() <= Tosite::MALLIPOHJA ? tr("Haluatko keskeyttää kirjauksen tallentamatta tositetta?") : tr("Haluatko keskeyttää kirjauksen tallentamatta muutoksia?"),
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
