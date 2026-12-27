@@ -257,10 +257,8 @@ void KirjausWg::poistaRivi()
 
 void KirjausWg::tyhjenna()
 {
-    int tyyppi = ui->tositetyyppiCombo->currentData(TositeTyyppiModel::KoodiRooli).toInt();
-    if (tyyppi == TositeTyyppi::TILIOTE)
-        tyyppi = TositeTyyppi::MENO;
-    tosite_->nollaa(ui->tositePvmEdit->date(), tyyppi);
+    // Uusi tosite alkaa aina tuontina, riippumatta edellisen tositteen tyypistä
+    tosite_->nollaa(ui->tositePvmEdit->date(), TositeTyyppi::TUONTI);
     ui->tabWidget->setCurrentIndex(0);
     ui->tositetyyppiCombo->setFocus();
     ui->tositePvmEdit->setDateRange(kp()->tilitpaatetty().addDays(1), kp()->tilikaudet()->kirjanpitoLoppuu());

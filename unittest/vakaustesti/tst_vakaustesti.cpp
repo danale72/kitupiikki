@@ -11,6 +11,7 @@
 #include <QApplication>
 #include <QBuffer>
 #include <QClipboard>
+#include <QComboBox>
 #include <QMessageBox>
 #include <QTimer>
 #include <QCoreApplication>
@@ -71,6 +72,11 @@ private slots:
     void kirjaus_apurinVaihtoEiKaadu();
     void kirjaus_viennitonTositeEiVieKohdistusta();
     void kirjaus_selaaminenKysyyMuutoksista();
+    void kirjaus_uusiTositeOnTuonti_data();
+    void kirjaus_uusiTositeOnTuonti();
+    void kirjaus_tallennuksenJalkeenOnTuonti_data();
+    void kirjaus_tallennuksenJalkeenOnTuonti();
+    void kirjaus_tuontiVaihtaaTyypinOletuksesta();
 
 private:
     static QByteArray teePdf();
@@ -406,6 +412,91 @@ void VakausTesti::kirjaus_selaaminenKysyyMuutoksista()
     QTRY_VERIFY(kysyttiin);
     QCOMPARE(kirjaus.tosite()->id(), 999);
     QCOMPARE(kirjaus.tosite()->otsikko(), QStringLiteral("Muutettu"));
+}
+
+// Issue #52: uusi tosite alkaa aina tuontina, riippumatta aiemmin valitusta tyypistä
+void VakausTesti::kirjaus_uusiTositeOnTuonti_data()
+{
+    QTest::addColumn<int>("aiempi");
+    QTest::newRow("meno") << int(TositeTyyppi::MENO);
+    QTest::newRow("tulo") << int(TositeTyyppi::TULO);
+    QTest::newRow("tiliote") << int(TositeTyyppi::TILIOTE);
+    QTest::newRow("muu") << int(TositeTyyppi::MUU);
+}
+
+static int valittuTyyppi(KirjausWg& kirjaus)
+{
+    return kirjaus.gui()->tositetyyppiCombo->currentData(TositeTyyppiModel::KoodiRooli).toInt();
+}
+
+static void valitseTyyppi(KirjausWg& kirjaus, int tyyppi)
+{
+    QComboBox* combo = kirjaus.gui()->tositetyyppiCombo;
+    combo->setCurrentIndex(combo->findData(tyyppi, TositeTyyppiModel::KoodiRooli));
+}
+
+void VakausTesti::kirjaus_uusiTositeOnTuonti()
+{
+    QFETCH(int, aiempi);
+
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+
+    // Tyyppi on edelleen vaihdettavissa käsin
+    valitseTyyppi(kirjaus, aiempi);
+    QCOMPARE(kirjaus.tosite()->tyyppi(), aiempi);
+
+    sivu.siirrySivulle();
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+    QCOMPARE(valittuTyyppi(kirjaus), int(TositeTyyppi::TUONTI));
+    QVERIFY(!kirjaus.apuri());
+
+    // Kirjanpitoa avattaessa
+    valitseTyyppi(kirjaus, aiempi);
+    kirjaus.nollaaTietokannanvaihtuessa();
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+
+    // Tietyn tyyppisenä avattu tosite säilyttää tyyppinsä
+    sivu.naytaTosite(-1, aiempi);
+    QCOMPARE(kirjaus.tosite()->tyyppi(), aiempi);
+}
+
+void VakausTesti::kirjaus_tallennuksenJalkeenOnTuonti_data()
+{
+    kirjaus_uusiTositeOnTuonti_data();
+}
+
+void VakausTesti::kirjaus_tallennuksenJalkeenOnTuonti()
+{
+    QFETCH(int, aiempi);
+
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    valitseTyyppi(kirjaus, aiempi);
+    kirjaus.tosite()->asetaPvm(kp()->tilikaudet()->kirjanpitoLoppuu());
+    kirjaus.tosite()->asetaOtsikko(QStringLiteral("Tallennettava"));
+
+    QSignalSpy talletettu(kirjaus.tosite(), &Tosite::talletettu);
+    kirjaus.tosite()->tallenna(Tosite::LUONNOS);
+    QTRY_COMPARE(talletettu.count(), 1);
+
+    QTRY_COMPARE(kirjaus.tosite()->id(), 0);
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+    QCOMPARE(valittuTyyppi(kirjaus), int(TositeTyyppi::TUONTI));
+}
+
+// Tuonti-tyypillä ei ole apuria, joten tuodun laskun tyypin on vaihdettava se
+void VakausTesti::kirjaus_tuontiVaihtaaTyypinOletuksesta()
+{
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    sivu.siirrySivulle();
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("tyyppi"), TositeTyyppi::MENO },
+        { QStringLiteral("viite"), QStringLiteral("1232") } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
+    QVERIFY(kirjaus.apuri());
 }
 
 QTEST_APPLESS_MAIN(VakausTesti)
