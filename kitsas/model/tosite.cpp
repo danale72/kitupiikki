@@ -314,6 +314,7 @@ void Tosite::lataa(const QVariantMap& map)
 {
     resetointiKaynnissa_ = true;
     tallennusKaynnissa_ = false;
+    muutettu_ = false;
     data_ = map;
     tallennettu_.clear();
 

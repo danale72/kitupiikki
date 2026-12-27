@@ -10,6 +10,9 @@
 #include <QtTest>
 #include <QApplication>
 #include <QBuffer>
+#include <QClipboard>
+#include <QMessageBox>
+#include <QTimer>
 #include <QCoreApplication>
 #include <QDate>
 #include <QDir>
@@ -30,12 +33,14 @@
 #include "db/kirjanpito.h"
 #include "db/tositetyyppimodel.h"
 #include "kieli/kielet.h"
+#include "kirjaus/kirjaussivu.h"
 #include "kirjaus/kirjauswg.h"
 #include "liite/liitteetmodel.h"
 #include "sqlite/sqlitemodel.h"
 #include "model/euro.h"
 #include "model/laskutaulumodel.h"
 #include "model/tosite.h"
+#include "model/tositeviennit.h"
 
 class TestLaskuTaulu : public LaskuTauluTilioteProxylla {
 public:
@@ -64,6 +69,8 @@ private slots:
     void laskutaulu_tyhjaPaivitysEiKaadu();
     void tiliotekirjaaja_ajastinTuhotaanTurvallisesti();
     void kirjaus_apurinVaihtoEiKaadu();
+    void kirjaus_viennitonTositeEiVieKohdistusta();
+    void kirjaus_selaaminenKysyyMuutoksista();
 
 private:
     static QByteArray teePdf();
@@ -341,6 +348,64 @@ void VakausTesti::kirjaus_apurinVaihtoEiKaadu()
     delete kirjaus;
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QVERIFY(tiliote.isNull());
+}
+
+// Selaaminen pikanäppäimillä pysähtyisi, jos ladatulle tositteelle lisättävä
+// tyhjä vientirivi veisi kohdistuksen tilin muokkaamiseen
+void VakausTesti::kirjaus_viennitonTositeEiVieKohdistusta()
+{
+    KirjausWg kirjaus(nullptr);
+    kirjaus.show();
+    kirjaus.activateWindow();
+    QTRY_VERIFY(kirjaus.isActiveWindow());
+    kirjaus.setFocus();
+    QVERIFY(kirjaus.hasFocus());
+
+    kirjaus.tosite()->lataa(QVariantMap {
+        { QStringLiteral("id"), 999 },
+        { QStringLiteral("tyyppi"), TositeTyyppi::MUU },
+        { QStringLiteral("tila"), Tosite::LUONNOS },
+        { QStringLiteral("pvm"), kp()->tilikaudet()->kirjanpitoLoppuu() } });
+
+    QCOMPARE(kirjaus.tosite()->viennit()->rowCount(), 1);
+    QVERIFY(kirjaus.hasFocus());
+}
+
+// Summattomankin tositteen muutoksista on kysyttävä ennen toiseen tositteeseen siirtymistä
+void VakausTesti::kirjaus_selaaminenKysyyMuutoksista()
+{
+    // Offscreen-alustan tyhjä leikepöytä palauttaa nullptr:n, jota liitesivu ei odota
+    if (!QApplication::clipboard()->mimeData())
+        QApplication::clipboard()->setText(QStringLiteral("testi"));
+
+    KirjausSivu sivu(nullptr);
+    sivu.show();
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    kirjaus.paivitaSelausLista({ 998, 999 });
+    kirjaus.tosite()->lataa(QVariantMap {
+        { QStringLiteral("id"), 999 },
+        { QStringLiteral("tyyppi"), TositeTyyppi::MUISTIO },
+        { QStringLiteral("tila"), Tosite::LUONNOS },
+        { QStringLiteral("otsikko"), QStringLiteral("Muistio") },
+        { QStringLiteral("pvm"), kp()->tilikaudet()->kirjanpitoLoppuu() } });
+    QTest::qWait(200); // Tosite tarkastetaan viiveellä lataamisen jälkeen
+    QVERIFY(!kirjaus.tosite()->muutettu());
+    QVERIFY(kirjaus.gui()->edellinenButton->isEnabled());
+
+    kirjaus.gui()->otsikkoEdit->setText(QStringLiteral("Muutettu"));
+    QVERIFY(kirjaus.tosite()->muutettu());
+
+    bool kysyttiin = false;
+    QTimer::singleShot(100, &kirjaus, [&kysyttiin] {
+        if (auto* kysymys = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+            kysyttiin = true;
+            kysymys->reject();
+        }
+    });
+    kirjaus.gui()->edellinenButton->click();
+    QTRY_VERIFY(kysyttiin);
+    QCOMPARE(kirjaus.tosite()->id(), 999);
+    QCOMPARE(kirjaus.tosite()->otsikko(), QStringLiteral("Muutettu"));
 }
 
 QTEST_APPLESS_MAIN(VakausTesti)

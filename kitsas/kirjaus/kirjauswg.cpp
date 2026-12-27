@@ -56,6 +56,7 @@
 #include "ui_kopioitosite.h"
 
 #include "db/tositetyyppimodel.h"
+#include "selauspikanappaimet.h"
 
 #include "apuri/tulomenoapuri.h"
 #include "apuri/siirtoapuri.h"
@@ -121,6 +122,7 @@ KirjausWg::KirjausWg(KirjausSivu* parent, QList<int> selauslista)
 
     connect(ui->edellinenButton, &QPushButton::clicked, this, &KirjausWg::siirryEdelliseen);
     connect(ui->seuraavaButton, &QPushButton::clicked, this, &KirjausWg::siirrySeuraavaan);
+    new SelausPikanappaimet(this, ui->edellinenButton, ui->seuraavaButton);
 
     // Lisätoimintojen valikko
     QMenu* valikko = new QMenu(this);
@@ -776,8 +778,11 @@ void KirjausWg::tabVaihtuu(int index)
 
 bool KirjausWg::tarkastaHylkays()
 {
-    if (((ui->tallennaButton->isVisible() && ui->tallennaButton->isEnabled()) || (ui->valmisNappi->isVisible() && ui->valmisNappi->isEnabled()))
-        && tosite()->viennit()->summa() && tosite()->muutettu()) {
+    // Tallennetun tositteen kaikista muutoksista kysytään, vaikka tositteella ei
+    // olisi summaa tai sitä ei voisi virheen takia juuri nyt tallentaa
+    const bool tallennettavissa = (ui->tallennaButton->isVisible() && ui->tallennaButton->isEnabled()) || (ui->valmisNappi->isVisible() && ui->valmisNappi->isEnabled());
+    const bool kysytaan = tosite()->id() ? ui->otsikkoEdit->isEnabled() : tallennettavissa && tosite()->viennit()->summa();
+    if (kysytaan && tosite()->muutettu()) {
         if (QMessageBox::question(this, tr("Keskeytä kirjaus"),
                 tosite()->tila() <= Tosite::MALLIPOHJA ? tr("Haluatko keskeyttää kirjauksen tallentamatta tositetta?") : tr("Haluatko keskeyttää kirjauksen tallentamatta muutoksia?"),
                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
@@ -947,8 +952,13 @@ void KirjausWg::tositeTyyppiVaihtui(int tyyppiKoodi)
     else
         ui->tabWidget->setCurrentIndex(0);
 
-    if (tyyppiKoodi == TositeTyyppi::MUU && !tosite_->viennit()->rowCount())
-        lisaaRivi();
+    if (tyyppiKoodi == TositeTyyppi::MUU && !tosite_->viennit()->rowCount()) {
+        // Ladattaessa rivi ei saa viedä kohdistusta, jotta selaamista voi jatkaa pikanäppäimillä
+        if (tosite_->resetoidaanko() && tosite_->id())
+            tosite_->viennit()->lisaaVienti(0);
+        else
+            lisaaRivi();
+    }
 
     if (ui->otsikkoEdit->text().startsWith("Tiliote") && tyyppiKoodi != TositeTyyppi::TILIOTE && !tosite()->resetoidaanko())
         ui->otsikkoEdit->clear();
