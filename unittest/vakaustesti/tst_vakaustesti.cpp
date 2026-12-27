@@ -78,6 +78,7 @@ private slots:
     void kirjaus_tallennuksenJalkeenOnTuonti();
     void kirjaus_tuontiVaihtaaTyypinOletuksesta();
     void kirjaus_tyypitonTuonti();
+    void kirjaus_tyypitonVerkkolasku();
 
 private:
     static QByteArray teePdf();
@@ -514,6 +515,9 @@ void VakausTesti::kirjaus_tyypitonTuonti()
         { QStringLiteral("viite"), QString() } });
     QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
 
+    // Otsikosta sarkaimella siirtyminen lisää tyhjän rivin, joka ei saa estää tuontia
+    kirjaus.tosite()->viennit()->lisaaVienti(0);
+
     emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
         { QStringLiteral("summa"), QStringLiteral("12.40") },
         { QStringLiteral("viite"), QStringLiteral("1232") } });
@@ -521,6 +525,21 @@ void VakausTesti::kirjaus_tyypitonTuonti()
     QVERIFY(kirjaus.apuri());
     QTRY_COMPARE(kirjaus.tosite()->viite(), QStringLiteral("1232"));
     QTRY_COMPARE(kirjaus.tosite()->viennit()->summa(), Euro(1240));
+}
+
+// Verkkolaskun tiedot ovat sisäkkäisinä
+void VakausTesti::kirjaus_tyypitonVerkkolasku()
+{
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    sivu.siirrySivulle();
+    const QDate laskupvm = kp()->tilikaudet()->kirjanpitoLoppuu().addDays(-5);
+    QVERIFY(kirjaus.tosite()->pvm() != laskupvm);
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("lasku"), QVariantMap { { QStringLiteral("pvm"), laskupvm } } } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
+    QCOMPARE(kirjaus.tosite()->pvm(), laskupvm);
 }
 
 QTEST_APPLESS_MAIN(VakausTesti)

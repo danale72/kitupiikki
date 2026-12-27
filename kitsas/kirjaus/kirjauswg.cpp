@@ -584,6 +584,8 @@ void KirjausWg::tallennusEpaonnistui(int virhe)
 static bool sisaltaaLaskutietoja(const QVariantMap& map)
 {
     const QStringList avaimet { "summa", "viite", "laskunnumero", "kumppaninimi", "kumppaniytunnus", "erapvm" };
+    if (!map.value("lasku").toMap().isEmpty())
+        return true;
     return std::any_of(avaimet.cbegin(), avaimet.cend(), [&map](const QString& avain) { return !map.value(avain).toString().isEmpty(); });
 }
 
@@ -598,7 +600,7 @@ void KirjausWg::tuonti(const QVariantMap& map)
         && nykyTyyppi != TositeTyyppi::MUISTIO)
         ui->tositetyyppiCombo->setCurrentIndex(ui->tositetyyppiCombo->findData(map.value("tyyppi")));
     else if (!map.contains("tyyppi") && nykyTyyppi == TositeTyyppi::TUONTI && !tosite()->id()
-        && !tosite()->viennit()->rowCount() && sisaltaaLaskutietoja(map)) {
+        && !tosite()->viennit()->summa() && sisaltaaLaskutietoja(map)) {
         // Tuonnilla ei ole apuria, joten laskun tiedot katoaisivat, ellei palvelu kerro tyyppiä
         ui->tositetyyppiCombo->setCurrentIndex(ui->tositetyyppiCombo->findData(TositeTyyppi::MENO));
     }
