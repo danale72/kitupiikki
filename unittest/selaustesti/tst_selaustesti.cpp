@@ -13,6 +13,8 @@
 #include <QFile>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListView>
+#include <QMenu>
 #include <QPushButton>
 #include <QSettings>
 #include <QSqlError>
@@ -22,7 +24,10 @@
 #include <QTemporaryDir>
 
 #include "db/kirjanpito.h"
+#include "db/tositetyyppimodel.h"
 #include "kieli/kielet.h"
+#include "selaus/selausmodel.h"
+#include "selaus/selausproxymodel.h"
 #include "selaus/selauswg.h"
 #include "sqlite/sqlitemodel.h"
 #include "tools/kpdateedit.h"
@@ -42,7 +47,21 @@ private slots:
     void ylapalkki_pysyyPaikallaan();
     void ylapalkki_mahtuuKapeaanIkkunaan();
 
+    void tilit_proxySuodattaa();
+    void tilit_kaikkiRivi();
+    void tilit_valintaSailyyJaksonVaihtuessa();
+    void tilit_summatVastaavatRiveja();
+    void tilit_loppusaldoVainYhdelleTilille();
+    void tilit_yhdenTilinSelausJaPaluuKaikkiin();
+    void tilit_napsautusVaihtaaRastin();
+    void tilit_tositesuodatinToimiiEdelleen();
+
 private:
+    TiliSuodatusModel* tilit() const { return sivu_->findChild<TiliSuodatusModel*>(); }
+    QAbstractItemModel* rivit() const { return osa<QTableView>("selausView")->model(); }
+    QString summat() const { return osa<QLabel>("summaLabel")->text(); }
+    void rastita(int tili, bool rasti) const;
+    QSet<int> naytettavatTilit() const;
     template <class T>
     T* osa(const char* nimi) const { return sivu_->findChild<T*>(QString::fromLatin1(nimi)); }
     QTabBar* tabit() const { return osa<QTabBar>("valintaTab"); }
@@ -56,7 +75,7 @@ private:
 };
 
 static const QList<const char*> OSAT = { "edellinenNappi", "kuukausiNappi", "tilikausiButton", "alkuEdit", "loppuEdit",
-    "seuraavaNappi", "tiliCombo", "etsiEdit", "summaLabel", "poistaNappi", "paivitaNappi" };
+    "seuraavaNappi", "suodatinPino", "etsiEdit", "summaLabel", "poistaNappi", "paivitaNappi" };
 
 void SelausTesti::initTestCase()
 {
@@ -199,6 +218,210 @@ void SelausTesti::ylapalkki_mahtuuKapeaanIkkunaan()
     }
     const auto* summa = osa<QLabel>("summaLabel");
     QVERIFY(summa->width() >= summa->sizeHint().width());
+}
+
+/** Rastittaa tilin, tai kaikki tilit (-1) */
+void SelausTesti::rastita(int tili, bool rasti) const
+{
+    const QModelIndex index = tili < 0 ? tilit()->index(0) : tilit()->match(tilit()->index(0), TiliSuodatusModel::TiliRooli, tili, 1, Qt::MatchExactly).value(0);
+    QVERIFY2(index.isValid(), qPrintable(QString::number(tili)));
+    QVERIFY(tilit()->setData(index, rasti ? Qt::Checked : Qt::Unchecked, Qt::CheckStateRole));
+}
+
+QSet<int> SelausTesti::naytettavatTilit() const
+{
+    QSet<int> joukko;
+    for (int i = 0; i < rivit()->rowCount(); i++)
+        joukko.insert(rivit()->index(i, SelausModel::TILI).data(Qt::EditRole).toInt());
+    return joukko;
+}
+
+static QVariantMap vienti(int id, int tili, const QString& selite = {}, const QString& kumppani = {})
+{
+    return { { "id", id }, { "tili", tili }, { "pvm", "2020-05-05" }, { "debet", "10.00" }, { "selite", selite },
+        { "kumppani", QVariantMap { { "nimi", kumppani } } },
+        { "tosite", QVariantMap { { "id", id }, { "tunniste", id }, { "pvm", "2020-05-05" } } } };
+}
+
+void SelausTesti::tilit_proxySuodattaa()
+{
+    SelausModel malli;
+    SelausProxyModel proxy(&malli);
+    QVariant data = QVariantList { vienti(1, 1910), vienti(2, 3000), vienti(3, 0), vienti(4, 1910) };
+    malli.tietoSaapuu(&data);
+
+    // Oletuksena kaikki, myös tiliöimättömät
+    QCOMPARE(proxy.rowCount(), 4);
+
+    TiliValinta valinta;
+    valinta.valitse(1910, false);
+    proxy.suodataTilit(valinta);
+    QCOMPARE(proxy.rowCount(), 2);
+
+    valinta.valitse(0, false);
+    proxy.suodataTilit(valinta);
+    QCOMPARE(proxy.rowCount(), 1);
+
+    valinta.valitseKaikki(false);
+    proxy.suodataTilit(valinta);
+    QCOMPARE(proxy.rowCount(), 0);
+
+    valinta.valitse(0, true);
+    proxy.suodataTilit(valinta);
+    QCOMPARE(proxy.rowCount(), 1);
+    QCOMPARE(proxy.index(0, 0).data(Qt::UserRole).toInt(), 3);
+
+    valinta.valitseKaikki(true);
+    proxy.suodataTilit(valinta);
+    QCOMPARE(proxy.rowCount(), 4);
+}
+
+void SelausTesti::tilit_kaikkiRivi()
+{
+    TiliSuodatusModel malli;
+    malli.asetaTilit({ 0, 1910, 3000 });
+    const auto rasti = [&malli](int rivi) { return malli.index(rivi).data(Qt::CheckStateRole).toInt() == Qt::Checked; };
+    const auto aseta = [&malli](int rivi, bool valittu) { return malli.setData(malli.index(rivi), valittu ? Qt::Checked : Qt::Unchecked, Qt::CheckStateRole); };
+
+    QCOMPARE(malli.rowCount(), 4);
+    QVERIFY(rasti(0) && rasti(1) && rasti(2) && rasti(3));
+
+    // Vain osa valittuna: kaikki-rivillä ei ole rastia
+    QVERIFY(aseta(2, false));
+    QVERIFY(!rasti(0) && rasti(1) && !rasti(2) && rasti(3));
+
+    QVERIFY(aseta(0, true));
+    QVERIFY(rasti(0) && rasti(1) && rasti(2) && rasti(3));
+
+    QVERIFY(aseta(0, false));
+    QVERIFY(!rasti(0) && !rasti(1) && !rasti(2) && !rasti(3));
+    QVERIFY(malli.valitut().isEmpty());
+
+    QVERIFY(aseta(1, true) && aseta(2, true) && aseta(3, true));
+    QVERIFY(rasti(0));
+}
+
+void SelausTesti::tilit_valintaSailyyJaksonVaihtuessa()
+{
+    TiliSuodatusModel malli;
+    malli.asetaTilit({ 1910, 3000 });
+    // Piilotettu tili pysyy piilossa, uusi tili näkyy
+    QVERIFY(malli.setData(malli.index(1), Qt::Unchecked, Qt::CheckStateRole));
+    malli.asetaTilit({ 3000, 4000 });
+    QCOMPARE(malli.valitut(), QList<int>({ 3000, 4000 }));
+    malli.asetaTilit({ 1910, 3000, 4000 });
+    QCOMPARE(malli.valitut(), QList<int>({ 3000, 4000 }));
+
+    // Vain yksi tili valittuna: uusi tili ei tule näkyviin
+    QVERIFY(malli.setData(malli.index(0), Qt::Unchecked, Qt::CheckStateRole));
+    QVERIFY(malli.setData(malli.index(1), Qt::Checked, Qt::CheckStateRole));
+    malli.asetaTilit({ 1910, 3000, 5000 });
+    QCOMPARE(malli.valitut(), QList<int>({ 1910 }));
+}
+
+void SelausTesti::tilit_summatVastaavatRiveja()
+{
+    valitse(SelausWg::VIENNIT);
+    QCOMPARE(rivit()->rowCount(), 19);
+    QVERIFY(naytettavatTilit().contains(0));
+
+    rastita(4000, false);
+    rastita(0, false);
+    QVERIFY(!naytettavatTilit().contains(4000));
+    QVERIFY(!naytettavatTilit().contains(0));
+    QVERIFY(naytettavatTilit().contains(1910));
+
+    qlonglong debet = 0;
+    for (int i = 0; i < rivit()->rowCount(); i++)
+        debet += rivit()->index(i, SelausModel::DEBET).data(Qt::EditRole).toLongLong();
+    QVERIFY(summat().contains(Euro(debet).display()));
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm %1").arg(rivit()->rowCount())));
+
+    rastita(-1, false);
+    QCOMPARE(rivit()->rowCount(), 0);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 0")));
+
+    rastita(-1, true);
+    QCOMPARE(rivit()->rowCount(), 19);
+}
+
+void SelausTesti::tilit_loppusaldoVainYhdelleTilille()
+{
+    const QString loppusaldo = QStringLiteral("Loppusaldo");
+    valitse(SelausWg::VIENNIT);
+    QTest::qWait(30);
+    QVERIFY(!summat().contains(loppusaldo));
+
+    rastita(-1, false);
+    rastita(1910, true);
+    // 12,40 - 36,08
+    QTRY_VERIFY(summat().contains(loppusaldo + " " + Euro(-2368).display()));
+
+    rastita(3000, true);
+    QTest::qWait(30);
+    QVERIFY(!summat().contains(loppusaldo));
+
+    // Tiliöimättömillä ei ole saldoa
+    rastita(-1, false);
+    rastita(0, true);
+    QTest::qWait(30);
+    QCOMPARE(rivit()->rowCount(), 1);
+    QVERIFY(!summat().contains(loppusaldo));
+}
+
+void SelausTesti::tilit_yhdenTilinSelausJaPaluuKaikkiin()
+{
+    const Tilikausi kausi = kp()->tilikaudet()->tilikausiPaivalle(kp()->tilikaudet()->kirjanpitoLoppuu());
+    sivu_->selaa(1910, kausi);
+    QTest::qWait(30);
+    QCOMPARE(tabit()->currentIndex(), int(SelausWg::VIENNIT));
+    QCOMPARE(naytettavatTilit(), QSet<int>({ 1910 }));
+    QTRY_VERIFY(summat().contains(QStringLiteral("Loppusaldo")));
+    QCOMPARE(tilit()->index(0).data(Qt::CheckStateRole).toInt(), int(Qt::Unchecked));
+
+    // Toinen tili samalla välilehdellä
+    sivu_->selaa(3000, kausi);
+    QTest::qWait(30);
+    QCOMPARE(naytettavatTilit(), QSet<int>({ 3000 }));
+
+    rastita(-1, true);
+    QTest::qWait(30);
+    QCOMPARE(rivit()->rowCount(), 19);
+    QVERIFY(!summat().contains(QStringLiteral("Loppusaldo")));
+}
+
+void SelausTesti::tilit_napsautusVaihtaaRastin()
+{
+    valitse(SelausWg::VIENNIT);
+    osa<QPushButton>("tiliNappi")->menu()->popup(QPoint(0, 0));
+    auto* lista = osa<QListView>("tiliLista");
+    QVERIFY(lista);
+    QTRY_VERIFY(lista->isVisible());
+
+    const QRect rivi = lista->visualRect(tilit()->index(0));
+    // Tekstin ja rastiruudun napsautus vaihtavat kumpikin rastin kerran
+    QTest::mouseClick(lista->viewport(), Qt::LeftButton, {}, rivi.center());
+    QCOMPARE(rivit()->rowCount(), 0);
+    QVERIFY(lista->isVisible());
+    QTest::mouseClick(lista->viewport(), Qt::LeftButton, {}, QPoint(rivi.left() + 10, rivi.center().y()));
+    QCOMPARE(rivit()->rowCount(), 19);
+    osa<QPushButton>("tiliNappi")->menu()->close();
+}
+
+void SelausTesti::tilit_tositesuodatinToimiiEdelleen()
+{
+    auto* combo = osa<QComboBox>("tiliCombo");
+    QVERIFY(combo->isVisible());
+    QVERIFY(!osa<QPushButton>("tiliNappi")->isVisible());
+    QCOMPARE(rivit()->rowCount(), 6);
+    combo->setCurrentIndex(combo->findData(int(TositeTyyppi::MENO)));
+    QCOMPARE(rivit()->rowCount(), 3);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 3")));
+
+    valitse(SelausWg::VIENNIT);
+    QVERIFY(!combo->isVisible());
+    QVERIFY(osa<QPushButton>("tiliNappi")->isVisible());
+    QCOMPARE(rivit()->rowCount(), 19);
 }
 
 QTEST_APPLESS_MAIN(SelausTesti)

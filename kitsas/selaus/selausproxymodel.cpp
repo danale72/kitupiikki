@@ -25,10 +25,10 @@ SelausProxyModel::SelausProxyModel(SelausModel* model, QObject* parent)
     setSortRole(Qt::EditRole);
 }
 
-void SelausProxyModel::suodataTililla(int tilinumero)
+void SelausProxyModel::suodataTilit(const TiliValinta& tilit)
 {
-    if (tilinumero != tiliSuodatus_) {
-        tiliSuodatus_ = tilinumero;
+    if (!(tilit == tilit_)) {
+        tilit_ = tilit;
         invalidateFilter();
     }
 }
@@ -44,10 +44,8 @@ void SelausProxyModel::etsi(const QString& teksti)
 
 bool SelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex& /*source_parent */) const
 {
-    if (tiliSuodatus_ > -1) {
-        if (model_->tili(source_row) != tiliSuodatus_)
-            return false;
-    }
+    if (!tilit_.onkoValittu(model_->tili(source_row)))
+        return false;
     if (etsiSuodatusKaytossa_) {
         if (!model_->etsiTeksti(source_row).contains(etsiSuodatus_, Qt::CaseInsensitive))
             return false;

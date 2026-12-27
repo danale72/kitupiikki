@@ -10844,6 +10844,10 @@ Lkm %L3</source>
         <translation>Debit %L1  Credit %L2
 Count %L3</translation>
     </message>
+    <message>
+        <source>Valitse näytettävät tilit</source>
+        <translation>Choose the accounts to show</translation>
+    </message>
 </context>
 <context>
     <name>SiirryDlg</name>
@@ -16379,6 +16383,21 @@ The certificate is not yet available.</translation>
         <location filename="../maaritys/tilinmuokkaus.ui" line="404"/>
         <source>Kirjausohje</source>
         <translation>Booking instructions</translation>
+    </message>
+</context>
+<context>
+    <name>TiliSuodatusModel</name>
+    <message>
+        <source>Kaikki tilit</source>
+        <translation>All accounts</translation>
+    </message>
+    <message>
+        <source>Tiliöimättä</source>
+        <translation>Unallocated</translation>
+    </message>
+    <message>
+        <source>%1/%2 tiliä</source>
+        <translation>%1/%2 accounts</translation>
     </message>
 </context>
 </TS>
