@@ -56,6 +56,7 @@
 #include "ui_kopioitosite.h"
 
 #include "db/tositetyyppimodel.h"
+#include "selauspikanappaimet.h"
 
 #include "apuri/tulomenoapuri.h"
 #include "apuri/siirtoapuri.h"
@@ -121,6 +122,7 @@ KirjausWg::KirjausWg(KirjausSivu* parent, QList<int> selauslista)
 
     connect(ui->edellinenButton, &QPushButton::clicked, this, &KirjausWg::siirryEdelliseen);
     connect(ui->seuraavaButton, &QPushButton::clicked, this, &KirjausWg::siirrySeuraavaan);
+    new SelausPikanappaimet(this, ui->edellinenButton, ui->seuraavaButton);
 
     // Lisätoimintojen valikko
     QMenu* valikko = new QMenu(this);

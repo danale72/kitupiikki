@@ -73,7 +73,7 @@ TilikarttaMuokkaus::TilikarttaMuokkaus(QWidget* parent)
     connect(ui->suodataEdit, SIGNAL(textChanged(QString)), this, SLOT(suodata(QString)));
     connect(ui->siirryEdit, SIGNAL(textChanged(QString)), this, SLOT(siirry(QString)));
 
-    suodataTila(1);
+    suodataTila(0);
     riviValittu(QModelIndex());
 }
 

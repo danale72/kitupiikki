@@ -193,6 +193,9 @@
         <iconset resource="../pic/pic.qrc">
          <normaloff>:/pic/refresh.png</normaloff>:/pic/refresh.png</iconset>
        </property>
+       <property name="shortcut">
+        <string>Ctrl+R</string>
+       </property>
       </widget>
      </item>
     </layout>

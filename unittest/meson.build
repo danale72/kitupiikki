@@ -60,6 +60,40 @@ viitetesti = executable(
 )
 test('viitetesti', viitetesti, suite: 'unit', env: test_env)
 
+selauspikanappain_hdr_moc = qt6.compile_moc(
+  headers: files('../kitsas/kirjaus/selauspikanappaimet.h'),
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  method: qt_method,
+)
+selauspikanappain_src_moc = qt6.compile_moc(
+  sources: files('selauspikanappaintesti/tst_selauspikanappain.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  method: qt_method,
+)
+selauspikanappain_moc_lib = static_library(
+  'selauspikanappaintesti_moc',
+  selauspikanappain_hdr_moc,
+  include_directories: kitsas_inc,
+  dependencies: qt_widgets_test,
+  cpp_args: generated_tu_silence,
+)
+selauspikanappaintesti = executable(
+  'selauspikanappaintesti',
+  files(
+    'selauspikanappaintesti/tst_selauspikanappain.cpp',
+    '../kitsas/kirjaus/selauspikanappaimet.cpp',
+  ),
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [qt_widgets_test, declare_dependency(sources: selauspikanappain_src_moc)],
+  # Meson ei lisää näitä macOS:n framework-Qt:lla, ja QTest::keyClick(QWidget*) vaatii ne
+  cpp_args: ['-DQT_GUI_LIB', '-DQT_WIDGETS_LIB'],
+  link_whole: selauspikanappain_moc_lib,
+  build_rpath: qt_build_rpath,
+)
+test('selauspikanappaintesti', selauspikanappaintesti, suite: 'unit', env: test_env)
+
 validator_hdr_moc = qt6.compile_moc(
   headers: files(
     '../kitsas/validator/ibanvalidator.h',

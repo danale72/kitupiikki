@@ -129,6 +129,8 @@ void KirjausSivu::naytaTosite(int tositeId, int tositetyyppi, QList<int> selausL
         kirjausWg()->tosite()->nollaa(pvm, tositetyyppi);
     }
     if (tositeId > -1) {
+        // Kohdistus pois tositetyypistä, jotta selauksen pikanäppäimet toimivat heti
+        kirjauswg->setFocus();
         kirjauswg->lataaTosite(tositeId);
     }
 }
