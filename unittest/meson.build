@@ -347,6 +347,23 @@ dbparity = executable(
 )
 test('dbparity', dbparity, suite: 'dbparity', env: test_env, timeout: 300)
 
+kirjaussivutesti_moc = qt6.compile_moc(
+  sources: files('kirjaussivutesti/tst_kirjaussivutesti.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+kirjaussivutesti = executable(
+  'kirjaussivutesti',
+  files('kirjaussivutesti/tst_kirjaussivutesti.cpp'),
+  testidata,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: kirjaussivutesti_moc)],
+  build_rpath: qt_build_rpath,
+)
+test('kirjaussivutesti', kirjaussivutesti, suite: 'vakaus', env: test_env, timeout: 180)
+
 vakaustesti_moc = qt6.compile_moc(
   sources: files('vakaustesti/tst_vakaustesti.cpp'),
   include_directories: kitsas_inc,

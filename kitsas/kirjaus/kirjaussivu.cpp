@@ -15,6 +15,7 @@
    along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <QAction>
 #include <QSplitter>
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -52,10 +53,10 @@ KirjausSivu::KirjausSivu(KitupiikkiIkkuna* ikkuna, QList<int> selausLista)
     splitter = new QSplitter(Qt::Vertical);
     splitter->addWidget(liitewg);
     splitter->addWidget(kirjauswg);
-    splitter->setCollapsible(0, false);
-    splitter->setCollapsible(1, false);
 
-    splitter->restoreState(kp()->settings()->value("KirjausSplitter").toByteArray());
+    const bool oikealla = kp()->settings()->value("EsikatseluOikealla").toBool();
+    kirjauswg->esikatseluAktio()->setChecked(oikealla);
+    asetaEsikatselunPaikka(oikealla);
 
     QHBoxLayout* leiska = new QHBoxLayout;
     leiska->addWidget(splitter);
@@ -70,6 +71,10 @@ KirjausSivu::KirjausSivu(KitupiikkiIkkuna* ikkuna, QList<int> selausLista)
     connect(liitewg, &NaytaLiiteWidget::lataaPohja, kirjauswg, &KirjausWg::lataaTosite);
 
     connect(splitter, SIGNAL(splitterMoved(int, int)), this, SLOT(talletaSplitter()));
+    connect(kirjauswg->esikatseluAktio(), &QAction::toggled, this, [this](bool oikealle) {
+        kp()->settings()->setValue("EsikatseluOikealla", oikealle);
+        asetaEsikatselunPaikka(oikealle);
+    });
 }
 
 KirjausSivu::~KirjausSivu()
@@ -143,7 +148,26 @@ void KirjausSivu::tositeKasitelty(bool tallennettu)
 
 void KirjausSivu::talletaSplitter()
 {
-    kp()->settings()->setValue("KirjausSplitter", splitter->saveState());
+    kp()->settings()->setValue(splitterAsetus(), splitter->saveState());
+}
+
+QString KirjausSivu::splitterAsetus() const
+{
+    return splitter->orientation() == Qt::Horizontal ? QStringLiteral("KirjausSplitterOikealla") : QStringLiteral("KirjausSplitter");
+}
+
+void KirjausSivu::asetaEsikatselunPaikka(bool oikealla)
+{
+    splitter->setOrientation(oikealla ? Qt::Horizontal : Qt::Vertical);
+    splitter->insertWidget(oikealla ? 1 : 0, liitewg);
+    // Tosite on leveä: vierekkäin esikatselun on kavennuttava, jotta ikkuna mahtuu näytölle
+    liitewg->setMinimumWidth(oikealla ? 200 : 0);
+
+    if (!splitter->restoreState(kp()->settings()->value(splitterAsetus()).toByteArray()) && splitter->isVisible()) {
+        // Edellisen asennon koot (tai taitto) eivät sovi uuteen asentoon
+        const int puolet = qMax(2, oikealla ? splitter->width() : splitter->height()) / 2;
+        splitter->setSizes({ puolet, puolet });
+    }
 }
 
 void KirjausSivu::lisaaKirjattavienKansiosta()

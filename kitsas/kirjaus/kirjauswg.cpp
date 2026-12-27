@@ -136,6 +136,11 @@ KirjausWg::KirjausWg(KirjausSivu* parent, QList<int> selauslista)
     tyhjennaViennitAktio_ = valikko->addAction(QIcon(":/pic/edit-clear.png"), tr("Tyhjennä viennit"), [this] { this->tosite()->viennit()->tyhjenna(); if(apuri_) apuri_->reset(); });
     valikko->addAction(QIcon(":/pic/123.png"), tr("Vaihda tunnistenumero"), [this] { this->vaihdaTunniste(); });
 
+    valikko->addSeparator();
+    esikatseluAktio_ = valikko->addAction(tr("Liitteen esikatselu oikealla"));
+    esikatseluAktio_->setObjectName(QStringLiteral("esikatseluOikealla"));
+    esikatseluAktio_->setCheckable(true);
+
     ui->valikkoNappi->setMenu(valikko);
 
     // Enterillä päiväyksestä eteenpäin
