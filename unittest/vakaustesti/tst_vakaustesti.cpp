@@ -36,6 +36,7 @@
 #include "model/euro.h"
 #include "model/laskutaulumodel.h"
 #include "model/tosite.h"
+#include "model/tositeviennit.h"
 
 class TestLaskuTaulu : public LaskuTauluTilioteProxylla {
 public:
@@ -64,6 +65,7 @@ private slots:
     void laskutaulu_tyhjaPaivitysEiKaadu();
     void tiliotekirjaaja_ajastinTuhotaanTurvallisesti();
     void kirjaus_apurinVaihtoEiKaadu();
+    void kirjaus_viennitonTositeEiVieKohdistusta();
 
 private:
     static QByteArray teePdf();
@@ -341,6 +343,27 @@ void VakausTesti::kirjaus_apurinVaihtoEiKaadu()
     delete kirjaus;
     QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
     QVERIFY(tiliote.isNull());
+}
+
+// Selaaminen pikanäppäimillä pysähtyisi, jos ladatulle tositteelle lisättävä
+// tyhjä vientirivi veisi kohdistuksen tilin muokkaamiseen
+void VakausTesti::kirjaus_viennitonTositeEiVieKohdistusta()
+{
+    KirjausWg kirjaus(nullptr);
+    kirjaus.show();
+    kirjaus.activateWindow();
+    QTRY_VERIFY(kirjaus.isActiveWindow());
+    kirjaus.setFocus();
+    QVERIFY(kirjaus.hasFocus());
+
+    kirjaus.tosite()->lataa(QVariantMap {
+        { QStringLiteral("id"), 999 },
+        { QStringLiteral("tyyppi"), TositeTyyppi::MUU },
+        { QStringLiteral("tila"), Tosite::LUONNOS },
+        { QStringLiteral("pvm"), kp()->tilikaudet()->kirjanpitoLoppuu() } });
+
+    QCOMPARE(kirjaus.tosite()->viennit()->rowCount(), 1);
+    QVERIFY(kirjaus.hasFocus());
 }
 
 QTEST_APPLESS_MAIN(VakausTesti)

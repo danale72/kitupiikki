@@ -18,8 +18,9 @@ class QWidget;
  * @brief Tositteiden selaaminen pilkulla (edellinen) ja pisteellä (seuraava)
  *
  * Näppäimet ovat tavallisia merkkejä, joten ne kuuluvat ensisijaisesti
- * kirjoittamiselle. Tekstikentät varaavat merkkinsä itse, mutta taulukko ei:
- * siksi merkki varataan taulukolle silloin, kun se aloittaisi solun muokkaamisen.
+ * kirjoittamiselle. Tekstikentät varaavat merkkinsä itse, mutta taulukot ja
+ * valintalistat eivät: siksi merkki varataan niille täällä, kun kohdistus on
+ * valintalistassa tai taulukon muokattavalla rivillä.
  */
 class SelausPikanappaimet : public QObject {
     Q_OBJECT
@@ -30,7 +31,7 @@ public:
 
 private:
     void lisaa(Qt::Key nappain, QAbstractButton* nappi);
-    static bool aloittaaMuokkauksen();
+    static bool kuuluuKirjoittamiselle();
 
     QWidget* sivu_;
 };

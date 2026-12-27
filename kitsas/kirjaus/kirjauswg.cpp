@@ -949,8 +949,13 @@ void KirjausWg::tositeTyyppiVaihtui(int tyyppiKoodi)
     else
         ui->tabWidget->setCurrentIndex(0);
 
-    if (tyyppiKoodi == TositeTyyppi::MUU && !tosite_->viennit()->rowCount())
-        lisaaRivi();
+    if (tyyppiKoodi == TositeTyyppi::MUU && !tosite_->viennit()->rowCount()) {
+        // Ladattaessa rivi ei saa viedä kohdistusta, jotta selaamista voi jatkaa pikanäppäimillä
+        if (tosite_->resetoidaanko() && tosite_->id())
+            tosite_->viennit()->lisaaVienti(0);
+        else
+            lisaaRivi();
+    }
 
     if (ui->otsikkoEdit->text().startsWith("Tiliote") && tyyppiKoodi != TositeTyyppi::TILIOTE && !tosite()->resetoidaanko())
         ui->otsikkoEdit->clear();

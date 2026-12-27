@@ -7,6 +7,7 @@
    (at your option) any later version.
 */
 #include <QApplication>
+#include <QComboBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -29,6 +30,9 @@ private slots:
     void tekstikenttaanVoiKirjoittaa();
     void lukittuTekstikenttaSelaa();
     void muokattavaSoluAloittaaMuokkauksen();
+    void muokattavanRivinLukittuSoluEiSelaa();
+    void vaihtonappaimellaKirjoitettuMerkkiEiSelaa();
+    void valintalistaanVoiKirjoittaa();
     void lukittuSoluSelaa();
     void kohdistusEiSiirryTekstikenttaan();
 
@@ -126,6 +130,39 @@ void SelausPikanappainTesti::muokattavaSoluAloittaaMuokkauksen()
     QTest::keyClicks(editori, QStringLiteral("5."));
     QCOMPARE(editori->text(), QStringLiteral(",5."));
     QCOMPARE(eteen_->count(), 0);
+}
+
+void SelausPikanappainTesti::muokattavanRivinLukittuSoluEiSelaa()
+{
+    // Vientien alv-sarakkeen solu ei ole muokattavissa, mutta siihen näppäillään verokanta
+    QStandardItem* lukittu = new QStandardItem;
+    lukittu->setEditable(false);
+    malli_->setItem(0, 1, lukittu);
+    taulu_->setFocus();
+    taulu_->selectionModel()->setCurrentIndex(malli_->index(0, 1), QItemSelectionModel::NoUpdate);
+    QTest::keyClicks(taulu_, QStringLiteral("25,5"));
+    QCOMPARE(taakse_->count(), 0);
+}
+
+void SelausPikanappainTesti::vaihtonappaimellaKirjoitettuMerkkiEiSelaa()
+{
+    taulu_->setFocus();
+    taulu_->selectionModel()->setCurrentIndex(malli_->index(0, 0), QItemSelectionModel::NoUpdate);
+    QTest::keyClick(taulu_, Qt::Key_Period, Qt::ShiftModifier);
+    QCOMPARE(eteen_->count(), 0);
+}
+
+void SelausPikanappainTesti::valintalistaanVoiKirjoittaa()
+{
+    QComboBox* lista = new QComboBox;
+    lista->addItems({ QStringLiteral("Yleinen"), QStringLiteral("1.2 Projekti") });
+    ikkuna_->layout()->addWidget(lista);
+    lista->show();
+    lista->setFocus();
+    QVERIFY(lista->hasFocus());
+    QTest::keyClicks(lista, QStringLiteral("1.2"));
+    QCOMPARE(eteen_->count(), 0);
+    QCOMPARE(lista->currentIndex(), 1);
 }
 
 void SelausPikanappainTesti::lukittuSoluSelaa()

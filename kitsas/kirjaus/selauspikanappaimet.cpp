@@ -11,6 +11,7 @@
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QComboBox>
 #include <QKeyEvent>
 #include <QShortcut>
 
@@ -43,7 +44,8 @@ bool SelausPikanappaimet::eventFilter(QObject* watched, QEvent* event)
     if (watched == sivu_ && event->type() == QEvent::ShortcutOverride) {
         const QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
         if ((keyEvent->key() == Qt::Key_Comma || keyEvent->key() == Qt::Key_Period)
-            && !(keyEvent->modifiers() & ~Qt::KeypadModifier) && aloittaaMuokkauksen()) {
+            // Joissakin näppäinasetteluissa piste tai pilkku vaatii vaihtonäppäimen
+            && !(keyEvent->modifiers() & ~(Qt::KeypadModifier | Qt::ShiftModifier)) && kuuluuKirjoittamiselle()) {
             event->accept();
             return true;
         }
@@ -51,9 +53,26 @@ bool SelausPikanappaimet::eventFilter(QObject* watched, QEvent* event)
     return QObject::eventFilter(watched, event);
 }
 
-bool SelausPikanappaimet::aloittaaMuokkauksen()
+bool SelausPikanappaimet::kuuluuKirjoittamiselle()
 {
-    const QAbstractItemView* view = qobject_cast<QAbstractItemView*>(QApplication::focusWidget());
-    return view && (view->editTriggers() & QAbstractItemView::AnyKeyPressed)
-        && (view->currentIndex().flags() & Qt::ItemIsEditable);
+    const QWidget* kohdistettu = QApplication::focusWidget();
+
+    // Valintalistasta voi hakea kirjoittamalla
+    if (qobject_cast<const QComboBox*>(kohdistettu))
+        return true;
+
+    const QAbstractItemView* view = qobject_cast<const QAbstractItemView*>(kohdistettu);
+    if (!view || !(view->editTriggers() & QAbstractItemView::AnyKeyPressed))
+        return false;
+
+    // Koko rivi, koska esimerkiksi alv-sarake ottaa vastaan näppäilyjä, vaikkei
+    // sen solu ole muokattavissa
+    const QModelIndex nykyinen = view->currentIndex();
+    if (!nykyinen.isValid())
+        return false;
+    for (int i = 0; i < nykyinen.model()->columnCount(nykyinen.parent()); i++) {
+        if (nykyinen.siblingAtColumn(i).flags() & Qt::ItemIsEditable)
+            return true;
+    }
+    return false;
 }
