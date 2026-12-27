@@ -11506,6 +11506,18 @@ Slutlig saldo%L3</translation>
         <source>Avaa uudessa ikkunassa</source>
         <translation>Öppna i ett nytt fönster</translation>
     </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Loppusaldo %L3  Lkm %L4</source>
+        <translation>Debet %L1  Kredit %L2
+Saldo %L3  Antal %L4</translation>
+    </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Lkm %L3</source>
+        <translation>Debet %L1  Kredit %L2
+Antal %L3</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutModel</name>

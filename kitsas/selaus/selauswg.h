@@ -117,6 +117,9 @@ signals:
     void tositeValittu(int id, QList<int> selauslista, KirjausSivu::Takaisinpaluu paluu);
 
 private:
+    /** Näyttää summat muuttamatta yläpalkin muiden osien paikkoja */
+    void naytaSummat(const QString& teksti);
+
     Ui::SelausWg* ui;
     SelausModel* model;
     TositeSelausModel* tositeModel;

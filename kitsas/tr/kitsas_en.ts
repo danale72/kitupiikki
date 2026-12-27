@@ -10832,6 +10832,18 @@ Final balance %L3	Count %L4</translation>
         <source>Haluatko varmasti poistaa valitsemasi tositteen?</source>
         <translation>Are you sure you want to delete the selected voucher?</translation>
     </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Loppusaldo %L3  Lkm %L4</source>
+        <translation>Debit %L1  Credit %L2
+Final balance %L3  Count %L4</translation>
+    </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Lkm %L3</source>
+        <translation>Debit %L1  Credit %L2
+Count %L3</translation>
+    </message>
 </context>
 <context>
     <name>SiirryDlg</name>

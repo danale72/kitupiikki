@@ -52,6 +52,20 @@ SelausWg::SelausWg(QWidget* parent)
     ui->valintaTab->addTab(QIcon(":/pic/roskis.png"), tr("&Poistetut"));
     ui->valintaTab->addTab(QIcon(":/pic/inbox.png"), tr("&Saapuneet"));
 
+    // Yläpalkin osat pysyvät paikoillaan, vaikka nappeja piilotetaan tai summat muuttuvat
+    for (QWidget* nappi : std::initializer_list<QWidget*> { ui->edellinenNappi, ui->kuukausiNappi, ui->tilikausiButton, ui->seuraavaNappi, ui->poistaNappi }) {
+        QSizePolicy koko = nappi->sizePolicy();
+        koko.setRetainSizeWhenHidden(true);
+        nappi->setSizePolicy(koko);
+    }
+    // Päivämäärä, tyhjennys ja kalenteri mahtuvat kapeassakin ikkunassa
+    const int pvmLeveys = fontMetrics().horizontalAdvance(QStringLiteral("30.12.2000")) + 60;
+    ui->alkuEdit->setMinimumWidth(pvmLeveys);
+    ui->loppuEdit->setMinimumWidth(pvmLeveys);
+    ui->valintaTab->setExpanding(false);
+    naytaSummat(tr("Debet %L1  Kredit %L2\nLoppusaldo %L3  Lkm %L4").arg(Euro(99999999).display(), Euro(99999999).display(), Euro(99999999).display(), QStringLiteral("99999")));
+    ui->summaLabel->clear();
+
     model = new SelausModel(this);
     tositeModel = new TositeSelausModel(this);
 
@@ -344,11 +358,11 @@ void SelausWg::paivitaSummat(QVariant* data)
         }
 
         if (saldo_) {
-            ui->summaLabel->setText(tr("Debet %L1\tKredit %L2 \nLoppusaldo %L3\tLkm %L4")
-                                        .arg(debetSumma.display(), kreditSumma.display(), saldo_.display(), QString::number(nakymaModel->rowCount())));
+            naytaSummat(tr("Debet %L1  Kredit %L2\nLoppusaldo %L3  Lkm %L4")
+                            .arg(debetSumma.display(), kreditSumma.display(), saldo_.display(), QString::number(nakymaModel->rowCount())));
         } else {
-            ui->summaLabel->setText(tr("Debet %L1\tKredit %L2\tLkm %L3")
-                                        .arg(debetSumma.display(), kreditSumma.display(), QString::number(nakymaModel->rowCount())));
+            naytaSummat(tr("Debet %L1  Kredit %L2\nLkm %L3")
+                            .arg(debetSumma.display(), kreditSumma.display(), QString::number(nakymaModel->rowCount())));
         }
 
     } else {
@@ -358,10 +372,18 @@ void SelausWg::paivitaSummat(QVariant* data)
         for (int i = 0; i < nakymaModel->rowCount(QModelIndex()); i++) {
             summa += nakymaModel->index(i, TositeSelausModel::SUMMA).data(Qt::EditRole).toLongLong();
         }
-        ui->summaLabel->setText(tr("Summa %1 \tLkm %L2").arg(summa.display(), QString::number(nakymaModel->rowCount())));
+        naytaSummat(tr("Summa %1 \tLkm %L2").arg(summa.display(), QString::number(nakymaModel->rowCount())));
 
         ui->poistaNappi->setEnabled(nakymaModel->rowCount() > 0);
     }
+}
+
+void SelausWg::naytaSummat(const QString& teksti)
+{
+    ui->summaLabel->setText(teksti);
+    // Tila vain kasvaa, joten lyhyempi teksti ei siirrä muita osia
+    const QSize tarvitaan = ui->summaLabel->sizeHint();
+    ui->summaLabel->setMinimumSize(ui->summaLabel->minimumSize().expandedTo(tarvitaan));
 }
 
 void SelausWg::naytaTositeRivilta(QModelIndex index)
