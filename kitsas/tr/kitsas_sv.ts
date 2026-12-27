@@ -17822,4 +17822,19 @@ Certifikatet är inte ännu tillgängligt.</translation>
         <translation>%1/%2 konton</translation>
     </message>
 </context>
+<context>
+    <name>SuodatinOtsikko</name>
+    <message>
+        <source>Suodata saraketta</source>
+        <translation>Filtrera kolumnen</translation>
+    </message>
+    <message>
+        <source>Suodatettu: %1</source>
+        <translation>Filtrerad: %1</translation>
+    </message>
+    <message>
+        <source>Etsi sarakkeesta %1</source>
+        <translation>Sök i %1</translation>
+    </message>
+</context>
 </TS>

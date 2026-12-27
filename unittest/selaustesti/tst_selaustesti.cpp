@@ -29,6 +29,9 @@
 #include "selaus/selausmodel.h"
 #include "selaus/selausproxymodel.h"
 #include "selaus/selauswg.h"
+#include "selaus/suodatinotsikko.h"
+#include "selaus/tositeselausmodel.h"
+#include "selaus/tositeselausproxymodel.h"
 #include "sqlite/sqlitemodel.h"
 #include "tools/kpdateedit.h"
 
@@ -56,10 +59,19 @@ private slots:
     void tilit_napsautusVaihtaaRastin();
     void tilit_tositesuodatinToimiiEdelleen();
 
+    void sarakkeet_vientiProxy();
+    void sarakkeet_tositeProxy();
+    void sarakkeet_suodatusOtsikosta();
+    void sarakkeet_otsikkoToimiiMuutenEnnallaan();
+    void sarakkeet_suodatinEiJaaVoimaanAvattaessa();
+    void etsi_eiJaaVoimaanPiilossa();
+
 private:
     TiliSuodatusModel* tilit() const { return sivu_->findChild<TiliSuodatusModel*>(); }
     QAbstractItemModel* rivit() const { return osa<QTableView>("selausView")->model(); }
     QString summat() const { return osa<QLabel>("summaLabel")->text(); }
+    SuodatinOtsikko* otsikko() const { return sivu_->findChild<SuodatinOtsikko*>(); }
+    void suodataOtsikosta(int sarake, const QString& teksti) const;
     void rastita(int tili, bool rasti) const;
     QSet<int> naytettavatTilit() const;
     template <class T>
@@ -422,6 +434,170 @@ void SelausTesti::tilit_tositesuodatinToimiiEdelleen()
     QVERIFY(!combo->isVisible());
     QVERIFY(osa<QPushButton>("tiliNappi")->isVisible());
     QCOMPARE(rivit()->rowCount(), 19);
+}
+
+void SelausTesti::sarakkeet_vientiProxy()
+{
+    SelausModel malli;
+    SelausProxyModel proxy(&malli);
+    QVariant data = QVariantList { vienti(1, 1910, "Vuokra tammikuu", "Kiinteistö Oy"), vienti(2, 3000, "Myynti", "Vuokraaja"),
+        vienti(3, 3000, "VUOKRA helmikuu"), vienti(4, 1910) };
+    malli.tietoSaapuu(&data);
+
+    // Haku kohdistuu vain selitteeseen, ei kumppaniin
+    proxy.suodataSarake(SelausModel::SELITE, "vuokra");
+    QCOMPARE(proxy.rowCount(), 2);
+    QCOMPARE(proxy.sarakkeenSuodatin(SelausModel::SELITE), QStringLiteral("vuokra"));
+
+    // Yhdessä tilisuodattimen ja haun kanssa
+    TiliValinta valinta;
+    valinta.valitse(1910, false);
+    proxy.suodataTilit(valinta);
+    QCOMPARE(proxy.rowCount(), 1);
+    proxy.etsi("tammikuu");
+    QCOMPARE(proxy.rowCount(), 0);
+    proxy.etsi("helmikuu");
+    QCOMPARE(proxy.rowCount(), 1);
+
+    proxy.etsi(QString());
+    proxy.suodataTilit(TiliValinta());
+    proxy.suodataSarake(SelausModel::SELITE, "  ");
+    QCOMPARE(proxy.rowCount(), 4);
+}
+
+void SelausTesti::sarakkeet_tositeProxy()
+{
+    TositeSelausModel malli;
+    TositeSelausProxyModel proxy(&malli, nullptr);
+    const auto tosite = [](int id, int tyyppi, const QString& otsikko, const QString& kumppani) {
+        return QVariantMap { { "id", id }, { "tyyppi", tyyppi }, { "pvm", "2020-05-05" }, { "tila", 100 }, { "tunniste", id },
+            { "otsikko", otsikko }, { "kumppani", kumppani }, { "summa", "10.00" } };
+    };
+    QVariant data = QVariantList { tosite(1, TositeTyyppi::MENO, "Vuokra", "Kiinteistö Oy"), tosite(2, TositeTyyppi::MENO, "Sähkö", "Vuokra Oy"),
+        tosite(3, TositeTyyppi::TULO, "Vuokra", "Asiakas Oy") };
+    malli.tietoSaapuu(&data);
+
+    proxy.suodataSarake(TositeSelausModel::OTSIKKO, "vuokra");
+    QCOMPARE(proxy.rowCount(), 2);
+    proxy.suodataSarake(TositeSelausModel::ASIAKASTOIMITTAJA, "kiint");
+    QCOMPARE(proxy.rowCount(), 1);
+    proxy.suodataSarake(TositeSelausModel::OTSIKKO, QString());
+    proxy.suodataSarake(TositeSelausModel::ASIAKASTOIMITTAJA, "oy");
+    QCOMPARE(proxy.rowCount(), 3);
+    proxy.suodataTositetyyppi(TositeTyyppi::MENO);
+    QCOMPARE(proxy.rowCount(), 2);
+    proxy.etsi("sähkö");
+    QCOMPARE(proxy.rowCount(), 1);
+    proxy.etsi(QString());
+    proxy.suodataTositetyyppi(-1);
+    proxy.tyhjennaSarakkeet();
+    QCOMPARE(proxy.rowCount(), 3);
+}
+
+/** Avaa suodattimen otsikon painikkeesta ja kirjoittaa siihen */
+void SelausTesti::suodataOtsikosta(int sarake, const QString& teksti) const
+{
+    QTest::mouseClick(otsikko()->viewport(), Qt::LeftButton, {}, otsikko()->painike(sarake).center());
+    auto* ikkuna = otsikko()->findChild<QFrame*>(QStringLiteral("sarakeSuodatin"));
+    QVERIFY(ikkuna && ikkuna->isVisible());
+    auto* haku = ikkuna->findChild<QLineEdit*>();
+    haku->setText(teksti);
+    QTest::keyClick(haku, Qt::Key_Return);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(!otsikko()->findChild<QFrame*>(QStringLiteral("sarakeSuodatin")));
+}
+
+void SelausTesti::sarakkeet_suodatusOtsikosta()
+{
+    QVERIFY(otsikko()->painike(TositeSelausModel::PVM).isEmpty());
+    const Qt::SortOrder jarjestys = otsikko()->sortIndicatorOrder();
+    const int jarjestetty = otsikko()->sortIndicatorSection();
+
+    const QImage ennen = otsikko()->grab().toImage();
+    suodataOtsikosta(TositeSelausModel::ASIAKASTOIMITTAJA, QStringLiteral("rtv"));
+    QCOMPARE(rivit()->rowCount(), 2);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 2")));
+    // Voimassa oleva suodatin näkyy otsikossa
+    QVERIFY(otsikko()->grab().toImage() != ennen);
+
+    suodataOtsikosta(TositeSelausModel::OTSIKKO, QStringLiteral("rakennus"));
+    QCOMPARE(rivit()->rowCount(), 1);
+    osa<QLineEdit>("etsiEdit")->setText(QStringLiteral("eilöydy"));
+    QCOMPARE(rivit()->rowCount(), 0);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 0")));
+    osa<QLineEdit>("etsiEdit")->clear();
+
+    suodataOtsikosta(TositeSelausModel::OTSIKKO, QString());
+    suodataOtsikosta(TositeSelausModel::ASIAKASTOIMITTAJA, QString());
+    QCOMPARE(rivit()->rowCount(), 6);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 6")));
+
+    // Painike ei muuttanut järjestystä
+    QCOMPARE(otsikko()->sortIndicatorSection(), jarjestetty);
+    QCOMPARE(otsikko()->sortIndicatorOrder(), jarjestys);
+
+    valitse(SelausWg::VIENNIT);
+    QVERIFY(otsikko()->painike(SelausModel::KUMPPANI).isEmpty());
+    suodataOtsikosta(SelausModel::SELITE, QStringLiteral("marginaali"));
+    QCOMPARE(rivit()->rowCount(), 4);
+    rastita(0, false);
+    QCOMPARE(rivit()->rowCount(), 3);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 3")));
+}
+
+void SelausTesti::sarakkeet_otsikkoToimiiMuutenEnnallaan()
+{
+    const int sarake = TositeSelausModel::ASIAKASTOIMITTAJA;
+    const auto kohta = [&](int x) { return QPoint(otsikko()->sectionViewportPosition(sarake) + x, otsikko()->height() / 2); };
+
+    // Järjestäminen
+    QTest::mouseClick(otsikko()->viewport(), Qt::LeftButton, {}, kohta(20));
+    QCOMPARE(otsikko()->sortIndicatorSection(), sarake);
+    const Qt::SortOrder jarjestys = otsikko()->sortIndicatorOrder();
+    QTest::mouseClick(otsikko()->viewport(), Qt::LeftButton, {}, kohta(20));
+    QVERIFY(otsikko()->sortIndicatorOrder() != jarjestys);
+
+    // Leveyden muuttaminen painikkeen vieressä olevasta reunasta
+    const auto raahaa = [&](const QPoint& mista, const QPoint& mihin) {
+        QTest::mousePress(otsikko()->viewport(), Qt::LeftButton, {}, mista);
+        for (const QPoint& piste : { (mista + mihin) / 2, mihin }) {
+            QMouseEvent siirto(QEvent::MouseMove, piste, otsikko()->viewport()->mapToGlobal(piste), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(otsikko()->viewport(), &siirto);
+        }
+        QTest::mouseRelease(otsikko()->viewport(), Qt::LeftButton, {}, mihin);
+    };
+    const int leveys = otsikko()->sectionSize(sarake);
+    raahaa(kohta(leveys - 2), kohta(leveys - 62));
+    QCOMPARE(otsikko()->sectionSize(sarake), leveys - 60);
+
+    // Siirtäminen
+    const int paikka = otsikko()->visualIndex(sarake);
+    raahaa(kohta(20), QPoint(5, otsikko()->height() / 2));
+    QVERIFY(otsikko()->visualIndex(sarake) < paikka);
+}
+
+void SelausTesti::sarakkeet_suodatinEiJaaVoimaanAvattaessa()
+{
+    valitse(SelausWg::VIENNIT);
+    suodataOtsikosta(SelausModel::SELITE, QStringLiteral("eilöydy"));
+    rastita(1910, false);
+    QCOMPARE(rivit()->rowCount(), 0);
+
+    // Raportilta avattu tilin selaus näyttää kaikki tilin viennit
+    sivu_->selaa(1910, kp()->tilikaudet()->tilikausiPaivalle(kp()->tilikaudet()->kirjanpitoLoppuu()));
+    QTest::qWait(30);
+    QCOMPARE(rivit()->rowCount(), 2);
+}
+
+void SelausTesti::etsi_eiJaaVoimaanPiilossa()
+{
+    osa<QLineEdit>("etsiEdit")->setText(QStringLiteral("eilöydy"));
+    QCOMPARE(rivit()->rowCount(), 0);
+    QVERIFY(summat().endsWith(QStringLiteral("Lkm 0")));
+    valitse(SelausWg::VIENNIT);
+    valitse(SelausWg::TOSITTEET);
+    QVERIFY(osa<QLineEdit>("etsiEdit")->text().isEmpty());
+    QCOMPARE(rivit()->rowCount(), 6);
 }
 
 QTEST_APPLESS_MAIN(SelausTesti)

@@ -35,6 +35,7 @@
 class SelausModel;
 class TositeSelausModel;
 class QListView;
+class SuodatinOtsikko;
 
 #include "tositeselausproxymodel.h"
 #include "selausproxymodel.h"
@@ -126,6 +127,8 @@ private:
     void alustaTiliSuodatin();
     void tiliValintaMuuttui();
     void haeLoppusaldo();
+    /** Poistaa tilien ja sarakkeiden suodatuksen, jottei mikään jää piiloon */
+    void poistaSuodattimet();
     void paivitaTiliNappi();
 
     Ui::SelausWg* ui;
@@ -136,6 +139,7 @@ private:
     SelausProxyModel* selausProxy_;
     TiliSuodatusModel* tiliSuodatus_;
     QListView* tiliLista_ = nullptr;
+    SuodatinOtsikko* otsikko_;
 
     /**
      * @brief Pitääkö sivu päivittää ennen sen näyttämistä

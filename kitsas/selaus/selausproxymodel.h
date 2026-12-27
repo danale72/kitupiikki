@@ -17,12 +17,12 @@
 #ifndef SELAUSPROXYMODEL_H
 #define SELAUSPROXYMODEL_H
 
-#include <QSortFilterProxyModel>
+#include "sarakesuodatinproxy.h"
 
 #include "selausmodel.h"
 #include "tilisuodatusmodel.h"
 
-class SelausProxyModel : public QSortFilterProxyModel {
+class SelausProxyModel : public SarakeSuodatinProxy {
 public:
     SelausProxyModel(SelausModel* model, QObject* parent = nullptr);
 

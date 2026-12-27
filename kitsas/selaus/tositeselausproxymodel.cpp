@@ -17,7 +17,7 @@
 #include "tositeselausproxymodel.h"
 
 TositeSelausProxyModel::TositeSelausProxyModel(TositeSelausModel* model, QObject* parent)
-    : QSortFilterProxyModel(parent)
+    : SarakeSuodatinProxy(parent)
     , model_(model)
 {
     setSourceModel(model);
@@ -77,5 +77,5 @@ bool TositeSelausProxyModel::filterAcceptsRow(int source_row, const QModelIndex&
     if (huomioSuodatus_ && !model_->huomio(source_row))
         return false;
 
-    return true;
+    return sarakkeetTasmaavat(source_row);
 }

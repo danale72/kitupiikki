@@ -38,8 +38,12 @@
 #include "lisaikkuna.h"
 #include "db/yhteysmodel.h"
 #include "pilvi/pilvimodel.h"
+#include "suodatinotsikko.h"
 #include "tositeselausmodel.h"
 #include "laskutus/laskudlg/laskudialogitehdas.h"
+
+static const QList<int> TOSITESUODATTIMET = { TositeSelausModel::ASIAKASTOIMITTAJA, TositeSelausModel::OTSIKKO };
+static const QList<int> VIENTISUODATTIMET = { SelausModel::SELITE };
 
 SelausWg::SelausWg(QWidget* parent)
     : KitupiikkiSivu(parent)
@@ -82,6 +86,12 @@ SelausWg::SelausWg(QWidget* parent)
 
     connect(tositeProxy_, &QSortFilterProxyModel::modelReset, this, &SelausWg::modelResetoitu);
     connect(tositeProxy_, &QSortFilterProxyModel::dataChanged, this, &SelausWg::modelResetoitu);
+
+    otsikko_ = new SuodatinOtsikko(ui->selausView);
+    ui->selausView->setHorizontalHeader(otsikko_);
+    otsikko_->asetaSuodatin(tositeProxy_, TOSITESUODATTIMET);
+    connect(otsikko_, &SuodatinOtsikko::suodatinMuuttui, this, &SelausWg::paivitaSummat);
+    connect(kp(), &Kirjanpito::tietokantaVaihtui, this, &SelausWg::poistaSuodattimet);
 
     ui->selausView->horizontalHeader()->setStretchLastSection(true);
     ui->selausView->verticalHeader()->hide();
@@ -437,6 +447,7 @@ void SelausWg::naytaTositeRivilta(QModelIndex index)
 
 void SelausWg::selaa(int tilinumero, const Tilikausi& tilikausi)
 {
+    poistaSuodattimet();
     tiliSuodatus_->rajaaTiliin(tilinumero);
     selausProxy_->suodataTilit(tiliSuodatus_->valinta());
 
@@ -452,11 +463,13 @@ void SelausWg::selaa(int tilinumero, const Tilikausi& tilikausi)
 
 void SelausWg::naytaSaapuneet()
 {
+    poistaSuodattimet();
     ui->valintaTab->setCurrentIndex(SAAPUNEET);
 }
 
 void SelausWg::naytaHuomioitavat()
 {
+    poistaSuodattimet();
     ui->valintaTab->setCurrentIndex(HUOMIO);
     ui->alkuEdit->setDate(kp()->tilitpaatetty().addDays(1));
     ui->loppuEdit->setDate(kp()->tilikaudet()->kirjanpitoLoppuu());
@@ -475,6 +488,9 @@ void SelausWg::alkuPvmMuuttui()
 void SelausWg::selaa(int kumpi)
 {
     ui->etsiEdit->clear();
+    // Tyhjennys koskee vain nykyistä välilehteä, ja edellisen haku jäisi muuten voimaan
+    selausProxy_->etsi(QString());
+    tositeProxy_->etsi(QString());
     ui->suodatinPino->setCurrentWidget(kumpi == VIENNIT ? ui->tiliSuodatinSivu : ui->tositeSuodatinSivu);
     lataaKoon_ = true;
 
@@ -482,9 +498,11 @@ void SelausWg::selaa(int kumpi)
         selausProxy_->setFilterFixedString(ui->etsiEdit->text());
         ui->selausView->setColumnHidden(SelausModel::ALV, !kp()->asetukset()->onko(AsetusModel::AlvVelvollinen));
         ui->selausView->setModel(selausProxy_);
+        otsikko_->asetaSuodatin(selausProxy_, VIENTISUODATTIMET);
     } else {
         tositeProxy_->setFilterFixedString(ui->etsiEdit->text());
         ui->selausView->setModel(tositeProxy_);
+        otsikko_->asetaSuodatin(tositeProxy_, TOSITESUODATTIMET);
     }
     QTimer::singleShot(10, this, [this] { this->lataaKoot(); });
     paivita();
@@ -548,6 +566,16 @@ void SelausWg::etsi(const QString& teksti)
         selausProxy_->etsi(teksti);
     else
         tositeProxy_->etsi(teksti);
+    paivitaSummat();
+}
+
+void SelausWg::poistaSuodattimet()
+{
+    tiliSuodatus_->nollaa();
+    selausProxy_->suodataTilit(tiliSuodatus_->valinta());
+    selausProxy_->tyhjennaSarakkeet();
+    tositeProxy_->tyhjennaSarakkeet();
+    otsikko_->viewport()->update();
 }
 
 void SelausWg::tallennaKoot()

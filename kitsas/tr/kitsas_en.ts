@@ -16400,4 +16400,19 @@ The certificate is not yet available.</translation>
         <translation>%1/%2 accounts</translation>
     </message>
 </context>
+<context>
+    <name>SuodatinOtsikko</name>
+    <message>
+        <source>Suodata saraketta</source>
+        <translation>Filter column</translation>
+    </message>
+    <message>
+        <source>Suodatettu: %1</source>
+        <translation>Filtered: %1</translation>
+    </message>
+    <message>
+        <source>Etsi sarakkeesta %1</source>
+        <translation>Search in %1</translation>
+    </message>
+</context>
 </TS>
