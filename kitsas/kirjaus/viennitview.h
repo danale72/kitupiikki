@@ -38,14 +38,22 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
     void keyPressEvent(QKeyEvent* event) override;
+    void showEvent(QShowEvent* event) override;
+    void hideEvent(QHideEvent* event) override;
     void closeEditor(QWidget* editor, QAbstractItemDelegate::EndEditHint hint) override;
 
     void muokkaa(const QModelIndex& index);
     void palautaOtsikot();
+    void sovitaLeveyteen();
 
 private:
     Tosite* tosite_ = nullptr;
     bool otsikotAlustettu_ = false;
+
+    /** Onko sarakkeet sovitettu: ennen sitä leveyksiä ei ole syytä tallentaa */
+    bool sovitettu_ = false;
+    /** Leveydet, joiden suhteet säilytetään, kun taulukko seuraavan kerran näytetään */
+    QList<int> leveydet_;
 };
 
 #endif // VIENNITVIEW_H

@@ -271,6 +271,24 @@ eranselvitystest = executable(
 )
 test('eranselvitystest', eranselvitystest, suite: 'unit', env: test_env)
 
+asiakastoimittajavalinta_moc = qt6.compile_moc(
+  sources: files('asiakastoimittajavalintatest/tst_asiakastoimittajavalinta.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+asiakastoimittajavalintatest = executable(
+  'asiakastoimittajavalintatest',
+  files('asiakastoimittajavalintatest/tst_asiakastoimittajavalinta.cpp'),
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: asiakastoimittajavalinta_moc)],
+  # macOS: framework-Qt:llä Meson ei määrittele näitä, ja QtTestin näppäinfunktiot puuttuisivat
+  cpp_args: ['-DQT_GUI_LIB', '-DQT_WIDGETS_LIB'],
+  build_rpath: qt_build_rpath,
+)
+test('asiakastoimittajavalintatest', asiakastoimittajavalintatest, suite: 'unit', env: test_env)
+
 qt_net_test = dependency('qt6', modules: ['Core', 'Network', 'Test'], method: qt_method, include_type: 'system')
 
 vero_hdr_moc = qt6.compile_moc(
@@ -345,6 +363,23 @@ vakaustesti = executable(
   build_rpath: qt_build_rpath,
 )
 test('vakaustesti', vakaustesti, suite: 'vakaus', env: test_env, timeout: 180)
+
+leveystesti_moc = qt6.compile_moc(
+  sources: files('leveystesti/tst_leveystesti.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+leveystesti = executable(
+  'leveystesti',
+  files('leveystesti/tst_leveystesti.cpp'),
+  testidata,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: leveystesti_moc)],
+  build_rpath: qt_build_rpath,
+)
+test('leveystesti', leveystesti, suite: 'vakaus', env: test_env, timeout: 180)
 
 alv_moc = qt6.compile_moc(
   sources: files('AlvLaskelmaTesti/tst_alvlaskelma.cpp'),
