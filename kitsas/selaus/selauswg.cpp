@@ -38,6 +38,7 @@
 #include "pilvi/pilvimodel.h"
 #include "tositeselausmodel.h"
 #include "laskutus/laskudlg/laskudialogitehdas.h"
+#include "tools/sarakeleveydet.h"
 
 SelausWg::SelausWg(QWidget* parent)
     : KitupiikkiSivu(parent)
@@ -478,8 +479,11 @@ void SelausWg::siirrySivulle()
     ui->valintaTab->setTabEnabled(POISTETUT, kp()->yhteysModel() && (kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_MUOKKAUS) || kp()->yhteysModel()->onkoOikeutta(YhteysModel::TOSITE_LUONNOS)));
 
     // Pelkkä sivulle palaaminen ei hae listaa uudelleen, jos mikään ei ole muuttunut
-    if (!vanhentunut_ && ladattuTunniste_ == lataustunniste() && ui->selausView->model())
+    if (!vanhentunut_ && ladattuTunniste_ == lataustunniste() && ui->selausView->model()) {
+        // Ikkunan leveys on voinut muuttua sillä välin
+        QTimer::singleShot(10, this, [this] { this->lataaKoot(); });
         return;
+    }
 
     selaa(ui->valintaTab->currentIndex());
 }
@@ -515,32 +519,21 @@ void SelausWg::tallennaKoot()
 void SelausWg::lataaKoot()
 {
     lataaKoon_ = true;
-    if (ui->valintaTab->currentIndex() == VIENNIT) {
-        if (kp()->settings()->contains("SelausViennit")) {
-            ui->selausView->horizontalHeader()->restoreState(
-                kp()->settings()->value("SelausViennit").toByteArray());
-        } else {
-            ui->selausView->setColumnWidth(SelausModel::TOSITE, 110);
-            ui->selausView->setColumnWidth(SelausModel::PVM, 170);
-            ui->selausView->setColumnWidth(SelausModel::TILI, 210);
-            ui->selausView->setColumnWidth(SelausModel::DEBET, 140);
-            ui->selausView->setColumnWidth(SelausModel::KREDIT, 150);
-            ui->selausView->setColumnWidth(SelausModel::KOHDENNUS, 90);
-            ui->selausView->setColumnWidth(SelausModel::ALV, 80);
-            ui->selausView->setColumnWidth(SelausModel::KUMPPANI, 100);
-        }
+    QHeaderView* otsikko = ui->selausView->horizontalHeader();
+    const bool viennit = ui->valintaTab->currentIndex() == VIENNIT;
+    const QByteArray tila = kp()->settings()->value(viennit ? "SelausViennit" : "SelausTositteet").toByteArray();
+
+    QList<int> leveydet;
+    if (otsikko->restoreState(tila)) {
+        leveydet = SarakeLeveydet::leveydet(otsikko);
+    } else if (viennit) {
+        // TOSITE, PVM, TILI, DEBET, KREDIT, KOHDENNUS, ALV, KUMPPANI, SELITE
+        leveydet = { 110, 170, 210, 140, 150, 90, 80, 100, 200 };
     } else {
-        if (kp()->settings()->contains("SelausTositteet")) {
-            ui->selausView->horizontalHeader()->restoreState(
-                kp()->settings()->value("SelausTositteet").toByteArray());
-        } else {
-            ui->selausView->setColumnWidth(TositeSelausModel::TUNNISTE, 100);
-            ui->selausView->setColumnWidth(TositeSelausModel::PVM, 180);
-            ui->selausView->setColumnWidth(TositeSelausModel::TOSITETYYPPI, 210);
-            ui->selausView->setColumnWidth(TositeSelausModel::SUMMA, 250);
-            ui->selausView->setColumnWidth(TositeSelausModel::ASIAKASTOIMITTAJA, 280);
-        }
+        // TUNNISTE, PVM, TOSITETYYPPI, SUMMA, ASIAKASTOIMITTAJA, OTSIKKO
+        leveydet = { 100, 180, 210, 250, 280, 280 };
     }
+    SarakeLeveydet::sovita(ui->selausView, leveydet);
     lataaKoon_ = false;
 }
 

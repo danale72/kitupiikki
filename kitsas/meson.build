@@ -328,6 +328,7 @@ core_sources = files(
   'tools/kpkpledit.cpp',
   'tools/kpviiteedit.cpp',
   'tools/kpyhedit.cpp',
+  'tools/sarakeleveydet.cpp',
   'tools/tilicombo.cpp',
   'tools/varinvalinta.cpp',
   'tools/vuosidelegaatti.cpp',

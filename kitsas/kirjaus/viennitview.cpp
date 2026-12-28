@@ -28,6 +28,7 @@
 #include "rekisteri/kumppanivalintadelegaatti.h"
 
 #include "muumuokkausdlg.h"
+#include "tools/sarakeleveydet.h"
 
 #include <QHeaderView>
 #include <QSettings>
@@ -53,13 +54,13 @@ ViennitView::ViennitView(QWidget* parent)
     connect(this, &QTableView::doubleClicked, this, &ViennitView::muokkaa);
 
     viewport()->installEventFilter(this);
-    QTimer::singleShot(10, this, [this] { palautaOtsikot(); });
     horizontalHeader()->setSectionsMovable(true);
 }
 
 ViennitView::~ViennitView()
 {
-    kp()->settings()->setValue("ViennitRuudukko", horizontalHeader()->saveState());
+    if (sovitettu_)
+        kp()->settings()->setValue("ViennitRuudukko", horizontalHeader()->saveState());
 }
 
 void ViennitView::setTosite(Tosite* tosite)
@@ -74,24 +75,39 @@ void ViennitView::palautaOtsikot()
     if (otsikotAlustettu_)
         return;
 
-    if (kp()->settings()->contains("ViennitRuudukko")) {
-        horizontalHeader()->restoreState(
-            kp()->settings()->value("ViennitRuudukko").toByteArray());
-        otsikotAlustettu_ = true;
-        return;
-    }
-
     if (!model() || model()->columnCount() == 0)
         return;
 
-    setColumnWidth(TositeViennit::PVM, 100);
-    setColumnWidth(TositeViennit::TILI, 220);
-    setColumnWidth(TositeViennit::DEBET, 100);
-    setColumnWidth(TositeViennit::KREDIT, 100);
-    setColumnWidth(TositeViennit::KOHDENNUS, 100);
-    setColumnWidth(TositeViennit::ALV, 100);
-    setColumnWidth(TositeViennit::KUMPPANI, 220);
+    if (horizontalHeader()->restoreState(kp()->settings()->value("ViennitRuudukko").toByteArray())) {
+        leveydet_ = SarakeLeveydet::leveydet(horizontalHeader());
+    } else {
+        // PVM, TILI, DEBET, KREDIT, KOHDENNUS, ALV, KUMPPANI, SELITE
+        leveydet_ = { 100, 220, 100, 100, 100, 100, 220, 200 };
+    }
     otsikotAlustettu_ = true;
+}
+
+void ViennitView::sovitaLeveyteen()
+{
+    palautaOtsikot();
+    if (!otsikotAlustettu_ || !isVisible())
+        return;
+    SarakeLeveydet::sovita(this, leveydet_);
+    sovitettu_ = true;
+}
+
+void ViennitView::showEvent(QShowEvent* event)
+{
+    QTableView::showEvent(event);
+    // Taulukko saa lopullisen kokonsa vasta näyttämisen jälkeen
+    QTimer::singleShot(0, this, [this] { sovitaLeveyteen(); });
+}
+
+void ViennitView::hideEvent(QHideEvent* event)
+{
+    if (sovitettu_)
+        leveydet_ = SarakeLeveydet::leveydet(horizontalHeader());
+    QTableView::hideEvent(event);
 }
 
 void ViennitView::seuraavaSarake()

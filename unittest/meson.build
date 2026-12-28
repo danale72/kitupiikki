@@ -364,6 +364,23 @@ vakaustesti = executable(
 )
 test('vakaustesti', vakaustesti, suite: 'vakaus', env: test_env, timeout: 180)
 
+leveystesti_moc = qt6.compile_moc(
+  sources: files('leveystesti/tst_leveystesti.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+leveystesti = executable(
+  'leveystesti',
+  files('leveystesti/tst_leveystesti.cpp'),
+  testidata,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: leveystesti_moc)],
+  build_rpath: qt_build_rpath,
+)
+test('leveystesti', leveystesti, suite: 'vakaus', env: test_env, timeout: 180)
+
 alv_moc = qt6.compile_moc(
   sources: files('AlvLaskelmaTesti/tst_alvlaskelma.cpp'),
   include_directories: kitsas_inc,
