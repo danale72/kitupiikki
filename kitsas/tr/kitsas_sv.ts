@@ -11506,6 +11506,22 @@ Slutlig saldo%L3</translation>
         <source>Avaa uudessa ikkunassa</source>
         <translation>Öppna i ett nytt fönster</translation>
     </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Loppusaldo %L3  Lkm %L4</source>
+        <translation>Debet %L1  Kredit %L2
+Saldo %L3  Antal %L4</translation>
+    </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Lkm %L3</source>
+        <translation>Debet %L1  Kredit %L2
+Antal %L3</translation>
+    </message>
+    <message>
+        <source>Valitse näytettävät tilit</source>
+        <translation>Välj konton som visas</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutModel</name>
@@ -17789,6 +17805,36 @@ Certifikatet är inte ännu tillgängligt.</translation>
         <location filename="../maaritys/tilinmuokkaus.ui" line="404"/>
         <source>Kirjausohje</source>
         <translation>Konteringsinstruktioner</translation>
+    </message>
+</context>
+<context>
+    <name>TiliSuodatusModel</name>
+    <message>
+        <source>Kaikki tilit</source>
+        <translation>Alla konton</translation>
+    </message>
+    <message>
+        <source>Tiliöimättä</source>
+        <translation>Oredovisade</translation>
+    </message>
+    <message>
+        <source>%1/%2 tiliä</source>
+        <translation>%1/%2 konton</translation>
+    </message>
+</context>
+<context>
+    <name>SuodatinOtsikko</name>
+    <message>
+        <source>Suodata saraketta</source>
+        <translation>Filtrera kolumnen</translation>
+    </message>
+    <message>
+        <source>Suodatettu: %1</source>
+        <translation>Filtrerad: %1</translation>
+    </message>
+    <message>
+        <source>Etsi sarakkeesta %1</source>
+        <translation>Sök i %1</translation>
     </message>
 </context>
 </TS>

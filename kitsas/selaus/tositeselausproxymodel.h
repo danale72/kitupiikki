@@ -17,11 +17,11 @@
 #ifndef TOSITESELAUSPROXYMODEL_H
 #define TOSITESELAUSPROXYMODEL_H
 
-#include <QSortFilterProxyModel>
+#include "sarakesuodatinproxy.h"
 
 #include "tositeselausmodel.h"
 
-class TositeSelausProxyModel : public QSortFilterProxyModel {
+class TositeSelausProxyModel : public SarakeSuodatinProxy {
 public:
     TositeSelausProxyModel(TositeSelausModel* model, QObject* parent);
 

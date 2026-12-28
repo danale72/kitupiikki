@@ -25,6 +25,8 @@
 
 #include <QWidget>
 
+#include <optional>
+
 #include "ui_selauswg.h"
 #include "db/tilikausi.h"
 
@@ -32,6 +34,8 @@
 
 class SelausModel;
 class TositeSelausModel;
+class QListView;
+class SuodatinOtsikko;
 
 #include "tositeselausproxymodel.h"
 #include "selausproxymodel.h"
@@ -66,7 +70,7 @@ public slots:
     void paivita();
     void suodata();
     void paivitaSuodattimet();
-    void paivitaSummat(QVariant* data = nullptr);
+    void paivitaSummat();
     void naytaTositeRivilta(QModelIndex index);
 
     void selaa(int tilinumero, const Tilikausi& tilikausi);
@@ -112,17 +116,30 @@ protected slots:
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 signals:
     void tositeValittu(int id, QList<int> selauslista, KirjausSivu::Takaisinpaluu paluu);
 
 private:
+    /** Näyttää summat muuttamatta yläpalkin muiden osien paikkoja */
+    void naytaSummat(const QString& teksti);
+    void alustaTiliSuodatin();
+    void tiliValintaMuuttui();
+    void haeLoppusaldo();
+    /** Poistaa tilien ja sarakkeiden suodatuksen, jottei mikään jää piiloon */
+    void poistaSuodattimet();
+    void paivitaTiliNappi();
+
     Ui::SelausWg* ui;
     SelausModel* model;
     TositeSelausModel* tositeModel;
 
     TositeSelausProxyModel* tositeProxy_;
     SelausProxyModel* selausProxy_;
+    TiliSuodatusModel* tiliSuodatus_;
+    QListView* tiliLista_ = nullptr;
+    SuodatinOtsikko* otsikko_;
 
     /**
      * @brief Pitääkö sivu päivittää ennen sen näyttämistä
@@ -130,8 +147,10 @@ private:
     bool paivitettava = true;
     int valittu_ = 0;
     int skrolli_ = -1;
-    Euro saldo_;
-    int selaustili_ = -1;
+    /** Ainoan valitun tilin loppusaldo, kun se on saatu */
+    std::optional<Euro> saldo_;
+    /** Kasvaa joka haussa, jotta vanhentunut vastaus tunnistetaan */
+    int saldohaku_ = 0;
     bool lataaKoon_ = false;
     int poistoLaskuri_ = 0;
 

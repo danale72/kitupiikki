@@ -28,6 +28,8 @@
 #include <QMenu>
 #include <QDebug>
 #include <QHeaderView>
+#include <QListView>
+#include <QWidgetAction>
 #include <QTimer>
 #include <QSettings>
 #include <QStyleHints>
@@ -36,9 +38,13 @@
 #include "lisaikkuna.h"
 #include "db/yhteysmodel.h"
 #include "pilvi/pilvimodel.h"
+#include "suodatinotsikko.h"
 #include "tositeselausmodel.h"
 #include "laskutus/laskudlg/laskudialogitehdas.h"
 #include "tools/sarakeleveydet.h"
+
+static const QList<int> TOSITESUODATTIMET = { TositeSelausModel::ASIAKASTOIMITTAJA, TositeSelausModel::OTSIKKO };
+static const QList<int> VIENTISUODATTIMET = { SelausModel::SELITE };
 
 SelausWg::SelausWg(QWidget* parent)
     : KitupiikkiSivu(parent)
@@ -53,8 +59,25 @@ SelausWg::SelausWg(QWidget* parent)
     ui->valintaTab->addTab(QIcon(":/pic/roskis.png"), tr("&Poistetut"));
     ui->valintaTab->addTab(QIcon(":/pic/inbox.png"), tr("&Saapuneet"));
 
+    // Yläpalkin osat pysyvät paikoillaan, vaikka nappeja piilotetaan tai summat muuttuvat
+    for (QWidget* nappi : std::initializer_list<QWidget*> { ui->edellinenNappi, ui->kuukausiNappi, ui->tilikausiButton, ui->seuraavaNappi, ui->poistaNappi }) {
+        QSizePolicy koko = nappi->sizePolicy();
+        koko.setRetainSizeWhenHidden(true);
+        nappi->setSizePolicy(koko);
+    }
+    // Päivämäärä, tyhjennys ja kalenteri mahtuvat kapeassakin ikkunassa
+    const int pvmLeveys = fontMetrics().horizontalAdvance(QStringLiteral("30.12.2000")) + 60;
+    ui->alkuEdit->setMinimumWidth(pvmLeveys);
+    ui->loppuEdit->setMinimumWidth(pvmLeveys);
+    ui->valintaTab->setExpanding(false);
+    naytaSummat(tr("Debet %L1  Kredit %L2\nLoppusaldo %L3  Lkm %L4").arg(Euro(99999999).display(), Euro(99999999).display(), Euro(99999999).display(), QStringLiteral("99999")));
+    ui->summaLabel->clear();
+
     model = new SelausModel(this);
     tositeModel = new TositeSelausModel(this);
+
+    tiliSuodatus_ = new TiliSuodatusModel(this);
+    alustaTiliSuodatin();
 
     // Proxyä käytetään tilien tai tositelajien suodattamiseen
     selausProxy_ = new SelausProxyModel(model, this);
@@ -64,6 +87,12 @@ SelausWg::SelausWg(QWidget* parent)
 
     connect(tositeProxy_, &QSortFilterProxyModel::modelReset, this, &SelausWg::modelResetoitu);
     connect(tositeProxy_, &QSortFilterProxyModel::dataChanged, this, &SelausWg::modelResetoitu);
+
+    otsikko_ = new SuodatinOtsikko(ui->selausView);
+    ui->selausView->setHorizontalHeader(otsikko_);
+    otsikko_->asetaSuodatin(tositeProxy_, TOSITESUODATTIMET);
+    connect(otsikko_, &SuodatinOtsikko::suodatinMuuttui, this, &SelausWg::paivitaSummat);
+    connect(kp(), &Kirjanpito::tietokantaVaihtui, this, &SelausWg::poistaSuodattimet);
 
     ui->selausView->horizontalHeader()->setStretchLastSection(true);
     ui->selausView->verticalHeader()->hide();
@@ -169,7 +198,7 @@ QString SelausWg::lataustunniste() const
         .arg(ui->valintaTab->currentIndex())
         .arg(ui->alkuEdit->date().toString(Qt::ISODate))
         .arg(ui->loppuEdit->date().toString(Qt::ISODate))
-        .arg(selaustili_);
+        .arg(tiliSuodatus_->rajattuTili());
 }
 
 void SelausWg::paivita()
@@ -189,9 +218,7 @@ void SelausWg::paivita()
 
     if (ui->valintaTab->currentIndex() == VIENNIT) {
         kp()->odotusKursori(true);
-        if (selaustili_ > -1)
-            selausProxy_->suodataTililla(-1);
-        model->lataa(alkupvm, loppupvm, selaustili_);
+        model->lataa(alkupvm, loppupvm, tiliSuodatus_->rajattuTili());
     } else if (ui->valintaTab->currentIndex() == SAAPUNEET) {
         kp()->odotusKursori(true);
         tositeModel->lataa(alkupvm, loppupvm, TositeSelausModel::SAAPUNEET);
@@ -248,64 +275,89 @@ void SelausWg::paivita()
 
 void SelausWg::suodata()
 {
-    QVariant suodatin = ui->tiliCombo->currentData();
-    if (suodatin.isNull())
-        return;
-
     if (ui->valintaTab->currentIndex() == VIENNIT) {
-        if (selaustili_ > -1 && suodatin.isValid() && suodatin.toInt() != selaustili_) {
-            selaustili_ = -1;
-            paivita();
-        } else {
-            selausProxy_->suodataTililla(suodatin.toInt());
-        }
+        selausProxy_->suodataTilit(tiliSuodatus_->valinta());
+        haeLoppusaldo();
     } else {
+        const QVariant suodatin = ui->tiliCombo->currentData();
+        if (suodatin.isNull())
+            return;
         if (suodatin.typeId() == QMetaType::Int)
             tositeProxy_->suodataTositetyyppi(suodatin.toInt());
         else
             tositeProxy_->suodataTositesarja(suodatin.toString());
     }
-
     paivitaSummat();
-    saldo_ = 0;
+}
 
-    if (ui->valintaTab->currentIndex() == VIENNIT && suodatin.toInt()) {
+void SelausWg::haeLoppusaldo()
+{
+    // Kesken olevan haun vastaus koskee vanhaa valintaa
+    const int haku = ++saldohaku_;
+    saldo_.reset();
 
-        QDate loppupvm = ui->loppuEdit->date();
-        if (!loppupvm.isValid())
-            loppupvm = kp()->tilikaudet()->kirjanpitoLoppuu();
+    // Loppusaldo on mielekäs vain yhdelle tilille
+    const QList<int> tilit = tiliSuodatus_->valitut();
+    if (tilit.count() != 1 || !tilit.first())
+        return;
 
-        KpKysely* saldokysely = kpk("/saldot");
-        saldokysely->lisaaAttribuutti("pvm", loppupvm);
-        saldokysely->lisaaAttribuutti("tili", suodatin.toInt());
-        connect(saldokysely, &KpKysely::vastaus, this, &SelausWg::paivitaSummat);
-        saldokysely->kysy();
-    }
+    QDate loppupvm = ui->loppuEdit->date();
+    if (!loppupvm.isValid())
+        loppupvm = kp()->tilikaudet()->kirjanpitoLoppuu();
+
+    KpKysely* saldokysely = kpk("/saldot");
+    if (!saldokysely)
+        return;
+    saldokysely->lisaaAttribuutti("pvm", loppupvm);
+    saldokysely->lisaaAttribuutti("tili", tilit.first());
+    connect(saldokysely, &KpKysely::vastaus, this, [this, haku](const QVariant* data) {
+        const QVariantMap saldot = data->toMap();
+        if (haku != saldohaku_ || saldot.isEmpty())
+            return;
+        saldo_ = Euro(saldot.first().toString());
+        paivitaSummat();
+    });
+    saldokysely->kysy();
+}
+
+void SelausWg::alustaTiliSuodatin()
+{
+    tiliLista_ = new QListView;
+    tiliLista_->setObjectName(QStringLiteral("tiliLista"));
+    tiliLista_->setModel(tiliSuodatus_);
+    tiliLista_->setSelectionMode(QAbstractItemView::NoSelection);
+    tiliLista_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tiliLista_->setMinimumSize(320, 360);
+
+    // Valikko pysyy auki, jotta tilejä voi rastittaa useita peräkkäin
+    auto* valikko = new QMenu(this);
+    auto* aktio = new QWidgetAction(valikko);
+    aktio->setDefaultWidget(tiliLista_);
+    valikko->addAction(aktio);
+    ui->tiliNappi->setMenu(valikko);
+
+    tiliLista_->viewport()->installEventFilter(this);
+
+    connect(tiliSuodatus_, &TiliSuodatusModel::valintaMuuttui, this, &SelausWg::tiliValintaMuuttui);
+}
+
+void SelausWg::tiliValintaMuuttui()
+{
+    paivitaTiliNappi();
+    // Rajauksen poistuttua muidenkin tilien viennit on ladattava
+    if (model->selaustili() > -1 && tiliSuodatus_->rajattuTili() == -1)
+        paivita();
+    else
+        suodata();
 }
 
 void SelausWg::paivitaSuodattimet()
 {
     if (ui->valintaTab->currentIndex() == VIENNIT) {
-        if (selaustili_ > -1) {
-            ui->tiliCombo->clear();
-            ui->tiliCombo->addItem(QString("%1 %2").arg(selaustili_).arg(kp()->tilit()->nimi(selaustili_)), selaustili_);
-            ui->tiliCombo->setCurrentText(QString("%1 %2").arg(selaustili_).arg(kp()->tilit()->nimi(selaustili_)));
-            ui->tiliCombo->insertItem(0, QIcon(":/pic/Possu64.png"), tr("Kaikki tilit"), -1);
-
-        } else {
-            QString valittu = ui->tiliCombo->currentText();
-            ui->tiliCombo->clear();
-            ui->tiliCombo->insertItem(0, QIcon(":/pic/Possu64.png"), tr("Kaikki tilit"), -1);
-            for (int tiliNro : model->tiliLista()) {
-                if (tiliNro) {
-                    ui->tiliCombo->addItem(QString("%1 %2").arg(tiliNro).arg(kp()->tilit()->nimi(tiliNro)), tiliNro);
-                } else {
-                    ui->tiliCombo->addItem(QIcon(":/pic/oranssi.png"), tr("Tiliöimättä"), 0);
-                }
-            }
-            if (!valittu.isEmpty())
-                ui->tiliCombo->setCurrentText(valittu);
-        }
+        if (tiliSuodatus_->rajattuTili() == -1)
+            tiliSuodatus_->asetaTilit(model->tiliLista());
+        paivitaTiliNappi();
+        suodata();
     } else {
         QString valittu = ui->tiliCombo->currentText();
         ui->tiliCombo->clear();
@@ -326,7 +378,7 @@ void SelausWg::paivitaSuodattimet()
     }
 }
 
-void SelausWg::paivitaSummat(QVariant* data)
+void SelausWg::paivitaSummat()
 {
 
     QAbstractItemModel* nakymaModel = ui->selausView->model();
@@ -340,16 +392,12 @@ void SelausWg::paivitaSummat(QVariant* data)
             kreditSumma += nakymaModel->index(i, SelausModel::KREDIT).data(Qt::EditRole).toLongLong();
         }
 
-        if (data && data->toMap().count()) {
-            saldo_ = data->toMap().first().toString();
-        }
-
         if (saldo_) {
-            ui->summaLabel->setText(tr("Debet %L1\tKredit %L2 \nLoppusaldo %L3\tLkm %L4")
-                                        .arg(debetSumma.display(), kreditSumma.display(), saldo_.display(), QString::number(nakymaModel->rowCount())));
+            naytaSummat(tr("Debet %L1  Kredit %L2\nLoppusaldo %L3  Lkm %L4")
+                            .arg(debetSumma.display(), kreditSumma.display(), saldo_->display(), QString::number(nakymaModel->rowCount())));
         } else {
-            ui->summaLabel->setText(tr("Debet %L1\tKredit %L2\tLkm %L3")
-                                        .arg(debetSumma.display(), kreditSumma.display(), QString::number(nakymaModel->rowCount())));
+            naytaSummat(tr("Debet %L1  Kredit %L2\nLkm %L3")
+                            .arg(debetSumma.display(), kreditSumma.display(), QString::number(nakymaModel->rowCount())));
         }
 
     } else {
@@ -359,10 +407,18 @@ void SelausWg::paivitaSummat(QVariant* data)
         for (int i = 0; i < nakymaModel->rowCount(QModelIndex()); i++) {
             summa += nakymaModel->index(i, TositeSelausModel::SUMMA).data(Qt::EditRole).toLongLong();
         }
-        ui->summaLabel->setText(tr("Summa %1 \tLkm %L2").arg(summa.display(), QString::number(nakymaModel->rowCount())));
+        naytaSummat(tr("Summa %1 \tLkm %L2").arg(summa.display(), QString::number(nakymaModel->rowCount())));
 
         ui->poistaNappi->setEnabled(nakymaModel->rowCount() > 0);
     }
+}
+
+void SelausWg::naytaSummat(const QString& teksti)
+{
+    ui->summaLabel->setText(teksti);
+    // Tila vain kasvaa, joten lyhyempi teksti ei siirrä muita osia
+    const QSize tarvitaan = ui->summaLabel->sizeHint();
+    ui->summaLabel->setMinimumSize(ui->summaLabel->minimumSize().expandedTo(tarvitaan));
 }
 
 void SelausWg::naytaTositeRivilta(QModelIndex index)
@@ -392,7 +448,9 @@ void SelausWg::naytaTositeRivilta(QModelIndex index)
 
 void SelausWg::selaa(int tilinumero, const Tilikausi& tilikausi)
 {
-    selaustili_ = tilinumero;
+    poistaSuodattimet();
+    tiliSuodatus_->rajaaTiliin(tilinumero);
+    selausProxy_->suodataTilit(tiliSuodatus_->valinta());
 
     // Ohjelmallisesti selaa tiettynä tilikautena tiettyä tiliä
     ui->alkuEdit->setDate(tilikausi.alkaa());
@@ -406,11 +464,13 @@ void SelausWg::selaa(int tilinumero, const Tilikausi& tilikausi)
 
 void SelausWg::naytaSaapuneet()
 {
+    poistaSuodattimet();
     ui->valintaTab->setCurrentIndex(SAAPUNEET);
 }
 
 void SelausWg::naytaHuomioitavat()
 {
+    poistaSuodattimet();
     ui->valintaTab->setCurrentIndex(HUOMIO);
     ui->alkuEdit->setDate(kp()->tilitpaatetty().addDays(1));
     ui->loppuEdit->setDate(kp()->tilikaudet()->kirjanpitoLoppuu());
@@ -429,15 +489,21 @@ void SelausWg::alkuPvmMuuttui()
 void SelausWg::selaa(int kumpi)
 {
     ui->etsiEdit->clear();
+    // Tyhjennys koskee vain nykyistä välilehteä, ja edellisen haku jäisi muuten voimaan
+    selausProxy_->etsi(QString());
+    tositeProxy_->etsi(QString());
+    ui->suodatinPino->setCurrentWidget(kumpi == VIENNIT ? ui->tiliSuodatinSivu : ui->tositeSuodatinSivu);
     lataaKoon_ = true;
 
     if (kumpi == VIENNIT) {
         selausProxy_->setFilterFixedString(ui->etsiEdit->text());
         ui->selausView->setColumnHidden(SelausModel::ALV, !kp()->asetukset()->onko(AsetusModel::AlvVelvollinen));
         ui->selausView->setModel(selausProxy_);
+        otsikko_->asetaSuodatin(selausProxy_, VIENTISUODATTIMET);
     } else {
         tositeProxy_->setFilterFixedString(ui->etsiEdit->text());
         ui->selausView->setModel(tositeProxy_);
+        otsikko_->asetaSuodatin(tositeProxy_, TOSITESUODATTIMET);
     }
     QTimer::singleShot(10, this, [this] { this->lataaKoot(); });
     paivita();
@@ -504,6 +570,16 @@ void SelausWg::etsi(const QString& teksti)
         selausProxy_->etsi(teksti);
     else
         tositeProxy_->etsi(teksti);
+    paivitaSummat();
+}
+
+void SelausWg::poistaSuodattimet()
+{
+    tiliSuodatus_->nollaa();
+    selausProxy_->suodataTilit(tiliSuodatus_->valinta());
+    selausProxy_->tyhjennaSarakkeet();
+    tositeProxy_->tyhjennaSarakkeet();
+    otsikko_->viewport()->update();
 }
 
 void SelausWg::tallennaKoot()
@@ -677,6 +753,26 @@ bool SelausWg::eventFilter(QObject* watched, QEvent* event)
         QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
         if (keyEvent->key() == Qt::Key_Enter || keyEvent->key() == Qt::Key_Return)
             naytaTositeRivilta(ui->selausView->selectionModel()->currentIndex());
+    } else if (watched == tiliLista_->viewport() && event->type() == QEvent::MouseButtonRelease) {
+        // Rastin vaihtaa myös tilin nimen napsauttaminen
+        const QModelIndex index = tiliLista_->indexAt(static_cast<QMouseEvent*>(event)->position().toPoint());
+        if (index.isValid())
+            tiliSuodatus_->setData(index, index.data(Qt::CheckStateRole).toInt() == Qt::Checked ? Qt::Unchecked : Qt::Checked, Qt::CheckStateRole);
+        return true;
     }
     return false;
+}
+
+void SelausWg::resizeEvent(QResizeEvent* event)
+{
+    KitupiikkiSivu::resizeEvent(event);
+    paivitaTiliNappi();
+}
+
+void SelausWg::paivitaTiliNappi()
+{
+    const QString kuvaus = tiliSuodatus_->kuvaus();
+    ui->tiliNappi->setToolTip(tr("Valitse näytettävät tilit") + "\n" + kuvaus);
+    // Kuvakkeelta ja valikon nuolelta jäävä tila
+    ui->tiliNappi->setText(ui->tiliNappi->fontMetrics().elidedText(kuvaus, Qt::ElideRight, qMax(40, ui->suodatinPino->width() - 60)));
 }

@@ -398,6 +398,25 @@ alv_laskelma_testi = executable(
 )
 test('AlvLaskelmaTesti', alv_laskelma_testi, suite: 'alv', env: test_env, timeout: 180)
 
+selaustesti_moc = qt6.compile_moc(
+  sources: files('selaustesti/tst_selaustesti.cpp'),
+  include_directories: kitsas_inc,
+  dependencies: app_moc_deps,
+  extra_args: app_moc_args,
+  method: qt_method,
+)
+selaustesti = executable(
+  'selaustesti',
+  files('selaustesti/tst_selaustesti.cpp'),
+  testidata,
+  include_directories: [kitsas_inc, unittest_inc],
+  dependencies: [kitsas_dep, qt_test_dep, declare_dependency(sources: selaustesti_moc)],
+  # macOS: framework-Qt:llä Meson ei määrittele näitä, ja QtTestin hiiri- ja näppäinfunktiot puuttuisivat
+  cpp_args: ['-DQT_GUI_LIB', '-DQT_WIDGETS_LIB'],
+  build_rpath: qt_build_rpath,
+)
+test('selaustesti', selaustesti, suite: 'vakaus', env: test_env, timeout: 180)
+
 test(
   'sbom',
   py,

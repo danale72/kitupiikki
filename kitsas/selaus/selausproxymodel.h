@@ -17,15 +17,16 @@
 #ifndef SELAUSPROXYMODEL_H
 #define SELAUSPROXYMODEL_H
 
-#include <QSortFilterProxyModel>
+#include "sarakesuodatinproxy.h"
 
 #include "selausmodel.h"
+#include "tilisuodatusmodel.h"
 
-class SelausProxyModel : public QSortFilterProxyModel {
+class SelausProxyModel : public SarakeSuodatinProxy {
 public:
     SelausProxyModel(SelausModel* model, QObject* parent = nullptr);
 
-    void suodataTililla(int tilinumero);
+    void suodataTilit(const TiliValinta& tilit);
     void etsi(const QString& teksti);
 
 protected:
@@ -33,7 +34,7 @@ protected:
 
 protected:
     SelausModel* model_;
-    int tiliSuodatus_ = 0;
+    TiliValinta tilit_;
     bool etsiSuodatusKaytossa_ = false;
     QString etsiSuodatus_;
 };

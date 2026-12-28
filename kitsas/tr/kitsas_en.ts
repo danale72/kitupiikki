@@ -10832,6 +10832,22 @@ Final balance %L3	Count %L4</translation>
         <source>Haluatko varmasti poistaa valitsemasi tositteen?</source>
         <translation>Are you sure you want to delete the selected voucher?</translation>
     </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Loppusaldo %L3  Lkm %L4</source>
+        <translation>Debit %L1  Credit %L2
+Final balance %L3  Count %L4</translation>
+    </message>
+    <message>
+        <source>Debet %L1  Kredit %L2
+Lkm %L3</source>
+        <translation>Debit %L1  Credit %L2
+Count %L3</translation>
+    </message>
+    <message>
+        <source>Valitse näytettävät tilit</source>
+        <translation>Choose the accounts to show</translation>
+    </message>
 </context>
 <context>
     <name>SiirryDlg</name>
@@ -16367,6 +16383,36 @@ The certificate is not yet available.</translation>
         <location filename="../maaritys/tilinmuokkaus.ui" line="404"/>
         <source>Kirjausohje</source>
         <translation>Booking instructions</translation>
+    </message>
+</context>
+<context>
+    <name>TiliSuodatusModel</name>
+    <message>
+        <source>Kaikki tilit</source>
+        <translation>All accounts</translation>
+    </message>
+    <message>
+        <source>Tiliöimättä</source>
+        <translation>Unallocated</translation>
+    </message>
+    <message>
+        <source>%1/%2 tiliä</source>
+        <translation>%1/%2 accounts</translation>
+    </message>
+</context>
+<context>
+    <name>SuodatinOtsikko</name>
+    <message>
+        <source>Suodata saraketta</source>
+        <translation>Filter column</translation>
+    </message>
+    <message>
+        <source>Suodatettu: %1</source>
+        <translation>Filtered: %1</translation>
+    </message>
+    <message>
+        <source>Etsi sarakkeesta %1</source>
+        <translation>Search in %1</translation>
     </message>
 </context>
 </TS>
