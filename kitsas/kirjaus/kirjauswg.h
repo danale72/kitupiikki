@@ -134,6 +134,9 @@ private slots:
 public:
     Ui::KirjausWg* gui() { return ui; }
 
+    /** Valikon valinta, jolla liitteen esikatselu siirretään tositteen oikealle puolelle */
+    QAction* esikatseluAktio() const { return esikatseluAktio_; }
+
     /**
      * @brief Vientilistauksen nykyinen indeksi
      * @return
@@ -182,6 +185,7 @@ protected:
     Ui::KirjausWg* ui;
 
     QAction* poistaAktio_;
+    QAction* esikatseluAktio_;
     QAction* uudeksiAktio_;
     QAction* tyhjennaViennitAktio_;
     QAction* mallipohjaksiAktio_;

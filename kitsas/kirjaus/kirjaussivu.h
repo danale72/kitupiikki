@@ -84,6 +84,14 @@ public slots:
     void lisaaKirjattavienKansiosta();
 
 protected:
+    /**
+     * @brief Sijoittaa liitteen esikatselun tositteen yläpuolelle tai oikealle puolelle
+     *
+     * Kummallakin paikalla on oma jakajan asetuksensa
+     */
+    void asetaEsikatselunPaikka(bool oikealla);
+    QString splitterAsetus() const;
+
     KitupiikkiIkkuna* ikkuna_;
     KirjausWg* kirjauswg;
     NaytaLiiteWidget* liitewg;

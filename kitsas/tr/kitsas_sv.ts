@@ -4813,6 +4813,10 @@ Vill du ändå spara?</translation>
         <source>Poistetaanko liite %1. Poistettua liitettä ei voi palauttaa!</source>
         <translation>Skall bilaga %1 raderas?. En raderad bilaga kan inte återställas!</translation>
     </message>
+    <message>
+        <source>Liitteen esikatselu oikealla</source>
+        <translation>Förhandsgranskning av bilagan till höger</translation>
+    </message>
 </context>
 <context>
     <name>KitsasLokiModel</name>

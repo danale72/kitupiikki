@@ -4608,6 +4608,10 @@ Do you still want to save the voucher?</translation>
         <source>Poistetaanko liite %1. Poistettua liitettä ei voi palauttaa!</source>
         <translation>Do you want to delete attachment %1. A deleted attachment cannot be restored!</translation>
     </message>
+    <message>
+        <source>Liitteen esikatselu oikealla</source>
+        <translation>Attachment preview on the right</translation>
+    </message>
 </context>
 <context>
     <name>KitsasLokiModel</name>
