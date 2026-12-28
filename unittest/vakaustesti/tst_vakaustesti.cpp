@@ -11,6 +11,7 @@
 #include <QApplication>
 #include <QBuffer>
 #include <QClipboard>
+#include <QComboBox>
 #include <QMessageBox>
 #include <QTimer>
 #include <QCoreApplication>
@@ -71,6 +72,13 @@ private slots:
     void kirjaus_apurinVaihtoEiKaadu();
     void kirjaus_viennitonTositeEiVieKohdistusta();
     void kirjaus_selaaminenKysyyMuutoksista();
+    void kirjaus_uusiTositeOnTuonti_data();
+    void kirjaus_uusiTositeOnTuonti();
+    void kirjaus_tallennuksenJalkeenOnTuonti_data();
+    void kirjaus_tallennuksenJalkeenOnTuonti();
+    void kirjaus_tuontiVaihtaaTyypinOletuksesta();
+    void kirjaus_tyypitonTuonti();
+    void kirjaus_tyypitonVerkkolasku();
 
 private:
     static QByteArray teePdf();
@@ -87,6 +95,10 @@ void VakausTesti::initTestCase()
     auto* app = new QApplication(argc, argv);
     app->setOrganizationName(QStringLiteral("Kiswas vakaustesti"));
     app->setApplicationName(QStringLiteral("vakaustesti"));
+    // Offscreen-alustan tyhjä leikepöytä palauttaa nullptr:n, jota liitesivu ei odota
+    if (!QApplication::clipboard()->mimeData())
+        QApplication::clipboard()->setText(QStringLiteral("testi"));
+
     Kielet::alustaKielet(QStringLiteral(":/tr/tulkki.json"));
     kp()->asetaInstanssi(new Kirjanpito());
 }
@@ -374,10 +386,6 @@ void VakausTesti::kirjaus_viennitonTositeEiVieKohdistusta()
 // Summattomankin tositteen muutoksista on kysyttävä ennen toiseen tositteeseen siirtymistä
 void VakausTesti::kirjaus_selaaminenKysyyMuutoksista()
 {
-    // Offscreen-alustan tyhjä leikepöytä palauttaa nullptr:n, jota liitesivu ei odota
-    if (!QApplication::clipboard()->mimeData())
-        QApplication::clipboard()->setText(QStringLiteral("testi"));
-
     KirjausSivu sivu(nullptr);
     sivu.show();
     KirjausWg& kirjaus = *sivu.kirjausWg();
@@ -406,6 +414,132 @@ void VakausTesti::kirjaus_selaaminenKysyyMuutoksista()
     QTRY_VERIFY(kysyttiin);
     QCOMPARE(kirjaus.tosite()->id(), 999);
     QCOMPARE(kirjaus.tosite()->otsikko(), QStringLiteral("Muutettu"));
+}
+
+// Issue #52: uusi tosite alkaa aina tuontina, riippumatta aiemmin valitusta tyypistä
+void VakausTesti::kirjaus_uusiTositeOnTuonti_data()
+{
+    QTest::addColumn<int>("aiempi");
+    QTest::newRow("meno") << int(TositeTyyppi::MENO);
+    QTest::newRow("tulo") << int(TositeTyyppi::TULO);
+    QTest::newRow("tiliote") << int(TositeTyyppi::TILIOTE);
+    QTest::newRow("muu") << int(TositeTyyppi::MUU);
+}
+
+static int valittuTyyppi(KirjausWg& kirjaus)
+{
+    return kirjaus.gui()->tositetyyppiCombo->currentData(TositeTyyppiModel::KoodiRooli).toInt();
+}
+
+static void valitseTyyppi(KirjausWg& kirjaus, int tyyppi)
+{
+    QComboBox* combo = kirjaus.gui()->tositetyyppiCombo;
+    combo->setCurrentIndex(combo->findData(tyyppi, TositeTyyppiModel::KoodiRooli));
+}
+
+void VakausTesti::kirjaus_uusiTositeOnTuonti()
+{
+    QFETCH(int, aiempi);
+
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+
+    // Tyyppi on edelleen vaihdettavissa käsin
+    valitseTyyppi(kirjaus, aiempi);
+    QCOMPARE(kirjaus.tosite()->tyyppi(), aiempi);
+
+    sivu.siirrySivulle();
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+    QCOMPARE(valittuTyyppi(kirjaus), int(TositeTyyppi::TUONTI));
+    QVERIFY(!kirjaus.apuri());
+
+    // Kirjanpitoa avattaessa
+    valitseTyyppi(kirjaus, aiempi);
+    kirjaus.nollaaTietokannanvaihtuessa();
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+
+    // Tietyn tyyppisenä avattu tosite säilyttää tyyppinsä
+    sivu.naytaTosite(-1, aiempi);
+    QCOMPARE(kirjaus.tosite()->tyyppi(), aiempi);
+}
+
+void VakausTesti::kirjaus_tallennuksenJalkeenOnTuonti_data()
+{
+    kirjaus_uusiTositeOnTuonti_data();
+}
+
+void VakausTesti::kirjaus_tallennuksenJalkeenOnTuonti()
+{
+    QFETCH(int, aiempi);
+
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    valitseTyyppi(kirjaus, aiempi);
+    kirjaus.tosite()->asetaPvm(kp()->tilikaudet()->kirjanpitoLoppuu());
+    kirjaus.tosite()->asetaOtsikko(QStringLiteral("Tallennettava"));
+
+    QSignalSpy talletettu(kirjaus.tosite(), &Tosite::talletettu);
+    kirjaus.tosite()->tallenna(Tosite::LUONNOS);
+    QTRY_COMPARE(talletettu.count(), 1);
+
+    QTRY_COMPARE(kirjaus.tosite()->id(), 0);
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+    QCOMPARE(valittuTyyppi(kirjaus), int(TositeTyyppi::TUONTI));
+}
+
+// Tuonti-tyypillä ei ole apuria, joten tuodun laskun tyypin on vaihdettava se
+void VakausTesti::kirjaus_tuontiVaihtaaTyypinOletuksesta()
+{
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    sivu.siirrySivulle();
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("tyyppi"), TositeTyyppi::MENO },
+        { QStringLiteral("viite"), QStringLiteral("1232") } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
+    QVERIFY(kirjaus.apuri());
+}
+
+// Pilvipalvelun vastauksesta voi puuttua tyyppi: laskutiedot eivät saa kadota,
+// mutta pelkkä liitteen lisääminen ei saa vaihtaa uuden tositteen tyyppiä
+void VakausTesti::kirjaus_tyypitonTuonti()
+{
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    sivu.siirrySivulle();
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap());
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("id"), 12 },
+        { QStringLiteral("viite"), QString() } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::TUONTI));
+
+    // Otsikosta sarkaimella siirtyminen lisää tyhjän rivin, joka ei saa estää tuontia
+    kirjaus.tosite()->viennit()->lisaaVienti(0);
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("summa"), QStringLiteral("12.40") },
+        { QStringLiteral("viite"), QStringLiteral("1232") } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
+    QVERIFY(kirjaus.apuri());
+    QTRY_COMPARE(kirjaus.tosite()->viite(), QStringLiteral("1232"));
+    QTRY_COMPARE(kirjaus.tosite()->viennit()->summa(), Euro(1240));
+}
+
+// Verkkolaskun tiedot ovat sisäkkäisinä
+void VakausTesti::kirjaus_tyypitonVerkkolasku()
+{
+    KirjausSivu sivu(nullptr);
+    KirjausWg& kirjaus = *sivu.kirjausWg();
+    sivu.siirrySivulle();
+    const QDate laskupvm = kp()->tilikaudet()->kirjanpitoLoppuu().addDays(-5);
+    QVERIFY(kirjaus.tosite()->pvm() != laskupvm);
+
+    emit kirjaus.tosite()->liitteet()->tuonti(QVariantMap {
+        { QStringLiteral("lasku"), QVariantMap { { QStringLiteral("pvm"), laskupvm } } } });
+    QCOMPARE(kirjaus.tosite()->tyyppi(), int(TositeTyyppi::MENO));
+    QCOMPARE(kirjaus.tosite()->pvm(), laskupvm);
 }
 
 QTEST_APPLESS_MAIN(VakausTesti)

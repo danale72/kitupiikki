@@ -32,6 +32,7 @@
 #include <QJsonDocument>
 
 #include <QShortcut>
+#include <algorithm>
 #include <QSettings>
 
 #include <QSortFilterProxyModel>
@@ -257,10 +258,8 @@ void KirjausWg::poistaRivi()
 
 void KirjausWg::tyhjenna()
 {
-    int tyyppi = ui->tositetyyppiCombo->currentData(TositeTyyppiModel::KoodiRooli).toInt();
-    if (tyyppi == TositeTyyppi::TILIOTE)
-        tyyppi = TositeTyyppi::MENO;
-    tosite_->nollaa(ui->tositePvmEdit->date(), tyyppi);
+    // Uusi tosite alkaa aina tuontina, riippumatta edellisen tositteen tyypistä
+    tosite_->nollaa(ui->tositePvmEdit->date(), TositeTyyppi::TUONTI);
     ui->tabWidget->setCurrentIndex(0);
     ui->tositetyyppiCombo->setFocus();
     ui->tositePvmEdit->setDateRange(kp()->tilitpaatetty().addDays(1), kp()->tilikaudet()->kirjanpitoLoppuu());
@@ -582,6 +581,14 @@ void KirjausWg::tallennusEpaonnistui(int virhe)
     ui->tallennaButton->setEnabled(true);
 }
 
+static bool sisaltaaLaskutietoja(const QVariantMap& map)
+{
+    const QStringList avaimet { "summa", "viite", "laskunnumero", "kumppaninimi", "kumppaniytunnus", "erapvm" };
+    if (!map.value("lasku").toMap().isEmpty())
+        return true;
+    return std::any_of(avaimet.cbegin(), avaimet.cend(), [&map](const QString& avain) { return !map.value(avain).toString().isEmpty(); });
+}
+
 void KirjausWg::tuonti(const QVariantMap& map)
 {
     if (tosite()->tila() >= Tosite::KIRJANPIDOSSA)
@@ -592,6 +599,11 @@ void KirjausWg::tuonti(const QVariantMap& map)
     if (map.contains("tyyppi") && !tosite()->viennit()->summa() && tosite()->tila() != Tosite::MALLIPOHJA
         && nykyTyyppi != TositeTyyppi::MUISTIO)
         ui->tositetyyppiCombo->setCurrentIndex(ui->tositetyyppiCombo->findData(map.value("tyyppi")));
+    else if (!map.contains("tyyppi") && nykyTyyppi == TositeTyyppi::TUONTI && !tosite()->id()
+        && !tosite()->viennit()->summa() && sisaltaaLaskutietoja(map)) {
+        // Tuonnilla ei ole apuria, joten laskun tiedot katoaisivat, ellei palvelu kerro tyyppiä
+        ui->tositetyyppiCombo->setCurrentIndex(ui->tositetyyppiCombo->findData(TositeTyyppi::MENO));
+    }
     if (map.value("tositepvm").toDate().isValid() && !tosite()->viennit()->summa()) {
         ui->tositePvmEdit->setDate(map.value("tositepvm").toDate());
     }
