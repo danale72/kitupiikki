@@ -6,7 +6,7 @@ BUILDIR=build-linux-qt6
 QMAKE=~/Qt/6.7.3/gcc_64/bin/qmake
 
 DISTDIR="$ROOT/../dist"
-VERSION=6.0.1
+VERSION=6.0.2
 LIBSSLPATH=/usr/lib/x86_64-linux-gnu/libssl.so.3
 LIBCRYPTOPATH=/usr/lib/x86_64-linux-gnu/libcrypto.so.3
 
